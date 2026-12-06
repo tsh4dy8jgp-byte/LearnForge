@@ -1,6 +1,13 @@
-# Layouts and colour schemes
+# Styles, layouts and colour schemes
 
 Open **Appearance** in the top bar, or **Account → Change appearance**. Selection applies immediately to the whole application. Native radio controls support Tab and arrow keys, and the selected card shows a checkmark as well as a border.
+
+| Style | Appearance |
+| --- | --- |
+| Modern (default) | Sans-serif type, a dark navigation rail (Workspace and Campus), compact cards and dark primary buttons |
+| Classic | The original look: serif accents, soft rounded panels and a light sidebar |
+
+Style is a browser preference only. Every deployment starts in Modern; it is not an API setting. Layouts and colour schemes work with both styles. In Modern, Site brand uses cooler neutral surfaces, and the rail takes its colour from each scheme's ink colour.
 
 | Layout | Use |
 | --- | --- |
@@ -32,15 +39,16 @@ The API validates named enum values at startup and exposes them through `GET /ap
 
 ## Personal preferences
 
-Explicit choices are saved under `learnforge.appearance.v1` in localStorage for the current browser and origin. They are shared by people using that browser profile and do not sync with an account. A choice for just one setting leaves the other following deployment defaults. **Use site defaults** deletes the override. Invalid or obsolete saved values fall back independently; if writing browser storage fails, the current choice still applies and the page explains that it could not be saved.
+Explicit choices are saved under `learnforge.appearance.v1` in localStorage for the current browser and origin. They are shared by people using that browser profile and do not sync with an account. A choice for one setting leaves the others at their defaults: Modern for style, and the deployment defaults for layout and colour scheme. **Use site defaults** deletes the override. Invalid or obsolete saved values fall back independently; if writing browser storage fails, the current choice still applies and the page explains that it could not be saved.
 
 ## Extend the frontend
 
 - `apps/web/src/_themes.scss`: surface, text, accent, focus, border and feedback tokens; scoped palette previews use the same tokens as real pages.
 - `apps/web/src/_layouts.scss`: responsive shell variants. Navigation and the router outlet are shared.
+- `apps/web/src/_modern.scss`: the Modern style, scoped to `html[data-style='modern']` and layered over the shared base rules, which are the Classic look. `index.html` sets `data-style="modern"` so the first paint already uses it.
 - `apps/web/src/app/appearance/appearance-preferences.ts`: typed preset descriptions and preference persistence.
 - `apps/web/src/app/appearance/appearance-page.ts` and `apps/web/src/_appearance.scss`: accessible live picker and CSS previews.
 
-To add a preset, extend the corresponding API enum, run `make api-types`, then add its frontend metadata and styles. Avoid literal colours in page components; use the shared tokens. Keep success, warning and error meanings consistent across palettes.
+To add a layout or colour scheme, extend the corresponding API enum, run `make api-types`, then add its frontend metadata and styles. Avoid literal colours in page components; use the shared tokens. Keep success, warning and error meanings consistent across palettes.
 
-The Playwright appearance suite checks all 15 combinations at 320, 768 and 1440 pixels, core text-token contrast (4.5:1), keyboard selection, reload persistence, configured defaults, and public page overflow. These checks support accessibility testing; they do not constitute a full accessibility audit.
+The Playwright appearance suite checks all 15 combinations at 320, 768 and 1440 pixels, core text-token contrast (4.5:1), keyboard selection, the default style and a Classic switch that survives a reload, reload persistence, configured defaults, and public page overflow. These checks support accessibility testing; they do not constitute a full accessibility audit.

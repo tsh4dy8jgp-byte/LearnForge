@@ -108,6 +108,22 @@ test('keyboard choices survive reload and reset follows the configured site defa
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--green').trim())).toBe('#1e5d86');
 });
 
+test('Modern is the default style and Classic stays available after a reload', async ({ page }) => {
+  await page.goto('/appearance');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'modern');
+  await expect(page.getByRole('radio', { name: 'Modern', exact: true })).toBeChecked();
+  const rail = () => page.evaluate(() => getComputedStyle(document.querySelector('.sidebar')!).backgroundColor);
+  const modernRail = await rail();
+  await choose(page, 'Classic');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'classic');
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Classic', exact: true })).toBeChecked();
+  expect(await rail()).not.toBe(modernRail);
+  await expectFits(page);
+  await page.getByRole('button', { name: 'Use site defaults' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'modern');
+});
+
 test('a learner uses dark Focus, saves an answer, and resumes in Campus without losing progress', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
