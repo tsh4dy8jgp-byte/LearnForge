@@ -447,6 +447,27 @@ namespace LearnForge.Api.Migrations.Postgres
                     b.ToTable("LessonProgress");
                 });
 
+            modelBuilder.Entity("LearnForge.Api.PackRating", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PackId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "PackId");
+
+                    b.HasIndex("PackId");
+
+                    b.ToTable("Ratings");
+                });
+
             modelBuilder.Entity("LearnForge.Api.PackRelease", b =>
                 {
                     b.Property<string>("Id")
@@ -798,6 +819,15 @@ namespace LearnForge.Api.Migrations.Postgres
                 });
 
             modelBuilder.Entity("LearnForge.Api.LessonProgress", b =>
+                {
+                    b.HasOne("LearnForge.Api.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LearnForge.Api.PackRating", b =>
                 {
                     b.HasOne("LearnForge.Api.User", null)
                         .WithMany()

@@ -3,6 +3,7 @@ using System.Text.Json;
 using LearnForge.Api;
 using LearnForge.Core;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LearnForge.Tests;
@@ -24,7 +25,7 @@ public static class TestApi
         return pack with { Blueprints = [.. pack.Blueprints, paper] };
     }
 
-    public static async Task<HttpClient> Account(ApiFactory factory)
+    public static async Task<HttpClient> Account(WebApplicationFactory<Program> factory)
     {
         var client = factory.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = true });
         await Token(client);
@@ -80,7 +81,7 @@ public static class TestApi
         return await submit.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    public static async Task<HttpClient> Publisher(ApiFactory factory)
+    public static async Task<HttpClient> Publisher(WebApplicationFactory<Program> factory)
     {
         var client = await Account(factory);
         var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");

@@ -43,4 +43,8 @@ export type {
   ObjectiveMasteryDto,
   Option,
   QuestionKind,
+  ListingInstallState,
+  ListingPriceDto as ListingPrice,
+  ListingStatus,
+  MarketplaceListingDto as MarketplaceListing,
 } from './generated/types.gen';

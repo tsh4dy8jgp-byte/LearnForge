@@ -11,6 +11,7 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
     public DbSet<ResponseEvent> Responses => Set<ResponseEvent>();
     public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<PackRating> Ratings => Set<PackRating>();
     public DbSet<EvidenceRecord> Evidence => Set<EvidenceRecord>();
     public DbSet<AuditEvent> Audit => Set<AuditEvent>();
     public DbSet<AuthoringDraft> Drafts => Set<AuthoringDraft>();
@@ -65,6 +66,9 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<Enrollment>().HasKey(x => new { x.UserId, x.PackId });
         builder.Entity<Enrollment>().Property(x => x.Status).HasConversion<string>();
         builder.Entity<Enrollment>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<PackRating>().HasKey(x => new { x.UserId, x.PackId });
+        builder.Entity<PackRating>().HasIndex(x => x.PackId);
+        builder.Entity<PackRating>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         // The unique index makes ledger writes idempotent per attempt and question.
         builder.Entity<EvidenceRecord>().HasIndex(x => new { x.AttemptId, x.QuestionId }).IsUnique();
         builder.Entity<EvidenceRecord>().HasIndex(x => new { x.UserId, x.PackId, x.At });

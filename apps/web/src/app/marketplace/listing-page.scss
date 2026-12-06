@@ -1,0 +1,188 @@
+// Marketplace listing page. Colours come only from theme tokens, so every style, layout and colour scheme applies.
+.star-rating input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.listing-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--lime);
+  color: var(--green);
+  font-weight: 700;
+}
+.listing-tile.large {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 1.5rem;
+}
+.pill.status[data-status='ga'] {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.pill.status[data-status='preview'] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.pill.status[data-status='beta'] {
+  background: var(--subtle);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.listing-byline > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.star {
+  color: var(--orange);
+}
+.version {
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.listing-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+  margin: 8px 0 28px;
+}
+.listing-title > div {
+  flex: 1;
+  min-width: 240px;
+}
+.listing-title h1 {
+  margin: 8px 0 6px;
+}
+.listing-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.listing-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  color: var(--muted);
+}
+.listing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.listing-layout .lead {
+  margin-bottom: 22px;
+}
+.listing-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.listing-facts .panel {
+  padding: 16px 18px;
+}
+.listing-facts strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.listing-facts span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.listing-layout h2 {
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+}
+.listing-objectives {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.listing-objectives li {
+  padding: 4px 0;
+}
+.listing-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.listing-price {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.listing-buy dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+.listing-buy dt {
+  color: var(--muted);
+}
+.listing-buy dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.listing-average {
+  margin-bottom: 14px;
+}
+.listing-average strong {
+  font-size: 1.6rem;
+}
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+.star-rating legend {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+  width: 100%;
+}
+.star-rating label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  color: var(--border-strong);
+  cursor: pointer;
+}
+.star-rating label.lit {
+  color: var(--orange);
+}
+.star-rating label:hover {
+  background: var(--subtle);
+}
+.star-rating label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+@media (max-width: 950px) {
+  .listing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .star-rating label.lit {
+    outline: 2px solid Highlight;
+  }
+}

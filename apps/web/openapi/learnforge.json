@@ -1248,6 +1248,158 @@
           }
         }
       }
+    },
+    "/api/marketplace": {
+      "get": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketplaceListingDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/marketplace/{packId}": {
+      "get": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "packId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketplaceListingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/marketplace/{packId}/install": {
+      "post": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "packId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketplaceListingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/marketplace/{packId}/rating": {
+      "put": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "packId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketplaceListingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1276,6 +1428,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ApiErrorResponse": {
+        "required": [
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
           }
         }
       },
@@ -2965,6 +3128,46 @@
           }
         }
       },
+      "ListingBilling": {
+        "enum": [
+          "oneTime",
+          "monthly"
+        ]
+      },
+      "ListingInstallState": {
+        "enum": [
+          "available",
+          "installed",
+          "updateAvailable"
+        ]
+      },
+      "ListingPriceDto": {
+        "required": [
+          "amount",
+          "currency",
+          "billing"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/ListingBilling"
+          }
+        }
+      },
+      "ListingStatus": {
+        "enum": [
+          "ga",
+          "preview",
+          "beta"
+        ]
+      },
       "LoginRequest": {
         "required": [
           "email",
@@ -2979,6 +3182,109 @@
           "password": {
             "maxLength": 128,
             "type": "string"
+          }
+        }
+      },
+      "MarketplaceListingDto": {
+        "required": [
+          "packId",
+          "title",
+          "description",
+          "version",
+          "publisher",
+          "category",
+          "status",
+          "price",
+          "license",
+          "lessonCount",
+          "questionCount",
+          "objectiveCount",
+          "profile",
+          "capabilities",
+          "objectives",
+          "state",
+          "installedVersion",
+          "rating",
+          "myRating"
+        ],
+        "type": "object",
+        "properties": {
+          "packId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "price": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ListingPriceDto"
+              }
+            ]
+          },
+          "license": {
+            "type": "string"
+          },
+          "lessonCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "objectiveCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductProfile"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/PackCapabilities"
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/ListingInstallState"
+          },
+          "installedVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rating": {
+            "$ref": "#/components/schemas/RatingSummaryDto"
+          },
+          "myRating": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -3453,6 +3759,37 @@
           "codeOutput",
           "shortAnswer"
         ]
+      },
+      "RatingRequest": {
+        "required": [
+          "stars"
+        ],
+        "type": "object",
+        "properties": {
+          "stars": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RatingSummaryDto": {
+        "required": [
+          "average",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "ReadinessPolicy": {
         "type": "object",

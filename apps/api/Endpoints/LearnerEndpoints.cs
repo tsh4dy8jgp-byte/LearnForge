@@ -50,7 +50,9 @@ public static class LearnerEndpoints
                 var cardEvents = await db.FlashcardEvents.AsNoTracking().Where(e => e.UserId == id).OrderBy(e => e.Id)
                     .Select(e => new FlashcardEventExportDto(e.SessionId, e.Operation, e.UnitId, e.Rating, e.At)).ToArrayAsync();
                 var cardHistory = new FlashcardHistoryDto(schedules, sessions, cardEvents);
-                var export = new LearnerExportDto(service.Now, await learning.Dashboard(id), attempts.Select(service.View).ToArray(), enrollments, lessons, evidence, drafts, cardHistory);
+                var ratings = await db.Ratings.AsNoTracking().Where(r => r.UserId == id).OrderBy(r => r.PackId)
+                    .Select(r => new RatingExportDto(r.PackId, r.Stars, r.UpdatedAt)).ToArrayAsync();
+                var export = new LearnerExportDto(service.Now, await learning.Dashboard(id), attempts.Select(service.View).ToArray(), enrollments, lessons, evidence, drafts, cardHistory, ratings);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(Json.Write(export)), "application/json", "learnforge-history.json");
             });
             me.MapDelete("/account", async ([FromBody] DeleteAccountRequest request, ClaimsPrincipal principal, UserManager<User> users, SignInManager<User> signIn, AppDb db) =>

@@ -1,3 +1,5 @@
+using LearnForge.Api.Contracts.Marketplace;
+
 namespace LearnForge.Api.Contracts.Export;
 
 public sealed record LearnerExportDto(
@@ -8,4 +10,5 @@ public sealed record LearnerExportDto(
     LessonProgressExportDto[] LessonProgress,
     EvidenceExportDto[] Evidence,
     DraftDto[] Drafts,
-    FlashcardHistoryDto? Flashcards = null);
+    FlashcardHistoryDto? Flashcards = null,
+    RatingExportDto[]? Ratings = null);

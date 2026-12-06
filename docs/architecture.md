@@ -60,7 +60,7 @@ Keep answer IDs stable across releases when you want meaningful family analytics
 
 ## Frontend boundaries
 
-The standalone Angular client follows the [Angular style guide](https://angular.dev/style-guide). Application bootstrap lives in `src/main.ts`; routes and provider configuration stay at the application root. Feature directories own authentication, dashboard, learning library, attempts, authoring, account and appearance. Shared lesson/progress presentation lives under `learning`; question interactions and answer descriptions live under `assessment`. Component names match hyphenated filenames, templates and specs are colocated, and template-only members are protected.
+The standalone Angular client follows the [Angular style guide](https://angular.dev/style-guide). Application bootstrap lives in `src/main.ts`; routes and provider configuration stay at the application root. Feature directories own authentication, dashboard, learning library, attempts, authoring, marketplace, account and appearance. Shared lesson/progress presentation lives under `learning`; question interactions and answer descriptions live under `assessment`. Component names match hyphenated filenames, templates and specs are colocated, and template-only members are protected.
 
 `http/ApiClient` owns transport and normalized errors. `authentication/Session` owns the signed-in user and initialization; a separate CSRF token and interceptor supply antiforgery headers for unsafe API requests. Session and site initialization finish before routing starts. Site settings, appearance preferences and the title strategy remain independent application services.
 

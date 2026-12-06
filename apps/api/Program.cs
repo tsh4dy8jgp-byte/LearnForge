@@ -61,6 +61,7 @@ builder.Services.AddDataProtection().SetApplicationName("LearnForge").PersistKey
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AttemptService>();
 builder.Services.AddSingleton<ReleaseCache>();
+builder.Services.AddSingleton<LearnForge.Api.Services.Marketplace.MarketplaceCatalog>();
 builder.Services.AddScoped<LearningRecordService>();
 builder.Services.AddScoped<FlashcardService>();
 builder.Services.AddOptions<SiteSettings>().Bind(builder.Configuration.GetSection("Site"))
@@ -126,6 +127,7 @@ app.MapLearner();
 app.MapAttempts();
 app.MapAuthoring();
 app.MapFlashcards();
+app.MapMarketplace();
 
 // Build-time OpenAPI generation runs this entry point with a mock server; it must not touch a database.
 var generatingOpenApiDocument = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";

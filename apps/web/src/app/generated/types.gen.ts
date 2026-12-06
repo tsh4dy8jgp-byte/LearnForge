@@ -12,6 +12,10 @@ export type Answer = {
     text?: null | string;
 };
 
+export type ApiErrorResponse = {
+    detail: string;
+};
+
 export type AssessmentMode = 'mock' | 'learn';
 
 export type AssessmentSize = 'short' | 'full';
@@ -408,9 +412,43 @@ export type Lesson = {
     blocks: Array<ContentBlock>;
 };
 
+export type ListingBilling = 'oneTime' | 'monthly';
+
+export type ListingInstallState = 'available' | 'installed' | 'updateAvailable';
+
+export type ListingPriceDto = {
+    amount: number;
+    currency: string;
+    billing: ListingBilling;
+};
+
+export type ListingStatus = 'ga' | 'preview' | 'beta';
+
 export type LoginRequest = {
     email: string;
     password: string;
+};
+
+export type MarketplaceListingDto = {
+    packId: string;
+    title: string;
+    description: string;
+    version: string;
+    publisher: string;
+    category: string;
+    status: ListingStatus;
+    price: null | ListingPriceDto;
+    license: string;
+    lessonCount: number;
+    questionCount: number;
+    objectiveCount: number;
+    profile: ProductProfile;
+    capabilities: PackCapabilities;
+    objectives: Array<string>;
+    state: ListingInstallState;
+    installedVersion: null | string;
+    rating: RatingSummaryDto;
+    myRating: null | number;
 };
 
 export type MasteryPolicy = {
@@ -513,6 +551,15 @@ export type Question = {
 };
 
 export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer';
+
+export type RatingRequest = {
+    stars: number;
+};
+
+export type RatingSummaryDto = {
+    average: number;
+    count: number;
+};
 
 export type ReadinessPolicy = {
     shortAttempts?: number;
@@ -1286,3 +1333,102 @@ export type PutApiMeCoursesByIdFlashcardsSuspensionResponses = {
 };
 
 export type PutApiMeCoursesByIdFlashcardsSuspensionResponse = PutApiMeCoursesByIdFlashcardsSuspensionResponses[keyof PutApiMeCoursesByIdFlashcardsSuspensionResponses];
+
+export type GetApiMarketplaceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/marketplace';
+};
+
+export type GetApiMarketplaceResponses = {
+    /**
+     * OK
+     */
+    200: Array<MarketplaceListingDto>;
+};
+
+export type GetApiMarketplaceResponse = GetApiMarketplaceResponses[keyof GetApiMarketplaceResponses];
+
+export type GetApiMarketplaceByPackIdData = {
+    body?: never;
+    path: {
+        packId: string;
+    };
+    query?: never;
+    url: '/api/marketplace/{packId}';
+};
+
+export type GetApiMarketplaceByPackIdErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type GetApiMarketplaceByPackIdResponses = {
+    /**
+     * OK
+     */
+    200: MarketplaceListingDto;
+};
+
+export type GetApiMarketplaceByPackIdResponse = GetApiMarketplaceByPackIdResponses[keyof GetApiMarketplaceByPackIdResponses];
+
+export type PostApiMarketplaceByPackIdInstallData = {
+    body?: never;
+    path: {
+        packId: string;
+    };
+    query?: never;
+    url: '/api/marketplace/{packId}/install';
+};
+
+export type PostApiMarketplaceByPackIdInstallErrors = {
+    /**
+     * Not Found
+     */
+    404: ApiErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ApiErrorResponse;
+};
+
+export type PostApiMarketplaceByPackIdInstallError = PostApiMarketplaceByPackIdInstallErrors[keyof PostApiMarketplaceByPackIdInstallErrors];
+
+export type PostApiMarketplaceByPackIdInstallResponses = {
+    /**
+     * OK
+     */
+    200: MarketplaceListingDto;
+};
+
+export type PostApiMarketplaceByPackIdInstallResponse = PostApiMarketplaceByPackIdInstallResponses[keyof PostApiMarketplaceByPackIdInstallResponses];
+
+export type PutApiMarketplaceByPackIdRatingData = {
+    body: RatingRequest;
+    path: {
+        packId: string;
+    };
+    query?: never;
+    url: '/api/marketplace/{packId}/rating';
+};
+
+export type PutApiMarketplaceByPackIdRatingErrors = {
+    /**
+     * Not Found
+     */
+    404: ApiErrorResponse;
+};
+
+export type PutApiMarketplaceByPackIdRatingError = PutApiMarketplaceByPackIdRatingErrors[keyof PutApiMarketplaceByPackIdRatingErrors];
+
+export type PutApiMarketplaceByPackIdRatingResponses = {
+    /**
+     * OK
+     */
+    200: MarketplaceListingDto;
+};
+
+export type PutApiMarketplaceByPackIdRatingResponse = PutApiMarketplaceByPackIdRatingResponses[keyof PutApiMarketplaceByPackIdRatingResponses];
