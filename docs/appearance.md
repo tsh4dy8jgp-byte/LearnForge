@@ -4,10 +4,10 @@ Open **Appearance** in the top bar, or **Account → Change appearance**. Select
 
 | Style | Appearance |
 | --- | --- |
-| Modern (default) | Sans-serif type, a dark navigation rail (Workspace and Campus), compact cards and dark primary buttons |
+| Modern (default) | Geist sans-serif type (bundled, SIL Open Font License), a dark navigation rail (Workspace and Campus), compact cards and dark primary buttons |
 | Classic | The original look: serif accents, soft rounded panels and a light sidebar |
 
-Style is a browser preference only. Every deployment starts in Modern; it is not an API setting. Layouts and colour schemes work with both styles. In Modern, Site brand uses cooler neutral surfaces, and the rail takes its colour from each scheme's ink colour.
+Style is a browser preference only. Every deployment starts in Modern; it is not an API setting. Layouts and colour schemes work with both styles. With `Site__Font=serif`, Modern keeps the serif face instead of Geist. The font is served from the site itself, so the strict `font-src 'self'` policy still applies. In Modern, Site brand uses cooler neutral surfaces, and the rail takes its colour from each scheme's ink colour.
 
 | Layout | Use |
 | --- | --- |

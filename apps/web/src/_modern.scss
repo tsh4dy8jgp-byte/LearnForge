@@ -35,6 +35,11 @@
   --rail-accent: #9fdac5;
 }
 
+// Geist is bundled (OFL, @fontsource-variable/geist) and only downloaded when Modern renders text.
+[data-style='modern']:not([data-site-font='serif']) {
+  font-family: 'Geist Variable', var(--site-font, Inter, ui-sans-serif, system-ui, sans-serif);
+}
+
 [data-style='modern'] {
   // Type: one sans family, tighter tracking, no serif accents.
   h1 {
