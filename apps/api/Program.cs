@@ -5,6 +5,7 @@ using System.Threading.RateLimiting;
 using LearnForge.Api;
 using LearnForge.Api.Endpoints;
 using LearnForge.Api.Startup;
+using LearnForge.Api.Services.Plugins;
 using LearnForge.Core;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
@@ -62,6 +63,16 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AttemptService>();
 builder.Services.AddSingleton<ReleaseCache>();
 builder.Services.AddSingleton<LearnForge.Api.Services.Marketplace.MarketplaceCatalog>();
+builder.Services.AddHttpClient<PluginProvider>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 1024 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddHttpClient<GitHubAuthorization>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 64 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddScoped<LearningRecordService>();
 builder.Services.AddScoped<FlashcardService>();
 builder.Services.AddOptions<SiteSettings>().Bind(builder.Configuration.GetSection("Site"))
@@ -128,6 +139,7 @@ app.MapAttempts();
 app.MapAuthoring();
 app.MapFlashcards();
 app.MapMarketplace();
+app.MapPlugins();
 
 // Build-time OpenAPI generation runs this entry point with a mock server; it must not touch a database.
 var generatingOpenApiDocument = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";

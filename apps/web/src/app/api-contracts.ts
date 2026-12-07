@@ -47,4 +47,10 @@ export type {
   ListingPriceDto as ListingPrice,
   ListingStatus,
   MarketplaceListingDto as MarketplaceListing,
+  PluginConnectionRequest,
+  PluginHealth,
+  GitHubImportPreview,
+  GitHubAuthorizationStart,
+  PluginListing,
+  PluginResources,
 } from './generated/types.gen';

@@ -2,7 +2,7 @@
 
 The marketplace lists content packs that are not part of a site yet. Any signed-in user can browse it at **Marketplace** in the navigation. A Publisher installs a listing for everyone on the site; it then appears in the library like any other pack. Learners rate packs once they are installed.
 
-This first version reads listings from a folder that ships with the server. It does not download packs from the internet, take payments or run plugins.
+Content pack listings come from a folder that ships with the server. The **Plugins** tab manages external integrations for each signed-in account.
 
 ## What a listing shows
 
@@ -71,3 +71,36 @@ Invalid entries (unknown fields, a missing or unsafe file path, a pack that fail
 ## Not yet included
 
 Downloading listings from remote registries, purchasing, publisher accounts and plugins are future work (see the [roadmap](roadmap.md)). There is no plugin runtime, so plugins need a separate design for sandboxing and permissions.
+
+
+## Connect a plugin
+
+Open **Marketplace → Plugins**, choose **Connect**, enter the provider details, and select **Verify and save**.
+
+| Plugin | Credentials | What you can do |
+| --- | --- | --- |
+| GitHub | Fine-grained personal access token with read access to repository metadata | Browse up to 30 recently updated repositories and import a pack as a draft |
+| GitLab | GitLab.com personal access token with the `read_api` scope | View up to 30 recently active member projects |
+| Azure Foundry | Project endpoint, existing agent name, and a Microsoft Entra access token for the `https://ai.azure.com/.default` scope | Link the named agent and check that the token can read it |
+| Amazon Bedrock | Planned | Catalog entry only |
+
+Use **Update** to replace a credential, including when a Foundry access token expires. Foundry connections currently support agent metadata verification. **Disconnect** removes the credential from LearnForge. Provider-side credential revocation is managed in the provider account.
+
+LearnForge encrypts credentials using ASP.NET Core Data Protection and stores them with the signed-in account. Preserve the configured Data Protection key directory across restarts and share it between API replicas. Account deletion removes the stored credentials.
+
+Provider references are available in the [GitHub repository API](https://docs.github.com/en/rest/repos/repos#list-repositories-for-the-authenticated-user), [GitLab Projects API](https://docs.gitlab.com/api/projects/#list-all-projects), and [Microsoft Foundry REST API](https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/aiproject#agents---get-agent).
+
+
+## Import a pack from GitHub
+
+Sign in as a Publisher and connect GitHub with a fine-grained token that has **Contents: Read** on the source repository. Under **Marketplace → Plugins → GitHub**, select **Import pack** and enter the repository, branch/tag/commit, and repository-relative JSON file path. **View repositories** can populate repository suggestions.
+
+**Preview import** resolves the ref to a commit and runs Studio pack validation. Fix validation errors in GitHub and preview again. You can save a valid preview for 20 minutes. **Save as draft** reads the file at the same commit, so changes to the selected branch after preview do not change the draft. Select **Open draft in Content Studio** to edit it and review it before publishing. Studio shows the imported repository, path, and commit on the saved draft.
+
+Use **Check connection** to test current access and see the last successful check. If access has changed or the token was rejected, choose **Reconnect** to replace the credential. A connection check verifies the plugin's browse or agent access. GitHub imports also require permission to read the selected repository's contents.
+
+## Enable GitHub App authorization
+
+Register a GitHub App with **Contents: Read** and install it on the repositories publishers will use. Register the site's full **Authorization callback URL** ending in `/marketplace/plugins`. Configure the server with `Plugins__GitHub__ClientId`, `Plugins__GitHub__ClientSecret`, and `Plugins__GitHub__CallbackUrl`. Use the public HTTPS URL in production. Loopback HTTP is supported for local development.
+
+The GitHub card shows **Authorize GitHub App** when all three settings are valid. Users authorize with GitHub and return to their signed-in LearnForge account. GitHub limits the connection to permissions shared by the user and the app. LearnForge stores the expiring access credential encrypted and prompts users to reauthorize when it expires. The personal access token option remains available.

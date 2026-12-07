@@ -248,6 +248,14 @@ export type DraftDto = {
     source: string;
     revision: number;
     updatedAt: string;
+    origin?: null | DraftOrigin;
+};
+
+export type DraftOrigin = {
+    provider: string;
+    repository: string;
+    path: string;
+    commit: string;
 };
 
 export type DraftSaveRequest = {
@@ -377,6 +385,32 @@ export type FlashcardUnit = {
     language: string;
     sources: Array<SourceReference>;
     contentHash: string;
+};
+
+export type GitHubAuthorizationRequest = {
+    code: string;
+    state: string;
+};
+
+export type GitHubAuthorizationStart = {
+    url: string;
+};
+
+export type GitHubImportPreview = {
+    ticket: null | string;
+    commit: string;
+    title: null | string;
+    validation: ValidationResponseDto;
+};
+
+export type GitHubImportRequest = {
+    repository: string;
+    ref: string;
+    path: string;
+};
+
+export type GitHubImportSaveRequest = {
+    ticket: string;
 };
 
 export type Grade = {
@@ -526,6 +560,35 @@ export type PackCapabilities = {
     practice: boolean;
     assessments: boolean;
     flashcards?: boolean;
+};
+
+export type PluginConnectionRequest = {
+    token: string;
+    projectEndpoint?: null | string;
+    agentName?: null | string;
+};
+
+export type PluginHealth = {
+    status: string;
+    lastVerifiedAt: null | string;
+};
+
+export type PluginListing = {
+    id: string;
+    name: string;
+    category: string;
+    description: string;
+    available: boolean;
+    connected: boolean;
+    projectEndpoint: null | string;
+    agentName: null | string;
+    lastVerifiedAt?: null | string;
+    appAuthorizationAvailable?: boolean;
+    credentialExpiresAt?: null | string;
+};
+
+export type PluginResources = {
+    names: Array<string>;
 };
 
 export type PracticeFocus = 'mistakes' | 'weak' | 'objective';
@@ -1432,3 +1495,155 @@ export type PutApiMarketplaceByPackIdRatingResponses = {
 };
 
 export type PutApiMarketplaceByPackIdRatingResponse = PutApiMarketplaceByPackIdRatingResponses[keyof PutApiMarketplaceByPackIdRatingResponses];
+
+export type GetApiPluginsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/plugins';
+};
+
+export type GetApiPluginsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PluginListing>;
+};
+
+export type GetApiPluginsResponse = GetApiPluginsResponses[keyof GetApiPluginsResponses];
+
+export type PostApiPluginsGithubAuthorizationStartData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/plugins/github/authorization/start';
+};
+
+export type PostApiPluginsGithubAuthorizationStartResponses = {
+    /**
+     * OK
+     */
+    200: GitHubAuthorizationStart;
+};
+
+export type PostApiPluginsGithubAuthorizationStartResponse = PostApiPluginsGithubAuthorizationStartResponses[keyof PostApiPluginsGithubAuthorizationStartResponses];
+
+export type PostApiPluginsGithubAuthorizationCompleteData = {
+    body: GitHubAuthorizationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/plugins/github/authorization/complete';
+};
+
+export type PostApiPluginsGithubAuthorizationCompleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiPluginsGithubAuthorizationCompleteResponse = PostApiPluginsGithubAuthorizationCompleteResponses[keyof PostApiPluginsGithubAuthorizationCompleteResponses];
+
+export type DeleteApiPluginsByIdConnectionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/plugins/{id}/connection';
+};
+
+export type DeleteApiPluginsByIdConnectionResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiPluginsByIdConnectionResponse = DeleteApiPluginsByIdConnectionResponses[keyof DeleteApiPluginsByIdConnectionResponses];
+
+export type PutApiPluginsByIdConnectionData = {
+    body: PluginConnectionRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/plugins/{id}/connection';
+};
+
+export type PutApiPluginsByIdConnectionResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PutApiPluginsByIdConnectionResponse = PutApiPluginsByIdConnectionResponses[keyof PutApiPluginsByIdConnectionResponses];
+
+export type GetApiPluginsByIdResourcesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/plugins/{id}/resources';
+};
+
+export type GetApiPluginsByIdResourcesResponses = {
+    /**
+     * OK
+     */
+    200: PluginResources;
+};
+
+export type GetApiPluginsByIdResourcesResponse = GetApiPluginsByIdResourcesResponses[keyof GetApiPluginsByIdResourcesResponses];
+
+export type PostApiPluginsByIdHealthData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/plugins/{id}/health';
+};
+
+export type PostApiPluginsByIdHealthResponses = {
+    /**
+     * OK
+     */
+    200: PluginHealth;
+};
+
+export type PostApiPluginsByIdHealthResponse = PostApiPluginsByIdHealthResponses[keyof PostApiPluginsByIdHealthResponses];
+
+export type PostApiPluginsGithubImportPreviewData = {
+    body: GitHubImportRequest;
+    path?: never;
+    query?: never;
+    url: '/api/plugins/github/import/preview';
+};
+
+export type PostApiPluginsGithubImportPreviewResponses = {
+    /**
+     * OK
+     */
+    200: GitHubImportPreview;
+};
+
+export type PostApiPluginsGithubImportPreviewResponse = PostApiPluginsGithubImportPreviewResponses[keyof PostApiPluginsGithubImportPreviewResponses];
+
+export type PostApiPluginsGithubImportDraftData = {
+    body: GitHubImportSaveRequest;
+    path?: never;
+    query?: never;
+    url: '/api/plugins/github/import/draft';
+};
+
+export type PostApiPluginsGithubImportDraftResponses = {
+    /**
+     * OK
+     */
+    200: DraftDto;
+};
+
+export type PostApiPluginsGithubImportDraftResponse = PostApiPluginsGithubImportDraftResponses[keyof PostApiPluginsGithubImportDraftResponses];

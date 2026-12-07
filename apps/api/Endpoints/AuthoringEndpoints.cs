@@ -53,12 +53,7 @@ public static class AuthoringEndpoints
                     pack?.Questions.Select(DeliveryQuestion.From).ToArray() ?? [], pack?.Scenarios ?? [],
                     pack is null ? [] : ContentLinter.Lint(pack));
             });
-            authoring.MapPost("/validate", (JsonElement source) =>
-            {
-                var result = ContentEngine.Compile(source.GetRawText());
-                return new ValidationResponseDto(result.Success, result.Hash, result.Diagnostics, result.Pack?.Questions.Length, result.Pack?.Lessons.Length,
-                    result.Success ? ContentLinter.Lint(result.Pack!) : []);
-            });
+            authoring.MapPost("/validate", (JsonElement source) => Validation(ContentEngine.Compile(source.GetRawText())));
             authoring.MapPost("/publish", async (JsonElement source, AppDb db, ClaimsPrincipal user) =>
             {
                 var result = ContentEngine.Compile(source.GetRawText());
@@ -71,6 +66,10 @@ public static class AuthoringEndpoints
             });
         }
     }
+
+    internal static ValidationResponseDto Validation(Compilation result) =>
+        new(result.Success, result.Hash, result.Diagnostics, result.Pack?.Questions.Length, result.Pack?.Lessons.Length,
+            result.Success ? ContentLinter.Lint(result.Pack!) : []);
 
     private static async Task<AuthoringDraft> FindDraft(string id, AppDb db, string owner) =>
         await db.Drafts.SingleOrDefaultAsync(d => d.Id == id && d.OwnerId == owner)
