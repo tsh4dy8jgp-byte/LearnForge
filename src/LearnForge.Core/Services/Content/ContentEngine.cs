@@ -207,6 +207,15 @@ public static partial class ContentEngine
             if (q.ScenarioId is { } sid && !p.Scenarios.Any(s => s.Id == sid)) Error(q.Id, "Unknown scenario.");
             Ids(q.Id + ".options", q.Options.Select(o => o.Id));
             Ids(q.Id + ".slots", q.Slots.Select(s => s.Id));
+            var responseEntries = q.Kind switch
+            {
+                QuestionKind.Multiple => q.SelectCount,
+                QuestionKind.Sequence => q.Options.Length,
+                QuestionKind.Matching or QuestionKind.Dropdown => q.Slots.Length,
+                _ => 0,
+            };
+            if (responseEntries > Grader.MaxResponseEntries)
+                Error(q.Id, $"A correct response must fit within {Grader.MaxResponseEntries} selections or slots.");
             var options = q.Options.Select(o => o.Id).ToHashSet();
             if (q.Grading.Policy is not (ScoringPolicy.Exact or ScoringPolicy.Partial)) Error(q.Id, "Scoring policy must be exact or partial.");
             if (q.Kind is QuestionKind.Single or QuestionKind.Multiple or QuestionKind.Sequence)

@@ -13,9 +13,10 @@ public static class LearnerEndpoints
         public void MapLearner()
         {
             var me = app.MapGroup("/api/me").RequireAuthorization();
-            me.MapPut("/courses/{id}/lessons/{lessonId}", async (string id, string lessonId, ClaimsPrincipal user, LearningRecordService learning) =>
+            me.MapPut("/courses/{id}/lessons/{lessonId}", async (string id, string lessonId, LessonCompletionRequest request,
+                ClaimsPrincipal user, LearningRecordService learning) =>
             {
-                await learning.CompleteLesson(UserId(user), id, lessonId);
+                await learning.CompleteLesson(UserId(user), id, lessonId, request.ContentHash);
                 return Results.NoContent();
             });
             me.MapGet("/courses/{id}", (string id, ClaimsPrincipal user, LearningRecordService learning) => learning.CourseProgress(UserId(user), id));

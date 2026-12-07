@@ -86,6 +86,9 @@ export type AttemptView = {
     };
     summary: null | AttemptResultSummary;
     goal: CourseGoal;
+    questionSections?: null | {
+        [key: string]: string;
+    };
 };
 
 export type AuthoringPreviewDto = {
@@ -169,6 +172,10 @@ export type CourseCatalogDto = {
     flashcardDecks?: null | Array<FlashcardDeck>;
     flashcards?: null | Array<FlashcardUnit>;
     flashcardExportDefaults?: null | FlashcardExportOptions;
+    lessonHashes?: null | {
+        [key: string]: string;
+    };
+    mockOnlyBlueprintIds?: null | Array<string>;
 };
 
 export type CourseGoal = 'readiness' | 'mastery' | 'completion' | 'review';
@@ -444,6 +451,10 @@ export type Lesson = {
     summary: string;
     objectiveIds: Array<string>;
     blocks: Array<ContentBlock>;
+};
+
+export type LessonCompletionRequest = {
+    contentHash: string;
 };
 
 export type ListingBilling = 'oneTime' | 'monthly';
@@ -937,7 +948,7 @@ export type PostApiAuthPasswordResponses = {
 };
 
 export type PutApiMeCoursesByIdLessonsByLessonIdData = {
-    body?: never;
+    body: LessonCompletionRequest;
     path: {
         id: string;
         lessonId: string;

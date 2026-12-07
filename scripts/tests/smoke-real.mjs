@@ -58,7 +58,7 @@ try {
   const content = await (await request(url, '/api/catalog/' + course.id)).json();
   const lesson = content.lessons[0].id;
   await mutate(url, '/api/auth/register', 'POST', { email: 'installer-smoke-' + Date.now() + '@example.test', displayName: 'Installer smoke', password: 'SmokeTesting12345' });
-  await mutate(url, '/api/me/courses/' + course.id + '/lessons/' + lesson, 'PUT', null);
+  await mutate(url, '/api/me/courses/' + course.id + '/lessons/' + lesson, 'PUT', { contentHash: content.lessonHashes[lesson] });
   assert.ok((await (await request(url, '/api/me/courses/' + course.id)).json()).completedLessons.includes(lesson));
   assert.ok((await fs.readdir(path.join(data, 'keys'))).some(file => file.endsWith('.xml')));
   const second = launch();

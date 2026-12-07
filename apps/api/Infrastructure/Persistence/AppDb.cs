@@ -62,6 +62,7 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<ResponseEvent>().HasIndex(x => new { x.AttemptId, x.RequestId }).IsUnique();
         builder.Entity<ResponseEvent>().HasOne<Attempt>().WithMany().HasForeignKey(x => x.AttemptId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<LessonProgress>().HasKey(x => new { x.UserId, x.PackId, x.LessonId });
+        builder.Entity<LessonProgress>().Property(x => x.ContentHash).IsConcurrencyToken();
         builder.Entity<LessonProgress>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Enrollment>().HasKey(x => new { x.UserId, x.PackId });
         builder.Entity<Enrollment>().Property(x => x.Status).HasConversion<string>();

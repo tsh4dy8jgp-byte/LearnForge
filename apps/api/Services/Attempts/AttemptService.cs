@@ -10,8 +10,9 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
     public DateTime Now => clock.GetUtcNow().UtcDateTime;
     public static AttemptSnapshot Snapshot(Attempt a) => Json.Read<AttemptSnapshot>(a.SnapshotJson);
     public static Dictionary<string, Answer> Answers(Attempt a) => Json.Read<Dictionary<string, Answer>>(a.AnswersJson);
-    public static string Section(Question q) => q.ScenarioId ?? "general";
-    public static string[] Sections(Attempt a) => Snapshot(a).Questions.Select(Section).Distinct().ToArray();
+    // Preserve the section indexes stored for attempts created before membership was snapshotted.
+    private static Dictionary<string, string> QuestionSections(AttemptSnapshot snapshot) =>
+        snapshot.QuestionSections ?? snapshot.Questions.ToDictionary(q => q.Id, q => q.ScenarioId ?? "general");
 
     public async Task<Attempt> Find(string user, string id)
     {
@@ -20,12 +21,12 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         await Expire(a);
         return a;
     }
-    public async Task Expire(Attempt a)
+    public async Task Expire(Attempt a, CancellationToken cancellation = default)
     {
         if (a.Status == AttemptStatus.InProgress && a.Mode == AssessmentMode.Mock && a.Deadline <= Now)
         {
-            await Finish(a, true);
-            await db.SaveChangesAsync();
+            await Finish(a, true, cancellation);
+            await db.SaveChangesAsync(cancellation);
         }
     }
 
@@ -55,6 +56,8 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
             (request.Mode == AssessmentMode.Learn && !pack.Features.Practice))
             throw new DomainError(400, "This pack does not support the requested session mode.");
         var blueprint = pack.Blueprints.FirstOrDefault(b => b.Id == request.BlueprintId) ?? throw new DomainError(400, "Unknown blueprint.");
+        if (request.Mode == AssessmentMode.Learn && PaperReservation.RequiresMock(pack, blueprint))
+            throw new DomainError(400, "This paper is available only as a mock exam.");
         // The ledger holds every question of every finished attempt, so it is also the exposure history.
         var history = await db.Evidence.AsNoTracking().Where(e => e.UserId == user && e.PackId == request.PackId)
             .Select(e => new EvidenceRow(e.Id, e.QuestionId, e.FamilyId, e.ObjectiveIds, e.Source, e.Answered, e.FullyCorrect, e.At)).ToListAsync();
@@ -63,7 +66,11 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
             ? Focused(pack, blueprint, request, focus, history, seen)
             : Compose(pack, blueprint, seen, request.RequestId);
         chosen = chosen.OrderBy(q => q.ScenarioId is null ? 0 : 1).ThenBy(q => q.ScenarioId).Select(Shuffle).ToArray();
-        var snapshot = new AttemptSnapshot(pack.Title, pack.Version, pack.Objectives, pack.Scenarios, blueprint, chosen, pack.Readiness ?? new(), pack.Goal);
+        // Keep the original standalone label where possible. A colon cannot appear in a scenario ID.
+        var standaloneSection = chosen.Any(q => q.ScenarioId == "general") ? ":general" : "general";
+        var questionSections = chosen.ToDictionary(q => q.Id, q => q.ScenarioId ?? standaloneSection);
+        var snapshot = new AttemptSnapshot(pack.Title, pack.Version, pack.Objectives, pack.Scenarios, blueprint, chosen,
+            pack.Readiness ?? new(), pack.Goal, questionSections);
         var startedAt = Now;
         var attempt = new Attempt
         {
@@ -160,7 +167,12 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         Writable(a, request.Revision);
         var snapshot = Snapshot(a);
         var q = snapshot.Questions.FirstOrDefault(q => q.Id == request.QuestionId) ?? throw new DomainError(400, "Question is not in this attempt.");
-        if (snapshot.Blueprint.LockSections && a.Mode == AssessmentMode.Mock && Section(q) != Sections(a)[a.SectionIndex]) throw new DomainError(409, "This section is locked.");
+        if (snapshot.Blueprint.LockSections && a.Mode == AssessmentMode.Mock)
+        {
+            var membership = QuestionSections(snapshot);
+            var currentSection = snapshot.Questions.Select(question => membership[question.Id]).Distinct().ElementAt(a.SectionIndex);
+            if (membership[q.Id] != currentSection) throw new DomainError(409, "This section is locked.");
+        }
         var feedback = Json.Read<Dictionary<string, Grade>>(a.FeedbackJson);
         if (feedback.ContainsKey(q.Id)) throw new DomainError(409, "This answer was checked and is locked.");
         if (Grader.Validate(q, request.Answer) is { } error) throw new DomainError(400, error);
@@ -189,7 +201,10 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
     public async Task NextSection(Attempt a, int revision)
     {
         Writable(a, revision);
-        if (!Snapshot(a).Blueprint.LockSections || a.Mode != AssessmentMode.Mock || a.SectionIndex >= Sections(a).Length - 1) throw new DomainError(400, "No section transition is available.");
+        var snapshot = Snapshot(a);
+        if (!snapshot.Blueprint.LockSections || a.Mode != AssessmentMode.Mock ||
+            a.SectionIndex >= QuestionSections(snapshot).Values.Distinct().Count() - 1)
+            throw new DomainError(400, "No section transition is available.");
         a.SectionIndex++; a.Revision++;
         db.Audit.Add(new() { ActorId = a.UserId, Action = "attempt.sectionLocked", ResourceId = a.Id });
         await db.SaveChangesAsync();
@@ -199,7 +214,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         if (a.Status != AttemptStatus.InProgress) throw new DomainError(409, "This attempt is already complete.");
         if (a.Revision != revision) throw new DomainError(409, "A newer response exists. Reload the attempt before saving.");
     }
-    public async Task Finish(Attempt a, bool timedOut)
+    private async Task Finish(Attempt a, bool timedOut, CancellationToken cancellation = default)
     {
         var s = Snapshot(a); var answers = Answers(a);
         var grades = s.Questions.Select(q => Grader.Score(q, answers.GetValueOrDefault(q.Id))).ToArray();
@@ -214,7 +229,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         // Rows are saved with the transition, so the Revision concurrency token covers both.
         // Any question without a row gets one, including checks made before the ledger existed.
         var feedback = Json.Read<Dictionary<string, Grade>>(a.FeedbackJson);
-        var recorded = (await db.Evidence.Where(e => e.AttemptId == a.Id).Select(e => e.QuestionId).ToListAsync()).ToHashSet();
+        var recorded = (await db.Evidence.Where(e => e.AttemptId == a.Id).Select(e => e.QuestionId).ToListAsync(cancellation)).ToHashSet();
         foreach (var (question, grade) in s.Questions.Zip(grades))
         {
             if (recorded.Contains(question.Id)) continue;
@@ -227,6 +242,8 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
     public AttemptView View(Attempt a)
     {
         var s = Snapshot(a); var answers = Answers(a);
+        var membership = QuestionSections(s);
+        var sections = s.Questions.Select(question => membership[question.Id]).Distinct().ToArray();
         var complete = a.Status == AttemptStatus.Completed;
         var results = complete ? s.Questions.ToDictionary(q => q.Id, q => Grader.Score(q, answers.GetValueOrDefault(q.Id))) : null;
         var summary = complete ? new AttemptResultSummary(a.Earned, a.Possible,
@@ -236,9 +253,9 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         return new AttemptView(a.Id, a.PackId, s.Title, s.Version, a.Mode, a.Size, a.Status, a.Revision,
             // SQLite materializes UTC timestamps as Unspecified; the wire value must retain UTC on reload.
             DateTime.SpecifyKind(a.StartedAt, DateTimeKind.Utc), DateTime.SpecifyKind(a.Deadline, DateTimeKind.Utc),
-            a.CompletedAt is { } completedAt ? DateTime.SpecifyKind(completedAt, DateTimeKind.Utc) : null, a.SectionIndex, Sections(a),
+            a.CompletedAt is { } completedAt ? DateTime.SpecifyKind(completedAt, DateTimeKind.Utc) : null, a.SectionIndex, sections,
             s.Blueprint.LockSections && a.Mode == AssessmentMode.Mock, a.TimedOut, a.Focus,
             s.Questions.Select(DeliveryQuestion.From).ToArray(), s.Scenarios, s.Objectives, answers,
-            Json.Read<Dictionary<string, Grade>>(a.FeedbackJson), Now, results, summary, s.Goal);
+            Json.Read<Dictionary<string, Grade>>(a.FeedbackJson), Now, results, summary, s.Goal, membership);
     }
 }

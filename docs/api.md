@@ -25,12 +25,12 @@ All require authorization and ownership:
 - PUT /api/me/attempts/{id}/responses
 - POST /api/me/attempts/{id}/section
 - POST /api/me/attempts/{id}/submit
-- PUT /api/me/courses/{packId}/lessons/{lessonId}
+- PUT /api/me/courses/{packId}/lessons/{lessonId} with `{ "contentHash": "…" }` using the lesson's entry in the catalog response's `lessonHashes`. A revised lesson returns 409 so the learner can reload it.
 - GET /api/me/courses/{packId}: course progress (enrollment, completed and revised lessons, objective mastery, next steps, goal status)
 - PUT /api/me/enrollments/{packId} with `{ "status": "active" | "archived" }`
 - GET /api/me/export
 
-`POST /api/me/attempts` accepts `objectiveId` together with `focus: "objective"` (learning mode only). The dashboard lists active enrollments with the same course progress shape plus recent attempts. The export also contains `enrollments`, `lessonProgress` and `evidence`.
+`POST /api/me/attempts` accepts `objectiveId` together with `focus: "objective"` (learning mode only). The catalog's `mockOnlyBlueprintIds` identifies fixed papers reserved for mock exams. The attempt response's `questionSections` maps question IDs to entries in `sections`. The dashboard lists active enrollments with the same course progress shape plus recent attempts. The export also contains `enrollments`, `lessonProgress` and `evidence`.
 
 Active response projections omit keys. Completed attempts include released grades and explanations.
 

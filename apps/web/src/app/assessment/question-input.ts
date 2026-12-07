@@ -24,7 +24,16 @@ export class QuestionInput {
   });
   protected readonly targetIds = computed(() => this.question().slots.map((s) => 'target-' + s.id));
   // Typed answers are saved explicitly, like a sequence, so each keystroke is not a revision.
-  protected readonly draft = linkedSignal(() => this.answer().text ?? '');
+  protected readonly draft = linkedSignal({
+    source: () => ({ id: this.question().id, text: this.answer().text }),
+    computation: ({ text }) => text ?? '',
+  });
+  readonly answerForCheck = computed<Answer>(() => {
+    const kind = this.question().kind;
+    return kind === 'numeric' || kind === 'codeOutput' || kind === 'shortAnswer'
+      ? { selected: [], slots: {}, text: this.draft() }
+      : this.answer();
+  });
   protected readonly canSaveText = computed(
     () => !this.disabled() && !!this.draft().trim() && this.draft() !== (this.answer().text ?? ''),
   );

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LearnForge.Api;
@@ -45,6 +46,19 @@ public class TextResponseTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         Assert.True(Grader.Score(Numeric(tolerance: null), Text("4.0")).FullyCorrect);
         Assert.False(Grader.Score(Numeric(tolerance: null), Text("4.01")).FullyCorrect);
+    }
+
+    [Fact]
+    public void Numeric_scores_cover_the_full_decimal_range()
+    {
+        var values = new[] { decimal.MinValue, -1m, 0m, 1m, decimal.MaxValue };
+        foreach (var expected in values)
+        {
+            var question = Numeric(tolerance: 0);
+            question = question with { Grading = question.Grading with { Correct = [expected.ToString(CultureInfo.InvariantCulture)] } };
+            foreach (var actual in values)
+                Assert.Equal(expected == actual, Grader.Score(question, Text(actual.ToString(CultureInfo.InvariantCulture))).FullyCorrect);
+        }
     }
 
     [Theory]

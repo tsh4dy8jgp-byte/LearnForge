@@ -25,6 +25,10 @@ services:
       Database__AutoMigrate: "true"
       ConnectionStrings__Database: Host=db;Database=learnforge;Username=learnforge;Password=${POSTGRES_PASSWORD:-learnforge-local-only}
       AllowedHosts: ${ALLOWED_HOSTS:-localhost;127.0.0.1}
+      Proxy__KnownProxies__0: ${LEARNFORGE_PROXY_IP:-172.31.250.2}
+    networks:
+      - default
+      - proxy
     depends_on:
       db:
         condition: service_healthy
@@ -39,6 +43,15 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: ${LEARNFORGE_PROXY_IP:-172.31.250.2}
 volumes:
   postgres-data:
   protection-keys:
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${LEARNFORGE_PROXY_SUBNET:-172.31.250.0/29}
+          ip_range: ${LEARNFORGE_PROXY_DYNAMIC_RANGE:-172.31.250.4/30}

@@ -424,6 +424,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonCompletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -1987,6 +1997,15 @@
           },
           "goal": {
             "$ref": "#/components/schemas/CourseGoal"
+          },
+          "questionSections": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -2359,6 +2378,24 @@
                 "$ref": "#/components/schemas/FlashcardExportOptions"
               }
             ]
+          },
+          "lessonHashes": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "mockOnlyBlueprintIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -3474,6 +3511,20 @@
             "items": {
               "$ref": "#/components/schemas/ContentBlock"
             }
+          }
+        }
+      },
+      "LessonCompletionRequest": {
+        "required": [
+          "contentHash"
+        ],
+        "type": "object",
+        "properties": {
+          "contentHash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "[a-f0-9]{64}",
+            "type": "string"
           }
         }
       },

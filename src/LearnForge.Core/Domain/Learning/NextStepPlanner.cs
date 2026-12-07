@@ -9,6 +9,7 @@ public static class NextStepPlanner
         var states = mastery.ToDictionary(m => m.ObjectiveId);
         bool Proficient(string id) => states.TryGetValue(id, out var m) && m.State == MasteryState.Proficient;
         var byId = pack.Objectives.ToDictionary(o => o.Id);
+        var canPractice = PaperReservation.AllowsPractice(pack);
         var depths = new Dictionary<string, int>();
         // Prerequisites are validated to be acyclic, so this recursion terminates.
         int Depth(string id) => depths.TryGetValue(id, out var d) ? d
@@ -17,7 +18,8 @@ public static class NextStepPlanner
         // Objectives whose questions all sit in case studies cannot be practised alone; point at a session that includes them.
         string? SessionBlueprint(string objectiveId) =>
             pack.Questions.Any(q => q.ScenarioId is null && q.ObjectiveIds.Contains(objectiveId)) ? null
-                : pack.Blueprints.Where(b => b.ObjectiveIds.Contains(objectiveId)).OrderBy(b => b.Size == AssessmentSize.Short ? 0 : 1).FirstOrDefault()?.Id;
+                : pack.Blueprints.Where(b => !PaperReservation.RequiresMock(pack, b) && b.ObjectiveIds.Contains(objectiveId))
+                    .OrderBy(b => b.Size == AssessmentSize.Short ? 0 : 1).FirstOrDefault()?.Id;
         NextStepReason ReadingReason(string objectiveId) =>
             states.TryGetValue(objectiveId, out var m) && m.State != MasteryState.NotStarted ? NextStepReason.ContinueReading : NextStepReason.StartObjective;
 
@@ -37,10 +39,10 @@ public static class NextStepPlanner
             {
                 if (!steps.Any(s => s.LessonId == lesson.Id)) steps.Add(new(NextStepKind.ReadLesson, ReadingReason(objective.Id), objective.Id, lesson.Id));
             }
-            else if (pack.Features.Practice) steps.Add(new(NextStepKind.Practise, state == MasteryState.Developing ? NextStepReason.BelowProficient : NextStepReason.NeedsEvidence,
+            else if (canPractice) steps.Add(new(NextStepKind.Practise, state == MasteryState.Developing ? NextStepReason.BelowProficient : NextStepReason.NeedsEvidence,
                 objective.Id, BlueprintId: SessionBlueprint(objective.Id)));
         }
-        if (pack.Features.Practice) steps.AddRange(pack.Objectives.Where(o => states.TryGetValue(o.Id, out var m) && m.ReviewDue)
+        if (canPractice) steps.AddRange(pack.Objectives.Where(o => states.TryGetValue(o.Id, out var m) && m.ReviewDue)
             .Select(o => new NextStep(NextStepKind.Review, NextStepReason.ReviewDue, o.Id, BlueprintId: SessionBlueprint(o.Id))));
         var mock = pack.Blueprints.FirstOrDefault(b => b.Size == AssessmentSize.Short) ?? pack.Blueprints.FirstOrDefault();
         // With the short route off only full mocks count, so point at a paper the learner has not touched yet.
@@ -52,7 +54,7 @@ public static class NextStepPlanner
                 ?? full.FirstOrDefault() ?? mock;
         }
         if (pack.Features.Assessments && mock is not null &&
-            ((!pack.Features.Practice && steps.Count == 0 && pack.Goal != CourseGoal.Completion &&
+            ((!canPractice && steps.Count == 0 && pack.Goal != CourseGoal.Completion &&
               (pack.Objectives.Any(o => !Proficient(o.Id)) || (pack.Goal == CourseGoal.Readiness && readiness is { Ready: false }))) ||
              (pack.Goal == CourseGoal.Readiness && readiness is { Ready: false } && pack.Objectives.All(o => Proficient(o.Id)))))
             steps.Add(new(NextStepKind.TakeMock, pack.Objectives.All(o => Proficient(o.Id))

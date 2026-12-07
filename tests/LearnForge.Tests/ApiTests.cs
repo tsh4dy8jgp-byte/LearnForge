@@ -147,13 +147,51 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var start = await client.PostAsJsonAsync("/api/me/attempts", new StartRequest("evidence-lab", "full", AssessmentMode.Mock, Guid.NewGuid().ToString()));
         start.EnsureSuccessStatusCode(); var a = await start.Content.ReadFromJsonAsync<JsonElement>();
         var id = a.GetProperty("id").GetString(); var sections = a.GetProperty("sections");
-        var questions = a.GetProperty("questions").EnumerateArray().ToArray();
-        var oldQuestion = questions.First(q => q.GetProperty("scenarioId").GetString() == sections[0].GetString()).GetProperty("id").GetString()!;
-        var futureQuestion = questions.First(q => q.GetProperty("scenarioId").GetString() == sections[1].GetString()).GetProperty("id").GetString()!;
+        var membership = a.GetProperty("questionSections").EnumerateObject().ToArray();
+        var oldQuestion = membership.First(q => q.Value.GetString() == sections[0].GetString()).Name;
+        var futureQuestion = membership.First(q => q.Value.GetString() == sections[1].GetString()).Name;
         Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync($"/api/me/attempts/{id}/responses", new ResponseRequest(0, Guid.NewGuid().ToString(), futureQuestion, new([], [])))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync($"/api/me/attempts/{id}/section", new { revision = 0 })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync($"/api/me/attempts/{id}/responses", new ResponseRequest(1, Guid.NewGuid().ToString(), oldQuestion, new([], [])))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/me/attempts/{id}/responses", new ResponseRequest(1, Guid.NewGuid().ToString(), futureQuestion, new([], [])))).StatusCode);
+    }
+
+    [Fact] public async Task Sections_distinguish_a_case_and_keep_legacy_section_indexes()
+    {
+        using var publisher = await TestApi.Publisher(factory);
+        var source = TestApi.LoadPack("evidence-lab");
+        var caseId = source.Scenarios[0].Id;
+        var standaloneQuestion = source.Questions[0] with { Id = "standalone", FamilyId = "standalone", ScenarioId = null };
+        var pack = source with
+        {
+            Id = "section-membership",
+            Scenarios = source.Scenarios.Select(s => s.Id == caseId ? s with { Id = "general" } : s).ToArray(),
+            Questions = [standaloneQuestion, .. source.Questions.Select(q => q.ScenarioId == caseId ? q with { ScenarioId = "general" } : q)],
+            Blueprints = source.Blueprints.Select(b => b.Id == "full" ? b with { Count = source.Questions.Length + 1 } : b).ToArray(),
+        };
+        (await publisher.PostAsJsonAsync("/api/authoring/publish", pack)).EnsureSuccessStatusCode();
+        var view = await TestApi.Start(publisher, packId: pack.Id, blueprintId: "full");
+        var membership = view.GetProperty("questionSections");
+        var questions = view.GetProperty("questions").EnumerateArray().ToArray();
+        var standalone = questions.First(q => q.GetProperty("scenarioId").ValueKind == JsonValueKind.Null).GetProperty("id").GetString()!;
+        var caseQuestion = questions.First(q => q.GetProperty("scenarioId").GetString() == "general").GetProperty("id").GetString()!;
+        Assert.NotEqual(membership.GetProperty(standalone).GetString(), membership.GetProperty(caseQuestion).GetString());
+        Assert.Equal(3, view.GetProperty("sections").GetArrayLength());
+
+        var id = TestApi.Id(view);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+            var attempt = await db.Attempts.SingleAsync(a => a.Id == id);
+            var snapshot = Json.Read<AttemptSnapshot>(attempt.SnapshotJson);
+            attempt.SnapshotJson = Json.Write(snapshot with { QuestionSections = null });
+            attempt.SectionIndex = 1;
+            await db.SaveChangesAsync();
+        }
+        var legacy = await publisher.GetFromJsonAsync<JsonElement>($"/api/me/attempts/{id}");
+        Assert.Equal(1, legacy.GetProperty("sectionIndex").GetInt32());
+        Assert.Equal(2, legacy.GetProperty("sections").GetArrayLength());
+        Assert.Equal("general", legacy.GetProperty("questionSections").GetProperty(standalone).GetString());
     }
 
     [Fact] public async Task Publishing_is_immutable_and_does_not_rewrite_existing_attempts()
