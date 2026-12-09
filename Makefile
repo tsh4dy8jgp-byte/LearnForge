@@ -21,6 +21,8 @@ build:
 	dotnet build LearnForge.slnx -c Release
 	npm run build --prefix apps/web
 check-content:
+	dotnet run --project tools/cli -- check packs/azure-ai-500.json
+	dotnet run --project tools/cli -- lint packs/azure-ai-500.json --strict
 	dotnet run --project tools/cli -- check packs/reasoning-foundations.json
 	dotnet run --project tools/cli -- check packs/evidence-lab.json
 	dotnet run --project tools/cli -- check packs/recall-foundations.json
