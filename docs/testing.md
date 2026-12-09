@@ -39,6 +39,8 @@ npx playwright test
 
 The browser journey registers a learner, completes a lesson, checks the map, uses the five selection formats, reloads/resumes, submits, reviews and confirms the course appears under My courses with mastery and next steps. A second journey adds, archives and restores a course and switches course tabs with the keyboard. The mobile test checks layout and that keys are absent from catalog JSON. Numeric, program-output and short-answer interactions (including the character palette) also have component tests.
 
+Browser specs live in `apps/web/e2e/` and import `test` from `./framework/fixtures`. Add feature-specific actions and named checks to the page objects in `framework/pages/`, and register new page objects in the fixture file. Give each class its own file named after the class. Keep shared types in `framework/types/`. Use `framework/support/` for shared navigation, browser checks, and API assertions. Specs describe the workflow and pass expected values to the named checks. Run `npx tsc -p e2e/tsconfig.json` from `apps/web` to type-check the refactored browser suite. The existing Node-based course specs run through Playwright.
+
 Vitest specs live beside their feature code. They cover reusable learning components, question interactions, appearance, dashboard rendering, course capabilities and deep-link setup, session/CSRF boundaries, Content Studio diagnostics and ungraded preview, attempt response recovery/results, and page-scoped clock/autosave cleanup. The browser suite also verifies actual route query binding, page titles and navigation focus.
 
 Content and image builds (`make check-content` also checks the exam/1 sample and lints it with `--strict`):

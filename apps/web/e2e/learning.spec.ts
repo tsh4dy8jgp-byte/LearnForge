@@ -1,151 +1,125 @@
-import { test, expect } from '@playwright/test';
+import { test } from './framework/fixtures';
+import type { QuestionFormat } from './framework/types/question-format';
+
+const reasoning = { id: 'reasoning-foundations', title: 'Reasoning foundations' };
+const evidence = { id: 'evidence-lab', title: 'Evidence lab' };
 
 test('course deep links bind query parameters and keep page titles and navigation focus', async ({
-  page,
+  course,
+  shell,
+  appearance,
 }) => {
-  await page.goto('/courses/reasoning-foundations?tab=practice&mode=mock&blueprint=full');
-  await expect(page.getByRole('tab', { name: 'Practice & exams' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(page.getByLabel('Session length')).toHaveValue('full');
-  await expect(page.getByLabel('Feedback mode')).toHaveValue('mock');
-  await expect(page).toHaveTitle('Learning path · LearnForge');
-  await page.getByRole('link', { name: 'Appearance', exact: true }).click();
-  await expect(page).toHaveTitle('Appearance · LearnForge');
-  await expect(page.locator('#main')).toBeFocused();
-});
+  await course.open(reasoning.id, { tab: 'practice', mode: 'mock', blueprint: 'full' });
+  await course.expectTabSelected('Practice & exams');
+  await course.expectPracticeOptions('full', 'mock');
+  await course.expectTitle('Learning path · LearnForge');
 
-async function register(page: import('@playwright/test').Page, name: string) {
-  await page.goto('/sign-in');
-  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
-  await page.getByLabel('Display name').fill(name);
-  await page
-    .getByLabel('Email', { exact: true })
-    .fill(`browser-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`);
-  await page.getByLabel('Password', { exact: true }).fill('BrowserTesting123');
-  await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `Welcome back, ${name}.` })).toBeVisible();
-}
+  await shell.navigate('appearance');
+  await appearance.expectTitle('Appearance · LearnForge');
+  await shell.expectMainFocused();
+});
 
 test('a learner registers, reads, uses every question format, resumes and reviews', async ({
-  page,
+  signIn,
+  dashboard,
+  library,
+  course,
+  assessment,
+  shell,
+  pageErrors,
 }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/sign-in');
-  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
-  await page.getByLabel('Display name').fill('Alex');
-  await page.getByLabel('Email', { exact: true }).fill(`browser-${Date.now()}@example.test`);
-  await page.getByLabel('Password', { exact: true }).fill('BrowserTesting123');
-  await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back, Alex.' })).toBeVisible();
-  await page.getByRole('link', { name: 'Explore your courses' }).click();
-  await page
-    .getByRole('link')
-    .filter({ has: page.getByRole('heading', { name: 'Reasoning foundations' }) })
-    .click();
-  await page.getByRole('button', { name: 'Mark as complete' }).click();
-  await expect(page.getByRole('button', { name: 'Lesson completed' })).toBeDisabled();
-  await page.getByRole('tab', { name: 'Content map' }).click();
-  await expect(page.getByRole('heading', { name: 'How the ideas connect' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Practice & exams' }).click();
-  await page.getByLabel('Feedback mode').selectOption('learn');
-  await page.getByRole('button', { name: 'Begin session' }).click();
-  await expect(page.locator('lf-question-input')).toBeVisible();
-  const seen = new Set<string>();
-  for (let n = 0; n < 5; n++) {
-    const card = page.locator('.question-card');
-    const kind = await card.locator('.pill').innerText();
-    seen.add(kind);
-    if (kind === 'Single choice') await card.locator('input[type=radio]').first().check();
-    if (kind === 'Select multiple') {
-      await card.locator('input[type=checkbox]').nth(0).check();
-      await expect(page.locator('.timer small')).toHaveText('All responses saved');
-      await card.locator('input[type=checkbox]').nth(1).check();
+  await signIn.open();
+  await signIn.register('Alex');
+  await dashboard.expectWelcome('Alex');
+  await dashboard.exploreCourses();
+  await library.openCourse(reasoning.title);
+
+  await course.completeLesson();
+  await course.expectLessonCompleted();
+  await course.selectTab('Content map');
+  await course.expectContentMap();
+  await course.selectTab('Practice & exams');
+  await course.selectFeedbackMode('learn');
+  await course.beginSession();
+  await assessment.expectReady();
+
+  const formats: QuestionFormat[] = [];
+  const questionCount = 5;
+  for (let number = 1; number <= questionCount; number++) {
+    if (number > 1) {
+      await assessment.nextQuestion();
+      await assessment.expectQuestionNumber(number, questionCount);
     }
-    if (kind === 'Sequence') await card.getByRole('button', { name: 'Save this order' }).click();
-    if (kind === 'Dropdown blanks') {
-      for (const select of await card.locator('select').all()) {
-        await select.selectOption({ index: 1 });
-        await expect(page.locator('.timer small')).toHaveText('All responses saved');
-      }
-    }
-    if (kind === 'Drag & match') {
-      for (const target of await card.locator('.match-target').all()) {
-        await card.locator('.token-bank button').first().click();
-        await target.getByRole('button', { name: 'Place token here' }).click();
-        await expect(page.locator('.timer small')).toHaveText('All responses saved');
-      }
-    }
-    await expect(page.locator('.timer small')).toHaveText('All responses saved');
-    await card.getByRole('button', { name: 'Check answer' }).click();
-    await expect(page.locator('.feedback')).toBeVisible();
-    if (n < 4) {
-      await page.getByRole('button', { name: 'Next', exact: true }).click();
-      await expect(card.locator('.eyebrow')).toHaveText(`QUESTION ${n + 2} / 5`);
-    }
+    formats.push(await assessment.answerCurrentQuestion());
+    await assessment.checkAnswer();
+    await assessment.expectFeedback();
   }
-  expect(seen.size).toBe(5);
-  await page.reload();
-  await expect(page.locator('.feedback')).toBeVisible();
-  await page.getByRole('button', { name: 'Submit session', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm submission', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your results.' })).toBeVisible();
-  await expect(page.locator('.review-item')).toHaveCount(5);
-  await page.locator('.review-item summary').first().click();
-  await expect(page.locator('.explanation').first()).toBeVisible();
-  await page.getByRole('link', { name: 'Attempts & results', exact: false }).first().click();
-  await expect(page.getByText('Learning session', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Overview' }).click();
-  await expect(page.getByRole('heading', { name: 'My courses' })).toBeVisible();
-  const course = page.locator('.path-panel').filter({ hasText: 'Reasoning foundations' });
-  await expect(course).toBeVisible();
-  await expect(course.locator('.next-steps li').first()).toBeVisible();
-  await expect(
-    course.locator('lf-mastery-badge').filter({ hasNotText: 'Not started' }).first(),
-  ).toBeVisible();
-  expect(errors).toEqual([]);
+  assessment.expectQuestionFormats(formats, [
+    'Single choice',
+    'Select multiple',
+    'Sequence',
+    'Dropdown blanks',
+    'Drag & match',
+  ]);
+
+  await assessment.reload();
+  await assessment.expectFeedback();
+  await assessment.submit();
+  await assessment.expectResults(questionCount);
+  await assessment.openFirstExplanation();
+  await assessment.expectFirstExplanationVisible();
+  await assessment.openAttemptHistory();
+  await assessment.expectLearningSessionInHistory();
+  await shell.navigate('overview');
+  await dashboard.expectMyCourses();
+  await dashboard.expectCourse(reasoning.title);
+  await dashboard.expectCourseProgress(reasoning.title);
+  pageErrors.expectNone();
 });
 
-test('public course views fit a narrow screen and never include answer keys', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const response = await page.request.get('/api/catalog/reasoning-foundations');
-  const body = await response.json();
-  expect(body.questions).toBeUndefined();
-  await page.goto('/courses/reasoning-foundations');
-  await expect(
-    page.getByRole('heading', { name: 'Reasoning foundations', exact: true }),
-  ).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-  ).toBeTruthy();
-  await page.screenshot({ path: 'test-results/course-mobile.png', fullPage: true });
+test('public course views fit a narrow screen and never include answer keys', async ({
+  browserChecks,
+  courseApi,
+  course,
+}) => {
+  await browserChecks.setViewport(390, 844);
+  await courseApi.expectPublicCatalogOmitsQuestions(reasoning.id);
+  await course.open(reasoning.id);
+  await course.expectOpen(reasoning.title);
+  await browserChecks.expectFitsViewport();
+  await browserChecks.screenshot('course-mobile.png');
 });
 
 test('learners add, archive and restore courses and switch tabs with the keyboard', async ({
-  page,
+  signIn,
+  dashboard,
+  course,
+  shell,
 }) => {
-  await register(page, 'Kai');
-  await expect(page.getByRole('heading', { name: 'No courses yet.' })).toBeVisible();
-  await page.goto('/courses/evidence-lab');
-  await page.getByRole('button', { name: 'Add to my courses' }).click();
-  await expect(page.getByRole('button', { name: 'Archive course' })).toBeVisible();
-  await page.getByRole('link', { name: 'Overview' }).click();
-  await expect(page.locator('.path-panel').filter({ hasText: 'Evidence lab' })).toBeVisible();
+  await signIn.open();
+  await signIn.register('Kai');
+  await dashboard.expectWelcome('Kai');
+  await dashboard.expectNoCourses();
 
-  await page.goto('/courses/evidence-lab');
-  await page.getByRole('button', { name: 'Archive course' }).click();
-  await expect(page.getByRole('button', { name: 'Restore to my courses' })).toBeVisible();
-  await page.getByRole('link', { name: 'Overview' }).click();
-  await expect(page.getByRole('heading', { name: 'No courses yet.' })).toBeVisible();
+  await course.open(evidence.id);
+  await course.addToMyCourses();
+  await course.expectArchiveAvailable();
+  await shell.navigate('overview');
+  await dashboard.expectCourse(evidence.title);
 
-  await page.goto('/courses/evidence-lab');
-  await page.getByRole('tab', { name: 'Lessons' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Content map' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(page.getByRole('heading', { name: 'How the ideas connect' })).toBeVisible();
+  await course.open(evidence.id);
+  await course.archive();
+  await course.expectRestoreAvailable();
+  await shell.navigate('overview');
+  await dashboard.expectNoCourses();
+
+  await course.open(evidence.id);
+  await course.advanceTabWithKeyboard('Lessons');
+  await course.expectTabSelected('Content map');
+  await course.expectContentMap();
+
+  await course.restore();
+  await course.expectArchiveAvailable();
+  await shell.navigate('overview');
+  await dashboard.expectCourse(evidence.title);
 });

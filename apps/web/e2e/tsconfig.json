@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "types": []
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["./ai-testing-genai.spec.ts", "./istqb.spec.ts"]
+}
