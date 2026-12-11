@@ -1,6 +1,6 @@
 namespace LearnForge.Core;
 
-// Code is the program a CodeOutput question asks about; no other kind carries one.
+// Code is the program a CodeOutput question asks about, or an optional exhibit shown with a single, multiple, matching or dropdown question.
 public sealed record Question(
     string Id,
     string FamilyId,

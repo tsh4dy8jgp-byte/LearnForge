@@ -51,6 +51,8 @@ Numeric, codeOutput and shortAnswer questions take a typed answer instead of a s
 - **codeOutput:** the question carries `code: { language, source }`. The program is shown as text and never executed. A response matches an accepted output when both are equal after trimming, normalizing line endings and collapsing runs of spaces or tabs.
 - **shortAnswer:** a word, term or short phrase, such as a verb form in a language course. A response matches an accepted answer when both are equal after Unicode normalization, ignoring letter case, runs of spaces (including no-break spaces), apostrophe and hyphen style, spaces around apostrophes, the œ and æ ligatures and closing `. ! ? …`. Diacritics count by default; set `grading.ignoreDiacritics` to true to accept "eleve" for "élève", and keep it unset where the accent changes the word (ou/où, a/à). Accepted answers must stay distinct after normalization. List every acceptable variant, such as both agreements when a subject's gender is unknown. Only shortAnswer accepts `ignoreDiacritics`.
 
+- **Code exhibits:** single, multiple, matching and dropdown questions may also carry an optional `code: { language, source }` exhibit (at most 20,000 characters, lowercase language ID). It is shown as text between the prompt and the answer area, and in the results review. Use it when the question is about the code, for example a missing line, a decorator or statements to judge. Sequence, numeric and shortAnswer questions never carry one.
+
 Question kinds are single, multiple, sequence, matching, dropdown, numeric, codeOutput and shortAnswer. The Angular player provides drag/drop plus click or keyboard alternatives for matching and ordering. The server remains authoritative for all contracts.
 
 ## Templates

@@ -111,6 +111,8 @@ Every question: "id", "kind", "domain" (or "domains": [ids] when it truly spans 
 | dropdown | "blanks": [{ "text": lead-in, "answer", "distractors": [2–3 texts] }] (1–3 blanks) |
 | numeric | "answer": number (or "answers": [numbers]), optional "tolerance" |
 | codeOutput | "code": { "language", "source" }, "answer": exact output text |
+
+single, multiple, matching and dropdown questions may also carry an optional "code": { "language", "source" } exhibit that the question is about. It is shown with the prompt; keep it short and make it necessary to answer.
 | shortAnswer | "answer": text (or "answers": [up to 20 accepted texts]), optional "ignoreDiacritics": true |
 
 A complete example covering every kind and a case study (this file ships with LearnForge as docs/examples/exam-sample.json):
@@ -222,7 +224,11 @@ A complete example covering every kind and a case study (this file ships with Le
       "id": "security-stored-xss",
       "kind": "single",
       "domain": "security",
-      "prompt": "A comment form displays user input on a public page. Which measure most directly prevents stored cross-site scripting?",
+      "prompt": "The comment page below shows user input on a public page. Which change to it most directly prevents stored cross-site scripting?",
+      "code": {
+        "language": "javascript",
+        "source": "app.get(\"/comments\", async (req, res) => {\n  const rows = await db.all(\"SELECT body FROM comments\");\n  res.send(rows.map(r => `<p>${r.body}</p>`).join(\"\"));\n});"
+      },
       "answer": "Encode output for the HTML context it lands in",
       "distractors": [
         "Serve the page that shows comments over HTTPS",
