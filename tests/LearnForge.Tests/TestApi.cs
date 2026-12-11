@@ -3,6 +3,7 @@ using System.Text.Json;
 using LearnForge.Api;
 using LearnForge.Core;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LearnForge.Tests;
@@ -24,9 +25,9 @@ public static class TestApi
         return pack with { Blueprints = [.. pack.Blueprints, paper] };
     }
 
-    public static async Task<HttpClient> Account(ApiFactory factory)
+    public static async Task<HttpClient> Account(WebApplicationFactory<Program> factory, Uri? baseAddress = null)
     {
-        var client = factory.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = true });
+        var client = factory.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = true, BaseAddress = baseAddress ?? factory.ClientOptions.BaseAddress });
         await Token(client);
         var registration = await client.PostAsJsonAsync("/api/auth/register", new { email = Guid.NewGuid() + "@example.test", password = Password, displayName = "Test Learner" });
         registration.EnsureSuccessStatusCode();
@@ -39,6 +40,13 @@ public static class TestApi
         var token = await client.GetFromJsonAsync<JsonElement>("/api/auth/csrf");
         client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
         client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", token.GetProperty("token").GetString());
+    }
+
+    public static async Task<HttpResponseMessage> CompleteLesson(HttpClient client, string packId, string lessonId)
+    {
+        var catalog = await client.GetFromJsonAsync<JsonElement>($"/api/catalog/{packId}");
+        var contentHash = catalog.GetProperty("lessonHashes").GetProperty(lessonId).GetString();
+        return await client.PutAsJsonAsync($"/api/me/courses/{packId}/lessons/{lessonId}", new { contentHash });
     }
 
     public static async Task<JsonElement> Start(HttpClient client, string mode = "mock", string packId = "reasoning-foundations",
@@ -80,9 +88,9 @@ public static class TestApi
         return await submit.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    public static async Task<HttpClient> Publisher(ApiFactory factory)
+    public static async Task<HttpClient> Publisher(WebApplicationFactory<Program> factory, Uri? baseAddress = null)
     {
-        var client = await Account(factory);
+        var client = await Account(factory, baseAddress);
         var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
         using (var scope = factory.Services.CreateScope())
         {

@@ -34,4 +34,19 @@ public class ValidationTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await client.PutAsJsonAsync("/api/me/enrollments/reasoning-foundations", new { status = 7 });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData(Grader.MaxResponseEntries, true)]
+    [InlineData(Grader.MaxResponseEntries + 1, false)]
+    public void Sequence_keys_must_fit_the_response_limit(int count, bool supported)
+    {
+        var pack = CoreTests.Demo();
+        var original = pack.Questions.First(q => q.Kind == QuestionKind.Sequence);
+        var options = Enumerable.Range(1, count).Select(i => new Option($"item-{i}", $"Item {i}")).ToArray();
+        var question = original with { Options = options, Grading = original.Grading with { Correct = options.Select(o => o.Id).ToArray() } };
+        var revised = pack with { Questions = pack.Questions.Select(q => q.Id == question.Id ? question : q).ToArray() };
+
+        Assert.Equal(supported, ContentEngine.Compile(Json.Write(revised)).Success);
+        Assert.Equal(supported, Grader.Validate(question, new(question.Grading.Correct, [])) is null);
+    }
 }

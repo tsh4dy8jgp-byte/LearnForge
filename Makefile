@@ -30,6 +30,10 @@ check-content:
 	dotnet run --project tools/cli -- check docs/examples/exam-sample.json
 	dotnet run --project tools/cli -- check docs/examples/flashcards-sample.json
 	dotnet run --project tools/cli -- lint docs/examples/exam-sample.json --strict
+	dotnet run --project tools/cli -- check marketplace/packs/study-habits.json
+	dotnet run --project tools/cli -- check marketplace/packs/recall-foundations.json
+	dotnet run --project tools/cli -- check marketplace/packs/web-foundations.json
+	dotnet run --project tools/cli -- lint marketplace/packs/study-habits.json --strict
 browser-test:
 	cd apps/web && npx playwright test
 api-types:

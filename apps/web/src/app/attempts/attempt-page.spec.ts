@@ -53,14 +53,13 @@ const sample = (): Attempt => ({
   ],
 });
 
-async function render() {
+async function render(attempt = sample()) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   vi.spyOn(TestBed.inject(ActivatedRoute).snapshot.paramMap, 'get').mockReturnValue('attempt-1');
   const fixture = TestBed.createComponent(AttemptPage);
   const http = TestBed.inject(HttpTestingController);
-  const attempt = sample();
   http.expectOne('/api/me/attempts/attempt-1').flush(attempt);
   await fixture.whenStable();
   fixture.detectChanges();
@@ -73,6 +72,33 @@ afterEach(() => {
 });
 
 describe('AttemptPage answer saving', () => {
+  it('checks the visible typed edit with the same response revision', async () => {
+    const initial = sample();
+    const { fixture, http, element, attempt } = await render({
+      ...initial,
+      mode: 'learn',
+      answers: { q1: { selected: [], slots: {}, text: 'Earlier answer' } },
+      questions: [{ ...initial.questions[0], kind: 'shortAnswer', options: [], selectCount: 0 }],
+    });
+    const field = element.querySelector<HTMLInputElement>('.typed-answer input')!;
+    field.value = 'Edited answer';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    const check = Array.from(element.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Check answer',
+    )!;
+    check.click();
+    const request = http.expectOne('/api/me/attempts/attempt-1/responses');
+    expect(request.request.body).toMatchObject({
+      questionId: 'q1',
+      revision: 0,
+      check: true,
+      answer: { selected: [], slots: {}, text: 'Edited answer' },
+    });
+    request.flush({ ...attempt, revision: 1, answers: { q1: request.request.body.answer } });
+    await fixture.whenStable();
+    http.verify();
+  });
+
   it('destroys its clock when leaving the route', async () => {
     const intervals = vi.spyOn(globalThis, 'setInterval');
     const clear = vi.spyOn(globalThis, 'clearInterval');

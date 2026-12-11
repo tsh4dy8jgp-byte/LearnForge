@@ -63,7 +63,7 @@ public static class PackSeeder
             else if (stored != compiled.Hash)
                 logger.LogWarning("Seed pack {PackId}@{Version} in {Path} differs from the stored release and was not applied. Bump its version to publish the change.", p.Id, p.Version, path);
         }
-        // "Latest" is the newest PublishedAt, so several new versions of one pack from the same pass are stamped in version order.
+        // Give versions imported in the same pass a stable publication order for the catalog.
         var now = DateTime.UtcNow;
         var ordered = added.OrderBy(a => a.Release.PackId, StringComparer.Ordinal).ThenBy(a => a.Version).Select(a => a.Release).ToArray();
         for (var i = 0; i < ordered.Length; i++)

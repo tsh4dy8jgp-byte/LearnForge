@@ -1,0 +1,155 @@
+<a class="breadcrumb" routerLink="/marketplace"><lf-icon name="arrow-left" />Marketplace</a>
+@if (listing.error(); as e) {
+  <p class="alert error" role="alert">{{ message(e) }}</p>
+}
+<p class="sr-only" role="status">{{ announcement() }}</p>
+@if (listing.hasValue()) {
+  @let l = listing.value();
+  @if (l.status !== 'ga') {
+    <p class="alert" role="note">
+      <strong>{{ statusLabel(l.status) }} release.</strong> The content may still change. Updates
+      arrive as new versions, and sessions already in progress keep the questions they started with.
+    </p>
+  }
+  <div class="listing-title">
+    <span class="listing-tile large" aria-hidden="true">{{ monogram(l.title) }}</span>
+    <div>
+      <div class="listing-pills">
+        <span class="pill status" [attr.data-status]="l.status">{{ statusLabel(l.status) }}</span>
+        <span class="pill subtle">{{ l.category }}</span>
+      </div>
+      <h1>{{ l.title }}</h1>
+      <p class="listing-byline">
+        by <strong>{{ l.publisher }}</strong>
+        @if (l.rating.count) {
+          <span
+            ><lf-icon name="star-filled" class="star" />{{ l.rating.average }} ·
+            {{ l.rating.count }} {{ l.rating.count === 1 ? 'rating' : 'ratings' }}</span
+          >
+        }
+        <span class="version">v{{ l.version }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="listing-layout">
+    <div>
+      <p class="lead">{{ l.description }}</p>
+      <div class="listing-facts">
+        @if (l.capabilities.lessons) {
+          <div class="panel">
+            <strong>{{ l.lessonCount }}</strong
+            ><span>Lessons</span>
+          </div>
+        }
+        @if (l.questionCount) {
+          <div class="panel">
+            <strong>{{ l.questionCount }}</strong
+            ><span>Questions</span>
+          </div>
+        }
+        <div class="panel">
+          <strong>{{ l.objectiveCount }}</strong
+          ><span>Objectives</span>
+        </div>
+        @if (l.capabilities.flashcards) {
+          <div class="panel"><strong>Yes</strong><span>Flashcards</span></div>
+        }
+      </div>
+      <section class="panel">
+        <h2>Objectives</h2>
+        <ol class="listing-objectives">
+          @for (objective of l.objectives; track $index) {
+            <li>{{ objective }}</li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel listing-buy">
+        <p class="listing-price">{{ priceLabel(l.price) }}</p>
+        @if (error()) {
+          <p class="alert error" role="alert">{{ error() }}</p>
+        }
+        @if (l.state === 'installed') {
+          <p class="small muted">Version {{ l.installedVersion }} is installed on this site.</p>
+          <a class="button wide" [routerLink]="['/courses', l.packId]"
+            >Open in library <lf-icon name="arrow-right"
+          /></a>
+        } @else if (l.price) {
+          <p class="small muted">
+            Purchasing isn't available yet. Paid listings can't be installed.
+          </p>
+        } @else if (session.user()?.publisher) {
+          <button class="button wide" type="button" [disabled]="busy()" (click)="install()">
+            <lf-icon name="download" />{{
+              l.state === 'updateAvailable' ? 'Update to ' + l.version : 'Install for everyone'
+            }}
+          </button>
+          @if (l.state === 'updateAvailable') {
+            <a class="text-link" [routerLink]="['/courses', l.packId]"
+              >Open version {{ l.installedVersion }} in library</a
+            >
+          }
+        } @else {
+          <p class="small muted">
+            {{
+              l.state === 'updateAvailable'
+                ? 'A newer version is listed. A publisher on this site can install it.'
+                : 'A publisher on this site can install this pack for everyone.'
+            }}
+          </p>
+          @if (l.state === 'updateAvailable') {
+            <a class="button wide secondary" [routerLink]="['/courses', l.packId]"
+              >Open in library</a
+            >
+          }
+        }
+        <dl>
+          <dt>Release</dt>
+          <dd>{{ statusLabel(l.status) }} · {{ l.version }}</dd>
+          <dt>Publisher</dt>
+          <dd>{{ l.publisher }}</dd>
+          <dt>Licence</dt>
+          <dd>{{ l.license }}</dd>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h2>Ratings</h2>
+        @if (l.rating.count) {
+          <p class="listing-average">
+            <strong>{{ l.rating.average }}</strong> out of 5 · {{ l.rating.count }}
+            {{ l.rating.count === 1 ? 'rating' : 'ratings' }} on this site
+          </p>
+        } @else {
+          <p class="small muted">No ratings on this site yet.</p>
+        }
+        @if (l.installedVersion) {
+          <fieldset class="star-rating" [disabled]="busy()">
+            <legend>Your rating</legend>
+            @for (star of stars; track star) {
+              <label [class.lit]="(l.myRating ?? 0) >= star"
+                ><input
+                  type="radio"
+                  name="rating"
+                  [value]="star"
+                  [checked]="l.myRating === star"
+                  (change)="rate(star)"
+                /><lf-icon [name]="(l.myRating ?? 0) >= star ? 'star-filled' : 'star'" /><span
+                  class="sr-only"
+                  >{{ star }} {{ star === 1 ? 'star' : 'stars' }}</span
+                ></label
+              >
+            }
+          </fieldset>
+        } @else {
+          <p class="small muted">Ratings open once the pack is installed here.</p>
+        }
+      </section>
+    </aside>
+  </div>
+} @else if (listing.isLoading()) {
+  <p class="empty">Loading the listing…</p>
+}
