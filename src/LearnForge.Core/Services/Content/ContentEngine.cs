@@ -262,7 +262,11 @@ public static partial class ContentEngine
                 }
             }
             else Error(q.Id, $"Unsupported question kind '{q.Kind}'.");
-            if (q.Kind != QuestionKind.CodeOutput && q.Code is not null) Error(q.Id, "Only code-output questions carry a program.");
+            if (q.Code is not null && q.Kind is not (QuestionKind.CodeOutput or QuestionKind.Single or QuestionKind.Multiple or QuestionKind.Matching or QuestionKind.Dropdown))
+                Error(q.Id, "Only code-output, choice, matching and dropdown questions carry a code exhibit.");
+            else if (q.Kind != QuestionKind.CodeOutput && q.Code is { } exhibit
+                && (!Identifier().IsMatch(exhibit.Language) || string.IsNullOrWhiteSpace(exhibit.Source) || exhibit.Source.Length > 20_000))
+                Error(q.Id, "A code exhibit needs source of at most 20,000 characters and a lowercase language ID.");
             if (q.Kind != QuestionKind.Numeric && q.Grading.Tolerance is not null) Error(q.Id, "Only numeric questions have a tolerance.");
             if (q.KnowledgeLevel is { } level && !Enum.IsDefined(level)) Error(q.Id, "Invalid knowledgeLevel.");
             if (q.Kind != QuestionKind.ShortAnswer && q.Grading.IgnoreDiacritics is not null) Error(q.Id, "Only short-answer questions can ignore diacritics.");

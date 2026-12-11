@@ -165,7 +165,9 @@ public class TextResponseTests(ApiFactory factory) : IClassFixture<ApiFactory>
         { "short answer with partial credit", ShortAnswer() with { Grading = new(ScoringPolicy.Partial, ["sommes partis"]) } },
         { "short answer with a code sample", ShortAnswer() with { Code = new("python", "print(1)") } },
         { "numeric ignoring diacritics", Numeric() with { Grading = new(ScoringPolicy.Exact, ["4"], IgnoreDiacritics: true) } },
-        { "choice with a code sample", CoreTests.Demo().Questions.First(q => q.Kind == QuestionKind.Single) with { Code = new("python", "print(1)") } },
+        { "choice with a blank code exhibit", CoreTests.Demo().Questions.First(q => q.Kind == QuestionKind.Single) with { Code = new("python", "  ") } },
+        { "choice with an invalid exhibit language", CoreTests.Demo().Questions.First(q => q.Kind == QuestionKind.Single) with { Code = new("C#", "x") } },
+        { "sequence with a code exhibit", CoreTests.Demo().Questions.First(q => q.Kind == QuestionKind.Sequence) with { Code = new("python", "print(1)") } },
         { "choice with a tolerance", CoreTests.Demo().Questions.First(q => q.Kind == QuestionKind.Single) is var s ? s with { Grading = s.Grading with { Tolerance = 1 } } : null! }
     };
 
@@ -177,6 +179,19 @@ public class TextResponseTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var broken = pack with { Questions = [.. pack.Questions.Where(q => q.Id != question.Id), question with { Id = "broken-" + question.Id }] };
 
         Assert.Contains(ContentEngine.Validate(broken), d => d.Path == "broken-" + question.Id);
+    }
+
+    [Fact]
+    public void Choice_questions_accept_a_code_exhibit_and_deliver_it_without_the_key()
+    {
+        var pack = CoreTests.Demo();
+        var single = pack.Questions.First(q => q.Kind == QuestionKind.Single) with { Code = new("python", "agent = build_agent()  # exhibit") };
+        Assert.Empty(ContentEngine.Validate(pack with { Questions = [.. pack.Questions.Where(q => q.Id != single.Id), single] }));
+
+        var text = Json.Write(DeliveryQuestion.From(single));
+        Assert.Contains("build_agent()", text);
+        Assert.DoesNotContain("grading", text);
+        Assert.DoesNotContain(single.Explanation, text);
     }
 
     [Fact]

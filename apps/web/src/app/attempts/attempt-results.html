@@ -75,6 +75,12 @@
           >
         </summary>
         <div class="review-body">
+          @if (q.code; as code) {
+            <figure class="code-sample">
+              <figcaption class="muted small">{{ code.language }}</figcaption>
+              <pre><code>{{ code.source }}</code></pre>
+            </figure>
+          }
           <p><strong>Your answer:</strong> {{ describe(q, a.answers[q.id]) }}</p>
           <p><strong>Expected:</strong> {{ expected(q, g) }}</p>
           <p class="explanation">{{ g.explanation }}</p>
