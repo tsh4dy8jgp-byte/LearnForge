@@ -101,7 +101,7 @@ public class IstqbApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.True(expired.GetProperty("timedOut").GetBoolean());
         Assert.True(expired.GetProperty("summary").GetProperty("passed").GetBoolean());
         Assert.False(expired.GetProperty("summary").GetProperty("eligible").GetBoolean());
-        var learn = await TestApi.Start(client, "learn", pack.Id, "paper-b", "objective", "fl-4.2.1");
+        var learn = await TestApi.Start(client, "learn", pack.Id, "short", "objective", "fl-4.2.1");
         Assert.All(learn.GetProperty("questions").EnumerateArray(), q => Assert.Contains("fl-4.2.1", q.GetProperty("objectiveIds").EnumerateArray().Select(o => o.GetString())));
         var learned = await TestApi.Complete(client, learn, pack);
         Assert.Equal(JsonValueKind.Null, learned.GetProperty("summary").GetProperty("passed").ValueKind);

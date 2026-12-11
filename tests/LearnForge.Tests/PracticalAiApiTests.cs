@@ -24,7 +24,7 @@ public class PracticalAiApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var client = await TestApi.Account(factory);
         (await client.PutAsJsonAsync($"/api/me/enrollments/{pack.Id}", new { status = "active" })).EnsureSuccessStatusCode();
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/orientation", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await TestApi.CompleteLesson(client, pack.Id, "orientation")).StatusCode);
         var before = await Progress(client);
         Assert.Equal("active", before.GetProperty("enrollment").GetString());
         Assert.Contains(before.GetProperty("completedLessons").EnumerateArray(), id => id.GetString() == "orientation");
