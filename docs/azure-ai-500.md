@@ -17,9 +17,15 @@ Open the web URL printed by the launcher, sign in, and open **AI-500** in the co
 | Four weeks | Spend weeks 1 and 2 on architecture and development, then week 3 on evaluation, security, and rollout. Use the short mock and review weak areas before taking full papers on separate days in week 4. |
 | Two weeks | Review with the flashcards and run labs in weak areas during week 1. Use the short mock to prioritize revision, then take and review full papers during week 2. |
 
+## What the questions look like
+
+Release 2.0.0 rewrote the question bank to match the style of the live exam. Each question is grounded in a named organization's situation, and most prompts run from 50 to 150 words. About a quarter carry a code or configuration exhibit in Python, KQL, YAML, JSON or Bash. In those questions you complete missing lines, choose the correct decorator or argument, or decide whether the code meets a stated condition. The heaviest topics are MCP tools and servers, evaluation and quality gates. Application Insights tracing, Foundry IQ and A2A appear throughout, while agent identity is covered more lightly.
+
+Yes/No questions show two or three statements, each answered Yes or No. LearnForge delivers them as a matching question in which Yes and No can each be used more than once, so every statement is scored separately and partial credit applies.
+
 ## Mock exams and readiness
 
-Learning sessions and the 20-question, 40-minute short mock initially draw from the separate 150-question practice bank. Five reserved full papers each contain 50 questions, including one five-question case study. Each paper allocates 9 questions to architecture, 17 to development, 12 to evaluation and operations, and 12 to security, governance, and deployment.
+Learning sessions and the 20-question, 40-minute short mock initially draw from the separate 150-question practice bank. Five reserved full papers each contain 50 questions, including one six-question case study. Each paper allocates 9 questions to architecture, 17 to development, 12 to evaluation and operations, and 12 to security, governance, and deployment.
 
 You have 100 minutes per full paper. The LearnForge pass mark is 35 of 50 points. Microsoft reports a scaled score, and its exam timing depends on whether labs may be present. [Microsoft exam duration and experience](https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience)
 
