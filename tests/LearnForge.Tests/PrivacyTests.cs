@@ -14,7 +14,7 @@ public class PrivacyTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var pack = TestApi.LoadPack("reasoning-foundations");
         var client = await TestApi.Account(factory);
-        await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/sets-intro", null);
+        await TestApi.CompleteLesson(client, pack.Id, "sets-intro");
         var attempt = await TestApi.Start(client);
         await TestApi.Complete(client, attempt, pack);
 

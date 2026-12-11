@@ -25,4 +25,5 @@ public sealed record AttemptView(
     DateTime ServerTime,
     Dictionary<string, Grade>? Results,
     AttemptResultSummary? Summary,
-    CourseGoal Goal);
+    CourseGoal Goal,
+    Dictionary<string, string>? QuestionSections = null);

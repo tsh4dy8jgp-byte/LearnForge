@@ -48,6 +48,8 @@ export class SiteSettingsStore {
       this.settings.set(settings);
       const root = this.document.documentElement;
       root.style.setProperty('--brand-primary', settings.primaryColor);
+      // Modern swaps the default sans stack for the bundled Geist face; a serif site keeps serif.
+      root.dataset['siteFont'] = settings.font === 'serif' ? 'serif' : 'sans';
       root.style.setProperty(
         '--site-font',
         settings.font === 'serif'

@@ -17,6 +17,10 @@ export class CoursePage {
     await expect(this.page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
 
+  async expectOpenForPack(packId: string) {
+    await expect(this.page).toHaveURL(new URL(`/courses/${packId}`, this.page.url()).href);
+  }
+
   async expectTitle(title: string) {
     await expect(this.page).toHaveTitle(title);
   }

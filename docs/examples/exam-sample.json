@@ -104,7 +104,11 @@
       "id": "security-stored-xss",
       "kind": "single",
       "domain": "security",
-      "prompt": "A comment form displays user input on a public page. Which measure most directly prevents stored cross-site scripting?",
+      "prompt": "The comment page below shows user input on a public page. Which change to it most directly prevents stored cross-site scripting?",
+      "code": {
+        "language": "javascript",
+        "source": "app.get(\"/comments\", async (req, res) => {\n  const rows = await db.all(\"SELECT body FROM comments\");\n  res.send(rows.map(r => `<p>${r.body}</p>`).join(\"\"));\n});"
+      },
       "answer": "Encode output for the HTML context it lands in",
       "distractors": [
         "Serve the page that shows comments over HTTPS",

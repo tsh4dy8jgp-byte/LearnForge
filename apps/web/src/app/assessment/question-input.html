@@ -1,3 +1,9 @@
+@if (question().code; as code) {
+  <figure class="code-sample">
+    <figcaption class="muted small">{{ code.language }}</figcaption>
+    <pre><code>{{ code.source }}</code></pre>
+  </figure>
+}
 @if (question().kind === 'single' || question().kind === 'multiple') {
   <fieldset [disabled]="disabled()">
     <legend>
@@ -157,12 +163,6 @@
     Save answer
   </button>
 } @else if (question().kind === 'codeOutput') {
-  @if (question().code; as code) {
-    <figure class="code-sample">
-      <figcaption class="muted small">{{ code.language }}</figcaption>
-      <pre><code>{{ code.source }}</code></pre>
-    </figure>
-  }
   <label class="typed-answer"
     >Exact output
     <textarea

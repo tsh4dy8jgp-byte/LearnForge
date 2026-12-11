@@ -55,6 +55,25 @@ export const routes: Routes = [
     loadComponent: () => import('./authoring/studio-page').then((m) => m.StudioPage),
   },
   {
+    path: 'marketplace',
+    title: 'Marketplace',
+    canActivate: [authenticated],
+    loadComponent: () => import('./marketplace/marketplace-page').then((m) => m.MarketplacePage),
+  },
+  {
+    path: 'marketplace/plugins',
+    title: 'Plugins',
+    canActivate: [authenticated],
+    loadComponent: () =>
+      import('./marketplace/plugin-marketplace-page').then((m) => m.PluginMarketplacePage),
+  },
+  {
+    path: 'marketplace/:id',
+    title: 'Marketplace listing',
+    canActivate: [authenticated],
+    loadComponent: () => import('./marketplace/listing-page').then((m) => m.ListingPage),
+  },
+  {
     path: 'settings',
     title: 'Account',
     canActivate: [authenticated],

@@ -87,11 +87,7 @@ export class AttemptState {
     this.now.set(clientTime);
     this.attempt.set(a);
     if (!this.canGo(this.index()))
-      this.index.set(
-        a.questions.findIndex(
-          (q) => !a.lockSections || (q.scenarioId || 'general') === a.sections[a.sectionIndex],
-        ),
-      );
+      this.index.set(a.questions.findIndex((_, index) => this.canGo(index)));
   }
   async load() {
     this.error.set('');
@@ -116,11 +112,9 @@ export class AttemptState {
   canGo(i: number) {
     const a = this.attempt();
     if (!a || i < 0 || i >= a.questions.length) return false;
-    return (
-      a.status === 'completed' ||
-      !a.lockSections ||
-      (a.questions[i].scenarioId || 'general') === a.sections[a.sectionIndex]
-    );
+    const question = a.questions[i];
+    const section = a.questionSections?.[question.id] ?? question.scenarioId ?? 'general';
+    return a.status === 'completed' || !a.lockSections || section === a.sections[a.sectionIndex];
   }
   go(i: number) {
     if (this.canGo(i)) this.index.set(i);

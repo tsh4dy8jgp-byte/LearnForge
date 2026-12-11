@@ -1,5 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AppearancePreferences, colorSchemes, layouts } from './appearance-preferences';
+import {
+  AppearancePreferences,
+  colorSchemes,
+  layouts,
+  styles,
+  type SiteStyle,
+} from './appearance-preferences';
 import type { SiteColorScheme, SiteLayout } from '../api-contracts';
 import { Icon } from '../icons/icon';
 
@@ -10,14 +16,19 @@ import { Icon } from '../icons/icon';
 })
 export class AppearancePage {
   protected readonly appearance = inject(AppearancePreferences);
+  protected readonly styles = styles;
   protected readonly layouts = layouts;
   protected readonly colorSchemes = colorSchemes;
   protected readonly announcement = signal('');
   protected readonly currentLook = computed(
     () =>
-      `${layouts.find((item) => item.id === this.appearance.layout())?.name} · ${colorSchemes.find((item) => item.id === this.appearance.colorScheme())?.name}`,
+      `${styles.find((item) => item.id === this.appearance.style())?.name} · ${layouts.find((item) => item.id === this.appearance.layout())?.name} · ${colorSchemes.find((item) => item.id === this.appearance.colorScheme())?.name}`,
   );
 
+  protected chooseStyle(style: SiteStyle) {
+    this.appearance.setStyle(style);
+    this.announce();
+  }
   protected chooseLayout(layout: SiteLayout) {
     this.appearance.setLayout(layout);
     this.announce();

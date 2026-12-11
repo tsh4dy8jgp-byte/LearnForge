@@ -89,3 +89,49 @@ describe('typed question input', () => {
     expect(emitted).toEqual([]);
   });
 });
+
+describe('code exhibits', () => {
+  const dropdown: Question = {
+    id: 'q-exhibit',
+    kind: 'dropdown',
+    prompt: 'Complete the agent registration.',
+    objectiveIds: ['sets'],
+    options: [],
+    slots: [
+      {
+        id: 's1',
+        text: '[1]',
+        options: [
+          { id: 'a', text: '@ai_function' },
+          { id: 'b', text: '@executor' },
+        ],
+      },
+    ],
+    selectCount: 0,
+    reuse: false,
+    scenarioId: null,
+    weight: 1,
+    code: { language: 'python', source: '# [1]\ndef lookup(order_id: str) -> str:\n    ...' },
+  };
+
+  it('shows the exhibit above a dropdown and still answers by keyboard', async () => {
+    const { element, emitted, fixture } = await render(dropdown);
+    const figure = element.querySelector('figure.code-sample')!;
+    expect(figure.querySelector('figcaption')!.textContent).toContain('python');
+    expect(figure.querySelector('pre')!.textContent).toContain('def lookup(order_id: str)');
+    expect(figure.compareDocumentPosition(element.querySelector('select')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+
+    const select = element.querySelector('select')!;
+    select.value = 'b';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(emitted.at(-1)).toEqual({ selected: [], slots: { s1: 'b' } });
+  });
+
+  it('shows no exhibit when the question has none', async () => {
+    const { element } = await render({ ...dropdown, code: null });
+    expect(element.querySelector('figure.code-sample')).toBeNull();
+  });
+});

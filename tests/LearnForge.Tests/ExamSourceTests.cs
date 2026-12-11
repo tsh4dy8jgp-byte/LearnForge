@@ -136,6 +136,27 @@ public class ExamSourceTests
         Assert.Equal(reused.Grading.Matches!["p1"], reused.Grading.Matches["p4"]);
     }
 
+    [Fact]
+    public void Choice_questions_carry_an_optional_code_exhibit()
+    {
+        var xss = Sample().Questions.Single(q => q.Id == "security-stored-xss");
+        Assert.Equal("javascript", xss.Code!.Language);
+        Assert.Contains("res.send", xss.Code.Source);
+        Assert.DoesNotContain(xss.Options, o => xss.Code.Source.Contains(o.Text));
+
+        var exhibit = new JsonObject { ["language"] = "python", ["source"] = "print(1)" };
+        foreach (var id in new[] { "http-idempotent-writes", "http-header-purpose", "security-password-storage" })
+        {
+            var compiled = Edit(source => Question(source, id)["code"] = exhibit.DeepClone());
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Select(d => $"{d.Code} {d.Path}: {d.Message}")));
+            Assert.Equal("print(1)", compiled.Pack!.Questions.Single(q => q.Id == id).Code!.Source);
+        }
+        Assert.Contains(Edit(source => Question(source, "http-first-visit-order")["code"] = exhibit.DeepClone()).Diagnostics,
+            d => d.Code == "LF110" && d.Message == "'code' does not apply to sequence questions.");
+        Assert.Contains(Edit(source => Question(source, "security-stored-xss")["code"] = new JsonObject { ["language"] = "Python!", ["source"] = "x" }).Diagnostics,
+            d => d.Path == "security-stored-xss" && d.Message.Contains("code exhibit"));
+    }
+
     [Theory]
     [InlineData("http-redirect-status", "steps", "'steps' does not apply to single questions.")]
     [InlineData("http-first-visit-order", "distractors", "'distractors' does not apply to sequence questions.")]

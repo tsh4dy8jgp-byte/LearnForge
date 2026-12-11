@@ -12,6 +12,23 @@ export const layouts = [
   },
 ] as const satisfies ReadonlyArray<{ id: SiteLayout; name: string; description: string }>;
 
+export type SiteStyle = 'modern' | 'classic';
+
+// Style is a browser preference only: every deployment defaults to Modern, and Classic keeps the original look.
+export const styles = [
+  {
+    id: 'modern',
+    name: 'Modern',
+    description: 'Clean sans-serif type, a dark navigation rail and compact cards.',
+  },
+  {
+    id: 'classic',
+    name: 'Classic',
+    description: 'The original look: serif accents, soft panels and a light sidebar.',
+  },
+] as const satisfies ReadonlyArray<{ id: SiteStyle; name: string; description: string }>;
+export const defaultStyle: SiteStyle = 'modern';
+
 export const colorSchemes = [
   { id: 'brand', name: 'Site brand', description: 'Botanical greens, or your site’s own accent.' },
   { id: 'ocean', name: 'Ocean', description: 'Cool blues and crisp, airy surfaces.' },
@@ -21,16 +38,18 @@ export const colorSchemes = [
 ] as const satisfies ReadonlyArray<{ id: SiteColorScheme; name: string; description: string }>;
 
 export const appearanceStorageKey = 'learnforge.appearance.v1';
-type Preferences = { layout?: SiteLayout; colorScheme?: SiteColorScheme };
+type Preferences = { style?: SiteStyle; layout?: SiteLayout; colorScheme?: SiteColorScheme };
+type SiteDefaults = { layout: SiteLayout; colorScheme: SiteColorScheme };
 
 @Injectable({ providedIn: 'root' })
 export class AppearancePreferences {
   private readonly document = inject(DOCUMENT);
-  private readonly defaults = signal<Required<Preferences>>({
+  private readonly defaults = signal<SiteDefaults>({
     layout: 'sidebar',
     colorScheme: 'brand',
   });
   private readonly preferences = signal<Preferences>({});
+  readonly style = computed(() => this.preferences().style ?? defaultStyle);
   readonly layout = computed(() => this.preferences().layout ?? this.defaults().layout);
   readonly colorScheme = computed(
     () => this.preferences().colorScheme ?? this.defaults().colorScheme,
@@ -38,7 +57,7 @@ export class AppearancePreferences {
   readonly customized = computed(() => Object.keys(this.preferences()).length > 0);
   readonly storageNotice = signal('');
 
-  initialize(defaults: Required<Preferences>) {
+  initialize(defaults: SiteDefaults) {
     this.defaults.set(defaults);
     // Validate each field independently so outdated or corrupt browser data cannot break startup.
     try {
@@ -47,6 +66,8 @@ export class AppearancePreferences {
       );
       const preferences: Preferences = {};
       if (value && typeof value === 'object') {
+        if ('style' in value && styles.some((item) => item.id === value.style))
+          preferences.style = value.style as SiteStyle;
         if ('layout' in value && layouts.some((item) => item.id === value.layout))
           preferences.layout = value.layout as SiteLayout;
         if ('colorScheme' in value && colorSchemes.some((item) => item.id === value.colorScheme))
@@ -59,6 +80,9 @@ export class AppearancePreferences {
     this.apply();
   }
 
+  setStyle(style: SiteStyle) {
+    this.save({ ...this.preferences(), style });
+  }
   setLayout(layout: SiteLayout) {
     this.save({ ...this.preferences(), layout });
   }
@@ -87,6 +111,7 @@ export class AppearancePreferences {
 
   private apply() {
     const root = this.document.documentElement;
+    root.dataset['style'] = this.style();
     root.dataset['layout'] = this.layout();
     root.dataset['colorScheme'] = this.colorScheme();
   }
