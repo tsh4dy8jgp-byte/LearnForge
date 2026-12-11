@@ -77,6 +77,8 @@ public class PaperReservationTests(ApiFactory factory) : IClassFixture<ApiFactor
         var client = await Published(pack);
         var objective = pack.Blueprints.Single(b => b.Id == "paper-x").ObjectiveIds[0];
         var paper = pack.Blueprints.Single(b => b.Id == "paper-x").QuestionIds!;
+        var catalog = await client.GetFromJsonAsync<JsonElement>($"/api/catalog/{pack.Id}");
+        Assert.Equal("paper-x", Assert.Single(catalog.GetProperty("mockOnlyBlueprintIds").EnumerateArray()).GetString());
         var learn = await TestApi.Start(client, "learn", pack.Id);
         Assert.DoesNotContain(TestApi.QuestionIds(learn), paper.Contains);
         await TestApi.Complete(client, learn, pack);

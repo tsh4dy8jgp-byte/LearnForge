@@ -13,11 +13,11 @@ internal static class ExamSourceAdapter
 
     private static readonly Dictionary<QuestionKind, string[]> Fields = new()
     {
-        [QuestionKind.Single] = ["answer", "distractors"],
-        [QuestionKind.Multiple] = ["answers", "distractors"],
+        [QuestionKind.Single] = ["answer", "distractors", "code"],
+        [QuestionKind.Multiple] = ["answers", "distractors", "code"],
         [QuestionKind.Sequence] = ["steps"],
-        [QuestionKind.Matching] = ["pairs", "extraMatches"],
-        [QuestionKind.Dropdown] = ["blanks"],
+        [QuestionKind.Matching] = ["pairs", "extraMatches", "code"],
+        [QuestionKind.Dropdown] = ["blanks", "code"],
         [QuestionKind.Numeric] = ["answer", "answers", "tolerance"],
         [QuestionKind.CodeOutput] = ["answer", "answers", "code"],
         [QuestionKind.ShortAnswer] = ["answer", "answers", "ignoreDiacritics"]

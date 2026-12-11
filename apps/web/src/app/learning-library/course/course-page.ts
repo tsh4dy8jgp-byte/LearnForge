@@ -12,7 +12,7 @@ import { SiteSettingsStore } from '../../site/site-settings-store';
 import { CourseLessons } from './course-lessons';
 import { ObjectiveMap } from './objective-map';
 import { PracticeSetup } from './practice-setup';
-import { PracticeSelection } from './practice-selection';
+import { blueprintsForMode, PracticeSelection } from './practice-selection';
 import { CourseWriting } from '../../writing/course-writing';
 import { CourseFlashcards } from '../../flashcards/course-flashcards';
 import { Icon } from '../../icons/icon';
@@ -114,19 +114,23 @@ export class CoursePage {
       ),
   );
   // Deep links from next steps preselect the session; the learner can still change every field.
-  protected readonly setup = linkedSignal<PracticeSelection>(() => ({
-    blueprintId:
-      this.course()?.blueprints.find((b) => b.id === this.blueprint())?.id ||
-      this.course()?.blueprints[0]?.id ||
-      '',
-    mode:
-      this.course()?.capabilities.assessments &&
-      (this.mode() === 'mock' || !this.course()?.capabilities.practice)
+  protected readonly setup = linkedSignal<PracticeSelection>(() => {
+    const course = this.course();
+    const mode =
+      course?.capabilities.assessments &&
+      (this.mode() === 'mock' ||
+        !course.capabilities.practice ||
+        !blueprintsForMode(course, 'learn').length)
         ? 'mock'
-        : 'learn',
-    focus: this.objective() ? 'objective' : '',
-    objectiveId: this.objective() ?? '',
-  }));
+        : 'learn';
+    const blueprints = course ? blueprintsForMode(course, mode) : [];
+    return {
+      blueprintId: blueprints.find((b) => b.id === this.blueprint())?.id ?? blueprints[0]?.id ?? '',
+      mode,
+      focus: this.objective() ? 'objective' : '',
+      objectiveId: this.objective() ?? '',
+    };
+  });
   protected readonly startSession = (selection: PracticeSelection) => this.start(selection);
 
   protected errorText(e: unknown) {
@@ -137,11 +141,28 @@ export class CoursePage {
     this.selectedTab.set('learn');
   }
   protected practise(objectiveId: string) {
-    this.setup.update((s) => ({ ...s, mode: 'learn', focus: 'objective', objectiveId }));
+    const course = this.course();
+    if (!course) return;
+    const blueprints = blueprintsForMode(course, 'learn');
+    if (!blueprints.length) return;
+    this.setup.update((s) => ({
+      ...s,
+      blueprintId: blueprints.find((b) => b.id === s.blueprintId)?.id ?? blueprints[0].id,
+      mode: 'learn',
+      focus: 'objective',
+      objectiveId,
+    }));
     this.selectedTab.set('practice');
   }
   protected complete(lessonId: string) {
-    return this.run(() => this.api.put(`/me/courses/${this.id()}/lessons/${lessonId}`));
+    const contentHash = this.course()?.lessonHashes?.[lessonId];
+    if (!contentHash) {
+      this.error.set('Reload the course before marking this lesson complete.');
+      return;
+    }
+    return this.run(() =>
+      this.api.put(`/me/courses/${this.id()}/lessons/${lessonId}`, { contentHash }),
+    );
   }
   protected setEnrollment(status: EnrollmentStatus) {
     return this.run(() => this.api.put(`/me/enrollments/${this.id()}`, { status }));

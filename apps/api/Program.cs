@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -5,15 +6,30 @@ using System.Threading.RateLimiting;
 using LearnForge.Api;
 using LearnForge.Api.Endpoints;
 using LearnForge.Api.Startup;
+using LearnForge.Api.Services.Plugins;
 using LearnForge.Core;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = ContentEngine.MaxSourceBytes);
+var trustedProxies = builder.Configuration.GetSection("Proxy:KnownProxies").Get<string[]>() ?? [];
+if (trustedProxies.Length > 0)
+{
+    var addresses = trustedProxies.Select(IPAddress.Parse).ToArray();
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+        options.ForwardLimit = 1;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+        foreach (var address in addresses) options.KnownProxies.Add(address);
+    });
+}
 if (builder.Configuration["Database:Provider"] == "Postgres")
 {
     builder.Services.AddDbContext<PostgresDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Database")));
@@ -61,6 +77,17 @@ builder.Services.AddDataProtection().SetApplicationName("LearnForge").PersistKey
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AttemptService>();
 builder.Services.AddSingleton<ReleaseCache>();
+builder.Services.AddSingleton<LearnForge.Api.Services.Marketplace.MarketplaceCatalog>();
+builder.Services.AddHttpClient<PluginProvider>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 1024 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddHttpClient<GitHubAuthorization>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+    client.MaxResponseContentBufferSize = 64 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddScoped<LearningRecordService>();
 builder.Services.AddScoped<FlashcardService>();
 builder.Services.AddScoped<WritingService>();
@@ -87,6 +114,7 @@ builder.Services.AddRateLimiter(o =>
             new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }))));
 });
 var app = builder.Build();
+if (trustedProxies.Length > 0) app.UseForwardedHeaders();
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -127,6 +155,8 @@ app.MapLearner();
 app.MapAttempts();
 app.MapAuthoring();
 app.MapFlashcards();
+app.MapMarketplace();
+app.MapPlugins();
 app.MapWriting();
 
 // Build-time OpenAPI generation runs this entry point with a mock server; it must not touch a database.

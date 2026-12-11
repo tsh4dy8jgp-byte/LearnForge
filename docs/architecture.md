@@ -20,7 +20,7 @@ The API loads a compiled pack into a PackRelease. Starting an attempt copies the
 
 ## Core contracts
 
-A pack contains Objective, Lesson, Question, Scenario, Blueprint, ReadinessPolicy and SourceReference records. Lessons use text, callout, example, code and table blocks. A table block carries `rows` of plain-text cells (first row is the header) and renders as a real HTML table with column and row headers inside a keyboard-focusable scroll region. Questions use stable IDs, family IDs, objective links, typed options/slots, grading contracts and explanations. Numeric, code-output and short-answer questions take a typed text response instead (`Answer.Text`), graded by the shared `ResponseText` rules.
+A pack contains Objective, Lesson, Question, Scenario, Blueprint, ReadinessPolicy and SourceReference records. Lessons use text, callout, example, code and table blocks. A table block carries `rows` of plain-text cells (first row is the header) and renders as a real HTML table with column and row headers inside a keyboard-focusable scroll region. Questions use stable IDs, family IDs, objective links, typed options/slots, grading contracts and explanations. Numeric, code-output and short-answer questions take a typed text response instead (`Answer.Text`), graded by the shared `ResponseText` rules. Single, multiple, matching and dropdown questions may carry an optional code exhibit (`Question.Code`), delivered with the prompt like a code-output program; it is part of the question, never of the key.
 
 The implementation uses enums for question kinds, block kinds, scoring policies, assessment mode/size, attempt status and practice focus. API request and response contracts are named records; dashboard, attempt and result endpoints do not expose untyped object return values or anonymous public response shapes.
 
@@ -60,7 +60,7 @@ Keep answer IDs stable across releases when you want meaningful family analytics
 
 ## Frontend boundaries
 
-The standalone Angular client follows the [Angular style guide](https://angular.dev/style-guide). Application bootstrap lives in `src/main.ts`; routes and provider configuration stay at the application root. Feature directories own authentication, dashboard, learning library, attempts, authoring, account and appearance. Shared lesson/progress presentation lives under `learning`; question interactions and answer descriptions live under `assessment`. Component names match hyphenated filenames, templates and specs are colocated, and template-only members are protected.
+The standalone Angular client follows the [Angular style guide](https://angular.dev/style-guide). Application bootstrap lives in `src/main.ts`; routes and provider configuration stay at the application root. Feature directories own authentication, dashboard, learning library, attempts, authoring, marketplace, account and appearance. Shared lesson/progress presentation lives under `learning`; question interactions and answer descriptions live under `assessment`. Component names match hyphenated filenames, templates and specs are colocated, and template-only members are protected.
 
 `http/ApiClient` owns transport and normalized errors. `authentication/Session` owns the signed-in user and initialization; a separate CSRF token and interceptor supply antiforgery headers for unsafe API requests. Session and site initialization finish before routing starts. Site settings, appearance preferences and the title strategy remain independent application services.
 

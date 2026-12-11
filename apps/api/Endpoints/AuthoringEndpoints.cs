@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static LearnForge.Api.Services.Identity.AccountIdentity;
 
@@ -8,6 +9,9 @@ namespace LearnForge.Api.Endpoints;
 
 public static class AuthoringEndpoints
 {
+    // A JSON escape can use six bytes for one decoded byte. Leave room for the title and revision.
+    private const int MaxDraftRequestBytes = ContentEngine.MaxSourceBytes * 6 + 4096;
+
     extension(IEndpointRouteBuilder app)
     {
         public void MapAuthoring()
@@ -33,7 +37,7 @@ public static class AuthoringEndpoints
                 db.Drafts.Add(draft);
                 await db.SaveChangesAsync();
                 return DraftDto.From(draft);
-            });
+            }).WithMetadata(new RequestSizeLimitAttribute(MaxDraftRequestBytes));
             authoring.MapPut("/drafts/{id}", async (string id, DraftSaveRequest request, AppDb db, ClaimsPrincipal user, TimeProvider clock) =>
             {
                 CheckDraft(request);
@@ -43,7 +47,7 @@ public static class AuthoringEndpoints
                 draft.Revision++; draft.UpdatedAt = clock.GetUtcNow().UtcDateTime;
                 await db.SaveChangesAsync();
                 return DraftDto.From(draft);
-            });
+            }).WithMetadata(new RequestSizeLimitAttribute(MaxDraftRequestBytes));
             authoring.MapPost("/preview", (JsonElement source) =>
             {
                 var result = WritingAssetValidator.Check(ContentEngine.Compile(source.GetRawText()));
@@ -54,11 +58,7 @@ public static class AuthoringEndpoints
                     pack is null ? [] : ContentLinter.Lint(pack));
             });
             authoring.MapPost("/validate", (JsonElement source) =>
-            {
-                var result = WritingAssetValidator.Check(ContentEngine.Compile(source.GetRawText()));
-                return new ValidationResponseDto(result.Success, result.Hash, result.Diagnostics, result.Pack?.Questions.Length, result.Pack?.Lessons.Length,
-                    result.Success ? ContentLinter.Lint(result.Pack!) : []);
-            });
+                Validation(WritingAssetValidator.Check(ContentEngine.Compile(source.GetRawText()))));
             authoring.MapPost("/publish", async (JsonElement source, AppDb db, ClaimsPrincipal user) =>
             {
                 var result = WritingAssetValidator.Check(ContentEngine.Compile(source.GetRawText()));
@@ -71,6 +71,10 @@ public static class AuthoringEndpoints
             });
         }
     }
+
+    internal static ValidationResponseDto Validation(Compilation result) =>
+        new(result.Success, result.Hash, result.Diagnostics, result.Pack?.Questions.Length, result.Pack?.Lessons.Length,
+            result.Success ? ContentLinter.Lint(result.Pack!) : []);
 
     private static async Task<AuthoringDraft> FindDraft(string id, AppDb db, string owner) =>
         await db.Drafts.SingleOrDefaultAsync(d => d.Id == id && d.OwnerId == owner)

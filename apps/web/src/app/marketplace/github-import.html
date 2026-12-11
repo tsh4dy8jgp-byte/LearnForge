@@ -1,0 +1,85 @@
+<form #form="ngForm" class="connection-form" (ngSubmit)="check()" [attr.aria-busy]="busy()">
+  <h3>Import a learning pack</h3>
+  <p class="muted">Your GitHub token needs read access to repository contents.</p>
+  <label>
+    Repository
+    <input
+      name="repository"
+      placeholder="owner/repository"
+      list="github-import-repositories"
+      maxlength="150"
+      required
+      [disabled]="busy()"
+      [(ngModel)]="repository"
+      (ngModelChange)="reset()"
+    />
+  </label>
+  <datalist id="github-import-repositories">
+    @for (name of repositories(); track name) {
+      <option [value]="name"></option>
+    }
+  </datalist>
+  <label>
+    Branch, tag, or commit
+    <input
+      name="ref"
+      placeholder="main"
+      maxlength="255"
+      required
+      [disabled]="busy()"
+      [(ngModel)]="ref"
+      (ngModelChange)="reset()"
+    />
+  </label>
+  <label>
+    Pack file path
+    <input
+      name="path"
+      placeholder="packs/my-course.json"
+      maxlength="512"
+      required
+      [disabled]="busy()"
+      [(ngModel)]="path"
+      (ngModelChange)="reset()"
+    />
+  </label>
+  <div class="plugin-actions">
+    <button class="button" type="submit" [disabled]="form.invalid || busy()">Preview import</button>
+    <button class="button secondary" type="button" [disabled]="busy()" (click)="close.emit()">
+      Close
+    </button>
+  </div>
+</form>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+@if (preview(); as result) {
+  <div class="plugin-validation" aria-live="polite">
+    <strong>{{ result.title || 'Pack validation failed' }}</strong>
+    <p class="muted">
+      Commit <code>{{ result.commit }}</code>
+    </p>
+    @if (result.validation.success) {
+      <p>
+        {{ result.validation.lessonCount }} lessons ·
+        {{ result.validation.questionCount }} questions
+      </p>
+    }
+    @for (diagnostic of result.validation.diagnostics; track $index) {
+      <p class="alert error">{{ diagnostic.path }} {{ diagnostic.message }}</p>
+    }
+    @for (warning of result.validation.warnings; track $index) {
+      <p class="alert">{{ warning.path }} {{ warning.message }}</p>
+    }
+    @if (draft(); as saved) {
+      <a class="button" routerLink="/studio" [queryParams]="{ draft: saved.id }"
+        >Open draft in Content Studio</a
+      >
+    } @else if (result.ticket) {
+      <button class="button" type="button" [disabled]="busy()" (click)="save()">
+        Save as draft
+      </button>
+    }
+  </div>
+}

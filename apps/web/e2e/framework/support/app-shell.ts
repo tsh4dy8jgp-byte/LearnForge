@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test';
 const navigationLabels = {
   appearance: 'Appearance',
   library: 'Learning library',
+  marketplace: 'Marketplace',
   overview: 'Overview',
 } as const;
 

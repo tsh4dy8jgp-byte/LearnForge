@@ -6,6 +6,7 @@ COPY apps/web/public/writing/ apps/web/public/writing/
 COPY tools/flashcards/ tools/flashcards/
 COPY apps/api/ apps/api/
 COPY packs/ packs/
+COPY marketplace/ marketplace/
 RUN dotnet publish apps/api/LearnForge.Api.csproj -c Release -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

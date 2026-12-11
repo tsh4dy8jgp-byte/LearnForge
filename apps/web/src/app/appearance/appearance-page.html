@@ -3,7 +3,8 @@
     <p class="eyebrow">MAKE YOURSELF AT HOME</p>
     <h1>A space that <em>feels like you.</em></h1>
     <p class="lead">
-      Choose your layout and colour palette. Changes appear instantly and stay with this browser.
+      Choose a style, layout and colour palette. Changes appear instantly and stay with this
+      browser.
     </p>
   </div>
 </div>
@@ -21,7 +22,43 @@
   <p class="alert" role="status">{{ appearance.storageNotice() }}</p>
 }
 <fieldset class="appearance-section">
-  <legend><strong>01 / Layout</strong><span>Find your rhythm.</span></legend>
+  <legend>
+    <strong>01 / Style</strong><span>The overall look: type, shapes and density.</span>
+  </legend>
+  <div class="style-options">
+    @for (style of styles; track style.id) {
+      <label class="appearance-option" [class.is-selected]="appearance.style() === style.id">
+        <input
+          type="radio"
+          name="style"
+          [value]="style.id"
+          [checked]="appearance.style() === style.id"
+          (change)="chooseStyle(style.id)"
+          [attr.aria-label]="style.name"
+          [attr.aria-describedby]="'style-description-' + style.id"
+        />
+        <span class="style-preview" [attr.data-preview-style]="style.id" aria-hidden="true">
+          <span class="style-rail"><i></i><i></i><i></i><i></i></span>
+          <span class="style-body"
+            ><span class="style-sample">Welcome back<b>.</b></span
+            ><span class="style-cards"><i></i><i></i><i></i></span><span class="style-panel"></span
+          ></span>
+        </span>
+        <span class="option-name"
+          >{{ style.name
+          }}<lf-icon
+            class="selection-mark"
+            [name]="appearance.style() === style.id ? 'check' : 'circle'"
+        /></span>
+        <span class="option-description" [id]="'style-description-' + style.id">{{
+          style.description
+        }}</span>
+      </label>
+    }
+  </div>
+</fieldset>
+<fieldset class="appearance-section">
+  <legend><strong>02 / Layout</strong><span>Find your rhythm.</span></legend>
   <div class="layout-options">
     @for (layout of layouts; track layout.id) {
       <label class="appearance-option" [class.is-selected]="appearance.layout() === layout.id">
@@ -55,7 +92,7 @@
   </div>
 </fieldset>
 <fieldset class="appearance-section">
-  <legend><strong>02 / Colour scheme</strong><span>Set the mood for learning.</span></legend>
+  <legend><strong>03 / Colour scheme</strong><span>Set the mood for learning.</span></legend>
   <div class="scheme-options">
     @for (scheme of colorSchemes; track scheme.id) {
       <label class="appearance-option" [class.is-selected]="appearance.colorScheme() === scheme.id">
@@ -86,6 +123,7 @@
   </div>
 </fieldset>
 <p class="muted small">
-  These preferences apply to your learning pages, practice sessions, and Content Studio. Use site
-  defaults to follow the look chosen by your platform.
+  Layout and colour scheme work with either style. These preferences apply to your learning pages,
+  practice sessions, and Content Studio. Use site defaults to follow the look chosen by your
+  platform.
 </p>

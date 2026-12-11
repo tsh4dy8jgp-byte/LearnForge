@@ -24,7 +24,7 @@ public static class CatalogEndpoints
                 var release = await releases.Latest(db, id);
                 if (release is null) return TypedResults.NotFound();
                 var p = release.Pack;
-                return TypedResults.Ok(CourseCatalogDto.From(p));
+                return TypedResults.Ok(CourseCatalogDto.From(p, release.LessonHashes));
             });
         }
     }

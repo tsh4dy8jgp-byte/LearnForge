@@ -151,6 +151,9 @@ namespace LearnForge.Api.Migrations.Sqlite
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OriginJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -434,6 +437,27 @@ namespace LearnForge.Api.Migrations.Sqlite
                     b.HasKey("UserId", "PackId", "LessonId");
 
                     b.ToTable("LessonProgress");
+                });
+
+            modelBuilder.Entity("LearnForge.Api.PackRating", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PackId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "PackId");
+
+                    b.HasIndex("PackId");
+
+                    b.ToTable("Ratings");
                 });
 
             modelBuilder.Entity("LearnForge.Api.PackRelease", b =>
@@ -890,6 +914,15 @@ namespace LearnForge.Api.Migrations.Sqlite
                 });
 
             modelBuilder.Entity("LearnForge.Api.LessonProgress", b =>
+                {
+                    b.HasOne("LearnForge.Api.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LearnForge.Api.PackRating", b =>
                 {
                     b.HasOne("LearnForge.Api.User", null)
                         .WithMany()

@@ -1035,6 +1035,13 @@ td {
 .code-sample figcaption {
   margin-bottom: 6px;
 }
+.code-sample pre {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow: auto;
+  max-height: 34rem;
+  tab-size: 4;
+}
 .choice {
   display: flex;
   align-items: center;
@@ -1572,6 +1579,8 @@ lf-mastery-badge {
 // Load shell variants after the responsive base styles.
 @include meta.load-css('layouts');
 @include meta.load-css('appearance');
+// Modern is the default style; it layers over the base (Classic) rules above.
+@include meta.load-css('modern');
 
 @media print {
   body:has(lf-course-writing) .sidebar,
