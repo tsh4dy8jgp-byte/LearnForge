@@ -82,7 +82,7 @@ Backend code follows one public type per file with domain, contract, persistence
 
 Drag/drop has click and keyboard alternatives. Text is rendered as text; content templates cannot execute code or inject HTML. Code blocks display examples; student code execution is future work.
 
-Use **Appearance** in the top bar to try Workspace, Campus, or Focus with Site brand, Ocean, Plum, Terracotta, or Midnight. See the [appearance guide](docs/appearance.md) for deployment defaults and extending the presets.
+Use **Appearance** in the top bar to choose the Modern (default) or Classic style, and to try Workspace, Campus, or Focus with Site brand, Ocean, Plum, Terracotta, or Midnight. See the [appearance guide](docs/appearance.md) for deployment defaults and extending the presets.
 
 ## Exam readiness
 
@@ -198,6 +198,7 @@ See [testing](docs/testing.md) for PostgreSQL tests and container verification. 
 | [Exam question generator prompt](docs/prompts/exam-question-generator.md) | Interview a candidate, then write a 100–150-question exam/1 bank that avoids answer giveaways |
 | [Subject creation interview prompt](docs/prompts/subject-creation-interview.md) | Scope a new subject through an interview, then create lessons, practice exams or both as a LearnForge pack |
 | [Content engine](docs/content-engine.md) | Validation, artifacts and cross-validation limits |
+| [Marketplace](docs/marketplace.md) | Browse, install and rate packs; add listings |
 | [Assessment](docs/assessment.md) | Scoring, composition, timing and readiness |
 | [Architecture](docs/architecture.md) | Modules, data contracts and extension points |
 | [Accessibility design](docs/accessibility/README.md) | WCAG 2.2 AA requirements, interaction/content contracts and release verification |

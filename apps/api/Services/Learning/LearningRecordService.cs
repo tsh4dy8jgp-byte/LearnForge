@@ -28,12 +28,13 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         await db.SaveChangesAsync();
     }
 
-    public async Task CompleteLesson(string user, string packId, string lessonId)
+    public async Task CompleteLesson(string user, string packId, string lessonId, string contentHash)
     {
+        var progress = await db.LessonProgress.FindAsync(user, packId, lessonId);
         var release = await Release(packId);
         if (!release.Pack.Features.Lessons) throw new DomainError(400, "This pack does not offer lessons.");
         if (!release.LessonHashes.TryGetValue(lessonId, out var hash)) throw new DomainError(404, "Lesson not found.");
-        var progress = await db.LessonProgress.FindAsync(user, packId, lessonId);
+        if (hash != contentHash) throw new DomainError(409, "This lesson changed. Reload the course and read the updated lesson before marking it complete.");
         if (progress is null) db.LessonProgress.Add(new() { UserId = user, PackId = packId, LessonId = lessonId, CompletedAt = Now, ContentHash = hash });
         else progress.ContentHash = hash; // Marking a revised lesson again clears the "updated" flag.
         await Touch(user, packId);
@@ -106,12 +107,13 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         if (flashcards is { Due: > 0 } || flashcards?.ActiveSessionId is not null)
             steps.Insert(0, new(NextStepKind.ReviewFlashcards, NextStepReason.CardsDue, null, null, null, null, null));
         else if (flashcards is { New: > 0 }) steps.Add(new(NextStepKind.ReviewFlashcards, NextStepReason.NewCards, null, null, null, null, null));
+        var canPractice = PaperReservation.AllowsPractice(pack);
         return new CourseProgressDto(pack.Id, pack.Title, pack.Version, enrollment?.Status, pack.Lessons.Length,
             completed.ToArray(), revised,
             mastery.Select(m => new ObjectiveMasteryDto(m.ObjectiveId, objectives[m.ObjectiveId].Title, objectives[m.ObjectiveId].Prerequisites,
                 m.State, m.Correct, m.Considered, m.Independent, m.LastEvidenceAt, m.ReviewDue,
                 pack.Lessons.Where(l => l.ObjectiveIds.Contains(m.ObjectiveId)).Select(l => l.Id).ToArray(),
-                pack.Features.Practice && pack.Questions.Any(q => q.ScenarioId is null && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
+                canPractice && pack.Questions.Any(q => q.ScenarioId is null && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
             steps.Take(3).ToArray(),
             new CourseGoalStatusDto(pack.Goal, met, proficient, pack.Objectives.Length, completed.Count, pack.Lessons.Length, readiness),
             enrollment?.LastActivityAt, pack.Features, flashcards);

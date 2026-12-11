@@ -148,4 +148,22 @@ describe('course presentation boundaries', () => {
     expect(navigate).toHaveBeenCalledWith(['/attempts', 'new-attempt']);
     http.verify();
   });
+
+  it('offers protected papers only in mock mode and resets the selection when switching back', async () => {
+    const paper = { ...catalog.blueprints[0], id: 'paper', title: 'Fixed paper' };
+    const { element, fixture, http } = await render(
+      { ...catalog, blueprints: [paper, ...catalog.blueprints], mockOnlyBlueprintIds: ['paper'] },
+      { tab: 'practice', blueprint: 'paper', mode: 'mock' },
+    );
+    const [blueprint, mode] = Array.from(element.querySelectorAll('select'));
+    expect(blueprint.value).toBe('paper');
+    expect(mode.value).toBe('mock');
+
+    mode.value = 'learn';
+    mode.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(Array.from(blueprint.options, (option) => option.value)).toEqual(['short']);
+    expect(blueprint.value).toBe('short');
+    http.verify();
+  });
 });

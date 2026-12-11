@@ -1,0 +1,243 @@
+<div class="page-heading">
+  <div>
+    <h1>Marketplace<span class="accent">.</span></h1>
+    <p class="lead">Connect source control and AI agents to your LearnForge account.</p>
+  </div>
+</div>
+
+<nav class="market-nav" aria-label="Marketplace">
+  <a class="button secondary" routerLink="/marketplace">Content packs</a>
+  <a class="button" routerLink="/marketplace/plugins" aria-current="page">Plugins</a>
+</nav>
+
+@if (listings.error(); as failure) {
+  <p class="alert error" role="alert">{{ message(failure) }}</p>
+  <button class="button secondary" type="button" (click)="listings.reload()">Retry</button>
+} @else if (listings.isLoading() && !listings.hasValue()) {
+  <p role="status">Loading plugins…</p>
+}
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+@if (status()) {
+  <p role="status">{{ status() }}</p>
+}
+
+@if (listings.hasValue()) {
+  <div class="listing-grid" [attr.aria-busy]="busy()">
+    @for (plugin of listings.value(); track plugin.id) {
+      @let check = health()[plugin.id];
+      @let needsReconnect =
+        check?.status === 'credentialRejected' || check?.status === 'accessDenied';
+      <article class="listing-card">
+        <div class="listing-head">
+          <span class="listing-tile" aria-hidden="true">{{ monogram(plugin.name) }}</span>
+          <div>
+            <h2>{{ plugin.name }}</h2>
+            <small>{{ plugin.category }}</small>
+          </div>
+          <span class="pill" [class.success]="plugin.connected && !needsReconnect">
+            {{
+              needsReconnect
+                ? 'Needs attention'
+                : plugin.connected
+                  ? 'Connected'
+                  : plugin.available
+                    ? 'Available'
+                    : 'Planned'
+            }}
+          </span>
+        </div>
+        <p>{{ plugin.description }}</p>
+        @if (plugin.agentName) {
+          <p class="agent-name">
+            <strong>{{ plugin.agentName }}</strong
+            ><br />{{ plugin.projectEndpoint }}
+          </p>
+        }
+
+        @if (plugin.credentialExpiresAt; as expiresAt) {
+          <p>GitHub App credential expires {{ expiresAt | date: 'medium' }}</p>
+        }
+        @if (plugin.appAuthorizationAvailable && editing() !== plugin.id) {
+          <div class="plugin-actions">
+            <button
+              class="button"
+              type="button"
+              [disabled]="busy() || listings.isLoading()"
+              (click)="authorizeGitHub()"
+            >
+              {{ plugin.credentialExpiresAt ? 'Reauthorize GitHub App' : 'Authorize GitHub App' }}
+            </button>
+          </div>
+        }
+
+        @if (plugin.connected) {
+          @if (check) {
+            <p role="status">{{ healthLabels[check.status] }}</p>
+          }
+          @if (check?.lastVerifiedAt || plugin.lastVerifiedAt; as verifiedAt) {
+            <p>Last verified {{ verifiedAt | date: 'medium' }}</p>
+          }
+        }
+
+        @if (editing() === plugin.id) {
+          <form class="connection-form" (ngSubmit)="connect(plugin)">
+            @if (plugin.id === 'azure-foundry') {
+              <label>
+                Project endpoint
+                <input
+                  name="endpoint"
+                  type="url"
+                  maxlength="300"
+                  required
+                  [(ngModel)]="endpoint"
+                  placeholder="https://account.services.ai.azure.com/api/projects/project"
+                />
+              </label>
+              <label>
+                Agent name
+                <input name="agent" maxlength="128" required [(ngModel)]="agent" />
+              </label>
+            }
+            <label>
+              {{
+                plugin.id === 'azure-foundry'
+                  ? 'Microsoft Entra access token'
+                  : 'Personal access token'
+              }}
+              <input
+                name="token"
+                type="password"
+                autocomplete="off"
+                maxlength="16384"
+                required
+                [(ngModel)]="token"
+              />
+            </label>
+            <p class="muted">
+              @switch (plugin.id) {
+                @case ('github') {
+                  Use a fine-grained token with read access to repository metadata. For pack
+                  imports, include Contents read access.
+                }
+                @case ('gitlab') {
+                  Use a GitLab.com token with the read_api scope.
+                }
+                @case ('azure-foundry') {
+                  Use a token for https://ai.azure.com. Update the connection when it expires.
+                }
+              }
+            </p>
+            <div class="plugin-actions">
+              <button class="button" type="submit" [disabled]="busy() || !token.trim()">
+                {{ busy() ? 'Verifying…' : 'Verify and save' }}
+              </button>
+              <button class="button secondary" type="button" [disabled]="busy()" (click)="cancel()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        } @else if (plugin.available) {
+          <div class="listing-foot plugin-actions">
+            @if (plugin.connected) {
+              @if (plugin.id !== 'azure-foundry') {
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="busy() || listings.isLoading()"
+                  (click)="browse(plugin)"
+                >
+                  @switch (plugin.id) {
+                    @case ('github') {
+                      View repositories
+                    }
+                    @case ('gitlab') {
+                      View projects
+                    }
+                  }
+                </button>
+              }
+              @if (plugin.id === 'github' && session.user()?.publisher && !importing()) {
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="busy() || listings.isLoading()"
+                  (click)="importing.set(true)"
+                >
+                  Import pack
+                </button>
+              }
+              <button
+                class="button secondary"
+                type="button"
+                [disabled]="busy() || listings.isLoading()"
+                (click)="checkHealth(plugin)"
+              >
+                Check connection
+              </button>
+              <button
+                class="button secondary"
+                type="button"
+                [disabled]="busy() || listings.isLoading()"
+                (click)="edit(plugin)"
+              >
+                {{
+                  plugin.id === 'github' && plugin.appAuthorizationAvailable
+                    ? 'Use personal token'
+                    : needsReconnect
+                      ? 'Reconnect'
+                      : 'Update'
+                }}
+              </button>
+              <button
+                class="button secondary"
+                type="button"
+                [disabled]="busy() || listings.isLoading()"
+                (click)="disconnect(plugin)"
+              >
+                Disconnect
+              </button>
+            } @else {
+              <button
+                class="button"
+                type="button"
+                [disabled]="busy() || listings.isLoading()"
+                (click)="edit(plugin)"
+              >
+                {{ plugin.appAuthorizationAvailable ? 'Use personal token' : 'Connect' }}
+              </button>
+            }
+          </div>
+        }
+        @if (resources(); as result) {
+          @if (result.id === plugin.id && plugin.id !== 'azure-foundry') {
+            <div
+              class="plugin-resources"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="plugin.name + ' results'"
+            >
+              <p class="muted">Up to 30 recently updated results</p>
+              <ul>
+                @for (name of result.names; track name) {
+                  <li>{{ name }}</li>
+                } @empty {
+                  <li>No results for this token.</li>
+                }
+              </ul>
+            </div>
+          }
+        }
+        @if (
+          plugin.id === 'github' && plugin.connected && importing() && session.user()?.publisher
+        ) {
+          <lf-github-import
+            [repositories]="resources()?.id === 'github' ? resources()!.names : []"
+            (close)="importing.set(false)"
+          />
+        }
+      </article>
+    }
+  </div>
+}

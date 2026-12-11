@@ -1,0 +1,190 @@
+// Marketplace list page. Colours come only from theme tokens, so every style, layout and colour scheme applies.
+// Shared by the marketplace list and listing pages. Colours come only from theme tokens, so every
+// style, layout and colour scheme applies.
+.market-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+.market-search {
+  flex: 1 1 280px;
+  max-width: 480px;
+  margin: 0;
+}
+.market-price {
+  margin: 0;
+}
+.market-price legend {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+.segmented label {
+  position: relative;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.segmented label.selected {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.market-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  font-weight: 500;
+}
+.market-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 18px;
+}
+.listing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.listing-card:hover,
+.listing-card:focus-within {
+  border-color: var(--border-strong);
+}
+.listing-card > p {
+  margin: 0;
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.listing-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.listing-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.listing-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+// The whole card is clickable through the title link; the link keeps its own focus ring.
+.listing-head h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.listing-card {
+  position: relative;
+}
+.listing-head small {
+  color: var(--muted);
+}
+.listing-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--lime);
+  color: var(--green);
+  font-weight: 700;
+}
+.listing-tile.large {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 1.5rem;
+}
+.pill.status[data-status='ga'] {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.pill.status[data-status='preview'] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.pill.status[data-status='beta'] {
+  background: var(--subtle);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 0.8rem;
+}
+.listing-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.star {
+  color: var(--orange);
+}
+.version {
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.listing-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (forced-colors: active) {
+  .segmented label.selected {
+    outline: 2px solid Highlight;
+  }
+}
+
+.market-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}

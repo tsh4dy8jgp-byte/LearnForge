@@ -1,0 +1,432 @@
+// Modern style: the default look. It is layered over the shared base styles (the Classic look), so
+// html[data-style='classic'] simply skips these rules. Layouts and colour schemes apply to both styles.
+
+// Neutral surfaces for the default palette; other schemes keep their own colours.
+[data-style='modern'][data-color-scheme='brand'],
+[data-style='modern'] [data-color-scheme='brand'] {
+  --paper: #f5f6f4;
+  --white: #ffffff;
+  --sidebar: #ffffff;
+  --ink: #0f1a17;
+  --muted: #56615c;
+  --line: #e4e7e2;
+  --border-strong: #8a958f;
+  --green: var(--brand-primary, #1f6f5c);
+}
+
+// The navigation rail is a dark band derived from each scheme's ink colour.
+[data-style='modern'] {
+  --radius: 14px;
+  --rail: color-mix(in srgb, var(--ink) 78%, #000000);
+  --rail-text: color-mix(in srgb, #ffffff 72%, var(--rail));
+  --rail-strong: #ffffff;
+  --rail-hover: color-mix(in srgb, #ffffff 7%, var(--rail));
+  --rail-active: color-mix(in srgb, #ffffff 13%, var(--rail));
+  --rail-line: color-mix(in srgb, #ffffff 12%, var(--rail));
+  --rail-accent: color-mix(in srgb, var(--green) 22%, #ffffff);
+  line-height: 1.6;
+}
+[data-style='modern'][data-color-scheme='brand'] {
+  --rail: #101816;
+  --rail-accent: #d4f06a;
+}
+[data-style='modern'][data-color-scheme='midnight'] {
+  --rail: #0b1217;
+  --rail-accent: #9fdac5;
+}
+
+// Geist is bundled (OFL, @fontsource-variable/geist) and only downloaded when Modern renders text.
+[data-style='modern']:not([data-site-font='serif']) {
+  font-family: 'Geist Variable', var(--site-font, Inter, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-style='modern'] {
+  // Type: one sans family, tighter tracking, no serif accents.
+  h1 {
+    font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+  }
+  em {
+    font-family: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+  .eyebrow,
+  .tiny-label,
+  .nav-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .eyebrow {
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .lead {
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  // Shell: dark rail, quiet white top bar.
+  .brand {
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .brand small {
+    font-size: 0.72rem;
+  }
+  .brand-mark {
+    font-family: inherit;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--rail-accent);
+    color: var(--rail);
+  }
+  .sidebar nav > a {
+    min-height: 40px;
+    padding: 8px 10px;
+    margin: 1px 0;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .nav-label {
+    margin: 0 10px 8px;
+  }
+  .sidebar-note {
+    margin: auto 8px 22px;
+    padding-top: 22px;
+  }
+  .sidebar-note p {
+    font-family: inherit;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 8px 0 0;
+  }
+  .note-line {
+    display: none;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    font-weight: 600;
+  }
+  .topbar {
+    height: 60px;
+    background: var(--white);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .appearance-link {
+    border-color: var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    min-height: 36px;
+  }
+  .page-heading {
+    margin-bottom: 28px;
+  }
+
+  // Controls.
+  .button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.88rem;
+  }
+  .button:hover {
+    filter: none;
+    background: color-mix(in srgb, var(--ink) 84%, var(--paper));
+  }
+  .button.secondary {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .button.secondary:hover {
+    background: var(--subtle);
+  }
+  .button.danger {
+    background: var(--danger-solid);
+    border-color: var(--danger-solid);
+    color: var(--on-danger);
+  }
+  .text-link {
+    font-weight: 500;
+  }
+  .icon-button {
+    border-radius: 8px;
+    background: var(--white);
+  }
+  input:not([type='radio']):not([type='checkbox']),
+  select,
+  textarea {
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  label {
+    font-weight: 500;
+  }
+  .alert {
+    border-radius: 10px;
+  }
+  .skip {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 0 0 8px 8px;
+  }
+
+  // Surfaces.
+  .panel {
+    padding: 22px;
+  }
+  .pill {
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-weight: 600;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    margin-bottom: 28px;
+  }
+  .stat,
+  .stat:last-child {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat > span {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .stat > strong {
+    font-size: 2.2rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .dashboard-grid {
+    gap: 22px;
+  }
+  .section-heading h2 {
+    font-size: 1.1rem;
+  }
+  progress {
+    border-radius: 99px;
+  }
+  .recommendation {
+    background: var(--white);
+    padding: 24px;
+  }
+  .recommendation h2 {
+    font-family: inherit;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-top: 14px;
+  }
+  .attempt-row strong {
+    font-weight: 500;
+  }
+  .course-grid {
+    gap: 20px;
+  }
+  .course-card {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .course-card:hover {
+    transform: none;
+    border-color: var(--border-strong);
+    box-shadow: 0 8px 24px -16px var(--shadow);
+  }
+  .course-art {
+    height: 150px;
+  }
+  .course-art .tiny-label {
+    border-radius: 6px;
+  }
+  .course-number {
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 3.6rem;
+    letter-spacing: -0.05em;
+  }
+  .tabs [aria-selected='true'] {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .lesson-nav button.active {
+    background: var(--subtle);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .content-block.callout,
+  .content-block.example {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  th {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    padding: 14px 20px;
+  }
+  td {
+    padding: 16px 20px;
+  }
+  .choice {
+    border-color: var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .choice:hover {
+    border-color: var(--border-strong);
+  }
+  .choice.selected {
+    background: var(--subtle);
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .question-grid button {
+    border-color: var(--line);
+    color: var(--ink);
+    border-radius: 8px;
+  }
+  .question-grid button.current {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .scheme-sample {
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+}
+
+// The dark rail applies to the sidebar and Campus layouts; Focus keeps its quieter light frame.
+[data-style='modern']:not([data-layout='focus']) {
+  .sidebar {
+    background: var(--rail);
+    color: var(--rail-text);
+    border-color: var(--rail-line);
+  }
+  .brand {
+    color: var(--rail-strong);
+  }
+  .brand small,
+  .nav-label,
+  .sidebar-note,
+  .sidebar-note .tiny-label,
+  .profile .text-button {
+    color: var(--rail-text);
+  }
+  .sidebar nav > a {
+    color: var(--rail-text);
+  }
+  .sidebar nav > a:hover {
+    background: var(--rail-hover);
+    color: var(--rail-strong);
+  }
+  .sidebar nav > a.active {
+    background: var(--rail-active);
+    color: var(--rail-strong);
+  }
+  .sidebar nav > a.active > lf-icon {
+    color: var(--rail-accent);
+  }
+  .sidebar :focus-visible {
+    outline-color: var(--rail-accent);
+  }
+  .profile {
+    border-color: var(--rail-line);
+    color: var(--rail-strong);
+  }
+  .profile .button {
+    background: var(--rail-accent);
+    border-color: var(--rail-accent);
+    color: var(--rail);
+  }
+  .avatar {
+    background: var(--rail-active);
+    color: var(--rail-strong);
+  }
+}
+
+// Shell geometry for the Workspace layout on wide screens; Campus, Focus and phones keep their own.
+@media (min-width: 951px) {
+  [data-style='modern']:not([data-layout='header']):not([data-layout='focus']) {
+    .shell {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+    .sidebar {
+      padding: 22px 14px 18px;
+    }
+    .brand {
+      margin-bottom: 30px;
+      padding: 0 6px;
+    }
+    .profile {
+      padding: 16px 8px 0;
+    }
+  }
+}
+@media (min-width: 701px) {
+  [data-style='modern']:not([data-layout='focus']) {
+    main {
+      max-width: 1320px;
+      padding: 36px 40px;
+    }
+    footer {
+      padding: 18px 40px;
+    }
+  }
+}
+@media (max-width: 950px) {
+  [data-style='modern'] .stat-grid {
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  [data-style='modern'] {
+    .stat-grid {
+      gap: 8px;
+    }
+    .stat,
+    .stat:last-child {
+      padding: 14px 12px;
+    }
+    .stat > span {
+      font-size: 0.55rem;
+      letter-spacing: 0.04em;
+    }
+    .stat > strong {
+      font-size: 1.8rem;
+    }
+  }
+}
+@media (forced-colors: active) {
+  [data-style='modern'] .sidebar {
+    border: 1px solid CanvasText;
+  }
+}

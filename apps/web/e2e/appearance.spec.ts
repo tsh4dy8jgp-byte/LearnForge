@@ -83,6 +83,26 @@ test('keyboard choices survive reload and reset follows the configured site defa
   await appearance.expectPrimaryColor('#1e5d86');
 });
 
+test('Modern is the default style and Classic stays available after a reload', async ({
+  appearance,
+  browserChecks,
+}) => {
+  await appearance.open();
+  await appearance.expectStyle('modern');
+  await appearance.expectChoice('Modern');
+  const modernRail = await appearance.railBackground();
+
+  await appearance.choose('Classic');
+  await appearance.expectStyle('classic');
+  await appearance.reload();
+  await appearance.expectChoice('Classic');
+  await appearance.expectRailBackgroundChanged(modernRail);
+  await browserChecks.expectFitsViewport();
+
+  await appearance.resetToSiteDefaults();
+  await appearance.expectStyle('modern');
+});
+
 test('a learner uses dark Focus, saves an answer, and resumes in Campus without losing progress', async ({
   appearance,
   assessment,

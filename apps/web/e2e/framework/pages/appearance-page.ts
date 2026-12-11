@@ -46,6 +46,10 @@ export class AppearancePage {
     await expect(this.page.locator('html')).toHaveAttribute('data-color-scheme', scheme);
   }
 
+  async expectStyle(style: 'modern' | 'classic') {
+    await expect(this.page.locator('html')).toHaveAttribute('data-style', style);
+  }
+
   async reload() {
     await this.page.reload();
   }
@@ -64,6 +68,14 @@ export class AppearancePage {
         getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),
       ),
     ).toBe(color);
+  }
+
+  async railBackground() {
+    return this.page.locator('.sidebar').evaluate((rail) => getComputedStyle(rail).backgroundColor);
+  }
+
+  async expectRailBackgroundChanged(previous: string) {
+    expect(await this.railBackground()).not.toBe(previous);
   }
 
   async expectPaletteContrast(scheme: string, minimum: number) {

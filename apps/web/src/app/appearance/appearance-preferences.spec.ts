@@ -19,8 +19,30 @@ describe('Appearance preferences', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     storage.removeItem(appearanceStorageKey);
+    delete root.dataset['style'];
     delete root.dataset['layout'];
     delete root.dataset['colorScheme'];
+  });
+
+  it('defaults to the Modern style and keeps Classic as a saved choice', () => {
+    appearance.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(appearance.style()).toBe('modern');
+    expect(root.dataset['style']).toBe('modern');
+    expect(storage.getItem(appearanceStorageKey)).toBeNull();
+    appearance.setStyle('classic');
+    expect(root.dataset['style']).toBe('classic');
+    const nextVisit = TestBed.runInInjectionContext(() => new AppearancePreferences());
+    nextVisit.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(nextVisit.style()).toBe('classic');
+    nextVisit.reset();
+    expect(root.dataset['style']).toBe('modern');
+  });
+
+  it('ignores an unknown saved style but keeps the other saved choices', () => {
+    storage.setItem(appearanceStorageKey, '{"style":"retro","colorScheme":"plum"}');
+    appearance.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(appearance.style()).toBe('modern');
+    expect(appearance.colorScheme()).toBe('plum');
   });
 
   it('uses deployment defaults without creating a browser override', () => {

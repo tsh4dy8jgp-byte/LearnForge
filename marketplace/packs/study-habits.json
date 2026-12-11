@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "study-habits",
+  "version": "0.9.0",
+  "title": "Study habits that last",
+  "description": "Plan short sessions, space your reviews and test yourself instead of rereading.",
+  "license": "CC0-1.0",
+  "goal": "completion",
+  "objectives": [
+    {
+      "id": "spacing",
+      "title": "Space practice over time",
+      "prerequisites": []
+    },
+    {
+      "id": "retrieval",
+      "title": "Practise retrieval instead of rereading",
+      "prerequisites": [
+        "spacing"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "spread-it-out",
+      "title": "Spread it out",
+      "summary": "Several short sessions beat one long one.",
+      "objectiveIds": [
+        "spacing"
+      ],
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Studying the same material in several short sessions, with gaps between them, usually leads to better long-term memory than one long session of the same total length."
+        },
+        {
+          "kind": "example",
+          "title": "One plan, two schedules",
+          "text": "Three hours on Sunday night, or forty-five minutes on four different days. The second schedule gives you four chances to notice what you have already forgotten."
+        },
+        {
+          "kind": "callout",
+          "title": "Try this",
+          "text": "Put your next three review sessions in your calendar now, each a day or two further apart than the last."
+        }
+      ]
+    },
+    {
+      "id": "test-yourself",
+      "title": "Test yourself",
+      "summary": "Recalling an idea strengthens it more than reading it again.",
+      "objectiveIds": [
+        "retrieval"
+      ],
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Rereading feels productive because the material looks familiar. Closing the book and trying to recall it is harder, and that effort is what makes the memory stronger."
+        },
+        {
+          "kind": "callout",
+          "title": "Try this",
+          "text": "After each section, write down the three main points from memory before you check them."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "best-schedule",
+      "familyId": "best-schedule",
+      "kind": "single",
+      "prompt": "You have three hours to prepare for a test next week. Which schedule is likely to help you remember the most?",
+      "objectiveIds": [
+        "spacing"
+      ],
+      "options": [
+        {
+          "id": "spaced",
+          "text": "Four 45-minute sessions on different days"
+        },
+        {
+          "id": "cram",
+          "text": "One three-hour session the night before"
+        },
+        {
+          "id": "morning",
+          "text": "One three-hour session on the test morning"
+        },
+        {
+          "id": "split",
+          "text": "Two 90-minute sessions on the same evening"
+        }
+      ],
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "spaced"
+        ]
+      },
+      "explanation": "Spacing the same total time across several days gives repeated chances to recall the material.",
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "weight": 1
+    },
+    {
+      "id": "why-spacing",
+      "familyId": "why-spacing",
+      "kind": "single",
+      "prompt": "Why does leaving gaps between study periods help?",
+      "objectiveIds": [
+        "spacing"
+      ],
+      "options": [
+        {
+          "id": "recall",
+          "text": "Each return makes you recall what you partly forgot"
+        },
+        {
+          "id": "rest",
+          "text": "Your brain needs complete rest from the subject"
+        },
+        {
+          "id": "time",
+          "text": "You end up studying for more hours in total"
+        },
+        {
+          "id": "mood",
+          "text": "Short gaps keep you in a better mood to study"
+        }
+      ],
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "recall"
+        ]
+      },
+      "explanation": "The effort of recalling partly forgotten material strengthens it. The total time can stay the same.",
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "weight": 1
+    },
+    {
+      "id": "retrieval-methods",
+      "familyId": "retrieval-methods",
+      "kind": "multiple",
+      "prompt": "Which of these are forms of retrieval practice? Choose two.",
+      "objectiveIds": [
+        "retrieval"
+      ],
+      "selectCount": 2,
+      "options": [
+        {
+          "id": "flashcards",
+          "text": "Answering flashcards before turning them over"
+        },
+        {
+          "id": "blank-page",
+          "text": "Writing everything you remember on a blank page"
+        },
+        {
+          "id": "highlight",
+          "text": "Highlighting the key sentences in your notes"
+        },
+        {
+          "id": "reread",
+          "text": "Reading the chapter a second time"
+        }
+      ],
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "flashcards",
+          "blank-page"
+        ]
+      },
+      "explanation": "Both ask you to produce the answer from memory. Highlighting and rereading only expose you to it again.",
+      "slots": [],
+      "reuse": false,
+      "weight": 1
+    },
+    {
+      "id": "familiar-trap",
+      "familyId": "familiar-trap",
+      "kind": "single",
+      "prompt": "After rereading a chapter twice, it feels easy. What is the most likely explanation?",
+      "objectiveIds": [
+        "retrieval"
+      ],
+      "options": [
+        {
+          "id": "familiar",
+          "text": "Familiar text is easy to recognise, not to recall"
+        },
+        {
+          "id": "mastered",
+          "text": "You have mastered it and can stop studying it"
+        },
+        {
+          "id": "simple",
+          "text": "The chapter was simpler than the other ones"
+        },
+        {
+          "id": "focus",
+          "text": "You were concentrating better the second time"
+        }
+      ],
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "familiar"
+        ]
+      },
+      "explanation": "Recognising text is easier than recalling it. Test yourself to find out what you can actually remember.",
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "weight": 1
+    }
+  ],
+  "scenarios": [],
+  "blueprints": [
+    {
+      "id": "check",
+      "title": "Quick check",
+      "count": 4,
+      "minutes": 6,
+      "size": "short",
+      "objectiveIds": [
+        "spacing",
+        "retrieval"
+      ],
+      "requiredKinds": [
+        "single",
+        "multiple"
+      ],
+      "lockSections": false
+    }
+  ],
+  "sources": []
+}

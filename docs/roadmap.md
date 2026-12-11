@@ -24,6 +24,12 @@ WCAG 2.2 AA is a design and release requirement for every feature. Follow the [a
 - Multi-replica coordination for expiry/seeding, observability, centralized audit export, trusted proxy configuration and measured caching/reporting improvements.
 - Dependency, accessibility, load and penetration testing before institutional hosting.
 
+## Marketplace
+
+- Remote listing registries with signed indexes and pinned hashes, routed through the compiler like local listings.
+- Purchasing and licences for paid listings, publisher accounts and moderated reviews.
+- A plugin model (for example new question kinds or study tools) with sandboxing, declared permissions and compatibility checks. LearnForge has no plugin runtime today.
+
 ## Optional AI
 
 A future AI module must be provider-neutral and off by default. Ground explanations and advisory feedback in pack content, label and cite generated responses, honor feedback-release rules, and never let AI determine scores or readiness. Optional semantic search and hints require their own privacy and answer-disclosure review.
