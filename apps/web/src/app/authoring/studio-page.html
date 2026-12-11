@@ -67,7 +67,15 @@
         (change)="loadFile($event)"
       />
     </label>
+    <a routerLink="/marketplace/plugins">Import from GitHub</a>
   </section>
+  @if (editor.activeDraft()?.origin; as origin) {
+    <p class="muted">
+      Imported from {{ origin.repository }}/{{ origin.path }} at commit
+      <code>{{ origin.commit }}</code
+      >.
+    </p>
+  }
   @if (editor.source() || editor.activeDraft()) {
     <lf-flashcard-editor
       [source]="editor.source()"

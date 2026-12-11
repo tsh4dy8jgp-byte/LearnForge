@@ -181,3 +181,10 @@
     outline: 2px solid Highlight;
   }
 }
+
+.market-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}

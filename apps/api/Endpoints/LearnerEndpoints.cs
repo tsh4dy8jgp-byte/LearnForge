@@ -13,9 +13,10 @@ public static class LearnerEndpoints
         public void MapLearner()
         {
             var me = app.MapGroup("/api/me").RequireAuthorization();
-            me.MapPut("/courses/{id}/lessons/{lessonId}", async (string id, string lessonId, ClaimsPrincipal user, LearningRecordService learning) =>
+            me.MapPut("/courses/{id}/lessons/{lessonId}", async (string id, string lessonId, LessonCompletionRequest request,
+                ClaimsPrincipal user, LearningRecordService learning) =>
             {
-                await learning.CompleteLesson(UserId(user), id, lessonId);
+                await learning.CompleteLesson(UserId(user), id, lessonId, request.ContentHash);
                 return Results.NoContent();
             });
             me.MapGet("/courses/{id}", (string id, ClaimsPrincipal user, LearningRecordService learning) => learning.CourseProgress(UserId(user), id));
@@ -40,8 +41,8 @@ public static class LearnerEndpoints
                 var evidence = await db.Evidence.Where(e => e.UserId == id).OrderBy(e => e.Id)
                     .Select(e => new EvidenceExportDto(e.PackId, e.ReleaseId, e.AttemptId, e.QuestionId, e.FamilyId, e.ObjectiveIds,
                         e.Source, e.Answered, e.FullyCorrect, e.Earned, e.Possible, e.At)).ToArrayAsync();
-                var drafts = await db.Drafts.AsNoTracking().Where(d => d.OwnerId == id)
-                    .Select(d => new DraftDto(d.Id, d.Title, d.Source, d.Revision, d.UpdatedAt)).ToArrayAsync();
+                var drafts = (await db.Drafts.AsNoTracking().Where(d => d.OwnerId == id).ToArrayAsync())
+                    .Select(DraftDto.From).ToArray();
                 var schedules = await db.FlashcardStates.AsNoTracking().Where(s => s.UserId == id)
                     .Select(s => new FlashcardScheduleExportDto(s.PackId, s.UnitId, s.ContentHash, s.Stage, s.DueAt, s.Introduced, s.Suspended, s.SchedulerVersion)).ToArrayAsync();
                 var sessions = (await db.FlashcardSessions.AsNoTracking().Where(s => s.UserId == id).OrderBy(s => s.StartedAt).ToArrayAsync())

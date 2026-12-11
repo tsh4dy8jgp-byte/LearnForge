@@ -26,7 +26,7 @@ public static class MarketplaceEndpoints
                 if (catalog.Find(packId) is not { } listing) return TypedResults.NotFound(new ApiErrorResponse("This listing is not in the marketplace."));
                 if (listing.Entry.Price is not null) return TypedResults.Conflict(new ApiErrorResponse("Paid listings can't be installed yet."));
                 var p = listing.Pack;
-                var installed = Newest(await db.Packs.Where(r => r.PackId == p.Id).Select(r => r.Version).ToListAsync());
+                var installed = (await ReleaseCache.ActiveReleases(db, [p.Id])).SingleOrDefault()?.Version;
                 if (installed is not null && Version.Parse(installed) >= Version.Parse(p.Version))
                     return TypedResults.Conflict(new ApiErrorResponse("This version, or a newer one, is already installed."));
                 var release = new PackRelease { PackId = p.Id, Version = p.Version, ContentJson = Json.Write(p), Hash = listing.Hash };
@@ -51,13 +51,10 @@ public static class MarketplaceEndpoints
         }
     }
 
-    private static string? Newest(IEnumerable<string> versions) => versions.OrderByDescending(Version.Parse).FirstOrDefault();
-
     private static async Task<MarketplaceListingDto[]> Views(AppDb db, string userId, MarketplaceListing[] listings)
     {
         var ids = listings.Select(l => l.Pack.Id).ToArray();
-        var installed = (await db.Packs.Where(r => ids.Contains(r.PackId)).Select(r => new { r.PackId, r.Version }).ToListAsync())
-            .GroupBy(r => r.PackId).ToDictionary(g => g.Key, g => Newest(g.Select(r => r.Version))!);
+        var installed = (await ReleaseCache.ActiveReleases(db, ids)).ToDictionary(r => r.PackId, r => r.Version);
         var ratings = (await db.Ratings.Where(r => ids.Contains(r.PackId)).Select(r => new { r.PackId, r.UserId, r.Stars }).ToListAsync())
             .GroupBy(r => r.PackId).ToDictionary(g => g.Key, g => g.ToArray());
         return listings.Select(listing =>

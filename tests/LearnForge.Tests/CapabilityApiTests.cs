@@ -2,12 +2,34 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace LearnForge.Tests;
 
 public class CapabilityApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    [Fact] public async Task Draft_saves_allow_a_full_size_source_inside_the_json_request()
+    {
+        await using var kestrel = new ApiFactory();
+        kestrel.UseKestrel(0);
+        var address = kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+        using var publisher = await TestApi.Publisher(kestrel, new(address));
+        var source = "{\"notes\":\"" + new string('é', (ContentEngine.MaxSourceBytes - 12) / 2) + "\"}";
+        var created = await publisher.PostAsJsonAsync("/api/authoring/drafts", new { title = "Long draft", source, revision = 0 });
+        created.EnsureSuccessStatusCode();
+        var draft = await created.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(source.Length, draft.GetProperty("source").GetString()!.Length);
+
+        var path = "/api/authoring/drafts/" + draft.GetProperty("id").GetString();
+        var updated = await publisher.PutAsJsonAsync(path, new { title = "Updated long draft", source, revision = 0 });
+        updated.EnsureSuccessStatusCode();
+        var tooLong = await publisher.PutAsJsonAsync(path, new { title = "Too much source", source = source + "é", revision = 1 });
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+    }
+
     [Fact] public async Task Publisher_drafts_are_private_revision_checked_and_preview_safe()
     {
         var publisher = await TestApi.Publisher(factory);
@@ -53,7 +75,7 @@ public class CapabilityApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         foreach (var mode in new[] { "learn", "mock" })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/me/attempts",
                 new { packId = pack.Id, blueprintId = "short", mode, requestId = Guid.NewGuid().ToString() })).StatusCode);
-        (await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/introduction", null)).EnsureSuccessStatusCode();
+        (await TestApi.CompleteLesson(client, pack.Id, "introduction")).EnsureSuccessStatusCode();
         var progress = await client.GetFromJsonAsync<JsonElement>("/api/me/courses/" + pack.Id);
         Assert.True(progress.GetProperty("goal").GetProperty("met").GetBoolean());
         Assert.Empty(progress.GetProperty("nextSteps").EnumerateArray());
@@ -72,7 +94,8 @@ public class CapabilityApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         (await client.PostAsJsonAsync("/api/authoring/publish", pack)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/me/attempts",
             new { packId = pack.Id, blueprintId = "short", mode = denied, requestId = Guid.NewGuid().ToString() })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/introduction", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/me/courses/{pack.Id}/lessons/introduction",
+            new { contentHash = new string('0', 64) })).StatusCode);
         var attempt = await TestApi.Start(client, allowed, pack.Id);
         Assert.DoesNotContain("grading", attempt.GetRawText());
         Assert.DoesNotContain("explanation", attempt.GetRawText());

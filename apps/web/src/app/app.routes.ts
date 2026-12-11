@@ -61,6 +61,13 @@ export const routes: Routes = [
     loadComponent: () => import('./marketplace/marketplace-page').then((m) => m.MarketplacePage),
   },
   {
+    path: 'marketplace/plugins',
+    title: 'Plugins',
+    canActivate: [authenticated],
+    loadComponent: () =>
+      import('./marketplace/plugin-marketplace-page').then((m) => m.PluginMarketplacePage),
+  },
+  {
     path: 'marketplace/:id',
     title: 'Marketplace listing',
     canActivate: [authenticated],

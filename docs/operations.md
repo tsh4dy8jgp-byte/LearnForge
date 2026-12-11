@@ -19,7 +19,7 @@ Pack directories are seeded with the same compiler rules as the bundled `packs/`
 
 ### Drop folder (hot reload)
 
-With `Content__WatchSeconds` set to a positive number of seconds, the API rescans the bundled folder and every configured directory on that interval. It reads a file only after the file has stayed unchanged for a whole interval, so half-written files are skipped. A new id@version is published at once, and the newest `PublishedAt` becomes the course's latest release, so dropping an older version makes it current. Invalid files are logged once per change and skipped; the API keeps serving. Deleting a file changes nothing, because releases are immutable. Startup stays strict: a broken file still in a folder stops the next start. `make dev` watches the repository's `packs/` folder every 5 seconds.
+With `Content__WatchSeconds` set to a positive number of seconds, the API rescans the bundled folder and every configured directory on that interval. It reads a file only after the file has stayed unchanged for a whole interval, so half-written files are skipped. A new id@version is published at once. The highest numeric version is active, and older releases remain available to pinned sessions. Invalid files are logged once per change and skipped. Deleting a file leaves the immutable release available. Startup stays strict: a broken file still in a folder stops the next start. `make dev` watches the repository's `packs/` folder every 5 seconds.
 
 Docker example (the image runs as a non-root user, so the folder must be readable):
 
@@ -52,6 +52,8 @@ Back up PostgreSQL, Data Protection keys, published release artifacts and config
 GET /health is the current liveness/database check. Add platform readiness, latency, 4xx/5xx, 409, 429, expiry-worker and publication metrics. The application logs safe categories and trace IDs but does not ship an OpenTelemetry collector.
 
 Compose binds PostgreSQL to 55432 and nginx to 8088 on loopback. Images run non-root. Public deployments need TLS at ingress, explicit trusted forwarding, real secrets and private database networking. Multiple API replicas require shared keys and a distributed worker lock.
+
+The API accepts `X-Forwarded-For` from the single adjacent proxy when its IP address is configured in `Proxy:KnownProxies` (for example `Proxy__KnownProxies__0`). The proxy must replace the incoming header with the client address it has verified. Compose sets this up for nginx on its dedicated proxy network. If the default range overlaps a local network, set `LEARNFORGE_PROXY_SUBNET`, `LEARNFORGE_PROXY_DYNAMIC_RANGE`, and `LEARNFORGE_PROXY_IP` together. Keep the static proxy address outside the dynamic range.
 
 ## Upgrade procedure
 

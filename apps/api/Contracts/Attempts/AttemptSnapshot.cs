@@ -8,4 +8,5 @@ public sealed record AttemptSnapshot(
     Blueprint Blueprint,
     Question[] Questions,
     ReadinessPolicy Readiness,
-    CourseGoal Goal = CourseGoal.Readiness);
+    CourseGoal Goal = CourseGoal.Readiness,
+    Dictionary<string, string>? QuestionSections = null);
