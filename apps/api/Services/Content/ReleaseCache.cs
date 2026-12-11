@@ -27,13 +27,23 @@ public sealed class ReleaseCache(IServiceScopeFactory scopes, IConfiguration con
 
     public async Task<ReleaseView?> Latest(AppDb db, string packId)
     {
-        var releaseId = await db.Packs.Where(p => p.PackId == packId).OrderByDescending(p => p.PublishedAt).Select(p => p.Id).FirstOrDefaultAsync();
-        return releaseId is null ? null : await Get(releaseId);
+        var release = (await ActiveReleases(db, [packId])).SingleOrDefault();
+        return release is null ? null : await Get(release.Id);
     }
 
     public async Task<string[]> LatestIds(AppDb db) =>
-        (await db.Packs.Select(p => new { p.Id, p.PackId, p.PublishedAt }).ToListAsync())
-            .OrderByDescending(p => p.PublishedAt).DistinctBy(p => p.PackId).Select(p => p.Id).ToArray();
+        (await ActiveReleases(db)).OrderByDescending(p => p.PublishedAt).ThenBy(p => p.Id, StringComparer.Ordinal)
+            .Select(p => p.Id).ToArray();
+
+    internal static async Task<ReleaseMetadata[]> ActiveReleases(AppDb db, string[]? packIds = null)
+    {
+        var query = packIds is null ? db.Packs.AsQueryable() : db.Packs.Where(p => packIds.Contains(p.PackId));
+        var releases = await query.Select(p => new ReleaseMetadata(p.Id, p.PackId, p.Version, p.PublishedAt)).ToArrayAsync();
+        return releases.GroupBy(p => p.PackId)
+            .Select(versions => versions.OrderByDescending(p => Version.Parse(p.Version))
+                .ThenByDescending(p => p.PublishedAt).ThenBy(p => p.Id, StringComparer.Ordinal).First())
+            .ToArray();
+    }
 
     private async Task<ReleaseView> Load(string releaseId)
     {

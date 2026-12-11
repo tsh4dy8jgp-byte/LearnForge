@@ -4,7 +4,7 @@
     <h2>Shape your session</h2>
     <label
       >Session length<select [formField]="setupForm.blueprintId">
-        @for (b of course().blueprints; track b.id) {
+        @for (b of blueprints(); track b.id) {
           <option [value]="b.id" [selected]="b.id === setup().blueprintId">
             {{ b.title }} · {{ b.count }} questions{{
               setup().mode === 'mock' ? ' · ' + b.minutes + ' minutes' : ''
@@ -14,12 +14,16 @@
       </select></label
     >
     <label
-      >Feedback mode<select [formField]="setupForm.mode">
-        @if (course().capabilities.practice) {
-          <option value="learn">Learn — check answers as you go</option>
+      >Feedback mode<select #mode [value]="setup().mode" (change)="setMode(mode.value)">
+        @if (canLearn()) {
+          <option value="learn" [selected]="setup().mode === 'learn'">
+            Learn — check answers as you go
+          </option>
         }
         @if (course().capabilities.assessments) {
-          <option value="mock">Mock exam — results after submission</option>
+          <option value="mock" [selected]="setup().mode === 'mock'">
+            Mock exam — results after submission
+          </option>
         }
       </select></label
     >
@@ -55,7 +59,7 @@
       }}
     </p>
     @if (signedIn()) {
-      <button class="button" [disabled]="busy()">
+      <button class="button" [disabled]="busy() || blueprints().length === 0">
         @if (busy()) {
           Preparing…
         } @else {

@@ -56,7 +56,9 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var v1 = pack with { Id = NewId("carry") };
         var publisher = await Publish(v1);
         foreach (var lesson in new[] { "sets-intro", "logic-intro" })
-            Assert.Equal(HttpStatusCode.NoContent, (await publisher.PutAsync($"/api/me/courses/{v1.Id}/lessons/{lesson}", null)).StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent, (await TestApi.CompleteLesson(publisher, v1.Id, lesson)).StatusCode);
+        var original = await publisher.GetFromJsonAsync<JsonElement>($"/api/catalog/{v1.Id}");
+        var hashes = original.GetProperty("lessonHashes");
         var v2 = v1 with { Version = "1.1.0", Lessons = v1.Lessons.Select(l => l.Id == "logic-intro" ? l with { Summary = l.Summary + " Updated." } : l).ToArray() };
         await Publish(v2, publisher);
 
@@ -65,7 +67,15 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(new[] { "logic-intro", "sets-intro" }, Strings(progress.GetProperty("completedLessons")).Order());
         Assert.Equal(new[] { "logic-intro" }, Strings(progress.GetProperty("revisedLessons")));
 
-        await publisher.PutAsync($"/api/me/courses/{v1.Id}/lessons/logic-intro", null);
+        var stale = await publisher.PutAsJsonAsync($"/api/me/courses/{v1.Id}/lessons/logic-intro",
+            new { contentHash = hashes.GetProperty("logic-intro").GetString() });
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        var unchanged = await publisher.PutAsJsonAsync($"/api/me/courses/{v1.Id}/lessons/sets-intro",
+            new { contentHash = hashes.GetProperty("sets-intro").GetString() });
+        Assert.Equal(HttpStatusCode.NoContent, unchanged.StatusCode);
+        Assert.Equal(new[] { "logic-intro" }, Strings((await Progress(publisher, v1.Id)).GetProperty("revisedLessons")));
+
+        (await TestApi.CompleteLesson(publisher, v1.Id, "logic-intro")).EnsureSuccessStatusCode();
         Assert.Empty(Strings((await Progress(publisher, v1.Id)).GetProperty("revisedLessons")));
     }
 
@@ -74,8 +84,8 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var extra = pack.Lessons[0] with { Id = "sets-extra", Title = "More sets" };
         var v1 = pack with { Id = NewId("removed"), Lessons = [.. pack.Lessons, extra] };
         var publisher = await Publish(v1);
-        await publisher.PutAsync($"/api/me/courses/{v1.Id}/lessons/sets-extra", null);
-        await publisher.PutAsync($"/api/me/courses/{v1.Id}/lessons/sets-intro", null);
+        await TestApi.CompleteLesson(publisher, v1.Id, "sets-extra");
+        await TestApi.CompleteLesson(publisher, v1.Id, "sets-intro");
         await Publish(v1 with { Version = "1.1.0", Lessons = pack.Lessons }, publisher);
 
         var progress = await Progress(publisher, v1.Id);
@@ -90,7 +100,7 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Empty((await client.GetFromJsonAsync<JsonElement>("/api/me/dashboard")).GetProperty("courses").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, (await Progress(client, pack.Id)).GetProperty("enrollment").ValueKind);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/sets-intro", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await TestApi.CompleteLesson(client, pack.Id, "sets-intro")).StatusCode);
         var dashboard = await client.GetFromJsonAsync<JsonElement>("/api/me/dashboard");
         Assert.Equal(pack.Id, dashboard.GetProperty("courses").EnumerateArray().Single().GetProperty("packId").GetString());
 
@@ -135,16 +145,16 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var completion = pack with { Id = NewId("complete"), Goal = CourseGoal.Completion, Readiness = null };
         var publisher = await Publish(completion);
-        foreach (var lesson in completion.Lessons.Take(2)) await publisher.PutAsync($"/api/me/courses/{completion.Id}/lessons/{lesson.Id}", null);
+        foreach (var lesson in completion.Lessons.Take(2)) await TestApi.CompleteLesson(publisher, completion.Id, lesson.Id);
         Assert.False((await Progress(publisher, completion.Id)).GetProperty("goal").GetProperty("met").GetBoolean());
-        await publisher.PutAsync($"/api/me/courses/{completion.Id}/lessons/{completion.Lessons[2].Id}", null);
+        await TestApi.CompleteLesson(publisher, completion.Id, completion.Lessons[2].Id);
         Assert.True((await Progress(publisher, completion.Id)).GetProperty("goal").GetProperty("met").GetBoolean());
     }
 
     [Fact] public async Task The_public_catalog_contains_no_personal_progress()
     {
         var client = await TestApi.Account(factory);
-        await client.PutAsync($"/api/me/courses/{pack.Id}/lessons/sets-intro", null);
+        await TestApi.CompleteLesson(client, pack.Id, "sets-intro");
         var course = await client.GetFromJsonAsync<JsonElement>($"/api/catalog/{pack.Id}");
         Assert.False(course.TryGetProperty("completedLessons", out _));
         Assert.Equal("readiness", course.GetProperty("goal").GetString());
@@ -153,7 +163,7 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact] public async Task Case_study_only_objectives_are_flagged_and_practised_through_a_blueprint()
     {
         var client = await TestApi.Account(factory);
-        await client.PutAsync("/api/me/courses/evidence-lab/lessons/evidence-first", null);
+        await TestApi.CompleteLesson(client, "evidence-lab", "evidence-first");
         var lab = await Progress(client, "evidence-lab");
         Assert.False(Objective(lab, "evaluate").GetProperty("standalonePractice").GetBoolean());
         var step = lab.GetProperty("nextSteps").EnumerateArray().First();

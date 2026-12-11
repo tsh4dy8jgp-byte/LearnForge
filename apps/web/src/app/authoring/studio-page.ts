@@ -3,7 +3,7 @@ import { questionFor } from './diagnostic-question';
 import { Session } from '../authentication/session';
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiClient } from '../http/api-client';
 import { message } from '../http/api-error';
 import { AuthoringPreviewDto, DraftDto } from '../api-contracts';
@@ -40,6 +40,14 @@ export class StudioPage {
   protected readonly report = signal<AuthoringPreviewDto | null>(null);
   protected readonly questionId = linkedSignal(() => this.report()?.questions[0]?.id ?? '');
   protected readonly errorText = message;
+  constructor() {
+    const id = inject(ActivatedRoute).snapshot.queryParamMap.get('draft');
+    if (this.session.user()?.publisher && id && /^[a-f0-9]{32}$/.test(id)) {
+      this.editor.selectedDraft.set(id);
+      void this.openDraft();
+    }
+  }
+
   canLeave() {
     return this.editor.canLeave();
   }

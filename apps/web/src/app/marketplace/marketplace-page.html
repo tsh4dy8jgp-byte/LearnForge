@@ -1,0 +1,114 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">EXTEND THIS SITE</p>
+    <h1>Marketplace<span class="accent">.</span></h1>
+    <p class="lead">
+      Content packs you can add to this site. A publisher installs a pack for everyone, and it then
+      appears in the library.
+    </p>
+  </div>
+  <span class="pill">{{ all().length }} listings</span>
+</div>
+
+<nav class="market-nav" aria-label="Marketplace">
+  <a class="button" routerLink="/marketplace" aria-current="page">Content packs</a>
+  <a class="button secondary" routerLink="/marketplace/plugins">Plugins</a>
+</nav>
+
+<div class="market-filters">
+  <label class="market-search"
+    >Search the marketplace<input
+      type="search"
+      placeholder="Title, publisher or category"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+  /></label>
+  <fieldset class="market-price">
+    <legend>Price</legend>
+    <div class="segmented">
+      @for (option of prices; track option.id) {
+        <label [class.selected]="price() === option.id"
+          ><input
+            type="radio"
+            name="price"
+            [value]="option.id"
+            [checked]="price() === option.id"
+            (change)="price.set(option.id)"
+          />{{ option.name }}</label
+        >
+      }
+    </div>
+  </fieldset>
+  <label class="market-toggle"
+    ><input
+      type="checkbox"
+      [checked]="includeEarly()"
+      (change)="includeEarly.set(!includeEarly())"
+    />Include preview and beta</label
+  >
+</div>
+
+@if (listings.error(); as e) {
+  <p class="alert error" role="alert">{{ message(e) }}</p>
+}
+<p class="sr-only" role="status">
+  {{ listings.hasValue() ? filtered().length + ' listings shown' : '' }}
+</p>
+<div class="listing-grid">
+  @for (listing of filtered(); track listing.packId) {
+    <article class="listing-card">
+      <div class="listing-head">
+        <span class="listing-tile" aria-hidden="true">{{ monogram(listing.title) }}</span>
+        <div>
+          <h2>
+            <a [routerLink]="['/marketplace', listing.packId]">{{ listing.title }}</a>
+          </h2>
+          <small>{{ listing.publisher }} · {{ listing.category }}</small>
+        </div>
+        <span class="pill status" [attr.data-status]="listing.status">{{
+          statusLabel(listing.status)
+        }}</span>
+      </div>
+      <p>{{ listing.description }}</p>
+      <div class="listing-meta">
+        @if (listing.rating.count) {
+          <span
+            ><lf-icon name="star-filled" class="star" />{{ listing.rating.average }}
+            <span class="muted">({{ listing.rating.count }})</span></span
+          >
+        } @else {
+          <span class="muted">No ratings yet</span>
+        }
+        @if (listing.capabilities.lessons) {
+          <span>{{ listing.lessonCount }} lessons</span>
+        }
+        @if (listing.questionCount) {
+          <span>{{ listing.questionCount }} questions</span>
+        }
+        @if (listing.capabilities.flashcards) {
+          <span>Flashcards</span>
+        }
+        <span class="version">v{{ listing.version }}</span>
+      </div>
+      <div class="listing-foot">
+        <strong>{{ priceLabel(listing.price) }}</strong>
+        <span
+          class="pill"
+          [class.success]="listing.state === 'installed'"
+          [class.subtle]="listing.state !== 'installed'"
+          >{{ stateLabel(listing) }}</span
+        >
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">
+      @if (listings.isLoading()) {
+        Loading the marketplace…
+      } @else if (all().length) {
+        No listings match these filters.
+      } @else {
+        This site has no marketplace listings.
+      }
+    </p>
+  }
+</div>

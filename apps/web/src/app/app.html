@@ -24,6 +24,11 @@
       <a routerLink="/attempts" routerLinkActive="active"
         ><lf-icon name="history" />{{ site.settings().historyLabel }}</a
       >
+      @if (session.user()) {
+        <a routerLink="/marketplace" routerLinkActive="active"
+          ><lf-icon name="marketplace" />Marketplace</a
+        >
+      }
       @if (session.user()?.publisher) {
         <a routerLink="/studio" routerLinkActive="active"
           ><lf-icon name="studio" />{{ site.settings().studioLabel }}</a

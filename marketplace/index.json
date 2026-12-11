@@ -1,0 +1,23 @@
+{
+  "listings": [
+    {
+      "file": "packs/study-habits.json",
+      "publisher": "LearnForge examples",
+      "category": "Study skills",
+      "status": "preview"
+    },
+    {
+      "file": "packs/recall-foundations.json",
+      "publisher": "LearnForge examples",
+      "category": "Study skills",
+      "status": "ga"
+    },
+    {
+      "file": "packs/web-foundations.json",
+      "publisher": "LearnForge examples",
+      "category": "Software",
+      "status": "beta",
+      "price": { "amount": 9, "currency": "USD", "billing": "oneTime" }
+    }
+  ]
+}
