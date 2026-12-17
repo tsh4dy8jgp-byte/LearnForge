@@ -83,6 +83,6 @@ public static class AuthoringEndpoints
     {
         if (string.IsNullOrWhiteSpace(request.Title)) throw new DomainError(400, "Give the draft a title.");
         if (Encoding.UTF8.GetByteCount(request.Source) > ContentEngine.MaxSourceBytes)
-            throw new DomainError(400, "Draft source exceeds 2 MB.");
+            throw new DomainError(400, "Draft source exceeds 5 MB.");
     }
 }

@@ -8,13 +8,13 @@ namespace LearnForge.Core;
 
 public static partial class ContentEngine
 {
-    public const int MaxSourceBytes = 2_000_000;
+    public const int MaxSourceBytes = 5_000_000;
     public static Compilation Compile(string source)
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source)));
         try
         {
-            if (Encoding.UTF8.GetByteCount(source) > MaxSourceBytes) throw new InvalidOperationException("Pack source exceeds 2 MB.");
+            if (Encoding.UTF8.GetByteCount(source) > MaxSourceBytes) throw new InvalidOperationException("Pack source exceeds 5 MB.");
             var root = JsonNode.Parse(source, documentOptions: new JsonDocumentOptions { MaxDepth = 32 }) as JsonObject
                 ?? throw new InvalidOperationException("A pack must be a JSON object.");
             var templates = root["templates"] as JsonObject ?? new JsonObject();

@@ -96,7 +96,7 @@ public sealed class PluginProvider(HttpClient client)
         {
             throw new DomainError(502, "GitHub could not return the file. Try again later.");
         }
-        if (length > ContentEngine.MaxSourceBytes) throw new DomainError(422, "Pack source exceeds 2 MB.");
+        if (length > ContentEngine.MaxSourceBytes) throw new DomainError(422, "Pack source exceeds 5 MB.");
         var offset = bytes.AsSpan(0, length).StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
         try { return new UTF8Encoding(false, true).GetString(bytes, offset, length - offset); }
         catch (DecoderFallbackException) { throw new DomainError(422, "The pack file must use UTF-8 encoding."); }
