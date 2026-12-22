@@ -45,6 +45,14 @@ public class FlashcardTests
         Assert.True(ContentEngine.Validate(invalid).Length >= 3);
         Assert.Contains(ContentEngine.Validate(pack with { Capabilities = new(false, false, false) }), d => d.Path == "flashcardDecks");
     }
+    [Fact] public void Missing_recall_coverage_is_flagged_for_available_stops_only()
+    {
+        var pack = TestApi.LoadPack("data-engineering");
+        Assert.NotEmpty(pack.PlannedStops());
+        Assert.DoesNotContain(Flashcards.Lint(pack), d => d.Code == "LF233");
+        var uncovered = pack with { FlashcardDecks = pack.Decks.Select(d => d with { Notes = d.Notes.Where(n => !n.ObjectiveIds.Contains("filtering")).ToArray() }).ToArray() };
+        Assert.Equal(["filtering"], Flashcards.Lint(uncovered).Where(d => d.Code == "LF233").Select(d => d.Path));
+    }
     [Fact] public void Compact_exam_can_include_independently_authored_cards()
     {
         var source = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "examples", "exam-sample.json")))!.AsObject();

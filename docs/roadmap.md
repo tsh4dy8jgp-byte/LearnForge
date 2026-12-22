@@ -13,7 +13,7 @@ WCAG 2.2 AA is a design and release requirement for every feature. Follow the [a
 - Additional question formats, strategy-based renderers, per-option rationale, hints, difficulty and richer numeric policies; independent validation and compatibility review before adoption.
 
 - Networks: a map editor in Content Studio, and cross-checks for the remaining interchanges of the data engineering example.
-- Lessons for the example pack's AWS, Azure and Google Cloud lines, which are planned stops today.
+- Lessons for the data engineering pack's AWS and Google Cloud lines, which are planned stops today.
 - A code runner for labs. Labs are graded from tables, and no learner code runs. A runner needs its own sandbox outside the API process, a threat model and evidence that tables are not enough.
 
 ## Learner tools

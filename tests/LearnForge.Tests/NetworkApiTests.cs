@@ -37,13 +37,13 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var client = factory.CreateClient();
         var course = await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + PackId);
-        Assert.Equal(9, course.GetProperty("network").GetProperty("lines").GetArrayLength());
+        Assert.Equal(10, course.GetProperty("network").GetProperty("lines").GetArrayLength());
         Assert.Equal("signage", course.GetProperty("design").GetProperty("type").GetString());
-        Assert.Equal(9, course.GetProperty("design").GetProperty("map").GetProperty("lines").GetArrayLength());
+        Assert.Equal(10, course.GetProperty("design").GetProperty("map").GetProperty("lines").GetArrayLength());
         Assert.DoesNotContain("adds the same three orders", course.GetRawText());
         var cards = await client.GetFromJsonAsync<JsonElement>("/api/catalog");
         var card = cards.EnumerateArray().Single(c => c.GetProperty("id").GetString() == PackId);
-        Assert.Equal(31, card.GetProperty("objectiveCount").GetInt32());
+        Assert.Equal(48, card.GetProperty("objectiveCount").GetInt32());
         Assert.Equal("DE", card.GetProperty("design").GetProperty("cover").GetProperty("mark").GetString());
     }
 
@@ -60,14 +60,20 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
 
     [Fact] public async Task Reading_moves_a_learner_along_the_map()
     {
-        var client = await TestApi.Account(factory);
+        // The bundled pack asks for evidence, so reading alone leaves its stop open.
+        var client = await TestApi.Publisher(factory);
         (await TestApi.CompleteLesson(client, PackId, "filtering-overview")).EnsureSuccessStatusCode();
-        var progress = await client.GetFromJsonAsync<JsonElement>("/api/me/courses/" + PackId);
+        Assert.Equal("open", State(await client.GetFromJsonAsync<JsonElement>("/api/me/courses/" + PackId), "filtering"));
+        // In a reading course, finishing every lesson of a stop finishes the stop.
+        var pack = await PublishMockPack(client);
+        foreach (var lesson in pack.Lessons.Where(l => l.ObjectiveIds.Contains("filtering")))
+            (await TestApi.CompleteLesson(client, pack.Id, lesson.Id)).EnsureSuccessStatusCode();
+        var progress = await client.GetFromJsonAsync<JsonElement>("/api/me/courses/" + pack.Id);
         Assert.Equal("done", State(progress, "filtering"));
         Assert.Equal("open", State(progress, "joins-merges"));
         Assert.Equal("planned", State(progress, "gcp-warehouse"));
-        Assert.Equal(31, progress.GetProperty("goal").GetProperty("objectiveCount").GetInt32());
-        var route = await client.GetFromJsonAsync<JsonElement>($"/api/me/courses/{PackId}/route?to=joins-merges");
+        Assert.Equal(48, progress.GetProperty("goal").GetProperty("objectiveCount").GetInt32());
+        var route = await client.GetFromJsonAsync<JsonElement>($"/api/me/courses/{pack.Id}/route?to=joins-merges");
         Assert.Equal(1, route.GetProperty("stops").GetInt32());
     }
 
@@ -138,7 +144,8 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
         var data = TestApi.LoadPack(PackId);
         var bank = data.AvailableObjectives().Select(o => new Question("q-" + o.Id, "q-" + o.Id, QuestionKind.Single, "Pick", [o.Id],
             [new("a", "A"), new("b", "B")], [], 1, false, new(ScoringPolicy.Exact, ["a"]), "Because."));
-        var pack = data with { Id = "net-" + Guid.NewGuid().ToString("N")[..8], Capabilities = new(true, true, true), Questions = [.. data.Questions, .. bank],
+        var pack = data with { Id = "net-" + Guid.NewGuid().ToString("N")[..8], Capabilities = new(true, true, true),
+            Goal = CourseGoal.Completion, FlashcardDecks = null, Questions = [data.Questions[0], .. bank],
             Blueprints = [new("short", "Short", 2, 10, AssessmentSize.Short, ["filtering", "joins-merges"], [])] };
         var response = await publisher.PostAsync("/api/authoring/publish", new StringContent(ContentEngine.ToSource(pack), System.Text.Encoding.UTF8, "application/json"));
         Assert.True(response.IsSuccessStatusCode, string.Join("; ", ContentEngine.Validate(pack).Select(d => d.Path + d.Message)));
@@ -170,14 +177,14 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(HttpStatusCode.BadRequest, (await Send("publish", design with { PackId = "not-installed" })).StatusCode);
         (await Send("publish", design)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, (await Send("publish", design)).StatusCode);
-        (await Send("publish", design with { Revision = 2, Corners = DesignCorners.Round })).EnsureSuccessStatusCode();
+        (await Send("publish", design with { Revision = design.Revision + 1, Corners = DesignCorners.Round })).EnsureSuccessStatusCode();
         var course = await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + pack.Id);
         Assert.Equal("round", course.GetProperty("design").GetProperty("corners").GetString());
         // The release did not change, so nothing release-scoped (readiness included) did either.
         Assert.Equal(before.GetProperty("version").GetString(), (await client.GetFromJsonAsync<JsonElement>("/api/me/courses/" + pack.Id)).GetProperty("version").GetString());
 
         // A later release without the network keeps the colours and loses the map.
-        var plain = pack with { Version = "1.1.0", Network = new(pack.Network!.Lines.Where(l => l.Id != "aws").ToArray()),
+        var plain = pack with { Version = "2.1.0", Network = new(pack.Network!.Lines.Where(l => l.Id != "aws").ToArray()),
             Objectives = pack.Objectives.Where(o => !o.Id.StartsWith("aws-")).ToArray() };
         (await client.PostAsync("/api/authoring/publish", new StringContent(ContentEngine.ToSource(plain), System.Text.Encoding.UTF8, "application/json"))).EnsureSuccessStatusCode();
         var served = (await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + pack.Id)).GetProperty("design");
@@ -214,7 +221,7 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
             (await client.PostAsync($"/api/marketplace/{id}/install", null)).EnsureSuccessStatusCode();
             Assert.Equal(JsonValueKind.Object, (await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + id)).GetProperty("design").ValueKind);
             Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"/api/marketplace/{id}/install", null)).StatusCode);
-            Write(design with { Revision = 2, Corners = DesignCorners.Soft }, 10);
+            Write(design with { Revision = design.Revision + 1, Corners = DesignCorners.Soft }, 10);
             Assert.Equal("updateAvailable", (await Listing()).GetProperty("state").GetString());
             (await client.PostAsync($"/api/marketplace/{id}/install", null)).EnsureSuccessStatusCode();
             Assert.Equal("soft", (await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + id)).GetProperty("design").GetProperty("corners").GetString());

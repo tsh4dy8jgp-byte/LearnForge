@@ -110,7 +110,7 @@ In a `writing` question the learner writes one character stroke by stroke. The b
 
 ## Networks
 
-A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example.
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan.
 
 ```json
 "network": {
@@ -235,6 +235,6 @@ Authors never write option IDs. Each option ID is `o` plus eight hex digits of a
 
 The bundled demonstration packs predate the linter and show several of these cues. Their releases are immutable, so they are left as they are.
 
-Flashcard lint warnings: LF230 duplicate recall fronts; LF231 oversized text; LF232 answer in the prompt; LF233 an objective without recall coverage. Warnings are editorial guidance and do not block publishing.
+Flashcard lint warnings: LF230 duplicate recall fronts; LF231 oversized text; LF232 answer in the prompt; LF233 an available objective without recall coverage. Warnings are editorial guidance and do not block publishing.
 
 `LF214` warns when a network has fewer than three available lines, or far more or fewer interchanges than about one for every four stops.

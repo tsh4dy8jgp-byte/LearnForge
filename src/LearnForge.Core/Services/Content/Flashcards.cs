@@ -56,7 +56,8 @@ public static partial class Flashcards
             if (unit.Front.Contains(unit.Back, StringComparison.OrdinalIgnoreCase))
                 warnings.Add(new("LF232", unit.Id, "The recall prompt contains the complete answer."));
         }
-        foreach (var objective in pack.Objectives.Where(o => !units.Any(u => u.ObjectiveIds.Contains(o.Id))))
+        var planned = pack.PlannedStops();
+        foreach (var objective in pack.Objectives.Where(o => !planned.Contains(o.Id) && !units.Any(u => u.ObjectiveIds.Contains(o.Id))))
             warnings.Add(new("LF233", objective.Id, "This objective has no flashcard recall coverage."));
         return warnings.ToArray();
     }

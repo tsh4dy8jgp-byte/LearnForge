@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "data-engineering",
-  "revision": 1,
+  "revision": 2,
   "view": "network",
   "type": "signage",
   "corners": "square",
@@ -24,8 +24,8 @@
     "foreground": "paper"
   },
   "map": {
-    "width": 2000,
-    "height": 690,
+    "width": 3500,
+    "height": 790,
     "lines": [
       {
         "lineId": "python",
@@ -33,51 +33,51 @@
         "path": [
           {
             "x": 44,
-            "y": 210
+            "y": 250
           },
           {
             "x": 130,
-            "y": 210,
+            "y": 250,
             "objectiveId": "files-and-types"
           },
           {
             "x": 226,
-            "y": 210,
+            "y": 250,
             "objectiveId": "functions"
           },
           {
             "x": 300,
-            "y": 210,
+            "y": 250,
             "objectiveId": "clean-a-messy-export"
           },
           {
             "x": 450,
-            "y": 210,
+            "y": 250,
             "objectiveId": "calling-an-api"
           },
           {
             "x": 600,
-            "y": 210,
+            "y": 250,
             "objectiveId": "a-load-you-can-rerun"
           },
           {
             "x": 776,
-            "y": 210,
+            "y": 250,
             "objectiveId": "testing-code"
           },
           {
             "x": 980,
-            "y": 210,
+            "y": 250,
             "objectiveId": "events-that-arrive-late"
           },
           {
             "x": 1112,
-            "y": 210,
+            "y": 250,
             "objectiveId": "packaging"
           },
           {
             "x": 1240,
-            "y": 210,
+            "y": 250,
             "objectiveId": "ship-a-platform"
           }
         ]
@@ -88,59 +88,59 @@
         "path": [
           {
             "x": 44,
-            "y": 290
+            "y": 330
           },
           {
             "x": 122,
-            "y": 290,
+            "y": 330,
             "objectiveId": "filtering"
           },
           {
             "x": 218,
-            "y": 290,
+            "y": 330,
             "objectiveId": "joins-merges"
           },
           {
             "x": 300,
-            "y": 290,
+            "y": 330,
             "objectiveId": "clean-a-messy-export"
           },
           {
             "x": 430,
-            "y": 290,
+            "y": 330,
             "objectiveId": "build-a-star-schema"
           },
           {
             "x": 600,
-            "y": 290,
+            "y": 330,
             "objectiveId": "a-load-you-can-rerun"
           },
           {
             "x": 740,
-            "y": 290,
+            "y": 330,
             "objectiveId": "window-functions"
           },
           {
             "x": 860,
-            "y": 290
+            "y": 330
           },
           {
             "x": 940,
-            "y": 370
+            "y": 410
           },
           {
             "x": 980,
-            "y": 370,
+            "y": 410,
             "objectiveId": "reconcile-two-systems"
           },
           {
             "x": 1112,
-            "y": 370,
+            "y": 410,
             "objectiveId": "query-plans"
           },
           {
             "x": 1240,
-            "y": 370,
+            "y": 410,
             "objectiveId": "ship-a-platform"
           }
         ]
@@ -151,62 +151,62 @@
         "path": [
           {
             "x": 44,
-            "y": 90
+            "y": 130
           },
           {
             "x": 156,
-            "y": 90,
+            "y": 130,
             "objectiveId": "schedules"
           },
           {
             "x": 280,
-            "y": 90,
+            "y": 130,
             "objectiveId": "dependencies"
           },
           {
             "x": 430,
-            "y": 90,
+            "y": 130,
             "objectiveId": "backfills"
           },
           {
             "x": 560,
-            "y": 90
-          },
-          {
-            "x": 600,
             "y": 130
           },
           {
             "x": 600,
-            "y": 250,
+            "y": 170
+          },
+          {
+            "x": 600,
+            "y": 290,
             "objectiveId": "a-load-you-can-rerun"
           },
           {
             "x": 600,
-            "y": 490
-          },
-          {
-            "x": 640,
             "y": 530
           },
           {
+            "x": 640,
+            "y": 570
+          },
+          {
             "x": 760,
-            "y": 530,
+            "y": 570,
             "objectiveId": "stop-a-bad-load"
           },
           {
             "x": 940,
-            "y": 530,
+            "y": 570,
             "objectiveId": "customers-who-move"
           },
           {
             "x": 1112,
-            "y": 530,
+            "y": 570,
             "objectiveId": "monitoring"
           },
           {
             "x": 1240,
-            "y": 530,
+            "y": 570,
             "objectiveId": "ship-a-platform"
           }
         ]
@@ -217,37 +217,42 @@
         "path": [
           {
             "x": 44,
-            "y": 450
+            "y": 490
           },
           {
             "x": 110,
-            "y": 450,
+            "y": 490,
             "objectiveId": "profiling"
           },
           {
             "x": 240,
-            "y": 450,
+            "y": 490,
             "objectiveId": "rules-and-limits"
           },
           {
             "x": 760,
-            "y": 450,
+            "y": 490,
             "objectiveId": "stop-a-bad-load"
           },
           {
             "x": 980,
-            "y": 450,
+            "y": 490,
             "objectiveId": "reconcile-two-systems"
           },
           {
             "x": 1112,
-            "y": 450,
+            "y": 490,
             "objectiveId": "data-contracts"
           },
           {
             "x": 1240,
-            "y": 450,
+            "y": 490,
             "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 2180,
+            "y": 490,
+            "objectiveId": "dbx-quality"
           }
         ]
       },
@@ -257,50 +262,55 @@
         "path": [
           {
             "x": 44,
-            "y": 610
+            "y": 650
           },
           {
             "x": 96,
-            "y": 610,
+            "y": 650,
             "objectiveId": "entities"
           },
           {
             "x": 190,
-            "y": 610,
+            "y": 650,
             "objectiveId": "grain"
           },
           {
             "x": 430,
-            "y": 370,
+            "y": 410,
             "objectiveId": "build-a-star-schema"
           },
           {
             "x": 460,
-            "y": 370
+            "y": 410
           },
           {
             "x": 700,
-            "y": 610
+            "y": 650
           },
           {
             "x": 810,
-            "y": 610,
+            "y": 650,
             "objectiveId": "keeping-history"
           },
           {
             "x": 940,
-            "y": 610,
+            "y": 650,
             "objectiveId": "customers-who-move"
           },
           {
             "x": 1112,
-            "y": 610,
+            "y": 650,
             "objectiveId": "data-marts"
           },
           {
             "x": 1240,
-            "y": 610,
+            "y": 650,
             "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 2050,
+            "y": 650,
+            "objectiveId": "dbx-transform"
           }
         ]
       },
@@ -310,67 +320,37 @@
         "path": [
           {
             "x": 690,
-            "y": 130
+            "y": 170
           },
           {
             "x": 796,
-            "y": 130,
+            "y": 170,
             "objectiveId": "topics"
           },
           {
             "x": 886,
-            "y": 130,
+            "y": 170,
             "objectiveId": "windows"
           },
           {
             "x": 980,
-            "y": 130,
+            "y": 170,
             "objectiveId": "events-that-arrive-late"
           },
           {
             "x": 1112,
-            "y": 130,
+            "y": 170,
             "objectiveId": "exactly-once"
           },
           {
             "x": 1240,
-            "y": 130,
+            "y": 170,
             "objectiveId": "ship-a-platform"
-          }
-        ]
-      },
-      {
-        "lineId": "aws",
-        "color": "#B45309",
-        "path": [
-          {
-            "x": 1240,
-            "y": 210,
-            "objectiveId": "ship-a-platform"
-          },
-          {
-            "x": 1330,
-            "y": 210
-          },
-          {
-            "x": 1470,
-            "y": 210,
-            "objectiveId": "aws-storage"
-          },
-          {
-            "x": 1620,
-            "y": 210,
-            "objectiveId": "aws-processing"
-          },
-          {
-            "x": 1770,
-            "y": 210,
-            "objectiveId": "aws-warehouse"
           },
           {
             "x": 1920,
-            "y": 210,
-            "objectiveId": "aws-operate"
+            "y": 170,
+            "objectiveId": "dbx-ingest"
           }
         ]
       },
@@ -380,32 +360,147 @@
         "path": [
           {
             "x": 1240,
-            "y": 370,
+            "y": 410,
             "objectiveId": "ship-a-platform"
           },
           {
-            "x": 1330,
-            "y": 370
+            "x": 1300,
+            "y": 410
           },
           {
-            "x": 1470,
-            "y": 370,
-            "objectiveId": "azure-storage"
+            "x": 1400,
+            "y": 410,
+            "objectiveId": "dbx-compute"
           },
           {
-            "x": 1620,
-            "y": 370,
-            "objectiveId": "azure-pipelines"
+            "x": 1530,
+            "y": 410,
+            "objectiveId": "dbx-catalog"
           },
           {
-            "x": 1770,
-            "y": 370,
-            "objectiveId": "azure-analytics"
+            "x": 1660,
+            "y": 410,
+            "objectiveId": "dbx-security"
+          },
+          {
+            "x": 1790,
+            "y": 410,
+            "objectiveId": "dbx-governance"
           },
           {
             "x": 1920,
-            "y": 370,
-            "objectiveId": "azure-operate"
+            "y": 410,
+            "objectiveId": "dbx-ingest"
+          },
+          {
+            "x": 2050,
+            "y": 410,
+            "objectiveId": "dbx-transform"
+          },
+          {
+            "x": 2180,
+            "y": 410,
+            "objectiveId": "dbx-quality"
+          },
+          {
+            "x": 2310,
+            "y": 410,
+            "objectiveId": "dbx-jobs"
+          },
+          {
+            "x": 2440,
+            "y": 410,
+            "objectiveId": "dbx-lifecycle"
+          },
+          {
+            "x": 2570,
+            "y": 410,
+            "objectiveId": "dbx-tuning"
+          }
+        ]
+      },
+      {
+        "lineId": "ai-operations",
+        "color": "#A3195B",
+        "path": [
+          {
+            "x": 2440,
+            "y": 590,
+            "objectiveId": "dbx-lifecycle"
+          },
+          {
+            "x": 2500,
+            "y": 590
+          },
+          {
+            "x": 2640,
+            "y": 590,
+            "objectiveId": "aiops-workspace"
+          },
+          {
+            "x": 2770,
+            "y": 590,
+            "objectiveId": "aiops-training"
+          },
+          {
+            "x": 2900,
+            "y": 590,
+            "objectiveId": "aiops-registry"
+          },
+          {
+            "x": 3030,
+            "y": 590,
+            "objectiveId": "aiops-monitoring"
+          },
+          {
+            "x": 3160,
+            "y": 590,
+            "objectiveId": "aiops-foundry"
+          },
+          {
+            "x": 3290,
+            "y": 590,
+            "objectiveId": "aiops-evaluation"
+          },
+          {
+            "x": 3420,
+            "y": 590,
+            "objectiveId": "aiops-retrieval"
+          }
+        ]
+      },
+      {
+        "lineId": "aws",
+        "color": "#B45309",
+        "path": [
+          {
+            "x": 1240,
+            "y": 60,
+            "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 1300,
+            "y": 60
+          },
+          {
+            "x": 1470,
+            "y": 60,
+            "objectiveId": "aws-storage"
+          },
+          {
+            "x": 1620,
+            "y": 60,
+            "objectiveId": "aws-processing"
+          },
+          {
+            "x": 1770,
+            "y": 60,
+            "objectiveId": "aws-warehouse"
+          },
+          {
+            "x": 1920,
+            "y": 60,
+            "objectiveId": "aws-operate"
           }
         ]
       },
@@ -415,31 +510,31 @@
         "path": [
           {
             "x": 1240,
-            "y": 530,
+            "y": 740,
             "objectiveId": "ship-a-platform"
           },
           {
-            "x": 1330,
-            "y": 530
+            "x": 1300,
+            "y": 740
           },
           {
             "x": 1470,
-            "y": 530,
+            "y": 740,
             "objectiveId": "gcp-storage"
           },
           {
             "x": 1620,
-            "y": 530,
+            "y": 740,
             "objectiveId": "gcp-processing"
           },
           {
             "x": 1770,
-            "y": 530,
+            "y": 740,
             "objectiveId": "gcp-warehouse"
           },
           {
             "x": 1920,
-            "y": 530,
+            "y": 740,
             "objectiveId": "gcp-operate"
           }
         ]
@@ -480,6 +575,57 @@
         "side": "left"
       },
       "ship-a-platform": {
+        "side": "above"
+      },
+      "dbx-compute": {
+        "side": "below"
+      },
+      "dbx-catalog": {
+        "side": "below"
+      },
+      "dbx-security": {
+        "side": "above"
+      },
+      "dbx-governance": {
+        "side": "below"
+      },
+      "dbx-ingest": {
+        "side": "above"
+      },
+      "dbx-transform": {
+        "side": "below"
+      },
+      "dbx-quality": {
+        "side": "above"
+      },
+      "dbx-jobs": {
+        "side": "below"
+      },
+      "dbx-lifecycle": {
+        "side": "above"
+      },
+      "dbx-tuning": {
+        "side": "below"
+      },
+      "aiops-workspace": {
+        "side": "above"
+      },
+      "aiops-training": {
+        "side": "below"
+      },
+      "aiops-registry": {
+        "side": "above"
+      },
+      "aiops-monitoring": {
+        "side": "below"
+      },
+      "aiops-foundry": {
+        "side": "above"
+      },
+      "aiops-evaluation": {
+        "side": "below"
+      },
+      "aiops-retrieval": {
         "side": "above"
       }
     }

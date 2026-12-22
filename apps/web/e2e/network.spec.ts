@@ -9,7 +9,7 @@ test('a visitor plans routes and sees the cloud lines as coming later', async ({
 }) => {
   await network.open(pack, 'ship-a-platform');
   await network.expectRoute('To Ship a platform: 31 stops');
-  await network.expectPlannedLines(['AWS', 'Azure', 'Google Cloud']);
+  await network.expectPlannedLines(['AWS', 'Google Cloud']);
   await network.chooseStopWithKeyboard('Redshift');
   await network.expectRoute('Redshift is coming later.');
   await network.openStop(pack, 'aws-warehouse');
