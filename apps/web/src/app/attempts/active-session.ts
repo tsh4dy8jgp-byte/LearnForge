@@ -15,6 +15,7 @@ const kindLabels: Record<QuestionKind, string> = {
   numeric: 'Numeric answer',
   codeOutput: 'Program output',
   shortAnswer: 'Short answer',
+  crossCheck: 'Cross-check',
 };
 
 @Component({

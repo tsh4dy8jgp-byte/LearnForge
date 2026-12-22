@@ -1,0 +1,148 @@
+<div class="page-heading cross-check-head">
+  <div>
+    <p class="eyebrow">CROSS-CHECK</p>
+    <h1>{{ title() }}</h1>
+    <p class="lead">{{ question().prompt }}</p>
+  </div>
+  <div class="stop-actions">
+    @if (state.attempt()!.status === 'inProgress') {
+      <button class="button accent" [disabled]="state.busy() || !complete()" (click)="run()">
+        {{ state.busy() ? 'Running…' : 'Run ' + plural(rows().length, 'situation') }}
+      </button>
+      <button class="button secondary" [disabled]="state.busy()" (click)="leave()">
+        Save and leave
+      </button>
+    } @else {
+      <a
+        class="button accent"
+        [routerLink]="['/courses', state.attempt()!.packId]"
+        [queryParams]="{ tab: 'map' }"
+        >Back to the network</a
+      >
+    }
+  </div>
+</div>
+@if (!complete()) {
+  <p class="muted">Choose an option for every part, then run the situations.</p>
+}
+<div class="check-parts">
+  @for (part of parts(); track part.slotId) {
+    <section
+      class="check-part"
+      [style.--line-color]="part.color"
+      [attr.aria-label]="part.skill + ', ' + part.file"
+    >
+      <h2>
+        @if (part.code) {
+          <b class="line-code">{{ part.code }}</b>
+        }
+        {{ part.file }}
+      </h2>
+      <pre><code>{{ part.before }}</code></pre>
+      <select
+        [attr.aria-label]="'Missing part of ' + part.file"
+        [disabled]="state.busy() || state.attempt()!.status !== 'inProgress'"
+        (change)="pick(part.slotId, $event)"
+      >
+        <option value="" disabled [selected]="!part.chosen">Choose the missing part</option>
+        @for (o of part.options; track o.id) {
+          <option [value]="o.id" [selected]="o.id === part.chosen">{{ o.text }}</option>
+        }
+      </select>
+      @if (part.chosenText) {
+        <!-- A long option is cut off in the closed list, so it is shown in full here. -->
+        <pre class="chosen"><code>{{ part.chosenText }}</code></pre>
+      }
+      <pre><code>{{ part.after }}</code></pre>
+    </section>
+  }
+</div>
+<p class="sr-only" role="status">
+  @if (result(); as r) {
+    Run {{ r.run }}: {{ r.passed ? 'passed' : 'not passed yet' }}. {{ verdict() }}.
+  }
+</p>
+@if (changed()) {
+  <p class="alert">
+    You changed a part since this run. The results below belong to run {{ result()!.run }}.
+  </p>
+}
+<div class="check-results">
+  <section aria-labelledby="table-says">
+    <h2 id="table-says">{{ result() ? 'What the table says' : 'What should happen' }}</h2>
+    <div class="table-wrap" role="region" tabindex="0" aria-labelledby="table-says">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Situation</th>
+            @for (c of check().columns; track c) {
+              <th scope="col">{{ c }}</th>
+            }
+            <th scope="col">{{ result() ? 'Result' : 'Expected' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">
+                {{ row.title }}<small>{{ row.when }}</small>
+              </th>
+              @for (c of check().columns; track c) {
+                <td>
+                  {{ row.result ? (row.result.cells[c] ?? '–') : row.expected[c] }}
+                  @if (row.result && row.result.cells[c] !== row.expected[c]) {
+                    <small>expected {{ row.expected[c] }}</small>
+                  }
+                </td>
+              }
+              <td>
+                @if (row.result; as r) {
+                  <span class="run-result" [attr.data-status]="r.status">{{
+                    resultWords[r.status]
+                  }}</span>
+                } @else {
+                  <span class="muted small">Not run yet</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  @if (result(); as r) {
+    <section aria-labelledby="verdict">
+      <h2 id="verdict">{{ verdict() }}</h2>
+      <p class="muted">
+        Run {{ r.run }}.
+        {{
+          r.passed
+            ? 'You passed, and the stops after this one are open.'
+            : 'Your first run is on record. Run it again as often as you like.'
+        }}
+      </p>
+      <ul class="verdicts" role="list">
+        @for (part of parts(); track part.slotId) {
+          @if (part.verdict; as v) {
+            <li [style.--line-color]="part.color">
+              <h3>
+                @if (part.code) {
+                  <b class="line-code">{{ part.code }}</b>
+                }
+                {{ part.skill }} {{ v.held ? 'held' : 'broke' }}
+              </h3>
+              <p>{{ v.feedback }}</p>
+              @if (!v.held) {
+                @for (o of part.revisit; track o.id) {
+                  <a [routerLink]="['/courses', state.attempt()!.packId, 'stops', o.id]"
+                    >Revisit {{ o.title }}</a
+                  >
+                }
+              }
+            </li>
+          }
+        }
+      </ul>
+    </section>
+  }
+</div>

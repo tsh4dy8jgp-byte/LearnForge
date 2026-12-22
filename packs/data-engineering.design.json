@@ -472,6 +472,15 @@
       },
       "data-marts": {
         "side": "below"
+      },
+      "events-that-arrive-late": {
+        "side": "left"
+      },
+      "reconcile-two-systems": {
+        "side": "left"
+      },
+      "ship-a-platform": {
+        "side": "above"
       }
     }
   }

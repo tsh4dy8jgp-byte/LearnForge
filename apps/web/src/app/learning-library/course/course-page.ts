@@ -15,6 +15,10 @@ import { PracticeSetup } from './practice-setup';
 import { blueprintsForMode, PracticeSelection } from './practice-selection';
 import { CourseFlashcards } from '../../flashcards/course-flashcards';
 import { Icon } from '../../icons/icon';
+import { CourseNetworkView } from '../../network/course-network';
+import { PackDesign } from '../../pack-design/pack-design';
+import { PackLooks } from '../../pack-design/pack-look';
+import { ProgressView, supportsView } from '../../pack-design/progress-view';
 
 @Component({
   imports: [
@@ -29,6 +33,9 @@ import { Icon } from '../../icons/icon';
     ObjectiveMap,
     PracticeSetup,
     CourseFlashcards,
+    CourseNetworkView,
+    PackDesign,
+    ProgressView,
     Icon,
   ],
   templateUrl: './course-page.html',
@@ -45,20 +52,42 @@ export class CoursePage {
   readonly objective = input<string>();
   readonly blueprint = input<string>();
   readonly mode = input<string>();
+  readonly to = input<string>();
 
   protected readonly catalog = httpResource<CourseCatalogDto>(() => `/api/catalog/${this.id()}`);
   protected readonly progress = httpResource<CourseProgressDto>(() =>
     this.session.user() ? `/api/me/courses/${this.id()}` : undefined,
   );
+  private readonly looks = inject(PackLooks);
+  protected readonly look = computed(() => this.looks.resolve(this.course()?.design));
+  // A pack with a network shows it unless its design chooses another view.
+  protected readonly showNetwork = computed(
+    () => !!this.course()?.network && (this.look()?.view ?? 'network') === 'network',
+  );
+  protected readonly progressView = computed(() => {
+    const course = this.course();
+    const view = this.look()?.view;
+    return course && supportsView(course, view) ? view : undefined;
+  });
+  // A pack whose only questions are cross-checks has nothing to set up here.
+  protected readonly hasSessions = computed(() => {
+    const course = this.course();
+    return (
+      !!course?.blueprints.length &&
+      (course.capabilities.practice || course.capabilities.assessments)
+    );
+  });
   protected readonly error = signal('');
   protected readonly busy = signal(false);
   protected readonly tabs = computed(() => {
     const features = this.course()?.capabilities;
+    const map = { id: 'map', title: this.showNetwork() ? 'Network' : 'Content map' };
     return [
+      ...(this.showNetwork() ? [map] : []),
       ...(features?.lessons ? [{ id: 'learn', title: 'Lessons' }] : []),
-      { id: 'map', title: 'Content map' },
+      ...(this.showNetwork() ? [] : [map]),
       ...(features?.flashcards ? [{ id: 'flashcards', title: 'Flashcards' }] : []),
-      ...(features?.practice || features?.assessments
+      ...(features && this.hasSessions()
         ? [
             {
               id: 'practice',
@@ -79,11 +108,11 @@ export class CoursePage {
     const requested = this.tab();
     return requested && this.tabs().some((t) => t.id === requested)
       ? requested
-      : this.course()?.capabilities.lessons
+      : this.course()?.capabilities.lessons && !this.showNetwork()
         ? 'learn'
-        : this.tabs().some((t) => t.id === 'practice')
+        : !this.showNetwork() && this.tabs().some((t) => t.id === 'practice')
           ? 'practice'
-          : this.course()?.capabilities.flashcards
+          : !this.showNetwork() && this.course()?.capabilities.flashcards
             ? 'flashcards'
             : 'map';
   });

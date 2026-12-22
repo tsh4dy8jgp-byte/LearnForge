@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { CourseCatalogDto } from '../../api-contracts';
 import { Session } from '../../authentication/session';
+import { networkCourse } from '../../network/testing/network-course';
 import { CoursePage } from './course-page';
 
 const catalog: CourseCatalogDto = {
@@ -79,6 +80,14 @@ async function render(
       nextSteps: [],
       enrollment: 'none',
     });
+  if (data.network) {
+    await Promise.resolve();
+    fixture.detectChanges();
+    TestBed.tick();
+    http
+      .expectOne((r) => r.url.startsWith(`/api/catalog/${data.id}/route`))
+      .flush({ to: 'meet', legs: [], stops: 0, changes: 0, minutes: null });
+  }
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, element: fixture.nativeElement as HTMLElement };
@@ -165,5 +174,14 @@ describe('course presentation boundaries', () => {
     expect(Array.from(blueprint.options, (option) => option.value)).toEqual(['short']);
     expect(blueprint.value).toBe('short');
     http.verify();
+  });
+
+  it('opens a network course on its map and hides sessions when it has none to set up', async () => {
+    const { element } = await render(networkCourse);
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]'), (t) => t.textContent?.trim());
+    expect(tabs[0]).toBe('Network');
+    expect(tabs).not.toContain('Practice & exams');
+    expect(element.querySelector('lf-course-network')).not.toBeNull();
+    expect(element.textContent).not.toContain('1 questions');
   });
 });

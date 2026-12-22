@@ -1,0 +1,65 @@
+<div class="network-scroll" role="region" tabindex="0" aria-label="Network map, scrolls sideways">
+  <div class="network-map" [style.width.px]="shape().width" [style.height.px]="shape().height">
+    <svg
+      [attr.viewBox]="'0 0 ' + shape().width + ' ' + shape().height"
+      [attr.width]="shape().width"
+      [attr.height]="shape().height"
+      aria-hidden="true"
+      focusable="false"
+    >
+      @for (points of highlight(); track $index) {
+        <polyline class="route-halo" [attr.points]="points" />
+      }
+      @for (line of lines(); track line.id) {
+        @for (segment of line.segments; track $index) {
+          <polyline
+            class="network-line"
+            [class.faded]="!segment.reached && !segment.routed"
+            [class.planned]="line.planned"
+            [attr.points]="segment.points"
+            [style.--line-color]="line.color"
+          />
+        }
+      }
+    </svg>
+    @for (line of lines(); track line.id) {
+      <span
+        class="line-badge"
+        aria-hidden="true"
+        [style.left.px]="line.badge.x"
+        [style.top.px]="line.badge.y"
+        [style.--line-color]="line.color"
+        ><b>{{ line.code }}</b
+        ><span>{{ line.title }}</span></span
+      >
+    }
+    @for (stop of stops(); track stop.id) {
+      <button
+        type="button"
+        class="map-stop"
+        [class.interchange]="stop.interchange"
+        [class.routed]="stop.routed"
+        [attr.data-state]="stop.state"
+        [attr.data-side]="stop.side"
+        [attr.data-stop]="stop.id"
+        [attr.aria-label]="stop.name"
+        [attr.aria-pressed]="destination() === stop.id"
+        [style.left.px]="stop.x"
+        [style.top.px]="stop.top - 22"
+        [style.height.px]="stop.bottom - stop.top + 44"
+        [style.--line-color]="stop.color"
+        (click)="choose.emit(stop.id)"
+      >
+        <span class="stop-mark"></span><span class="stop-label">{{ stop.title }}</span>
+      </button>
+    }
+  </div>
+</div>
+<ul class="map-key" aria-hidden="true">
+  <li><span class="key-mark" data-state="done"></span>Done or tested out</li>
+  @if (highlight().length) {
+    <li><span class="key-mark" data-state="route"></span>On your route</li>
+  }
+  <li><span class="key-mark" data-state="ahead"></span>Further along</li>
+  <li><span class="key-mark" data-state="planned"></span>Coming later</li>
+</ul>

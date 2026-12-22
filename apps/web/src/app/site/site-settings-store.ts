@@ -25,6 +25,7 @@ export const defaultSiteSettings: SiteSettings = {
   homePage: 'dashboard',
   layout: 'sidebar',
   colorScheme: 'brand',
+  packDesigns: 'full',
   overviewLabel: 'Overview',
   libraryLabel: 'Learning library',
   historyLabel: 'Attempts & results',

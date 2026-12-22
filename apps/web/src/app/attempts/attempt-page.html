@@ -1,16 +1,20 @@
-@if (state.error()) {
-  <p class="alert error" role="alert">{{ state.error() }}</p>
-  <button class="button secondary" (click)="state.load()">Reload saved attempt</button>
-}
-@if (state.attempt(); as attempt) {
-  <a [routerLink]="['/courses', attempt.packId]" class="breadcrumb"
-    ><lf-icon name="arrow-left" />{{ attempt.title }}</a
-  >
-  @if (attempt.status === 'completed') {
-    <lf-attempt-results [attempt]="attempt" />
-  } @else {
-    <lf-active-session />
+<div [lfPackDesign]="course()?.design">
+  @if (state.error()) {
+    <p class="alert error" role="alert">{{ state.error() }}</p>
+    <button class="button secondary" (click)="state.load()">Reload saved attempt</button>
   }
-} @else if (!state.error()) {
-  <p class="empty">Loading your saved session…</p>
-}
+  @if (state.attempt(); as attempt) {
+    <a [routerLink]="['/courses', attempt.packId]" class="breadcrumb"
+      ><lf-icon name="arrow-left" />{{ attempt.title }}</a
+    >
+    @if (crossCheck()) {
+      <lf-cross-check-session [course]="course()" />
+    } @else if (attempt.status === 'completed') {
+      <lf-attempt-results [attempt]="attempt" />
+    } @else {
+      <lf-active-session />
+    }
+  } @else if (!state.error()) {
+    <p class="empty">Loading your saved session…</p>
+  }
+</div>

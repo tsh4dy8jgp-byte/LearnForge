@@ -38,24 +38,31 @@
       <div class="listing-facts">
         @if (l.capabilities.lessons) {
           <div class="panel">
-            <strong>{{ l.lessonCount }}</strong
-            ><span>Lessons</span>
+            <strong>{{ l.lessonCount }}</strong><span>Lessons</span>
           </div>
         }
         @if (l.questionCount) {
           <div class="panel">
-            <strong>{{ l.questionCount }}</strong
-            ><span>Questions</span>
+            <strong>{{ l.questionCount }}</strong><span>Questions</span>
           </div>
         }
         <div class="panel">
-          <strong>{{ l.objectiveCount }}</strong
-          ><span>Objectives</span>
+          <strong>{{ l.objectiveCount }}</strong><span>Objectives</span>
         </div>
         @if (l.capabilities.flashcards) {
           <div class="panel"><strong>Yes</strong><span>Flashcards</span></div>
         }
       </div>
+      @if (l.design; as design) {
+        <section class="panel">
+          <h2>Design</h2>
+          <lf-pack-cover class="listing-cover" [design]="design" />
+          <p>
+            This pack brings its own look with a <strong>{{ design.view }}</strong> view. It applies
+            inside the course only; learners can switch pack designs off under Appearance.
+          </p>
+        </section>
+      }
       <section class="panel">
         <h2>Objectives</h2>
         <ol class="listing-objectives">

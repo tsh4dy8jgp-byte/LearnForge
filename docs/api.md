@@ -8,6 +8,8 @@ The API is JSON over same-origin HTTP. Identity cookies carry the session. Unsaf
 
 GET /health checks database connectivity. GET /api/catalog returns release summaries. GET /api/catalog/{packId} returns teaching-safe course data, objectives, lessons, blueprints, references and the pack goal; it never returns questions, keys or personal progress.
 
+GET /api/catalog/{packId} also returns the `network`, the `design` and `crossCheckObjectiveIds` where a pack has them. GET /api/catalog/{packId}/route?to={objectiveId} plans a route for someone with no progress.
+
 ## Authentication
 
 POST /api/auth/register creates an account and signs in. POST /api/auth/login signs in with lockout protection. GET /api/auth/me returns the profile and Publisher claim. POST /api/auth/logout signs out. POST /api/auth/password changes a password and refreshes the security stamp. DELETE /api/me/account requires the current password and deletes live learner records.
@@ -28,6 +30,8 @@ All require authorization and ownership:
 - PUT /api/me/courses/{packId}/lessons/{lessonId} with `{ "contentHash": "…" }` using the lesson's entry in the catalog response's `lessonHashes`. A revised lesson returns 409 so the learner can reload it.
 - GET /api/me/courses/{packId}: course progress (enrollment, completed and revised lessons, objective mastery, next steps, goal status)
 - PUT /api/me/enrollments/{packId} with `{ "status": "active" | "archived" }`
+- GET /api/me/courses/{packId}/route?to={objectiveId}: the unfinished stops before a destination, as legs with stops, changes and minutes. A stop that is not available yet returns 400.
+- POST /api/me/attempts/{id}/runs with revision, UUID requestId, questionId and slots: one cross-check run. Start the attempt with `focus: "crossCheck"`, an `objectiveId`, and `blueprintId: null`.
 - GET /api/me/export
 
 `POST /api/me/attempts` accepts `objectiveId` together with `focus: "objective"` (learning mode only). The catalog's `mockOnlyBlueprintIds` identifies fixed papers reserved for mock exams. The attempt response's `questionSections` maps question IDs to entries in `sections`. The dashboard lists active enrollments with the same course progress shape plus recent attempts. The export also contains `enrollments`, `lessonProgress` and `evidence`.
@@ -37,5 +41,7 @@ Active response projections omit keys. Completed attempts include released grade
 ## Authoring
 
 Publisher role required: POST /api/authoring/validate accepts source JSON (a pack, a template wrapper or a compact exam/1 source) and returns diagnostics, hash, counts and `warnings`; POST /api/authoring/preview also returns the safe learner projection and the same `warnings`; POST /api/authoring/publish compiles and creates an immutable release. Warnings are quality lint (LF2xx codes) and never block publishing. The same pack ID and version cannot be published twice. Use the CLI for CI and deterministic artifacts.
+
+POST /api/authoring/designs/validate and /publish take `{ "source": "…" }` with a design file for an installed pack. The same revision with the same content publishes again safely; a changed or older revision returns 409.
 
 Invalid request bodies return 400 problem details with an `errors` object keyed by field. Validation errors return 400, unauthenticated 401, forbidden 403, missing owned resources 404, conflicts 409 and rate limits 429. Unexpected errors are generic problem responses with a trace log. Clients should reload on 409 and never infer a successful write from a dropped connection.

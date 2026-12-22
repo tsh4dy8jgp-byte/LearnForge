@@ -55,6 +55,54 @@ Numeric, codeOutput and shortAnswer questions take a typed answer instead of a s
 
 Question kinds are single, multiple, sequence, matching, dropdown, numeric, codeOutput and shortAnswer. The Angular player provides drag/drop plus click or keyboard alternatives for matching and ordering. The server remains authoritative for all contracts.
 
+## Networks
+
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example.
+
+```json
+"network": {
+  "lines": [
+    { "id": "sql", "title": "SQL", "code": "SQ", "summary": "Query and check tables.",
+      "objectiveIds": ["filtering", "joins", "safe-load"] },
+    { "id": "aws", "title": "AWS", "code": "AWS", "planned": true, "summary": "The same platform on AWS.",
+      "objectiveIds": ["ship-a-platform", "s3", "redshift"] }
+  ]
+}
+```
+
+- A line lists its objectives in order. Each one must depend, directly or not, on the one before it. The compiler reports what is missing; it never adds prerequisites.
+- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none.
+- **Planned lines** (`"planned": true`) show what is coming. A stop that only planned lines reach has no lessons or questions, needs a `summary` on its objective, and cannot be a prerequisite of an available stop. It never counts toward the goal, next steps or routes.
+- To open a planned line, write its lessons and questions, remove `planned`, and publish a new version.
+- Adding a network to an existing pack needs a new version, so it restarts release-scoped readiness once. Mastery and lesson progress carry over.
+
+## Cross-checks
+
+`crossCheck` is a question kind for an interchange. The learner chooses one part per skill, runs several situations, and sees a results table with a verdict for each part. Nothing runs: the author writes the outcome of every combination, and the server looks it up.
+
+- Each part names its slot, the objectives it tests, the text before and after the gap, and feedback for every option. `afterByOption` replaces the text after the gap for one option.
+- `outcomes` must cover every combination exactly once, with a result (`right`, `wrong` or `crashed`) for every situation. Only the combination that matches the key may be all `right`, and it must be.
+- Never publish guessed results. Run the real code for every combination, or work each one out by hand and have it checked.
+
+To print literal double braces in a pack, for example in a code sample, write `\{{ name }}`. Without the backslash they are a template variable.
+
+## Designs
+
+A design is a separate file, `<pack>.design.json`, so a look can change without a new release or any effect on readiness. It has a `revision` that only goes up; publishing a different file under the same revision is refused.
+
+| Field | Values |
+| --- | --- |
+| `view` | `path`, `network`, `workbook`, `cards` |
+| `type` | `system`, `serif`, `signage`, `condensed`, `rounded` (bundled fonts) |
+| `corners` | `square`, `soft`, `round` |
+| `palette` | `light`, and optionally `dark`: nine six-digit hex colours each |
+| `cover` | a short `mark` and two palette colour names |
+| `map` | optional: size, one drawn path per line, label sides |
+
+Text pairs need 4.5:1 contrast. Line colours need 4.5:1 against white, because line codes are white text. Designs hold no CSS, fonts, images or links. Every network line, planned ones included, needs a map line that visits its stops in order. Without a `map`, the app draws parallel lines.
+
+A design with an error (`LF120`) never blocks its pack: the course keeps the site's look. `POST /api/authoring/designs/validate` and `learnforge check <pack>.design.json` (next to its pack) explain what is wrong.
+
 ## Templates
 
 The optional top-level templates object holds JSON fragments. A question or block can contain a $use property and values. A whole-string placeholder such as {{prompt}} inserts a typed value; text containing a placeholder replaces it as a string. Keep values small and explicit. Recursive references, large expansions, unknown placeholders and unknown properties fail validation.
@@ -133,3 +181,5 @@ Authors never write option IDs. Each option ID is `o` plus eight hex digits of a
 The bundled demonstration packs predate the linter and show several of these cues. Their releases are immutable, so they are left as they are.
 
 Flashcard lint warnings: LF230 duplicate recall fronts; LF231 oversized text; LF232 answer in the prompt; LF233 an objective without recall coverage. Warnings are editorial guidance and do not block publishing.
+
+`LF214` warns when a network has fewer than three available lines, or far more or fewer interchanges than about one for every four stops.

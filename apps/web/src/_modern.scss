@@ -395,7 +395,7 @@
   [data-style='modern']:not([data-layout='focus']) {
     main {
       max-width: 1320px;
-      padding: 36px 40px;
+      --main-y: 36px; --main-x: 40px; padding: var(--main-y) var(--main-x);
     }
     footer {
       padding: 18px 40px;
