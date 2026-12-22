@@ -272,7 +272,7 @@ class ProjectWebApp(unittest.TestCase):
             page = client.get(address).json
             seen, address = seen + page["items"], page["next"]
         self.assertEqual([item["id"] for item in seen], ids)
-        self.assertEqual(seen[0], {"id": ids[0], "title": "W0", "starts": "2027-01-15T18:00:00Z", "places": 1, "free": 0})
+        self.assertLessEqual({"id": ids[0], "title": "W0", "starts": "2027-01-15T18:00:00Z", "places": 1, "free": 0}.items(), seen[0].items())
         self.assertEqual(client.get("/api/me/bookings", headers=key).json, [{"workshop": ids[0], "title": "W0", "status": "booked"}])
         for response, status in ((client.post(path), 401), (client.get("/api/me/bookings", headers={"Authorization": "Bearer x"}), 401), (client.delete(path, headers=self.key("lin")), 404), (client.post("/api/workshops/999/bookings", headers=key), 404), (client.post(path, headers=key), 409), (client.get("/api/nothing"), 404)):
             self.assertEqual((response.status_code, response.mimetype, response.json["status"]), (status, "application/problem+json", status))

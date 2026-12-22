@@ -1,0 +1,9 @@
+# lab:begin A ConfigMap tea with GREETING and WEB_CONCURRENCY
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tea
+data:
+  GREETING: Welcome
+  WEB_CONCURRENCY: "2"
+# lab:end

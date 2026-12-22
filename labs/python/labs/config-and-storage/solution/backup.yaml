@@ -1,0 +1,49 @@
+# lab:begin A PersistentVolumeClaim backups and a CronJob db-backup: each night, never two at once, pg_dump -Fc into the claim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+spec:
+  schedule: "17 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: {app: db-backup}
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: dump
+              image: postgres:18
+              envFrom: [{secretRef: {name: db}}]
+              # First under another name, so that half a file never looks like a backup.
+              command:
+                - sh
+                - -ec
+                - |
+                  export PGPASSWORD="$POSTGRES_PASSWORD"
+                  name="/backups/tea-$(date +%Y%m%d-%H%M%S).dump"
+                  pg_dump -h db -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f "$name.part"
+                  pg_restore --list "$name.part" > /dev/null
+                  mv "$name.part" "$name"
+                  find /backups -name 'tea-*.dump' -mtime +14 -delete
+                  ls -l /backups
+              volumeMounts: [{name: backups, mountPath: /backups}]
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: backups}
+# lab:end

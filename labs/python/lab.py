@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 LABS = ROOT / "labs"
 WORK = ROOT / "work"
-TIMEOUT = 120
+TIMEOUT = 600 if os.environ.get("LAB_CLUSTER") or os.environ.get("LAB_DOCKER") else 120
 BEGIN = re.compile(r"^(?P<indent>\s*)(?P<open>#|--|<!--|\{#|//)\s*lab:begin\s*(?P<todo>.*?)\s*(?P<close>-->|#\})?\s*$")
 GIVE = re.compile(r"^(?P<indent>\s*)(?:#|--|<!--|\{#|//)\s*lab:give ?(?P<code>.*?)\s*(?:-->|#\})?$")
 END = re.compile(r"^\s*(?:#|--|<!--|\{#|//)\s*lab:end")

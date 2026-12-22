@@ -1,0 +1,33 @@
+# lab:begin A Deployment and a Service tea-canary with tea:1.1.0. The labels must not fit the selector of the Service tea.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea-canary
+  labels: {app: tea-canary}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: tea-canary}
+  template:
+    metadata:
+      labels: {app: tea-canary}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.1.0
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tea-canary
+spec:
+  selector: {app: tea-canary}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+# lab:end

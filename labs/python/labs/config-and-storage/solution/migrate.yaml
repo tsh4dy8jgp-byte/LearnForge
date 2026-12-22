@@ -1,0 +1,21 @@
+# lab:begin A Job tea-migrate with the image of the app, the command init-db, and DATABASE_URL from the Secret tea-db
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tea-migrate
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app: tea-migrate}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: tea:1.0.0
+          command: ["flask", "--app", "tea", "init-db"]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: tea-db, key: url}}
+# lab:end
