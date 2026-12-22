@@ -60,7 +60,13 @@
             [question]="q"
             [answer]="state.currentAnswer()"
             [disabled]="state.busy() || !!a.feedback[q.id] || !!state.unsaved()"
-            (changed)="state.save($event)"
+            (changed)="save($event)"
+          />
+          <lf-confidence-picker
+            [name]="q.id"
+            [value]="state.currentAnswer().confidence"
+            [disabled]="state.busy() || !!a.feedback[q.id] || !!state.unsaved()"
+            (changed)="save(questionInput.answerForCheck(), false, $event)"
           />
           @if (a.feedback[q.id]; as g) {
             <div class="feedback" [class.correct]="g.fullyCorrect">
@@ -68,6 +74,7 @@
                 >{{ g.fullyCorrect ? 'Correct' : 'Keep building' }} ·
                 {{ g.earned | number: '1.0-2' }} / {{ g.possible }}</strong
               >
+              <lf-grade-details [grade]="g" />
               <p>{{ g.explanation }}</p>
               <p class="small">Expected: {{ expected(q, g) }}</p>
             </div>
@@ -77,7 +84,7 @@
               <button
                 class="button"
                 [disabled]="state.busy() || !!state.unsaved()"
-                (click)="state.save(questionInput.answerForCheck(), true)"
+                (click)="save(questionInput.answerForCheck(), true)"
               >
                 Check answer
               </button>

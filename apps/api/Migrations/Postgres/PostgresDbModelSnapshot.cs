@@ -62,6 +62,9 @@ namespace LearnForge.Api.Migrations.Postgres
                     b.Property<decimal>("FreshPercent")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("InlineQuestionId")
+                        .HasColumnType("text");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("text");
@@ -122,6 +125,8 @@ namespace LearnForge.Api.Migrations.Postgres
 
                     b.HasIndex("UserId", "StartKey")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "PackId", "InlineQuestionId");
 
                     b.HasIndex("UserId", "PackId", "StartedAt");
 
@@ -230,6 +235,9 @@ namespace LearnForge.Api.Migrations.Postgres
 
                     b.Property<string>("AttemptId")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Confidence")
                         .HasColumnType("text");
 
                     b.Property<decimal>("Earned")

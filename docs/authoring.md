@@ -32,6 +32,8 @@ A lesson is a list of blocks. Each block has a `kind`, `text` and an optional `t
 | `example` | Worked examples, exercises, solutions | A highlighted paragraph |
 | `code` | Code, pseudocode, anything that needs fixed-width alignment | Preformatted text |
 | `table` | Tabular content, such as decision tables and comparisons | An HTML table |
+| `question` | A question to answer while reading | The question, checked by the server |
+| `recall` | A flashcard to remember | The card, on the learner's review schedule |
 
 A `table` block adds `rows`, an array of rows of plain-text cells. The first row is the header and its cells must not be blank; body cells may be empty. Use 1–40 body rows and 2–12 columns, with the same number of cells in every row and at most 500 characters per cell. The first cell of each body row is rendered as that row's header, so put the row label there. `text` is optional for tables and is shown as a note under the table. `rows` is not allowed on other kinds. Do not lay tables out with spaces in a `text` or `example` block: the lesson font is proportional, so the columns will not line up.
 
@@ -39,6 +41,19 @@ A `table` block adds `rows`, an array of rows of plain-text cells. The first row
 { "kind": "table", "title": "Free delivery", "text": "X means the action occurs.",
   "rows": [["Condition or action", "R1", "R2"], ["Member?", "T", "F"], ["Free delivery", "X", ""]] }
 ```
+
+#### Questions and cards inside lessons
+
+```json
+{ "kind": "question", "title": "Try it", "text": "", "questionId": "pick-the-pair" },
+{ "kind": "recall", "title": "Remember it", "text": "", "cardId": "testing/two-cases/forward" }
+```
+
+A block holds only an ID. Lessons are public, so an answer key never belongs in one. `text` is optional. A `cardId` is `deck/note/forward`, or the ID that the learner preview shows for a reversed or cloze card. A lesson has at most 20 questions and cards, each once.
+
+- Any question kind works except `crossCheck` and case-study questions. The pack needs the `practice` capability.
+- A question used in a lesson never appears in a composed session or a fixed paper, and cannot share its `familyId` with a question that does. Reading a lesson therefore never uses up fresh exam questions. Practice focused on an objective or on mistakes may bring it back.
+- See [`packs/activity-sampler.json`](../packs/activity-sampler.json) for a complete pack.
 
 All block content is rendered as text. Blocks cannot contain HTML or Markdown.
 
@@ -53,7 +68,45 @@ Numeric, codeOutput and shortAnswer questions take a typed answer instead of a s
 
 - **Code exhibits:** single, multiple, matching and dropdown questions may also carry an optional `code: { language, source }` exhibit (at most 20,000 characters, lowercase language ID). It is shown as text between the prompt and the answer area, and in the results review. Use it when the question is about the code, for example a missing line, a decorator or statements to judge. Sequence, numeric and shortAnswer questions never carry one.
 
-Question kinds are single, multiple, sequence, matching, dropdown, numeric, codeOutput and shortAnswer. The Angular player provides drag/drop plus click or keyboard alternatives for matching and ordering. The server remains authoritative for all contracts.
+Question kinds are single, multiple, sequence, matching, dropdown, numeric, codeOutput, shortAnswer, [caseLab](#test-case-labs), [writing](#character-writing) and [crossCheck](#cross-checks). The Angular player provides drag/drop plus click or keyboard alternatives for matching and ordering. The server remains authoritative for all contracts.
+
+## Test-case labs
+
+In a `caseLab` question the learner designs test cases for a rule. Each case is an input and the outcome the rule should give. Nothing runs: the author's table says what is right, and each planted fault says which inputs a broken version gets wrong.
+
+```json
+"kind": "caseLab", "options": [], "slots": [], "selectCount": 0,
+"grading": { "policy": "partial", "correct": [] },
+"lab": {
+  "inputLabel": "Age", "outcomeLabel": "Expected result", "maxCases": 3,
+  "outcomes": ["Accepted", "Refused"],
+  "rows": [{ "input": "17", "outcome": "Refused" }, { "input": "18", "outcome": "Accepted" }, { "input": "40", "outcome": "Accepted" }],
+  "faults": [{ "id": "off-by-one", "title": "Refuses the lowest allowed age",
+    "feedback": "One version treats 18 as too young. Which age would show that?",
+    "outcomes": { "18": "Refused" } }]
+}
+```
+
+- A case catches a fault when its expected outcome is right and the broken version gives another one. A case with a wrong expected outcome counts against the score, so guessing every pair does not work.
+- Use 2–60 inputs, 2–10 outcomes, 1–8 faults and `maxCases` up to 12. A fault lists only the inputs it gets wrong. The compiler checks that `maxCases` is enough to catch every fault.
+- Before the answer is graded, learners see the inputs, the outcomes and the number of faults. The table, the fault titles and the feedback stay on the server.
+- Offer inputs that prove nothing next to the ones that matter. That choice is what the question tests.
+
+## Character writing
+
+In a `writing` question the learner writes one character stroke by stroke. The browser only records the strokes; the server compares their order, direction and position with yours.
+
+```json
+"kind": "writing", "options": [], "slots": [], "selectCount": 0,
+"grading": { "policy": "partial", "correct": [] },
+"writing": { "character": "十", "language": "zh", "reading": "shí", "showCharacter": true,
+  "strokes": [[{ "x": 150, "y": 480 }, { "x": 850, "y": 480 }], [{ "x": 500, "y": 130 }, { "x": 500, "y": 880 }]] }
+```
+
+- Coordinates run from 0 to 1000, from the top left. Give each stroke's middle line in writing direction, with extra points where it bends. Use at most 40 strokes of 2–200 points.
+- A stroke may be off by about an eighth of the square on average. This checks how a character is built, not handwriting. The compiler refuses strokes that are too alike to tell apart.
+- `showCharacter` prints the character beside the square for copying. Leave it out when learners should write from memory, and keep the character out of the prompt.
+- Draw the strokes yourself, or use data whose licence fits your pack. Have someone who writes the script check their order.
 
 ## Networks
 
@@ -151,6 +204,8 @@ Each question has `id`, `kind`, `prompt`, `explanation` and either `domain` or `
 | numeric | `answer` or `answers` (numbers), `tolerance` | accepted values, exact scoring |
 | codeOutput | `code: { language, source }`, `answer` or `answers` | accepted outputs, exact scoring |
 | shortAnswer | `answer` or `answers` (text), optional `ignoreDiacritics` | accepted answers, exact scoring |
+| caseLab | `lab`, as in [test-case labs](#test-case-labs) | the same lab, partial scoring |
+| writing | `writing`, as in [character writing](#character-writing) | the same task, partial scoring |
 
 Authors never write option IDs. Each option ID is `o` plus eight hex digits of a SHA-256 hash of the question ID, its bank and its text. Whether an option is the key never affects its ID, and banks are stored in ID order. Learners' browsers see option IDs, so with these IDs neither the ID nor the stored order reveals the key; attempts also shuffle the order. Rewording an option changes its ID. That is harmless because attempts snapshot their questions, but bump the version as for any change. Duplicate option texts within a bank (ignoring case) are rejected.
 

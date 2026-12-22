@@ -57,6 +57,9 @@ namespace LearnForge.Api.Migrations.Sqlite
                     b.Property<decimal>("FreshPercent")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("InlineQuestionId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -117,6 +120,8 @@ namespace LearnForge.Api.Migrations.Sqlite
 
                     b.HasIndex("UserId", "StartKey")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "PackId", "InlineQuestionId");
 
                     b.HasIndex("UserId", "PackId", "StartedAt");
 
@@ -221,6 +226,9 @@ namespace LearnForge.Api.Migrations.Sqlite
 
                     b.Property<string>("AttemptId")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Confidence")
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Earned")

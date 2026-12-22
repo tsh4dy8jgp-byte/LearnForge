@@ -6,5 +6,7 @@ public enum ContentBlockKind
     Callout,
     Example,
     Code,
-    Table
+    Table,
+    Question,
+    Recall
 }

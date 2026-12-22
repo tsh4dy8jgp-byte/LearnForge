@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test';
+import { ActivitiesPage } from './pages/activities-page';
 import { AppearancePage } from './pages/appearance-page';
 import { AssessmentPage } from './pages/assessment-page';
 import { CoursePage } from './pages/course-page';
@@ -23,6 +24,7 @@ type LearnForgeFixtures = {
   appearance: AppearancePage;
   marketplace: MarketplacePage;
   network: NetworkPage;
+  activities: ActivitiesPage;
   shell: AppShell;
   browserChecks: BrowserChecks;
   courseApi: CourseApi;
@@ -39,6 +41,7 @@ export const test = base.extend<LearnForgeFixtures>({
   appearance: async ({ page }, use) => use(new AppearancePage(page)),
   marketplace: async ({ page }, use) => use(new MarketplacePage(page)),
   network: async ({ page }, use) => use(new NetworkPage(page)),
+  activities: async ({ page }, use) => use(new ActivitiesPage(page)),
   shell: async ({ page }, use) => use(new AppShell(page)),
   browserChecks: async ({ page }, use) => use(new BrowserChecks(page)),
   courseApi: async ({ page }, use) => use(new CourseApi(page.request)),

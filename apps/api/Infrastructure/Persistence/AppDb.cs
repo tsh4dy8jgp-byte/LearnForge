@@ -54,6 +54,7 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<Attempt>().HasIndex(x => new { x.UserId, x.StartKey }).IsUnique();
         builder.Entity<Attempt>().HasIndex(x => x.ActiveKey).IsUnique();
         builder.Entity<Attempt>().HasIndex(x => new { x.UserId, x.PackId, x.StartedAt });
+        builder.Entity<Attempt>().HasIndex(x => new { x.UserId, x.PackId, x.InlineQuestionId });
         builder.Entity<Attempt>().Property(x => x.Mode).HasConversion<string>();
         builder.Entity<Attempt>().Property(x => x.Size).HasConversion<string>();
         builder.Entity<Attempt>().Property(x => x.Status).HasConversion<string>();
@@ -77,6 +78,7 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<EvidenceRecord>().Property(x => x.PartId).HasDefaultValue("");
         builder.Entity<EvidenceRecord>().HasIndex(x => new { x.UserId, x.PackId, x.At });
         builder.Entity<EvidenceRecord>().Property(x => x.Source).HasConversion<string>();
+        builder.Entity<EvidenceRecord>().Property(x => x.Confidence).HasConversion<string>();
         builder.Entity<EvidenceRecord>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<EvidenceRecord>().HasOne<Attempt>().WithMany().HasForeignKey(x => x.AttemptId).OnDelete(DeleteBehavior.Cascade);
     }

@@ -33,6 +33,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
     public async Task<Attempt> Start(string user, StartRequest request)
     {
         if (!Guid.TryParse(request.RequestId, out _)) throw new DomainError(400, "Invalid session settings.");
+        if (request.Mode is not (AssessmentMode.Mock or AssessmentMode.Learn)) throw new DomainError(400, "Lesson questions are answered inside their lesson.");
         if (request.Mode == AssessmentMode.Mock && request.Focus is not null) throw new DomainError(400, "Focused practice uses learning mode.");
         if ((request.Focus is PracticeFocus.Objective or PracticeFocus.CrossCheck) != (request.ObjectiveId is not null)) throw new DomainError(400, "Objective practice needs exactly one objective.");
         var crossCheck = request.Focus == PracticeFocus.CrossCheck;
@@ -305,7 +306,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         var summary = complete ? new AttemptResultSummary(a.Earned, a.Possible,
             a.Possible == 0 ? 0 : a.Earned * 100 / a.Possible, a.CorrectPercent, a.Eligible, a.FreshPercent,
             a.Mode == AssessmentMode.Mock ? s.Blueprint.PassPoints : null,
-            a.Mode == AssessmentMode.Mock && s.Blueprint.PassPoints is { } pass ? a.Earned >= pass : null) : null;
+            a.Mode == AssessmentMode.Mock && s.Blueprint.PassPoints is { } pass ? a.Earned >= pass : null, ConfidenceReport.Build(answers, results!)) : null;
         return new AttemptView(a.Id, a.PackId, s.Title, s.Version, a.Mode, a.Size, a.Status, a.Revision,
             // SQLite materializes UTC timestamps as Unspecified; the wire value must retain UTC on reload.
             DateTime.SpecifyKind(a.StartedAt, DateTimeKind.Utc), DateTime.SpecifyKind(a.Deadline, DateTimeKind.Utc),

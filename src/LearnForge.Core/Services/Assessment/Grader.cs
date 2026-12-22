@@ -8,6 +8,18 @@ public static class Grader
     {
         if (a.Selected is null || a.Slots is null) return "Response collections are required.";
         if (a.Selected.Length > MaxResponseEntries || a.Slots.Count > MaxResponseEntries || a.Text?.Length > ResponseText.MaxLength) return "Response exceeds size limits.";
+        if (a.Confidence is { } confidence && !Enum.IsDefined(confidence)) return "Confidence must be guessing, fairlySure or certain.";
+        if (q.Kind != QuestionKind.CaseLab && a.Cases is { Length: > 0 }) return "This question does not accept test cases.";
+        if (q.Kind != QuestionKind.Writing && a.Strokes is { Length: > 0 }) return "This question does not accept strokes.";
+        if (q.Kind is QuestionKind.CaseLab or QuestionKind.Writing)
+        {
+            if (a.Selected.Length != 0 || a.Slots.Count != 0 || !string.IsNullOrEmpty(a.Text)) return "This question accepts only its own kind of response.";
+            if (q.Kind == QuestionKind.Writing) return StrokeJudge.Validate(a.Strokes ?? []);
+            var cases = a.Cases ?? [];
+            if (cases.Length > q.Lab!.MaxCases) return $"Use at most {q.Lab.MaxCases} cases.";
+            if (cases.Any(c => c is null || !q.Lab.Rows.Any(r => r.Input == c.Input) || !q.Lab.Outcomes.Contains(c.Expected))) return "Unknown input or outcome.";
+            return cases.Select(c => c.Input).Distinct().Count() != cases.Length ? "Use each input once." : null;
+        }
         if (q.Kind is QuestionKind.Numeric or QuestionKind.CodeOutput or QuestionKind.ShortAnswer)
             return a.Selected.Length != 0 || a.Slots.Count != 0 ? "This question accepts a typed response." : null;
         if (!string.IsNullOrEmpty(a.Text)) return "This question does not accept a typed response.";
@@ -34,6 +46,8 @@ public static class Grader
         var a = response ?? new Answer([], []);
         if (Validate(q, a) is { } error) throw new ArgumentException(error);
         int right, count;
+        GradeDetail[]? details = null;
+        var correct = q.Grading.Correct;
         if (q.Kind is QuestionKind.Single or QuestionKind.Multiple)
         {
             count = q.Grading.Correct.Length;
@@ -63,6 +77,17 @@ public static class Grader
             right = !string.IsNullOrWhiteSpace(a.Text)
                 && q.Grading.Correct.Any(key => ResponseText.NormalizeShortAnswer(key, ignore) == ResponseText.NormalizeShortAnswer(a.Text, ignore)) ? 1 : 0;
         }
+        else if (q.Kind == QuestionKind.CaseLab)
+        {
+            (right, count, details) = CaseLabGrader.Judge(q.Lab!, a.Cases ?? []);
+            correct = (CaseLabGrader.Solve(q.Lab!) ?? []).Select(c => $"{c.Input} → {c.Expected}").ToArray();
+        }
+        else if (q.Kind == QuestionKind.Writing)
+        {
+            details = StrokeJudge.Judge(q.Writing!.Strokes, a.Strokes ?? []);
+            (right, count) = (details.Count(d => d.Right), details.Length);
+            correct = [q.Writing.Character];
+        }
         else
         {
             count = q.Slots.Length;
@@ -70,7 +95,7 @@ public static class Grader
         }
         var full = right == count;
         var fraction = q.Grading.Policy == ScoringPolicy.Exact ? (full ? 1m : 0m) : (decimal)right / count;
-        return new(fraction * q.Weight, q.Weight, full, q.Grading.Correct, q.Grading.Matches, q.Explanation);
+        return new(fraction * q.Weight, q.Weight, full, correct, q.Grading.Matches, q.Explanation, details);
     }
 
     private static bool WithinTolerance(decimal value, decimal target, decimal tolerance)

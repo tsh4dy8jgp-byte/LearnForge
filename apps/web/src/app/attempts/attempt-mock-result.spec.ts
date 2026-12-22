@@ -144,6 +144,39 @@ describe('attempt timer and mock result', () => {
     expect(text).not.toContain('Repeated question families');
   });
 
+  it('sets confidence against correctness and sends certain mistakes on a detour', async () => {
+    const attempt = view();
+    const grade = {
+      earned: 0,
+      possible: 1,
+      fullyCorrect: false,
+      correct: ['o2'],
+      matches: null,
+      explanation: '',
+    };
+    attempt.status = 'completed';
+    attempt.completedAt = attempt.serverTime;
+    attempt.questions[0].objectiveIds = ['limits'];
+    attempt.objectives = [{ id: 'limits', title: 'Limits' } as Attempt['objectives'][number]];
+    attempt.answers = { q1: { selected: ['o1'], slots: {}, confidence: 'certain' } };
+    attempt.results = { q1: grade };
+    attempt.summary = {
+      earned: 0,
+      possible: 1,
+      score: 0,
+      correctPercent: 0,
+      eligible: false,
+      freshPercent: 100,
+      confidence: [{ confidence: 'certain', answered: 1, correct: 0 }],
+    };
+    const report = (await render(attempt)).querySelector('.confidence-report')!;
+    const cells = [...report.querySelectorAll('tbody th, tbody td')];
+    expect(cells.map((c) => c.textContent)).toEqual(['Certain', '1', '0', '1']);
+    expect(report.querySelector('.detours a')?.getAttribute('href')).toBe(
+      '/courses/sample-exam?tab=map&to=limits',
+    );
+  });
+
   it('keeps line breaks in the prompt of an active question', async () => {
     const element = await render(view());
     expect(element.querySelector('.question-card h2')?.classList).toContain('prompt-text');

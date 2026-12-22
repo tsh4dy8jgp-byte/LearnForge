@@ -20,7 +20,7 @@ The API loads a compiled pack into a PackRelease. Starting an attempt copies the
 
 ## Core contracts
 
-A pack contains Objective, Lesson, Question, Scenario, Blueprint, ReadinessPolicy and SourceReference records. Lessons use text, callout, example, code and table blocks. A table block carries `rows` of plain-text cells (first row is the header) and renders as a real HTML table with column and row headers inside a keyboard-focusable scroll region. Questions use stable IDs, family IDs, objective links, typed options/slots, grading contracts and explanations. Numeric, code-output and short-answer questions take a typed text response instead (`Answer.Text`), graded by the shared `ResponseText` rules. Single, multiple, matching and dropdown questions may carry an optional code exhibit (`Question.Code`), delivered with the prompt like a code-output program; it is part of the question, never of the key.
+A pack contains Objective, Lesson, Question, Scenario, Blueprint, ReadinessPolicy and SourceReference records. Lessons use text, callout, example, code, table, question and recall blocks. A table block carries `rows` of plain-text cells (first row is the header) and renders as a real HTML table with column and row headers inside a keyboard-focusable scroll region. Questions use stable IDs, family IDs, objective links, typed options/slots, grading contracts and explanations. Numeric, code-output and short-answer questions take a typed text response instead (`Answer.Text`), graded by the shared `ResponseText` rules. Single, multiple, matching and dropdown questions may carry an optional code exhibit (`Question.Code`), delivered with the prompt like a code-output program; it is part of the question, never of the key.
 
 The implementation uses enums for question kinds, block kinds, scoring policies, assessment mode/size, attempt status and practice focus. API request and response contracts are named records; dashboard, attempt and result endpoints do not expose untyped object return values or anonymous public response shapes.
 
@@ -42,6 +42,13 @@ ExpiryWorker periodically finds overdue mock attempts and finalizes the server's
 - **Design**: a `PackDesign` row per pack and revision, compiled by `DesignEngine`. It is separate from releases so that a look can change without touching evidence. `DesignSeeder` loads `*.design.json` files after packs; one with errors is logged and skipped.
 - **Cross-check**: `CrossCheckRunner` looks up the author's outcome table. Nothing executes, and the browser receives outcomes only for combinations it has run.
 - **Web**: `pack-design/PackDesign` sets tokens on its own element. `network/` draws the map, route, list and stop pages. `cross-check/` renders runs inside the attempt page.
+
+## Lesson activities, labs and writing
+
+- **Lesson questions**: a block names a question by ID, because lessons are public. `InlineAnswerService` serves the lesson's questions through `DeliveryQuestion` and stores each answer as a finished attempt with mode `inline`. Every query for history, counts, readiness or an open session leaves that mode out.
+- **Recall**: a lesson card uses the ordinary flashcard state and scheduler, as a finished session of one card.
+- **Labs and writing**: `CaseLabGrader` and `StrokeJudge` are pure Core functions over author data. Nothing executes, and the browser only collects cases and strokes.
+- **Web**: `lesson-activities/` holds the blocks and one request per lesson. `assessment/` holds the lab table, the writing square, the confidence picker and the line-by-line verdicts, shared with sessions.
 
 ## Persistence model
 

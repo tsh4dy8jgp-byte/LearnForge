@@ -5,5 +5,6 @@ public enum EvidenceSource
     MockSubmission,
     LearningCheck,
     LearningSubmission,
-    CrossCheck
+    CrossCheck,
+    Inline
 }

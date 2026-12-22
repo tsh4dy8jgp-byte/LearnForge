@@ -91,6 +91,7 @@ builder.Services.AddHttpClient<GitHubAuthorization>(client =>
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddScoped<LearningRecordService>();
 builder.Services.AddScoped<FlashcardService>();
+builder.Services.AddScoped<InlineAnswerService>();
 builder.Services.AddOptions<SiteSettings>().Bind(builder.Configuration.GetSection("Site"))
     .Validate(settings => settings.IsValid(), "Invalid Site settings. Check layout, color scheme, pack designs, text lengths, locale, home page, font, local logo path and primary-color contrast (4.5:1).")
     .ValidateOnStart();

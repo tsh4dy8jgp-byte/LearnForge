@@ -5,7 +5,8 @@ namespace LearnForge.Core;
 
 public static partial class Flashcards
 {
-    public static readonly string[] Languages = ["en", "ru", "kk", "uk", "de", "fr", "es", "it", "pt", "tr", "nl", "pl"];
+    public static readonly string[] Languages = ["en", "ru", "kk", "uk", "de", "fr", "es", "it", "pt", "tr", "nl", "pl", "zh"];
+    public static string LanguageList => string.Join(", ", Languages[..^1]) + " or " + Languages[^1];
     // Intentionally excludes nested deletions and braces in answers/hints.
     [GeneratedRegex(@"\{\{c([1-9][0-9]?)::([^{}]+?)\}\}", RegexOptions.Singleline)]
     private static partial Regex Deletion();
