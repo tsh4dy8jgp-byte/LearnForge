@@ -1,0 +1,737 @@
+{
+  "format": "design/1",
+  "packId": "python",
+  "revision": 1,
+  "view": "network",
+  "type": "signage",
+  "corners": "square",
+  "palette": {
+    "light": {
+      "paper": "#FFFFFF",
+      "surface": "#EEF3F8",
+      "ink": "#14263B",
+      "muted": "#52606F",
+      "line": "#C7D0DA",
+      "primary": "#1F4E79",
+      "onPrimary": "#FFFFFF",
+      "accent": "#FFD43B",
+      "onAccent": "#14263B"
+    }
+  },
+  "cover": {
+    "mark": "PY",
+    "background": "primary",
+    "foreground": "accent"
+  },
+  "map": {
+    "width": 3978,
+    "height": 1126,
+    "lines": [
+      {
+        "lineId": "language",
+        "color": "#0A5FB4",
+        "path": [
+          {
+            "x": 50,
+            "y": 620
+          },
+          {
+            "x": 150,
+            "y": 620,
+            "objectiveId": "first-programs"
+          },
+          {
+            "x": 258,
+            "y": 620,
+            "objectiveId": "numbers-and-text"
+          },
+          {
+            "x": 366,
+            "y": 620,
+            "objectiveId": "decisions"
+          },
+          {
+            "x": 474,
+            "y": 620,
+            "objectiveId": "loops"
+          },
+          {
+            "x": 798,
+            "y": 620,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 906,
+            "y": 620,
+            "objectiveId": "errors"
+          },
+          {
+            "x": 1014,
+            "y": 620,
+            "objectiveId": "files-and-formats"
+          },
+          {
+            "x": 1122,
+            "y": 620,
+            "objectiveId": "safe-import"
+          },
+          {
+            "x": 1230,
+            "y": 620,
+            "objectiveId": "functions-in-depth"
+          },
+          {
+            "x": 1338,
+            "y": 620,
+            "objectiveId": "iterators-and-generators"
+          },
+          {
+            "x": 1628,
+            "y": 620,
+            "objectiveId": "decorators-and-contexts"
+          },
+          {
+            "x": 1736,
+            "y": 620,
+            "objectiveId": "text-and-time"
+          },
+          {
+            "x": 1972,
+            "y": 620,
+            "objectiveId": "project-library"
+          }
+        ]
+      },
+      {
+        "lineId": "problems",
+        "color": "#B42318",
+        "path": [
+          {
+            "x": 374,
+            "y": 516
+          },
+          {
+            "x": 474,
+            "y": 516,
+            "objectiveId": "loops"
+          },
+          {
+            "x": 582,
+            "y": 516,
+            "objectiveId": "lists-and-tuples"
+          },
+          {
+            "x": 690,
+            "y": 516,
+            "objectiveId": "dictionaries-and-sets"
+          },
+          {
+            "x": 798,
+            "y": 516,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 1142,
+            "y": 516,
+            "objectiveId": "project-tracker"
+          },
+          {
+            "x": 1446,
+            "y": 516,
+            "objectiveId": "cost-of-code"
+          },
+          {
+            "x": 1554,
+            "y": 516,
+            "objectiveId": "recursion-and-sorting"
+          },
+          {
+            "x": 1662,
+            "y": 516,
+            "objectiveId": "queues-and-trees"
+          },
+          {
+            "x": 1770,
+            "y": 516,
+            "objectiveId": "graphs-and-dynamic"
+          },
+          {
+            "x": 1972,
+            "y": 516,
+            "objectiveId": "project-library"
+          }
+        ]
+      },
+      {
+        "lineId": "craft",
+        "color": "#0B7A55",
+        "path": [
+          {
+            "x": 50,
+            "y": 412
+          },
+          {
+            "x": 150,
+            "y": 412,
+            "objectiveId": "first-programs"
+          },
+          {
+            "x": 258,
+            "y": 412,
+            "objectiveId": "terminal-and-git"
+          },
+          {
+            "x": 818,
+            "y": 412,
+            "objectiveId": "modules-and-environments"
+          },
+          {
+            "x": 926,
+            "y": 412,
+            "objectiveId": "debugging"
+          },
+          {
+            "x": 1142,
+            "y": 412,
+            "objectiveId": "project-tracker"
+          },
+          {
+            "x": 1250,
+            "y": 412,
+            "objectiveId": "testing"
+          },
+          {
+            "x": 1648,
+            "y": 412,
+            "objectiveId": "test-design"
+          },
+          {
+            "x": 1756,
+            "y": 412,
+            "objectiveId": "logging-and-settings"
+          },
+          {
+            "x": 1864,
+            "y": 412,
+            "objectiveId": "packaging"
+          },
+          {
+            "x": 1972,
+            "y": 412,
+            "objectiveId": "project-library"
+          },
+          {
+            "x": 2876,
+            "y": 412,
+            "objectiveId": "ci-cd"
+          }
+        ]
+      },
+      {
+        "lineId": "design",
+        "color": "#8A3FA0",
+        "path": [
+          {
+            "x": 698,
+            "y": 828
+          },
+          {
+            "x": 798,
+            "y": 828,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 1176,
+            "y": 828,
+            "objectiveId": "classes"
+          },
+          {
+            "x": 1284,
+            "y": 828,
+            "objectiveId": "data-model"
+          },
+          {
+            "x": 1392,
+            "y": 828,
+            "objectiveId": "dataclasses-and-enums"
+          },
+          {
+            "x": 1500,
+            "y": 828,
+            "objectiveId": "interfaces"
+          },
+          {
+            "x": 1628,
+            "y": 828,
+            "objectiveId": "decorators-and-contexts"
+          },
+          {
+            "x": 1736,
+            "y": 828,
+            "objectiveId": "type-hints"
+          },
+          {
+            "x": 1844,
+            "y": 828,
+            "objectiveId": "design-for-change"
+          },
+          {
+            "x": 2100,
+            "y": 828,
+            "objectiveId": "flask-structure"
+          },
+          {
+            "x": 2856,
+            "y": 828,
+            "objectiveId": "project-web-app"
+          }
+        ]
+      },
+      {
+        "lineId": "speed",
+        "color": "#9A5400",
+        "path": [
+          {
+            "x": 1238,
+            "y": 724
+          },
+          {
+            "x": 1338,
+            "y": 724,
+            "objectiveId": "iterators-and-generators"
+          },
+          {
+            "x": 1446,
+            "y": 724,
+            "objectiveId": "cost-of-code"
+          },
+          {
+            "x": 1554,
+            "y": 724,
+            "objectiveId": "profiling"
+          },
+          {
+            "x": 1716,
+            "y": 724,
+            "objectiveId": "threads-and-processes"
+          },
+          {
+            "x": 1880,
+            "y": 724,
+            "objectiveId": "asyncio"
+          },
+          {
+            "x": 2444,
+            "y": 724,
+            "objectiveId": "calling-services"
+          },
+          {
+            "x": 2552,
+            "y": 724,
+            "objectiveId": "caching-and-jobs"
+          },
+          {
+            "x": 2856,
+            "y": 724,
+            "objectiveId": "project-web-app"
+          }
+        ]
+      },
+      {
+        "lineId": "data",
+        "color": "#007A89",
+        "path": [
+          {
+            "x": 914,
+            "y": 932
+          },
+          {
+            "x": 1014,
+            "y": 932,
+            "objectiveId": "files-and-formats"
+          },
+          {
+            "x": 1122,
+            "y": 932,
+            "objectiveId": "safe-import"
+          },
+          {
+            "x": 1230,
+            "y": 932,
+            "objectiveId": "sql-basics"
+          },
+          {
+            "x": 1338,
+            "y": 932,
+            "objectiveId": "relational-design"
+          },
+          {
+            "x": 1446,
+            "y": 932,
+            "objectiveId": "transactions-and-indexes"
+          },
+          {
+            "x": 1756,
+            "y": 932,
+            "objectiveId": "sqlalchemy"
+          },
+          {
+            "x": 1864,
+            "y": 932,
+            "objectiveId": "migrations-and-postgres"
+          },
+          {
+            "x": 2208,
+            "y": 932,
+            "objectiveId": "flask-and-databases"
+          },
+          {
+            "x": 2748,
+            "y": 932,
+            "objectiveId": "safe-checkout"
+          },
+          {
+            "x": 2856,
+            "y": 932,
+            "objectiveId": "project-web-app"
+          }
+        ]
+      },
+      {
+        "lineId": "web",
+        "color": "#A3205A",
+        "path": [
+          {
+            "x": 1676,
+            "y": 1036
+          },
+          {
+            "x": 1776,
+            "y": 1036,
+            "objectiveId": "http-from-scratch"
+          },
+          {
+            "x": 1884,
+            "y": 1036,
+            "objectiveId": "flask-basics"
+          },
+          {
+            "x": 1992,
+            "y": 1036,
+            "objectiveId": "templates-and-forms"
+          },
+          {
+            "x": 2100,
+            "y": 1036,
+            "objectiveId": "flask-structure"
+          },
+          {
+            "x": 2208,
+            "y": 1036,
+            "objectiveId": "flask-and-databases"
+          },
+          {
+            "x": 2316,
+            "y": 1036,
+            "objectiveId": "accounts-and-sessions"
+          },
+          {
+            "x": 2424,
+            "y": 1036,
+            "objectiveId": "rest-apis"
+          },
+          {
+            "x": 2532,
+            "y": 1036,
+            "objectiveId": "testing-web-apps"
+          },
+          {
+            "x": 2640,
+            "y": 1036,
+            "objectiveId": "web-security"
+          },
+          {
+            "x": 2748,
+            "y": 1036,
+            "objectiveId": "safe-checkout"
+          },
+          {
+            "x": 2856,
+            "y": 1036,
+            "objectiveId": "project-web-app"
+          }
+        ]
+      },
+      {
+        "lineId": "containers",
+        "color": "#3B3F9E",
+        "path": [
+          {
+            "x": 1764,
+            "y": 204
+          },
+          {
+            "x": 1864,
+            "y": 204,
+            "objectiveId": "linux-and-networks"
+          },
+          {
+            "x": 1972,
+            "y": 204,
+            "objectiveId": "container-images"
+          },
+          {
+            "x": 2080,
+            "y": 204,
+            "objectiveId": "dockerfiles"
+          },
+          {
+            "x": 2228,
+            "y": 204,
+            "objectiveId": "compose"
+          },
+          {
+            "x": 2660,
+            "y": 204,
+            "objectiveId": "serving-in-production"
+          },
+          {
+            "x": 2876,
+            "y": 204,
+            "objectiveId": "ci-cd"
+          },
+          {
+            "x": 3868,
+            "y": 204,
+            "objectiveId": "capstone"
+          }
+        ]
+      },
+      {
+        "lineId": "kubernetes",
+        "color": "#4D6B00",
+        "path": [
+          {
+            "x": 2128,
+            "y": 100
+          },
+          {
+            "x": 2228,
+            "y": 100,
+            "objectiveId": "compose"
+          },
+          {
+            "x": 2896,
+            "y": 100,
+            "objectiveId": "cluster-basics"
+          },
+          {
+            "x": 3004,
+            "y": 100,
+            "objectiveId": "services-and-gateways"
+          },
+          {
+            "x": 3112,
+            "y": 100,
+            "objectiveId": "config-and-storage"
+          },
+          {
+            "x": 3220,
+            "y": 100,
+            "objectiveId": "health-and-scaling"
+          },
+          {
+            "x": 3328,
+            "y": 100,
+            "objectiveId": "kustomize-and-helm"
+          },
+          {
+            "x": 3436,
+            "y": 100,
+            "objectiveId": "observability"
+          },
+          {
+            "x": 3544,
+            "y": 100,
+            "objectiveId": "cluster-security"
+          },
+          {
+            "x": 3652,
+            "y": 100,
+            "objectiveId": "cluster-rescue"
+          },
+          {
+            "x": 3760,
+            "y": 100,
+            "objectiveId": "safe-release"
+          },
+          {
+            "x": 3868,
+            "y": 100,
+            "objectiveId": "capstone"
+          }
+        ]
+      },
+      {
+        "lineId": "operations",
+        "color": "#5B5B5B",
+        "path": [
+          {
+            "x": 158,
+            "y": 308
+          },
+          {
+            "x": 258,
+            "y": 308,
+            "objectiveId": "terminal-and-git"
+          },
+          {
+            "x": 1756,
+            "y": 308,
+            "objectiveId": "logging-and-settings"
+          },
+          {
+            "x": 1864,
+            "y": 308,
+            "objectiveId": "linux-and-networks"
+          },
+          {
+            "x": 2660,
+            "y": 308,
+            "objectiveId": "serving-in-production"
+          },
+          {
+            "x": 2876,
+            "y": 308,
+            "objectiveId": "ci-cd"
+          },
+          {
+            "x": 3436,
+            "y": 308,
+            "objectiveId": "observability"
+          },
+          {
+            "x": 3544,
+            "y": 308,
+            "objectiveId": "cluster-security"
+          },
+          {
+            "x": 3868,
+            "y": 308,
+            "objectiveId": "capstone"
+          }
+        ]
+      }
+    ],
+    "labels": {
+      "first-programs": {
+        "side": "above"
+      },
+      "loops": {
+        "side": "below"
+      },
+      "dictionaries-and-sets": {
+        "side": "below"
+      },
+      "functions": {
+        "side": "above"
+      },
+      "files-and-formats": {
+        "side": "below"
+      },
+      "terminal-and-git": {
+        "side": "below"
+      },
+      "safe-import": {
+        "side": "above"
+      },
+      "project-tracker": {
+        "side": "above"
+      },
+      "functions-in-depth": {
+        "side": "below"
+      },
+      "iterators-and-generators": {
+        "side": "above"
+      },
+      "dataclasses-and-enums": {
+        "side": "below"
+      },
+      "decorators-and-contexts": {
+        "side": "above"
+      },
+      "text-and-time": {
+        "side": "below"
+      },
+      "logging-and-settings": {
+        "side": "above"
+      },
+      "cost-of-code": {
+        "side": "above"
+      },
+      "recursion-and-sorting": {
+        "side": "below"
+      },
+      "graphs-and-dynamic": {
+        "side": "below"
+      },
+      "project-library": {
+        "side": "above"
+      },
+      "relational-design": {
+        "side": "below"
+      },
+      "http-from-scratch": {
+        "side": "below"
+      },
+      "flask-structure": {
+        "side": "above"
+      },
+      "flask-and-databases": {
+        "side": "above"
+      },
+      "caching-and-jobs": {
+        "side": "below"
+      },
+      "safe-checkout": {
+        "side": "above"
+      },
+      "project-web-app": {
+        "side": "above"
+      },
+      "linux-and-networks": {
+        "side": "below"
+      },
+      "dockerfiles": {
+        "side": "below"
+      },
+      "compose": {
+        "side": "below"
+      },
+      "serving-in-production": {
+        "side": "above"
+      },
+      "ci-cd": {
+        "side": "above"
+      },
+      "services-and-gateways": {
+        "side": "below"
+      },
+      "health-and-scaling": {
+        "side": "below"
+      },
+      "observability": {
+        "side": "below"
+      },
+      "cluster-security": {
+        "side": "above"
+      },
+      "cluster-rescue": {
+        "side": "below"
+      },
+      "capstone": {
+        "side": "below"
+      }
+    }
+  }
+}
