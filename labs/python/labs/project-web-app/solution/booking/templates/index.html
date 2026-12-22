@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Coming workshops{% endblock %}
+{% block content %}
+{% if workshops %}
+<ul class="list">
+  {% for workshop, taken in workshops %}
+  <li>
+    <a href="{{ url_for('.workshop', id=workshop.id) }}">{{ workshop.title }}</a>
+    <span><time datetime="{{ workshop.starts.isoformat() }}Z">{{ workshop.starts.strftime("%Y-%m-%d %H:%M") }} UTC</time>, {{ workshop.places - taken }} of {{ workshop.places }} places free</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p>There are no workshops yet.</p>{% endif %}
+{% endblock %}
