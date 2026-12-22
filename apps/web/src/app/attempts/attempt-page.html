@@ -10,7 +10,7 @@
     @if (crossCheck()) {
       <lf-cross-check-session [course]="course()" />
     } @else if (attempt.status === 'completed') {
-      <lf-attempt-results [attempt]="attempt" />
+      <lf-attempt-results [attempt]="attempt" [course]="course()" />
     } @else {
       <lf-active-session />
     }

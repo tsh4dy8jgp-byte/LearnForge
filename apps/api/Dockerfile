@@ -12,7 +12,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /out ./
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl libgssapi-krb5-2 python3 python3-venv fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends curl libgssapi-krb5-2 python3 python3-venv fonts-dejavu-core fonts-wqy-zenhei \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /app/data/keys \
     && chown -R $APP_UID:$APP_UID /app/data

@@ -12,7 +12,8 @@ public static class EvidenceBackfill
         Pending(db).CountAsync(cancellationToken);
 
     private static IQueryable<Attempt> Pending(AppDb db) =>
-        db.Attempts.Where(a => a.Status == AttemptStatus.Completed && !db.Evidence.Any(e => e.AttemptId == a.Id));
+        // A repeated in-lesson answer has no evidence on purpose.
+        db.Attempts.Where(a => a.Status == AttemptStatus.Completed && a.Mode != AssessmentMode.Inline && !db.Evidence.Any(e => e.AttemptId == a.Id));
 
     public static async Task<int> RunAsync(AppDb db, CancellationToken cancellationToken = default)
     {

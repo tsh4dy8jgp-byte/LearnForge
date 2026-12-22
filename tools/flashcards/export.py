@@ -98,6 +98,20 @@ def back_slot(index, binding):
     return row * 2 + (1 - col) if binding == "long" else (3 - row) * 2 + col
 
 
+def card_fonts():
+    # A chosen font is used alone. The last two cover Chinese, which the others lack.
+    chosen = os.environ.get("LEARNFORGE_CARD_FONT", "")
+    candidates = [chosen] if chosen and Path(chosen).is_file() else [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/Library/Fonts/Roboto-Regular.ttf",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/Library/Fonts/Arial Unicode.ttf"]
+    return [path for path in candidates if Path(path).is_file()]
+
+
+def wraps_anywhere(text):
+    # Chinese has no spaces, so a line may break between any two characters.
+    return any("\u3400" <= c <= "\u9fff" for c in text)
+
+
 def export_pdf(payload, destination):
     from reportlab.lib.pagesizes import A4, letter
     from reportlab.lib.styles import ParagraphStyle
@@ -107,12 +121,16 @@ def export_pdf(payload, destination):
     from reportlab.pdfgen import canvas
     from reportlab.platypus import Paragraph
 
-    candidates = [os.environ.get("LEARNFORGE_CARD_FONT", ""), "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/Library/Fonts/Roboto-Regular.ttf"]
-    font_path = next((p for p in candidates if p and Path(p).is_file()), None)
-    if not font_path:
+    texts = [payload["title"]] + [text for unit in payload["units"] for text in
+        [unit["front"], unit["back"], unit["explanation"]] + [s["title"] + s["url"] for s in unit["sources"]]]
+    # The first font that covers every card wins. Without one, the first font found names the card that it can't print.
+    fonts = [TTFont("Cards-" + Path(path).stem, path) for path in card_fonts()]
+    if not fonts:
         raise ValueError("No card font found. Install DejaVu Sans or set LEARNFORGE_CARD_FONT to a Unicode .ttf file.")
-    pdfmetrics.registerFont(TTFont("Cards", font_path))
-    widths = pdfmetrics.getFont("Cards").face.charWidths
+    font = next((f for f in fonts if all(ord(c) in f.face.charWidths for text in texts for c in text if not c.isspace())), fonts[0])
+    pdfmetrics.registerFont(font)
+    name = font.fontName
+    widths = font.face.charWidths
     if any(ord(c) not in widths for c in payload["title"] if not c.isspace()):
         raise ValueError("The subject title contains glyphs unsupported by the configured font.")
     for unit in payload["units"]:
@@ -122,11 +140,13 @@ def export_pdf(payload, destination):
     options = payload["options"]
     width, height = A4 if options["paper"] == "a4" else letter
     card_w, card_h, gap = 90 * mm, 60 * mm, 3 * mm
-    style = ParagraphStyle("card", fontName="Cards", fontSize=11, leading=14, spaceAfter=0, splitLongWords=True)
-    body_style = ParagraphStyle("body", fontName="Cards", fontSize=10, leading=14)
+    style = ParagraphStyle("card", fontName=name, fontSize=11, leading=14, spaceAfter=0, splitLongWords=True)
+    chinese_style = ParagraphStyle("chinese", parent=style, wordWrap="CJK")
+    body_style = ParagraphStyle("body", fontName=name, fontSize=10, leading=14)
+    chinese_body = ParagraphStyle("chinese-body", parent=body_style, wordWrap="CJK")
 
     def paragraph(text, w, max_h, identity):
-        p = Paragraph(escaped(text), style)
+        p = Paragraph(escaped(text), chinese_style if wraps_anywhere(text) else style)
         _, h = p.wrap(w, max_h)
         if h > max_h:
             raise ValueError("Card " + identity + " does not fit at 11 pt. Shorten or split its front/back text.")
@@ -137,17 +157,17 @@ def export_pdf(payload, destination):
         paragraph(unit["front"], card_w - 10 * mm, card_h - 16 * mm, unit["id"])
         paragraph(unit["back"], card_w - 10 * mm, card_h - 16 * mm, unit["id"])
         # Learners match fronts to backs by this ID, so it must stay on its card.
-        if pdfmetrics.stringWidth(unit["id"], "Cards", 7) > card_w - 10 * mm:
+        if pdfmetrics.stringWidth(unit["id"], name, 7) > card_w - 10 * mm:
             raise ValueError("Card " + unit["id"] + " has an ID too long to print. Shorten its deck or note ID.")
     c = canvas.Canvas(str(destination), pagesize=(width, height), pageCompression=1)
     c.setTitle(payload["title"] + " - printable flashcards " + payload["version"])
     c.setAuthor("LearnForge")
 
     def heading(text):
-        c.setFont("Cards", 15); c.drawString(12 * mm, height - 18 * mm, text)
+        c.setFont(name, 15); c.drawString(12 * mm, height - 18 * mm, text)
 
     def body(text, y):
-        p = Paragraph(escaped(text), body_style); _, h = p.wrap(width - 24 * mm, height)
+        p = Paragraph(escaped(text), chinese_body if wraps_anywhere(text) else body_style); _, h = p.wrap(width - 24 * mm, height)
         p.drawOn(c, 12 * mm, y - h); return y - h - 5 * mm
 
     heading("Printing instructions - exclude pages 1 and 2")
@@ -168,7 +188,7 @@ def export_pdf(payload, destination):
     def card(unit, field, x, y):
         p, h = paragraph(unit[field], card_w - 10 * mm, card_h - 16 * mm, unit["id"])
         p.drawOn(c, x + 5 * mm, y + card_h - 8 * mm - h)
-        c.setFont("Cards", 7)
+        c.setFont(name, 7)
         c.drawString(x + 5 * mm, y + 4 * mm, unit["id"])
 
     def crops(x, y, w, h):
@@ -179,7 +199,7 @@ def export_pdf(payload, destination):
                 c.line(px, py - 1 * mm, px, py + 1 * mm)
 
     def footer(text):
-        c.setFont("Cards", 7); c.drawString(12 * mm, 5 * mm, text)
+        c.setFont(name, 7); c.drawString(12 * mm, 5 * mm, text)
 
     per_sheet = 8 if options["mode"] == "duplex" else 4
     sheets = (len(payload["units"]) + per_sheet - 1) // per_sheet

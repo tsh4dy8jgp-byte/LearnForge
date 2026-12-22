@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "id": "activity-sampler",
+  "version": "1.0.0",
+  "title": "Activity sampler",
+  "description": "A short tour of activities inside lessons: a question, a recall card, a test-case lab and character writing.",
+  "license": "CC0-1.0",
+  "profile": "hybrid",
+  "goal": "completion",
+  "capabilities": {
+    "lessons": true,
+    "practice": true,
+    "assessments": false,
+    "flashcards": true
+  },
+  "objectives": [
+    {
+      "id": "boundary-values",
+      "title": "Choose test cases at the boundaries",
+      "prerequisites": []
+    },
+    {
+      "id": "first-characters",
+      "title": "Write a first few characters",
+      "prerequisites": []
+    }
+  ],
+  "lessons": [
+    {
+      "id": "test-the-edges",
+      "title": "Test the edges",
+      "summary": "Most range mistakes sit right beside a limit, so that is where test cases earn their place.",
+      "objectiveIds": [
+        "boundary-values"
+      ],
+      "minutes": 12,
+      "blocks": [
+        {
+          "kind": "text",
+          "title": "Read",
+          "text": "A rule such as “adults aged 18 to 65 are accepted” has two limits. Code often gets a limit wrong by one: it uses “greater than” where the rule says “at least”. A case in the middle of the range passes either way and tells you nothing."
+        },
+        {
+          "kind": "example",
+          "title": "One limit, two cases",
+          "text": "For “18 or over”, test 17 and 18. If both give the right result, the limit sits exactly where it should."
+        },
+        {
+          "kind": "question",
+          "title": "Try it",
+          "text": "",
+          "questionId": "pick-the-pair"
+        },
+        {
+          "kind": "question",
+          "title": "Catch the faults",
+          "text": "Four broken versions of this rule are hidden. Your cases must be right for the real rule and must fail each broken one.",
+          "questionId": "age-lab"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "Say the answer to yourself before you turn the card over.",
+          "cardId": "testing/two-cases/forward"
+        }
+      ]
+    },
+    {
+      "id": "three-characters",
+      "title": "Three first characters",
+      "summary": "Stroke order and direction are part of a character. Start with three that show the main rules.",
+      "objectiveIds": [
+        "first-characters"
+      ],
+      "minutes": 15,
+      "blocks": [
+        {
+          "kind": "text",
+          "title": "Read",
+          "text": "Two rules cover most simple characters: work from top to bottom, and draw a horizontal stroke before the vertical one that crosses it. Horizontal strokes run left to right."
+        },
+        {
+          "kind": "question",
+          "title": "Copy one",
+          "text": "",
+          "questionId": "write-ten"
+        },
+        {
+          "kind": "question",
+          "title": "Write one from memory",
+          "text": "Start at the top. The long stroke to the left comes first, then the stroke to the right.",
+          "questionId": "write-person"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "",
+          "cardId": "characters/person/forward"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "pick-the-pair",
+      "familyId": "pick-the-pair",
+      "kind": "single",
+      "prompt": "A discount applies from 10 items. Which two order sizes test that limit best?",
+      "objectiveIds": [
+        "boundary-values"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "9 and 10"
+        },
+        {
+          "id": "b",
+          "text": "5 and 20"
+        },
+        {
+          "id": "c",
+          "text": "10 and 11"
+        },
+        {
+          "id": "d",
+          "text": "1 and 100"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "a"
+        ]
+      },
+      "explanation": "9 must miss the discount and 10 must get it, so together they fix the limit. The other pairs sit on one side of it or skip past it."
+    },
+    {
+      "id": "age-lab",
+      "familyId": "age-lab",
+      "kind": "caseLab",
+      "prompt": "A form accepts ages 18 to 65, both included. Choose test cases that catch every broken version.",
+      "objectiveIds": [
+        "boundary-values"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "Each limit needs the value on it and the value just outside it: 17, 18, 65 and 66. Every other age gives the same result in the broken versions.",
+      "lab": {
+        "inputLabel": "Age",
+        "outcomeLabel": "Expected result",
+        "outcomes": [
+          "Accepted",
+          "Refused"
+        ],
+        "rows": [
+          { "input": "0", "outcome": "Refused" },
+          { "input": "10", "outcome": "Refused" },
+          { "input": "17", "outcome": "Refused" },
+          { "input": "18", "outcome": "Accepted" },
+          { "input": "19", "outcome": "Accepted" },
+          { "input": "40", "outcome": "Accepted" },
+          { "input": "64", "outcome": "Accepted" },
+          { "input": "65", "outcome": "Accepted" },
+          { "input": "66", "outcome": "Refused" },
+          { "input": "90", "outcome": "Refused" }
+        ],
+        "faults": [
+          {
+            "id": "lower-exclusive",
+            "title": "Refuses the lowest allowed age",
+            "feedback": "One version treats 18 as too young. Which age would show that?",
+            "outcomes": {
+              "18": "Refused"
+            }
+          },
+          {
+            "id": "lower-off",
+            "title": "Starts one year too early",
+            "feedback": "One version lets in someone who is just under the limit.",
+            "outcomes": {
+              "17": "Accepted"
+            }
+          },
+          {
+            "id": "upper-exclusive",
+            "title": "Refuses the highest allowed age",
+            "feedback": "One version treats 65 as too old. Which age would show that?",
+            "outcomes": {
+              "65": "Refused"
+            }
+          },
+          {
+            "id": "upper-off",
+            "title": "Stops one year too late",
+            "feedback": "One version lets in someone who is just over the limit.",
+            "outcomes": {
+              "66": "Accepted"
+            }
+          }
+        ],
+        "maxCases": 6
+      }
+    },
+    {
+      "id": "write-ten",
+      "familyId": "write-ten",
+      "kind": "writing",
+      "prompt": "Write the character for “ten”.",
+      "objectiveIds": [
+        "first-characters"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "十 (shí) has 2 strokes. Work from top to bottom and from left to right, and finish a horizontal stroke before the one that crosses it.",
+      "writing": {
+        "character": "十",
+        "language": "zh",
+        "strokes": [
+          [
+            { "x": 150, "y": 480 },
+            { "x": 850, "y": 480 }
+          ],
+          [
+            { "x": 500, "y": 130 },
+            { "x": 500, "y": 880 }
+          ]
+        ],
+        "reading": "shí",
+        "showCharacter": true
+      }
+    },
+    {
+      "id": "write-person",
+      "familyId": "write-person",
+      "kind": "writing",
+      "prompt": "Write the character for “person”.",
+      "objectiveIds": [
+        "first-characters"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "人 (rén) has 2 strokes. Work from top to bottom and from left to right, and finish a horizontal stroke before the one that crosses it.",
+      "writing": {
+        "character": "人",
+        "language": "zh",
+        "strokes": [
+          [
+            { "x": 500, "y": 130 },
+            { "x": 470, "y": 400 },
+            { "x": 330, "y": 660 },
+            { "x": 140, "y": 860 }
+          ],
+          [
+            { "x": 490, "y": 390 },
+            { "x": 630, "y": 650 },
+            { "x": 870, "y": 860 }
+          ]
+        ],
+        "reading": "rén"
+      }
+    },
+    {
+      "id": "parcel-lab",
+      "familyId": "parcel-lab",
+      "kind": "caseLab",
+      "prompt": "Parcels up to 2 kg are small, parcels up to 10 kg are medium, and heavier ones are refused. Choose cases that catch every broken version.",
+      "objectiveIds": [
+        "boundary-values"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "The limits are 2 and 10. The value on each limit and the next one above it, 2, 3, 10 and 11, are the only weights where the broken versions differ.",
+      "lab": {
+        "inputLabel": "Weight in kg",
+        "outcomeLabel": "Expected result",
+        "outcomes": [
+          "Small",
+          "Medium",
+          "Refused"
+        ],
+        "rows": [
+          { "input": "1", "outcome": "Small" },
+          { "input": "2", "outcome": "Small" },
+          { "input": "3", "outcome": "Medium" },
+          { "input": "5", "outcome": "Medium" },
+          { "input": "9", "outcome": "Medium" },
+          { "input": "10", "outcome": "Medium" },
+          { "input": "11", "outcome": "Refused" },
+          { "input": "20", "outcome": "Refused" }
+        ],
+        "faults": [
+          {
+            "id": "two-is-medium",
+            "title": "Charges too much at the first limit",
+            "feedback": "One version moves a parcel up a size too soon.",
+            "outcomes": {
+              "2": "Medium"
+            }
+          },
+          {
+            "id": "three-is-small",
+            "title": "Charges too little above the first limit",
+            "feedback": "One version keeps a parcel small for too long.",
+            "outcomes": {
+              "3": "Small"
+            }
+          },
+          {
+            "id": "ten-refused",
+            "title": "Refuses the heaviest allowed parcel",
+            "feedback": "One version turns away a parcel that is still allowed.",
+            "outcomes": {
+              "10": "Refused"
+            }
+          },
+          {
+            "id": "no-upper-limit",
+            "title": "Has no upper limit",
+            "feedback": "One version never refuses a parcel.",
+            "outcomes": {
+              "11": "Medium",
+              "20": "Medium"
+            }
+          }
+        ],
+        "maxCases": 5
+      }
+    },
+    {
+      "id": "write-big",
+      "familyId": "write-big",
+      "kind": "writing",
+      "prompt": "Write the character for “big”.",
+      "objectiveIds": [
+        "first-characters"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "大 (dà) has 3 strokes. Work from top to bottom and from left to right, and finish a horizontal stroke before the one that crosses it.",
+      "writing": {
+        "character": "大",
+        "language": "zh",
+        "strokes": [
+          [
+            { "x": 150, "y": 380 },
+            { "x": 850, "y": 380 }
+          ],
+          [
+            { "x": 500, "y": 120 },
+            { "x": 480, "y": 420 },
+            { "x": 350, "y": 680 },
+            { "x": 140, "y": 880 }
+          ],
+          [
+            { "x": 500, "y": 400 },
+            { "x": 640, "y": 680 },
+            { "x": 870, "y": 880 }
+          ]
+        ],
+        "reading": "dà"
+      }
+    },
+    {
+      "id": "write-three",
+      "familyId": "write-three",
+      "kind": "writing",
+      "prompt": "Write the character for “three”.",
+      "objectiveIds": [
+        "first-characters"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": []
+      },
+      "explanation": "三 (sān) has 3 strokes. Work from top to bottom and from left to right, and finish a horizontal stroke before the one that crosses it.",
+      "writing": {
+        "character": "三",
+        "language": "zh",
+        "strokes": [
+          [
+            { "x": 200, "y": 220 },
+            { "x": 800, "y": 220 }
+          ],
+          [
+            { "x": 250, "y": 500 },
+            { "x": 750, "y": 500 }
+          ],
+          [
+            { "x": 130, "y": 800 },
+            { "x": 870, "y": 800 }
+          ]
+        ],
+        "reading": "sān"
+      }
+    }
+  ],
+  "scenarios": [],
+  "blueprints": [
+    {
+      "id": "practice",
+      "title": "Labs and characters",
+      "count": 3,
+      "minutes": 20,
+      "size": "short",
+      "objectiveIds": [
+        "boundary-values",
+        "first-characters"
+      ],
+      "requiredKinds": [
+        "caseLab",
+        "writing"
+      ]
+    }
+  ],
+  "sources": [],
+  "flashcardDecks": [
+    {
+      "id": "testing",
+      "title": "Testing",
+      "notes": [
+        {
+          "id": "two-cases",
+          "kind": "basic",
+          "objectiveIds": [
+            "boundary-values"
+          ],
+          "front": "Which values test the limit “18 or over”?",
+          "back": "17 and 18.",
+          "explanation": "One value on each side of the limit shows exactly where it sits.",
+          "tags": [
+            "testing"
+          ],
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "id": "characters",
+      "title": "Characters",
+      "notes": [
+        {
+          "id": "person",
+          "kind": "reversible",
+          "objectiveIds": [
+            "first-characters"
+          ],
+          "front": "人",
+          "back": "rén, “person”",
+          "explanation": "人 has two strokes: left first, then right.",
+          "tags": [
+            "characters"
+          ],
+          "language": "zh"
+        }
+      ]
+    }
+  ]
+}

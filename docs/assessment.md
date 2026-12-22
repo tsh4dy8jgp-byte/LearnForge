@@ -34,6 +34,22 @@ With the default policy, five short mocks at 95, 93, 91, 97 and 96 qualify. Repl
 
 Readiness is a transparent practice recommendation, not a prediction or claim about an external exam.
 
+## Confidence
+
+Learners can say how sure they are of an answer: guessing, fairly sure or certain. It is optional, is stored with the answer and never changes a score, mastery or readiness. Attempts from before it existed simply have none. Results set confidence against correctness and list the objectives where a certain answer was wrong. The first confidence given with an answer that writes evidence is kept in the ledger and the export.
+
+## Questions and cards inside lessons
+
+- An answer to a lesson question is a finished attempt with mode `inline`. It never appears in the attempt history, the session counts or readiness, and it does not block or resume a session.
+- The first try writes one evidence row and counts toward mastery, like an answer checked in learning mode. Later tries are graded but write no evidence.
+- The key and the explanation reach the browser only with the grade.
+- Questions used in lessons are left out of mocks and balanced sessions, so they cannot affect freshness.
+- A recall block rates a flashcard on the learner's ordinary schedule. The server decides whether the card is due and returns the next date. Ratings never create assessment evidence.
+
+## Labs and writing
+
+Test-case labs and character writing are graded from data in the pack. Learners submit cases or strokes, and the server compares them with the author's table or strokes. No learner code runs. Feedback lists each fault or stroke with its own verdict.
+
 ## Cross-checks
 
 A cross-check starts from its stop in learning mode and has its own session, so it never blocks a mock. Learners can run it as often as they like, and a pass completes it.

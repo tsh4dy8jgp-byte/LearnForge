@@ -14,4 +14,5 @@ public sealed record EvidenceExportDto(
     decimal Possible,
     DateTime At,
     string PartId = "",
-    int? Runs = null);
+    int? Runs = null,
+    Confidence? Confidence = null);

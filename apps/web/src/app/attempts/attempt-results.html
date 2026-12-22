@@ -65,6 +65,51 @@
       }
     </div>
   }
+  @if (a.summary?.confidence?.length) {
+    <section class="panel confidence-report">
+      <h2>How sure you were</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">
+            Confidence against correctness
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">You said</th>
+              <th scope="col">Answers</th>
+              <th scope="col">Correct</th>
+              <th scope="col">Not correct</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (band of a.summary!.confidence; track band.confidence) {
+              <tr>
+                <th scope="row">{{ words[band.confidence] }}</th>
+                <td>{{ band.answered }}</td>
+                <td>{{ band.correct }}</td>
+                <td>{{ band.answered - band.correct }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (detours().length) {
+        <h3>Take a detour first</h3>
+        <p>You were certain here, and the answer was not right yet.</p>
+        <ul role="list" class="detours">
+          @for (o of detours(); track o.id) {
+            <li>
+              <span>{{ o.title }}</span>
+              <a class="text-link" [routerLink]="['/courses', a.packId]" [queryParams]="o.query"
+                >{{ o.lesson ? 'Read ' + o.lesson : 'Find ' + o.title + ' on the course map' }}
+                <lf-icon name="arrow-right"
+              /></a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
   <div class="section-heading">
     <h2>Review & understand</h2>
     <span class="muted small">Question revisions are preserved with this attempt.</span>
@@ -88,6 +133,10 @@
             </figure>
           }
           <p><strong>Your answer:</strong> {{ describe(q, a.answers[q.id]) }}</p>
+          @if (a.answers[q.id]?.confidence; as sure) {
+            <p><strong>You were:</strong> {{ words[sure] }}</p>
+          }
+          <lf-grade-details [grade]="g" />
           <p><strong>Expected:</strong> {{ expected(q, g) }}</p>
           <p class="explanation">{{ g.explanation }}</p>
           <a [routerLink]="['/courses', a.packId]" class="text-link"

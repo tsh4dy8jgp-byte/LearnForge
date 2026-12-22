@@ -39,6 +39,9 @@ public sealed record Pack(
         var planned = PlannedStops();
         return Objectives.Where(o => !planned.Contains(o.Id)).ToArray();
     }
+    // Questions that a lesson shows. Composed sessions leave them out; focused practice may repeat them.
+    public IReadOnlySet<string> LessonQuestions() =>
+        Lessons.SelectMany(l => l.Blocks).Where(b => b.QuestionId is not null).Select(b => b.QuestionId!).ToHashSet();
     public IReadOnlySet<string> CrossCheckObjectives() =>
         Questions.Where(q => q.Kind == QuestionKind.CrossCheck).SelectMany(q => q.ObjectiveIds).ToHashSet();
 }

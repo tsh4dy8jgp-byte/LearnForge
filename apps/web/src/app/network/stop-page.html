@@ -108,7 +108,7 @@
           class="panel reading"
           [class.titled]="lessons().length === 1 && l.title === s.title"
         >
-          <lf-lesson-content [lesson]="l" />
+          <lf-lesson-content [lesson]="l" [course]="c" />
           <div class="row">
             @if (session.user()) {
               <button

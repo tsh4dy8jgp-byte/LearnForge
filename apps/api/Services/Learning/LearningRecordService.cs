@@ -51,13 +51,13 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         var courses = new List<CourseProgressDto>();
         foreach (var enrollment in enrollments)
             if (await releases.Latest(db, enrollment.PackId) is { } release) courses.Add(await Build(user, release, enrollment));
-        var recent = await db.Attempts.AsNoTracking().Where(a => a.UserId == user).OrderByDescending(a => a.StartedAt).Take(5).ToListAsync();
+        var recent = await db.Attempts.AsNoTracking().Where(a => a.UserId == user && a.Mode != AssessmentMode.Inline).OrderByDescending(a => a.StartedAt).Take(5).ToListAsync();
         // Count only lessons that still exist in each pack's latest release.
         var completedLessons = 0;
         foreach (var pack in (await db.LessonProgress.AsNoTracking().Where(p => p.UserId == user).Select(p => new { p.PackId, p.LessonId }).ToListAsync()).GroupBy(p => p.PackId))
             if (await releases.Latest(db, pack.Key) is { } release) completedLessons += pack.Count(p => release.LessonHashes.ContainsKey(p.LessonId));
         return new DashboardDto(courses.ToArray(), recent.Select(Summary).ToArray(),
-            await db.Attempts.CountAsync(a => a.UserId == user && a.Status == AttemptStatus.Completed),
+            await db.Attempts.CountAsync(a => a.UserId == user && a.Mode != AssessmentMode.Inline && a.Status == AttemptStatus.Completed),
             await db.Attempts.CountAsync(a => a.UserId == user && a.Status == AttemptStatus.InProgress),
             completedLessons);
     }

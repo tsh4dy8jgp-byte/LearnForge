@@ -23,5 +23,7 @@ public sealed class EvidenceRecord
     public string PartId { get; set; } = "";
     // How many runs a cross-check took. Set only on its whole-check row.
     public int? Runs { get; set; }
+    // How sure the learner was, when they said so. It never changes a score or mastery.
+    public Confidence? Confidence { get; set; }
     public DateTime At { get; set; } = DateTime.UtcNow;
 }

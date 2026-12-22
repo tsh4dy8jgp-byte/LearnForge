@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { Answer, Question } from '../api-contracts';
 import { QuestionInput } from './question-input';
@@ -133,5 +133,67 @@ describe('code exhibits', () => {
   it('shows no exhibit when the question has none', async () => {
     const { element } = await render({ ...dropdown, code: null });
     expect(element.querySelector('figure.code-sample')).toBeNull();
+  });
+});
+
+describe('test case lab input', () => {
+  const lab: Question = {
+    ...typed('numeric'),
+    id: 'lab',
+    kind: 'caseLab',
+    lab: {
+      inputLabel: 'Age',
+      outcomeLabel: 'Result',
+      inputs: ['17', '18'],
+      outcomes: ['Accepted', 'Refused'],
+      maxCases: 2,
+      faultCount: 1,
+    },
+  };
+  const choose = async (fixture: ComponentFixture<unknown>, index: number, value: string) => {
+    const select = fixture.nativeElement.querySelectorAll('select')[index] as HTMLSelectElement;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+  const button = (element: HTMLElement, name: string) =>
+    [...element.querySelectorAll('button')].find((b) => b.textContent?.includes(name))!;
+
+  it('saves complete cases, keeps a half-filled row, and offers each input once', async () => {
+    const { element, emitted, fixture } = await render(lab);
+    await choose(fixture, 0, '18');
+    expect(button(element, 'Save answer').disabled).toBe(true);
+    await choose(fixture, 1, 'Accepted');
+    button(element, 'Add a case').click();
+    await fixture.whenStable();
+    expect(button(element, 'Add a case').disabled).toBe(true);
+    expect(
+      [...element.querySelectorAll('select')[2].options].find((o) => o.value === '18')!.disabled,
+    ).toBe(true);
+    await choose(fixture, 2, '17');
+    button(element, 'Save answer').click();
+    expect(emitted).toEqual([
+      { selected: [], slots: {}, cases: [{ input: '18', expected: 'Accepted' }] },
+    ]);
+    fixture.componentRef.setInput('answer', { ...emitted[0], confidence: 'certain' });
+    await fixture.whenStable();
+    expect([...element.querySelectorAll('select')].map((s) => s.value)).toEqual([
+      '18',
+      'Accepted',
+      '17',
+      '',
+    ]);
+  });
+
+  it('has no save button where one check stores the answer', async () => {
+    const { element, fixture } = await render(lab);
+    fixture.componentRef.setInput('saves', false);
+    await fixture.whenStable();
+    await choose(fixture, 0, '17');
+    await choose(fixture, 1, 'Refused');
+    expect(button(element, 'Save answer')).toBeUndefined();
+    expect(fixture.componentInstance.answerForCheck().cases).toEqual([
+      { input: '17', expected: 'Refused' },
+    ]);
   });
 });

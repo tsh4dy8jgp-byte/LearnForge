@@ -123,6 +123,7 @@ public static partial class ContentEngine
         if (features.Flashcards != (p.Decks.Length > 0)) Error("flashcardDecks", "Flashcard content and the flashcards capability must agree.");
         if (p.Goal == CourseGoal.Review && !features.Flashcards) Error("goal", "A review goal requires flashcards.");
         Ids("flashcardDecks", p.Decks.Select(d => d.Id));
+        var cardIds = new HashSet<string>();
         var noteCount = 0;
         var unitCount = 0;
         foreach (var deck in p.Decks)
@@ -137,7 +138,7 @@ public static partial class ContentEngine
                 if (note.ObjectiveIds.Length == 0 || note.ObjectiveIds.Distinct().Count() != note.ObjectiveIds.Length ||
                     note.ObjectiveIds.Any(id => !p.Objectives.Any(o => o.Id == id))) Error(path, "Flashcard objectives must resolve and be distinct.");
                 if (string.IsNullOrWhiteSpace(note.Explanation)) Error(path, "A flashcard requires an explanation.");
-                if (!Flashcards.Languages.Contains(note.Language)) Error(path, "Unsupported flashcard language. Use en, ru, kk, uk, de, fr, es, it, pt, tr, nl or pl.");
+                if (!Flashcards.Languages.Contains(note.Language)) Error(path, $"Unsupported flashcard language. Use {Flashcards.LanguageList}.");
                 if ((note.Tags ?? []).Any(t => !Identifier().IsMatch(t))) Error(path, "Tags must use stable lowercase identifiers.");
                 foreach (var source in note.Sources ?? [])
                     if (string.IsNullOrWhiteSpace(source.Title) || !Uri.TryCreate(source.Url, UriKind.Absolute, out var url) || url.Scheme is not ("http" or "https"))
@@ -146,7 +147,12 @@ public static partial class ContentEngine
                     ? note.Front is null && note.Back is null && note.Text is not null && Flashcards.ValidCloze(note.Text)
                     : note.Text is null && !string.IsNullOrWhiteSpace(note.Front) && !string.IsNullOrWhiteSpace(note.Back);
                 if (!valid) Error(path, "Basic/reversible notes need front and back only; cloze notes need valid {{c1::answer::hint}} text only.");
-                else unitCount += Flashcards.Expand(new FlashcardDeck(deck.Id, deck.Title, [note])).Length;
+                else
+                {
+                    var units = Flashcards.Expand(new FlashcardDeck(deck.Id, deck.Title, [note]));
+                    unitCount += units.Length;
+                    cardIds.UnionWith(units.Select(u => u.Id));
+                }
             }
         }
         if (noteCount > 2000 || unitCount > 5000) Error("flashcardDecks", "Limit packs to 2000 notes and 5000 expanded cards.");
@@ -157,7 +163,9 @@ public static partial class ContentEngine
         if (questionsEnabled != (p.Questions.Length > 0)) Error("questions", questionsEnabled
             ? "Practice or assessments require at least one question." : "Remove questions or enable practice or assessments.");
         // A cross-check belongs to its interchange, not to a session, so a pack with nothing else needs no blueprint.
-        var crossChecksOnly = !features.Assessments && p.Questions.Length > 0 && p.Questions.All(q => q.Kind == QuestionKind.CrossCheck);
+        // In a completion course the same holds for the questions that lessons show.
+        var inLessons = p.Goal == CourseGoal.Completion ? p.LessonQuestions() : new HashSet<string>();
+        var sessionless = !features.Assessments && p.Questions.Length > 0 && p.Questions.All(q => q.Kind == QuestionKind.CrossCheck || inLessons.Contains(q.Id));
         var crossCheckObjectives = p.CrossCheckObjectives();
         var planned = p.PlannedStops();
         if (!questionsEnabled && (p.Blueprints.Length > 0 || p.Scenarios.Length > 0))
@@ -199,7 +207,7 @@ public static partial class ContentEngine
             }
             if (objective.Prerequisites.Any(planned.Contains)) Error(objective.Id, "An available stop cannot depend on a planned one.");
             if (features.Lessons && !p.Lessons.Any(l => l.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no teaching lesson.");
-            if (questionsEnabled && !crossChecksOnly && !p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no questions.");
+            if (questionsEnabled && !sessionless && !p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no questions.");
         }
         if (p.Network is { } network) ValidateNetwork(p, network, Error);
         foreach (var l in p.Lessons)
@@ -207,13 +215,13 @@ public static partial class ContentEngine
             if (l.Minutes is < 1 or > 600) Error(l.Id, "Lesson minutes must be 1–600.");
             References(l.Id, l.ObjectiveIds);
             if (string.IsNullOrWhiteSpace(l.Title) || l.Blocks.Length == 0) Error(l.Id, "A lesson requires a title and blocks.");
-            if (l.Blocks.Any(b => !Enum.IsDefined(b.Kind))) Error(l.Id, "Unsupported block. Use text, callout, example, code or table.");
+            if (l.Blocks.Any(b => !Enum.IsDefined(b.Kind))) Error(l.Id, "Unsupported block. Use text, callout, example, code, table, question or recall.");
             foreach (var b in l.Blocks)
             {
                 if (b.Kind != ContentBlockKind.Table)
                 {
                     if (b.Rows is not null) Error(l.Id, "Only table blocks have rows.");
-                    if (string.IsNullOrWhiteSpace(b.Text)) Error(l.Id, "A block requires text.");
+                    if (string.IsNullOrWhiteSpace(b.Text) && b.Kind is not (ContentBlockKind.Question or ContentBlockKind.Recall)) Error(l.Id, "A block requires text.");
                     continue;
                 }
                 // The first row is the header. Cells are plain text; a body cell may be empty.
@@ -222,6 +230,7 @@ public static partial class ContentEngine
                     Error(l.Id, "A table block needs a header row and 1–40 body rows of 2–12 columns, the same width in every row, with nonblank headers and cells of at most 500 characters.");
             }
         }
+        ValidateActivities(p, cardIds, Error);
         foreach (var q in p.Questions)
         {
             References(q.Id, q.ObjectiveIds);
@@ -284,6 +293,12 @@ public static partial class ContentEngine
                         Error(q.Id, "Code-output questions need a program of at most 20,000 characters and a lowercase language ID.");
                 }
             }
+            else if (q.Kind is QuestionKind.CaseLab or QuestionKind.Writing)
+            {
+                if (q.Options.Length > 0 || q.Slots.Length > 0 || q.SelectCount != 0 || q.Grading.Correct.Length > 0 || q.Grading.Matches is { Count: > 0 })
+                    Error(q.Id, "Case labs and writing questions keep their key in their own contents, not in options, slots or grading.");
+                if (q.Kind == QuestionKind.CaseLab) ValidateLab(q, Error); else ValidateWriting(q, Error);
+            }
             else Error(q.Id, $"Unsupported question kind '{q.Kind}'.");
             if (q.Code is not null && q.Kind is not (QuestionKind.CodeOutput or QuestionKind.Single or QuestionKind.Multiple or QuestionKind.Matching or QuestionKind.Dropdown))
                 Error(q.Id, "Only code-output, choice, matching and dropdown questions carry a code exhibit.");
@@ -292,6 +307,8 @@ public static partial class ContentEngine
                 Error(q.Id, "A code exhibit needs source of at most 20,000 characters and a lowercase language ID.");
             if (q.Kind == QuestionKind.CrossCheck) ValidateCrossCheck(p, q, objectiveIds, Error);
             else if (q.CrossCheck is not null) Error(q.Id, "Only cross-check questions carry a cross-check.");
+            if (q.Kind != QuestionKind.CaseLab && q.Lab is not null) Error(q.Id, "Only case lab questions carry a lab.");
+            if (q.Kind != QuestionKind.Writing && q.Writing is not null) Error(q.Id, "Only writing questions carry a writing task.");
             if (q.Kind != QuestionKind.Numeric && q.Grading.Tolerance is not null) Error(q.Id, "Only numeric questions have a tolerance.");
             if (q.KnowledgeLevel is { } level && !Enum.IsDefined(level)) Error(q.Id, "Invalid knowledgeLevel.");
             if (q.Kind != QuestionKind.ShortAnswer && q.Grading.IgnoreDiacritics is not null) Error(q.Id, "Only short-answer questions can ignore diacritics.");
@@ -319,7 +336,7 @@ public static partial class ContentEngine
                 try { ExamComposer.Compose(p, b, [], "validation"); }
                 catch (InvalidOperationException ex) { Error(b.Id, ex.Message); }
         }
-        if (questionsEnabled && !crossChecksOnly && p.Blueprints.Length == 0) Error("blueprints", "Practice or assessments require at least one session blueprint.");
+        if (questionsEnabled && !sessionless && p.Blueprints.Length == 0) Error("blueprints", "Practice or assessments require at least one session blueprint.");
         var r = p.Readiness ?? new();
         if (r.ShortAttempts is < 0 or > 20 || r.FullAttempts is < 1 or > 20 || r.Threshold is < 0 or >= 100 || r.LookbackDays is < 1 or > 365 || r.MinimumFreshPercent is < 0 or > 100) Error("readiness", "Readiness policy is out of bounds.");
         if (r.ShortAttempts == 0 && !p.Blueprints.Any(b => b.Size == AssessmentSize.Full)) Error("readiness", "A readiness policy with shortAttempts 0 needs a full blueprint.");

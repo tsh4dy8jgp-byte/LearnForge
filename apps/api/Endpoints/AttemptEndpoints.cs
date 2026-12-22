@@ -11,7 +11,7 @@ public static class AttemptEndpoints
         public void MapAttempts()
         {
             var attempts = app.MapGroup("/api/me/attempts").RequireAuthorization();
-            attempts.MapGet("", async (ClaimsPrincipal user, AppDb db) => (await db.Attempts.Where(a => a.UserId == UserId(user)).OrderByDescending(a => a.StartedAt).ToListAsync()).Select(Analytics.Summary));
+            attempts.MapGet("", async (ClaimsPrincipal user, AppDb db) => (await db.Attempts.Where(a => a.UserId == UserId(user) && a.Mode != AssessmentMode.Inline).OrderByDescending(a => a.StartedAt).ToListAsync()).Select(Analytics.Summary));
             attempts.MapPost("", async (StartRequest request, ClaimsPrincipal user, AttemptService service) => service.View(await service.Start(UserId(user), request)));
             attempts.MapGet("/{id}", async (string id, ClaimsPrincipal user, AttemptService service) => service.View(await service.Find(UserId(user), id)));
             attempts.MapPut("/{id}/responses", async (string id, ResponseRequest request, ClaimsPrincipal user, AttemptService service) =>

@@ -1,17 +1,25 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Answer, Question } from '../api-contracts';
+import { Answer, Question, StrokePoint, TestCase } from '../api-contracts';
 import { Icon } from '../icons/icon';
+import { CaseLabInput } from './case-lab-input';
+import { StrokePad } from './stroke-pad';
+
+const complete = (cases: TestCase[]) => cases.filter((c) => c.input && c.expected);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 @Component({
   selector: 'lf-question-input',
-  imports: [FormsModule, CdkDrag, CdkDropList, Icon],
+  imports: [FormsModule, CdkDrag, CdkDropList, Icon, CaseLabInput, StrokePad],
   templateUrl: './question-input.html',
 })
 export class QuestionInput {
   readonly question = input.required<Question>();
   readonly answer = input<Answer>({ selected: [], slots: {} });
   readonly disabled = input(false);
+  /** False where one check grades and stores the answer, so there is nothing to save on the way. */
+  readonly saves = input(true);
   readonly changed = output<Answer>();
   protected readonly picked = signal<string | null>(null);
   protected readonly announcement = signal('');
@@ -28,8 +36,19 @@ export class QuestionInput {
     source: () => ({ id: this.question().id, text: this.answer().text }),
     computation: ({ text }) => text ?? '',
   });
+  // A saved copy of the same complete cases keeps the rows that are still half-filled.
+  protected readonly cases = linkedSignal<{ id: string; saved: TestCase[] }, TestCase[]>({
+    source: () => ({ id: this.question().id, saved: this.answer().cases ?? [] }),
+    computation: ({ id, saved }, previous) =>
+      previous?.source.id === id && same(complete(previous.value), saved) ? previous.value : saved,
+  });
+  protected readonly strokes = linkedSignal<StrokePoint[][]>(() => this.answer().strokes ?? []);
   readonly answerForCheck = computed<Answer>(() => {
     const kind = this.question().kind;
+    if (kind === 'caseLab') return { selected: [], slots: {}, cases: complete(this.cases()) };
+    if (kind === 'writing') return { selected: [], slots: {}, strokes: this.strokes() };
+    // The order on screen is the answer when nothing else asks for it to be saved.
+    if (kind === 'sequence' && !this.saves()) return { selected: this.sequenceIds(), slots: {} };
     return kind === 'numeric' || kind === 'codeOutput' || kind === 'shortAnswer'
       ? { selected: [], slots: {}, text: this.draft() }
       : this.answer();
@@ -37,6 +56,18 @@ export class QuestionInput {
   protected readonly canSaveText = computed(
     () => !this.disabled() && !!this.draft().trim() && this.draft() !== (this.answer().text ?? ''),
   );
+  protected readonly canSaveWork = computed(() => {
+    const { cases, strokes } = this.answerForCheck();
+    return (
+      !this.disabled() &&
+      !same([cases ?? [], strokes ?? []], [this.answer().cases ?? [], this.answer().strokes ?? []])
+    );
+  });
+  protected saveWork() {
+    if (!this.canSaveWork()) return;
+    this.changed.emit(this.answerForCheck());
+    this.announcement.set('Answer saved');
+  }
   protected updateText(event: Event) {
     this.draft.set((event.target as HTMLInputElement | HTMLTextAreaElement).value);
   }

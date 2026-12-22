@@ -8,4 +8,6 @@ public sealed record AttemptResultSummary(
     bool Eligible,
     decimal FreshPercent,
     decimal? PassPoints = null,
-    bool? Passed = null);
+    bool? Passed = null,
+    // One band for each confidence level the learner used; null when they never gave one.
+    ConfidenceBand[]? Confidence = null);
