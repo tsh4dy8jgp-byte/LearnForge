@@ -4,7 +4,7 @@ using LearnForge.Core;
 
 if (args.Length == 0 || args[0] is "help" or "--help")
 {
-    Console.WriteLine("LearnForge content compiler\n  check <source.json> [--watch] [--json]\n  lint <source.json> [--json] [--strict]\n  build <source.json> --out <directory>\n  diff <before.json> <after.json>\n  init <source.json> [--profile course|exam|hybrid|flashcards]\n  export-flashcards <source.json> --format apkg|text|pdf --out <directory> [--paper a4|letter] [--mode duplex|foldable] [--binding long|short] [--deck id] [--objective id] [--tag id] [--offset-x mm] [--offset-y mm]\nSources are packs, {templates, pack} wrappers or compact \"format\": \"exam/1\" exams; see docs/authoring.md.");
+    Console.WriteLine("LearnForge content compiler\n  check <source.json> [--watch] [--json]\n  lint <source.json> [--json] [--strict]\n  build <source.json> --out <directory>\n  diff <before.json> <after.json>\n  init <source.json> [--profile course|exam|hybrid|flashcards]\n  export-flashcards <source.json> --format apkg|text|pdf --out <directory> [--paper a4|letter] [--mode duplex|foldable] [--binding long|short] [--deck id] [--objective id] [--tag id] [--offset-x mm] [--offset-y mm]\nSources are packs, {templates, pack} wrappers or compact \"format\": \"exam/1\" exams; check also reads *.design.json files; see docs/authoring.md.");
     return 0;
 }
 try
@@ -57,6 +57,17 @@ try
         }
         return !linted.Success || (args.Contains("--strict") && warnings.Length > 0) ? 1 : 0;
     }
+    if (command == "check" && path.EndsWith(".design.json", StringComparison.OrdinalIgnoreCase))
+    {
+        // A pack beside the design with the same name is used to check the names on its map.
+        var design = DesignEngine.Compile(File.ReadAllText(path));
+        var sibling = path[..^".design.json".Length] + ".json";
+        var problems = design.Success && File.Exists(sibling) && Compile(sibling).Pack is { } drawn ? DesignEngine.ValidateFor(design.Design!, drawn) : design.Diagnostics;
+        if (args.Contains("--json")) Console.WriteLine(Json.Write(new { Success = problems.Length == 0, design.Hash, Diagnostics = problems }));
+        else if (problems.Length == 0) Console.WriteLine($"PASS design {design.Design!.PackId} revision {design.Design.Revision}: {design.Design.View} view.");
+        else foreach (var d in problems) Console.Error.WriteLine($"{d.Code} {d.Path}: {d.Message}");
+        return problems.Length == 0 ? 0 : 1;
+    }
     var compilation = Compile(path); Report(compilation);
     if (!compilation.Success) return 1;
     var p = compilation.Pack!;
@@ -102,9 +113,9 @@ try
     var artifacts = new Dictionary<string, string>
     {
         ["delivery.json"] = Json.Write(new { p.SchemaVersion, p.Id, p.Version, p.Title, p.Description, p.License, p.Objectives, p.Lessons,
-            p.Scenarios, p.Blueprints, p.Sources, p.Profile, Capabilities = p.Features, p.Goal, Flashcards = Flashcards.Expand(p), Questions = p.Questions.Select(DeliveryQuestion.From) }),
-        ["grading.private.json"] = Json.Write(p.Questions.ToDictionary(q => q.Id, q => new { q.Grading, q.Explanation })),
-        ["pack.private.json"] = Json.Write(p),
+            p.Scenarios, p.Blueprints, p.Sources, p.Profile, Capabilities = p.Features, p.Goal, p.Network, Flashcards = Flashcards.Expand(p), Questions = p.Questions.Select(DeliveryQuestion.From) }),
+        ["grading.private.json"] = Json.Write(p.Questions.ToDictionary(q => q.Id, q => new { q.Grading, q.Explanation, q.CrossCheck })),
+        ["pack.private.json"] = ContentEngine.ToSource(p),
         ["validation-report.json"] = Json.Write(new { compilation.Success, compilation.Diagnostics }),
         ["search.json"] = Json.Write(p.Lessons.Select(l => new { l.Id, l.Title, Text = string.Join("\n", l.Blocks.Select(b => b.Rows is null ? b.Text : string.Join("\n", b.Rows.Select(r => string.Join(" | ", r)).Append(b.Text)))), l.ObjectiveIds }))
     };

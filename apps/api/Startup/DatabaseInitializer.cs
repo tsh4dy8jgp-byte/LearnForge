@@ -24,6 +24,8 @@ public static class DatabaseInitializer
         var directories = PackSeeder.Directories(app.Configuration, app.Environment);
         if (directories.FirstOrDefault(d => !Directory.Exists(d)) is { } absent) throw new InvalidOperationException($"Configured pack directory '{absent}' does not exist.");
         await PackSeeder.SeedAsync(db, PackSeeder.Files(directories), app.Logger, strict: true);
+        await DesignSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<DesignStore>(), app.Services.GetRequiredService<ReleaseCache>(),
+            PackSeeder.AllFiles(directories).Where(DesignSeeder.IsDesign), app.Logger);
         if (args.Contains("--migrate")) return false;
         var grantIndex = Array.IndexOf(args, "--grant-publisher");
         if (grantIndex < 0) return true;

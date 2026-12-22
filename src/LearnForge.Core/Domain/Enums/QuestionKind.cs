@@ -10,5 +10,6 @@ public enum QuestionKind
     Sequence,
     Numeric,
     CodeOutput,
-    ShortAnswer
+    ShortAnswer,
+    CrossCheck
 }

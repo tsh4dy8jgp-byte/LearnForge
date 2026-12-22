@@ -13,4 +13,5 @@ public sealed record CourseProgressDto(
     CourseGoalStatusDto Goal,
     DateTime? LastActivityAt,
     PackCapabilities Capabilities,
-    FlashcardSummaryDto? Flashcards = null);
+    FlashcardSummaryDto? Flashcards = null,
+    StopProgress[]? Stops = null);

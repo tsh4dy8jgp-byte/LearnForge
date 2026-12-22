@@ -77,6 +77,7 @@ builder.Services.AddDataProtection().SetApplicationName("LearnForge").PersistKey
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AttemptService>();
 builder.Services.AddSingleton<ReleaseCache>();
+builder.Services.AddScoped<DesignStore>();
 builder.Services.AddSingleton<LearnForge.Api.Services.Marketplace.MarketplaceCatalog>();
 builder.Services.AddHttpClient<PluginProvider>(client =>
 {
@@ -91,7 +92,7 @@ builder.Services.AddHttpClient<GitHubAuthorization>(client =>
 builder.Services.AddScoped<LearningRecordService>();
 builder.Services.AddScoped<FlashcardService>();
 builder.Services.AddOptions<SiteSettings>().Bind(builder.Configuration.GetSection("Site"))
-    .Validate(settings => settings.IsValid(), "Invalid Site settings. Check layout, color scheme, text lengths, locale, home page, font, local logo path and primary-color contrast (4.5:1).")
+    .Validate(settings => settings.IsValid(), "Invalid Site settings. Check layout, color scheme, pack designs, text lengths, locale, home page, font, local logo path and primary-color contrast (4.5:1).")
     .ValidateOnStart();
 builder.Services.AddHostedService<ExpiryWorker>();
 builder.Services.AddHostedService<PackWatcher>();

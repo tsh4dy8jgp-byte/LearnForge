@@ -12,8 +12,9 @@ public sealed record DeliveryQuestion(
     bool Reuse,
     string? ScenarioId,
     decimal Weight,
-    CodeSample? Code = null)
+    CodeSample? Code = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] CrossCheckView? CrossCheck = null)
 {
     public static DeliveryQuestion From(Question q) => new(q.Id, q.Kind, q.Prompt, q.ObjectiveIds,
-        q.Options, q.Slots, q.SelectCount, q.Reuse, q.ScenarioId, q.Weight, q.Code);
+        q.Options, q.Slots, q.SelectCount, q.Reuse, q.ScenarioId, q.Weight, q.Code, CrossCheckView.From(q.CrossCheck));
 }

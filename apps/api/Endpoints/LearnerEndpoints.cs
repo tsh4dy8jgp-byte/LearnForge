@@ -20,6 +20,8 @@ public static class LearnerEndpoints
                 return Results.NoContent();
             });
             me.MapGet("/courses/{id}", (string id, ClaimsPrincipal user, LearningRecordService learning) => learning.CourseProgress(UserId(user), id));
+            me.MapGet("/courses/{id}/route", async (string id, [FromQuery] string to, ClaimsPrincipal user, LearningRecordService learning) =>
+                await learning.Route(UserId(user), id, to));
             me.MapPut("/enrollments/{id}", async (string id, EnrollmentRequest request, ClaimsPrincipal user, LearningRecordService learning) =>
             {
                 await learning.SetEnrollment(UserId(user), id, request.Status);
@@ -40,7 +42,7 @@ public static class LearnerEndpoints
                     .Select(p => new LessonProgressExportDto(p.PackId, p.LessonId, p.CompletedAt, p.ContentHash)).ToArrayAsync();
                 var evidence = await db.Evidence.Where(e => e.UserId == id).OrderBy(e => e.Id)
                     .Select(e => new EvidenceExportDto(e.PackId, e.ReleaseId, e.AttemptId, e.QuestionId, e.FamilyId, e.ObjectiveIds,
-                        e.Source, e.Answered, e.FullyCorrect, e.Earned, e.Possible, e.At)).ToArrayAsync();
+                        e.Source, e.Answered, e.FullyCorrect, e.Earned, e.Possible, e.At, e.PartId, e.Runs)).ToArrayAsync();
                 var drafts = (await db.Drafts.AsNoTracking().Where(d => d.OwnerId == id).ToArrayAsync())
                     .Select(DraftDto.From).ToArray();
                 var schedules = await db.FlashcardStates.AsNoTracking().Where(s => s.UserId == id)

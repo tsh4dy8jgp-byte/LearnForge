@@ -7,6 +7,7 @@ namespace LearnForge.Api;
 public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
 {
     public DbSet<PackRelease> Packs => Set<PackRelease>();
+    public DbSet<PackDesign> Designs => Set<PackDesign>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<ResponseEvent> Responses => Set<ResponseEvent>();
     public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
@@ -49,6 +50,7 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<AuthoringDraft>().HasIndex(x => new { x.OwnerId, x.UpdatedAt });
         builder.Entity<AuthoringDraft>().HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<PackRelease>().HasIndex(x => new { x.PackId, x.Version }).IsUnique();
+        builder.Entity<PackDesign>().HasIndex(x => new { x.PackId, x.Revision }).IsUnique();
         builder.Entity<Attempt>().HasIndex(x => new { x.UserId, x.StartKey }).IsUnique();
         builder.Entity<Attempt>().HasIndex(x => x.ActiveKey).IsUnique();
         builder.Entity<Attempt>().HasIndex(x => new { x.UserId, x.PackId, x.StartedAt });
@@ -70,8 +72,9 @@ public class AppDb(DbContextOptions options) : IdentityDbContext<User>(options)
         builder.Entity<PackRating>().HasKey(x => new { x.UserId, x.PackId });
         builder.Entity<PackRating>().HasIndex(x => x.PackId);
         builder.Entity<PackRating>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        // The unique index makes ledger writes idempotent per attempt and question.
-        builder.Entity<EvidenceRecord>().HasIndex(x => new { x.AttemptId, x.QuestionId }).IsUnique();
+        // The unique index makes ledger writes idempotent per attempt, question and part.
+        builder.Entity<EvidenceRecord>().HasIndex(x => new { x.AttemptId, x.QuestionId, x.PartId }).IsUnique();
+        builder.Entity<EvidenceRecord>().Property(x => x.PartId).HasDefaultValue("");
         builder.Entity<EvidenceRecord>().HasIndex(x => new { x.UserId, x.PackId, x.At });
         builder.Entity<EvidenceRecord>().Property(x => x.Source).HasConversion<string>();
         builder.Entity<EvidenceRecord>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace LearnForge.Core;
 
 public sealed record Lesson(
@@ -5,4 +7,6 @@ public sealed record Lesson(
     string Title,
     string Summary,
     string[] ObjectiveIds,
-    ContentBlock[] Blocks);
+    ContentBlock[] Blocks,
+    // Used only for route estimates.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Minutes = null);

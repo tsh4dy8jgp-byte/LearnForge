@@ -31,7 +31,7 @@ public class ExamSourceTests
         Assert.Equal(ProductProfile.Exam, pack.Profile);
         Assert.Empty(pack.Lessons);
         Assert.False(pack.Features.Lessons);
-        Assert.Equal(Enum.GetValues<QuestionKind>().Order(), pack.Questions.Select(q => q.Kind).Distinct().Order());
+        Assert.Equal(Enum.GetValues<QuestionKind>().Except([QuestionKind.CrossCheck]).Order(), pack.Questions.Select(q => q.Kind).Distinct().Order());
         Assert.Equal(["short", "full"], pack.Blueprints.Select(b => b.Id));
         Assert.All(pack.Blueprints, b =>
         {

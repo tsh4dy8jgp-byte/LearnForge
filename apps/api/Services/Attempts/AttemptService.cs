@@ -34,18 +34,22 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
     {
         if (!Guid.TryParse(request.RequestId, out _)) throw new DomainError(400, "Invalid session settings.");
         if (request.Mode == AssessmentMode.Mock && request.Focus is not null) throw new DomainError(400, "Focused practice uses learning mode.");
-        if ((request.Focus == PracticeFocus.Objective) != (request.ObjectiveId is not null)) throw new DomainError(400, "Objective practice needs exactly one objective.");
+        if ((request.Focus is PracticeFocus.Objective or PracticeFocus.CrossCheck) != (request.ObjectiveId is not null)) throw new DomainError(400, "Objective practice needs exactly one objective.");
+        var crossCheck = request.Focus == PracticeFocus.CrossCheck;
+        if (!crossCheck && string.IsNullOrWhiteSpace(request.BlueprintId)) throw new DomainError(400, "Choose a session.");
         var replay = await db.Attempts.SingleOrDefaultAsync(a => a.UserId == user && a.StartKey == request.RequestId);
         if (replay is not null)
         {
             if (replay.PackId != request.PackId || replay.Mode != request.Mode || replay.Focus != request.Focus
-                || replay.FocusObjectiveId != request.ObjectiveId || Snapshot(replay).Blueprint.Id != request.BlueprintId)
+                || replay.FocusObjectiveId != request.ObjectiveId || (!crossCheck && Snapshot(replay).Blueprint.Id != request.BlueprintId))
                 throw new DomainError(409, "This request ID already belongs to another session.");
             await Expire(replay);
             return replay;
         }
         var release = await releases.Latest(db, request.PackId) ?? throw new DomainError(404, "Course not found.");
-        var active = await db.Attempts.SingleOrDefaultAsync(a => a.ActiveKey == user + ":" + request.PackId);
+        // An open cross-check has its own key, so it never blocks a mock or another interchange.
+        var activeKey = crossCheck ? $"{user}:{request.PackId}:check:{request.ObjectiveId}" : user + ":" + request.PackId;
+        var active = await db.Attempts.SingleOrDefaultAsync(a => a.ActiveKey == activeKey);
         if (active is not null)
         {
             await Expire(active);
@@ -55,14 +59,18 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         if ((request.Mode == AssessmentMode.Mock && !pack.Features.Assessments) ||
             (request.Mode == AssessmentMode.Learn && !pack.Features.Practice))
             throw new DomainError(400, "This pack does not support the requested session mode.");
-        var blueprint = pack.Blueprints.FirstOrDefault(b => b.Id == request.BlueprintId) ?? throw new DomainError(400, "Unknown blueprint.");
+        var check = !crossCheck ? null : pack.Questions.FirstOrDefault(q => q.Kind == QuestionKind.CrossCheck && q.ObjectiveIds.Contains(request.ObjectiveId!))
+            ?? throw new DomainError(400, "This stop has no cross-check.");
+        var blueprint = check is not null
+            ? new Blueprint("cross-check", pack.Objectives.Single(o => o.Id == request.ObjectiveId).Title, 1, check.CrossCheck!.Minutes ?? 30, AssessmentSize.Short, check.ObjectiveIds, [])
+            : pack.Blueprints.FirstOrDefault(b => b.Id == request.BlueprintId) ?? throw new DomainError(400, "Unknown blueprint.");
         if (request.Mode == AssessmentMode.Learn && PaperReservation.RequiresMock(pack, blueprint))
             throw new DomainError(400, "This paper is available only as a mock exam.");
         // The ledger holds every question of every finished attempt, so it is also the exposure history.
         var history = await db.Evidence.AsNoTracking().Where(e => e.UserId == user && e.PackId == request.PackId)
             .Select(e => new EvidenceRow(e.Id, e.QuestionId, e.FamilyId, e.ObjectiveIds, e.Source, e.Answered, e.FullyCorrect, e.At)).ToListAsync();
         var seen = history.Select(e => e.FamilyId).ToHashSet();
-        var chosen = request.Focus is { } focus
+        var chosen = check is not null ? [check] : request.Focus is { } focus
             ? Focused(pack, blueprint, request, focus, history, seen)
             : Compose(pack, blueprint, seen, request.RequestId);
         chosen = chosen.OrderBy(q => q.ScenarioId is null ? 0 : 1).ThenBy(q => q.ScenarioId).Select(Shuffle).ToArray();
@@ -75,7 +83,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         var attempt = new Attempt
         {
             UserId = user, PackReleaseId = release.ReleaseId, PackId = pack.Id, StartKey = request.RequestId,
-            ActiveKey = user + ":" + pack.Id, Mode = request.Mode, Size = blueprint.Size, Focus = request.Focus,
+            ActiveKey = activeKey, Mode = request.Mode, Size = blueprint.Size, Focus = request.Focus,
             FocusObjectiveId = request.ObjectiveId, StartedAt = startedAt, Deadline = startedAt.AddMinutes(blueprint.Minutes),
             SnapshotJson = Json.Write(snapshot), FreshPercent = chosen.Count(q => !seen.Contains(q.FamilyId)) * 100m / chosen.Length
         };
@@ -112,7 +120,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
             .Where(g => !g.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First().FullyCorrect)
             .Select(g => g.Key).ToHashSet();
         var hidden = PaperReservation.HiddenFamilies(pack, seen);
-        var standalone = pack.Questions.Where(q => q.ScenarioId == null && !hidden.Contains(q.FamilyId));
+        var standalone = pack.Questions.Where(q => q.ScenarioId == null && q.Kind != QuestionKind.CrossCheck && !hidden.Contains(q.FamilyId));
         IEnumerable<Question> pool;
         Func<Question, int> tier;
         switch (focus)
@@ -177,6 +185,7 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         if (feedback.ContainsKey(q.Id)) throw new DomainError(409, "This answer was checked and is locked.");
         if (Grader.Validate(q, request.Answer) is { } error) throw new DomainError(400, error);
         if (request.Check && a.Mode != AssessmentMode.Learn) throw new DomainError(400, "Mock answers are released after submission.");
+        if (request.Check && q.Kind == QuestionKind.CrossCheck) throw new DomainError(400, "Run a cross-check to see its results.");
         var answers = Answers(a);
         answers[q.Id] = request.Answer;
         a.AnswersJson = Json.Write(answers);
@@ -191,6 +200,48 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         db.Responses.Add(new() { AttemptId = a.Id, RequestId = request.RequestId, Payload = payload });
         await db.SaveChangesAsync();
     }
+
+    // Looks up the author's outcome for the chosen parts. The first run is the learner's unaided try, so only it writes
+    // evidence for the parts. A run that passes finishes the attempt and writes the whole-check row.
+    public async Task<RunResultDto> Run(Attempt a, RunRequest request)
+    {
+        if (!Guid.TryParse(request.RequestId, out _)) throw new DomainError(400, "A UUID request ID is required.");
+        var replay = await db.Responses.SingleOrDefaultAsync(e => e.AttemptId == a.Id && e.RequestId == request.RequestId);
+        if (replay is not null)
+        {
+            // An ordinary saved answer has another shape, so its stored text can never match a run.
+            StoredRun? stored = null;
+            try { stored = Json.Read<StoredRun>(replay.Payload); } catch (System.Text.Json.JsonException) { }
+            if (stored is null || Fingerprint(stored.Request) != Fingerprint(request)) throw new DomainError(409, "Request ID was reused with a different run.");
+            return stored.Result;
+        }
+        if (a.Mode != AssessmentMode.Learn) throw new DomainError(400, "Cross-checks run only in learning mode.");
+        Writable(a, request.Revision);
+        var q = Snapshot(a).Questions.FirstOrDefault(q => q.Id == request.QuestionId) ?? throw new DomainError(400, "Question is not in this attempt.");
+        if (q.CrossCheck is null) throw new DomainError(400, "This question is not a cross-check.");
+        var answer = new Answer([], request.Slots);
+        if (Grader.Validate(q, answer) is { } error) throw new DomainError(400, error);
+        if (request.Slots.Count != q.Slots.Length) throw new DomainError(400, "Choose an option for every part.");
+        var result = CrossCheckRunner.Run(q, request.Slots);
+        var answers = Answers(a);
+        answers[q.Id] = answer;
+        a.AnswersJson = Json.Write(answers);
+        a.Runs++;
+        if (a.Runs == 1)
+            foreach (var part in q.CrossCheck.Parts)
+                db.Evidence.Add(EvidenceWriter.Part(a, q, part, result.Parts.Single(p => p.SlotId == part.SlotId).Held, Now));
+        if (result.Passed) await Finish(a, false); // Also raises the revision.
+        else a.Revision++;
+        var view = new RunResultDto(a.Revision, a.Runs, result.Passed,
+            result.Situations.Select(s => new RunSituationDto(s.SituationId, s.Status, s.Cells)).ToArray(), result.Parts);
+        db.Responses.Add(new() { AttemptId = a.Id, RequestId = request.RequestId, Payload = Json.Write(new StoredRun(request, view)) });
+        await db.SaveChangesAsync();
+        return view;
+    }
+
+    private static string Fingerprint(RunRequest r) =>
+        $"{r.Revision}\n{r.QuestionId}\n{string.Join('\n', r.Slots.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => s.Key + "=" + s.Value))}";
+
     public async Task Submit(Attempt a, int revision)
     {
         if (a.Status == AttemptStatus.Completed) return;
@@ -229,13 +280,18 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
         // Rows are saved with the transition, so the Revision concurrency token covers both.
         // Any question without a row gets one, including checks made before the ledger existed.
         var feedback = Json.Read<Dictionary<string, Grade>>(a.FeedbackJson);
-        var recorded = (await db.Evidence.Where(e => e.AttemptId == a.Id).Select(e => e.QuestionId).ToListAsync(cancellation)).ToHashSet();
+        var recorded = (await db.Evidence.Where(e => e.AttemptId == a.Id).Select(e => new { e.QuestionId, e.PartId }).ToListAsync(cancellation))
+            .Where(e => e.PartId == "").Select(e => e.QuestionId).ToHashSet(); // Part rows don't stand in for the whole question.
         foreach (var (question, grade) in s.Questions.Zip(grades))
         {
             if (recorded.Contains(question.Id)) continue;
-            var source = feedback.ContainsKey(question.Id) ? EvidenceSource.LearningCheck
+            var source = question.Kind == QuestionKind.CrossCheck ? EvidenceSource.CrossCheck
+                : feedback.ContainsKey(question.Id) ? EvidenceSource.LearningCheck
                 : a.Mode == AssessmentMode.Mock ? EvidenceSource.MockSubmission : EvidenceSource.LearningSubmission;
-            db.Evidence.Add(EvidenceWriter.Record(a, question, answers.GetValueOrDefault(question.Id), grade, source, completedAt));
+            var row = EvidenceWriter.Record(a, question, answers.GetValueOrDefault(question.Id), grade, source, completedAt);
+            // Parts chosen but never run are not evidence.
+            if (question.Kind == QuestionKind.CrossCheck) { row.Runs = a.Runs; row.Answered &= a.Runs > 0; }
+            db.Evidence.Add(row);
         }
     }
 
@@ -256,6 +312,6 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
             a.CompletedAt is { } completedAt ? DateTime.SpecifyKind(completedAt, DateTimeKind.Utc) : null, a.SectionIndex, sections,
             s.Blueprint.LockSections && a.Mode == AssessmentMode.Mock, a.TimedOut, a.Focus,
             s.Questions.Select(DeliveryQuestion.From).ToArray(), s.Scenarios, s.Objectives, answers,
-            Json.Read<Dictionary<string, Grade>>(a.FeedbackJson), Now, results, summary, s.Goal, membership);
+            Json.Read<Dictionary<string, Grade>>(a.FeedbackJson), Now, results, summary, s.Goal, membership, a.Runs, a.FocusObjectiveId);
     }
 }

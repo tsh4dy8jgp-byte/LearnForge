@@ -87,7 +87,7 @@ public class CoreTests
 
     [Fact] public void Every_bundled_pack_compiles_and_malformed_contracts_fail_closed()
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "packs"), "*.json"))
+        foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "packs"), "*.json").Where(f => !f.EndsWith(".design.json")))
             Assert.True(ContentEngine.Compile(File.ReadAllText(file)).Success, file);
         Assert.False(ContentEngine.Compile("null").Success);
         Assert.False(ContentEngine.Compile("{\"id\":\"incomplete\"}").Success);

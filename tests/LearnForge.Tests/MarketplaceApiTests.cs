@@ -126,7 +126,7 @@ public class BundledMarketplaceTests
         var root = Path.Combine(AppContext.BaseDirectory, "marketplace");
         var index = Json.Read<LearnForge.Api.Services.Marketplace.MarketplaceIndex>(File.ReadAllText(Path.Combine(root, "index.json")));
         Assert.NotEmpty(index.Listings);
-        foreach (var entry in index.Listings)
+        foreach (var entry in index.Listings.Select(l => Json.Read<LearnForge.Api.Services.Marketplace.MarketplaceEntry>(l.GetRawText())))
         {
             var compiled = ContentEngine.Compile(File.ReadAllText(Path.Combine(root, entry.File)));
             Assert.True(compiled.Success, entry.File + ": " + string.Join("; ", compiled.Diagnostics.Select(d => d.Message)));

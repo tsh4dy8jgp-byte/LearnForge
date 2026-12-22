@@ -15,7 +15,10 @@ public static class PackSeeder
         return (Directory.Exists(bundled) ? configured.Prepend(bundled) : configured).ToArray();
     }
 
-    public static string[] Files(IEnumerable<string> directories) => directories.Where(Directory.Exists)
+    // Designs live beside packs but are published by DesignSeeder; compiled as packs they would stop the API.
+    public static string[] Files(IEnumerable<string> directories) => AllFiles(directories).Where(f => !DesignSeeder.IsDesign(f)).ToArray();
+
+    public static string[] AllFiles(IEnumerable<string> directories) => directories.Where(Directory.Exists)
         .SelectMany(d => Directory.GetFiles(d, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal)).ToArray();
 
     public static async Task<int> SeedAsync(AppDb db, IEnumerable<string> files, ILogger logger, bool strict, CancellationToken cancellationToken = default)

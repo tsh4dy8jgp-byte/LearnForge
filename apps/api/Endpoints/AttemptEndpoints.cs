@@ -18,6 +18,8 @@ public static class AttemptEndpoints
             {
                 var a = await service.Find(UserId(user), id); await service.Save(a, request); return service.View(a);
             });
+            attempts.MapPost("/{id}/runs", async (string id, RunRequest request, ClaimsPrincipal user, AttemptService service) =>
+                await service.Run(await service.Find(UserId(user), id), request));
             attempts.MapPost("/{id}/submit", async (string id, TransitionRequest request, ClaimsPrincipal user, AttemptService service) =>
             {
                 var a = await service.Find(UserId(user), id); await service.Submit(a, request.Revision); return service.View(a);

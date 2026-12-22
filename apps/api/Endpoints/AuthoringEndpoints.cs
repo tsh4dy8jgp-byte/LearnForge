@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static LearnForge.Api.Services.Identity.AccountIdentity;
@@ -68,7 +69,37 @@ public static class AuthoringEndpoints
                 db.Packs.Add(release); db.Audit.Add(new() { ActorId = UserId(user), Action = "pack.published", ResourceId = release.Id }); await db.SaveChangesAsync();
                 return Results.Ok(new PublishResponseDto(p.Id, p.Version));
             });
+            authoring.MapPost("/designs/validate", async (JsonElement source, AppDb db, ReleaseCache releases) =>
+            {
+                var result = await CompileDesign(source, db, releases);
+                return new DesignValidationDto(result.Success, result.Hash, result.Diagnostics, result.Success ? DesignSummary.From(result.Design!) : null);
+            });
+            authoring.MapPost("/designs/publish", async Task<Results<Ok<DesignPublishedDto>, BadRequest<DesignValidationDto>, Conflict<ApiErrorResponse>>> (
+                JsonElement source, AppDb db, ReleaseCache releases, DesignStore designs, ClaimsPrincipal user) =>
+            {
+                var result = await CompileDesign(source, db, releases);
+                if (!result.Success) return TypedResults.BadRequest(new DesignValidationDto(false, result.Hash, result.Diagnostics, null));
+                var design = result.Design!;
+                if (await designs.Add(design, result.Hash) is not { } row)
+                    return TypedResults.Conflict(new ApiErrorResponse("Raise the revision above the one that is live."));
+                db.Audit.Add(new() { ActorId = UserId(user), Action = "design.published", ResourceId = row.Id });
+                await db.SaveChangesAsync();
+                return TypedResults.Ok(new DesignPublishedDto(design.PackId, design.Revision));
+            });
         }
+    }
+
+    // A design is checked against the installed release, because it names that release's lines and stops.
+    private static async Task<DesignCompilation> CompileDesign(JsonElement source, AppDb db, ReleaseCache releases)
+    {
+        var result = DesignEngine.Compile(source.GetRawText());
+        if (!result.Success) return result;
+        return result with
+        {
+            Diagnostics = await releases.Latest(db, result.Design!.PackId) is { } release
+                ? DesignEngine.ValidateFor(result.Design, release.Pack)
+                : [new("LF120", "packId", "Install or publish this pack before its design.")]
+        };
     }
 
     internal static ValidationResponseDto Validation(Compilation result) =>

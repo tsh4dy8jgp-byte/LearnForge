@@ -89,6 +89,8 @@ export type AttemptView = {
     questionSections?: null | {
         [key: string]: string;
     };
+    runs?: number;
+    focusObjectiveId?: null | string;
 };
 
 export type AuthoringPreviewDto = {
@@ -133,6 +135,7 @@ export type CatalogSummaryDto = {
     objectiveCount: number;
     profile: ProductProfile;
     capabilities: PackCapabilities;
+    design?: null | DesignSummary;
 };
 
 export type ChangePasswordRequest = {
@@ -176,6 +179,21 @@ export type CourseCatalogDto = {
         [key: string]: string;
     };
     mockOnlyBlueprintIds?: null | Array<string>;
+    network?: null | CourseNetwork;
+    design?: null | CourseDesign;
+    crossCheckObjectiveIds?: null | Array<string>;
+};
+
+export type CourseDesign = {
+    format: string;
+    packId: string;
+    revision: number;
+    view: DesignView;
+    type: DesignType;
+    corners: DesignCorners;
+    palette: DesignPalette;
+    cover: DesignCover;
+    map?: null | DesignMap;
 };
 
 export type CourseGoal = 'readiness' | 'mastery' | 'completion' | 'review';
@@ -188,6 +206,10 @@ export type CourseGoalStatusDto = {
     completedLessons: number;
     lessonCount: number;
     readiness: null | ReadinessResult;
+};
+
+export type CourseNetwork = {
+    lines: Array<NetworkLine>;
 };
 
 export type CourseProgressDto = {
@@ -204,6 +226,61 @@ export type CourseProgressDto = {
     lastActivityAt: null | string;
     capabilities: PackCapabilities;
     flashcards?: null | FlashcardSummaryDto;
+    stops?: null | Array<StopProgress>;
+};
+
+export type CourseRoute = {
+    to: string;
+    legs: Array<RouteLeg>;
+    stops: number;
+    changes: number;
+    minutes: null | number;
+};
+
+export type CrossCheck = {
+    parts: Array<CrossCheckPart>;
+    columns: Array<string>;
+    situations: Array<Situation>;
+    outcomes: Array<Outcome>;
+    minutes?: null | number;
+};
+
+export type CrossCheckPart = {
+    slotId: string;
+    objectiveIds: Array<string>;
+    language: string;
+    before: string;
+    after: string;
+    feedback: {
+        [key: string]: string;
+    };
+    afterByOption?: null | {
+        [key: string]: string;
+    };
+};
+
+export type CrossCheckPartResult = {
+    slotId: string;
+    held: boolean;
+    feedback: string;
+};
+
+export type CrossCheckPartView = {
+    slotId: string;
+    objectiveIds: Array<string>;
+    language: string;
+    before: string;
+    after: string;
+    afterByOption?: null | {
+        [key: string]: string;
+    };
+};
+
+export type CrossCheckView = {
+    parts: Array<CrossCheckPartView>;
+    columns: Array<string>;
+    situations: Array<Situation>;
+    minutes: null | number;
 };
 
 export type CsrfResponse = {
@@ -241,7 +318,66 @@ export type DeliveryQuestion = {
     scenarioId: null | string;
     weight: number;
     code?: null | CodeSample;
+    crossCheck?: null | CrossCheckView;
 };
+
+export type DesignColors = {
+    paper: string;
+    surface: string;
+    ink: string;
+    muted: string;
+    line: string;
+    primary: string;
+    onPrimary: string;
+    accent: string;
+    onAccent: string;
+};
+
+export type DesignCorners = 'square' | 'soft' | 'round';
+
+export type DesignCover = {
+    mark: string;
+    background: PaletteColor;
+    foreground: PaletteColor;
+};
+
+export type DesignMap = {
+    width: number;
+    height: number;
+    lines: Array<MapLine>;
+    labels?: null | {
+        [key: string]: MapLabel;
+    };
+};
+
+export type DesignPalette = {
+    light: DesignColors;
+    dark?: null | DesignColors;
+};
+
+export type DesignPublishedDto = {
+    packId: string;
+    revision: number;
+};
+
+export type DesignSummary = {
+    view: DesignView;
+    type: DesignType;
+    corners: DesignCorners;
+    palette: DesignPalette;
+    cover: DesignCover;
+};
+
+export type DesignType = 'system' | 'serif' | 'signage' | 'condensed' | 'rounded';
+
+export type DesignValidationDto = {
+    success: boolean;
+    hash: string;
+    diagnostics: Array<Diagnostic>;
+    summary: null | DesignSummary;
+};
+
+export type DesignView = 'path' | 'network' | 'workbook' | 'cards';
 
 export type Diagnostic = {
     code: string;
@@ -445,12 +581,15 @@ export type JsonElement = unknown;
 
 export type KnowledgeLevel = 'k1' | 'k2' | 'k3';
 
+export type LabelSide = 'above' | 'below' | 'left' | 'right';
+
 export type Lesson = {
     id: string;
     title: string;
     summary: string;
     objectiveIds: Array<string>;
     blocks: Array<ContentBlock>;
+    minutes?: null | number;
 };
 
 export type LessonCompletionRequest = {
@@ -474,6 +613,22 @@ export type LoginRequest = {
     password: string;
 };
 
+export type MapLabel = {
+    side: LabelSide;
+};
+
+export type MapLine = {
+    lineId: string;
+    color: string;
+    path: Array<MapPoint>;
+};
+
+export type MapPoint = {
+    x: number;
+    y: number;
+    objectiveId?: null | string;
+};
+
 export type MarketplaceListingDto = {
     packId: string;
     title: string;
@@ -494,6 +649,7 @@ export type MarketplaceListingDto = {
     installedVersion: null | string;
     rating: RatingSummaryDto;
     myRating: null | number;
+    design?: null | DesignSummary;
 };
 
 export type MasteryPolicy = {
@@ -505,6 +661,15 @@ export type MasteryPolicy = {
 
 export type MasteryState = 'notStarted' | 'emerging' | 'developing' | 'proficient';
 
+export type NetworkLine = {
+    id: string;
+    title: string;
+    code: string;
+    objectiveIds: Array<string>;
+    summary?: null | string;
+    planned?: boolean;
+};
+
 export type NextStepDto = {
     kind: NextStepKind;
     reason: NextStepReason;
@@ -515,14 +680,15 @@ export type NextStepDto = {
     blueprintId: null | string;
 };
 
-export type NextStepKind = 'readLesson' | 'practise' | 'review' | 'takeMock' | 'reviewFlashcards';
+export type NextStepKind = 'readLesson' | 'practise' | 'review' | 'takeMock' | 'reviewFlashcards' | 'takeCrossCheck';
 
-export type NextStepReason = 'startObjective' | 'continueReading' | 'needsEvidence' | 'belowProficient' | 'reviewDue' | 'readyForMock' | 'assessmentAvailable' | 'cardsDue' | 'newCards';
+export type NextStepReason = 'startObjective' | 'continueReading' | 'needsEvidence' | 'belowProficient' | 'reviewDue' | 'readyForMock' | 'assessmentAvailable' | 'cardsDue' | 'newCards' | 'crossCheckReady';
 
 export type Objective = {
     id: string;
     title: string;
     prerequisites: Array<string>;
+    summary?: null | string;
 };
 
 export type ObjectiveMasteryDto = {
@@ -542,6 +708,13 @@ export type ObjectiveMasteryDto = {
 export type Option = {
     id: string;
     text: string;
+};
+
+export type Outcome = {
+    choice: {
+        [key: string]: string;
+    };
+    results: Array<SituationResult>;
 };
 
 export type Pack = {
@@ -564,6 +737,7 @@ export type Pack = {
     capabilities?: null | PackCapabilities;
     flashcardDecks?: null | Array<FlashcardDeck>;
     reserveFixedPapers?: boolean;
+    network?: null | CourseNetwork;
 };
 
 export type PackCapabilities = {
@@ -572,6 +746,8 @@ export type PackCapabilities = {
     assessments: boolean;
     flashcards?: boolean;
 };
+
+export type PaletteColor = 'paper' | 'surface' | 'ink' | 'muted' | 'line' | 'primary' | 'onPrimary' | 'accent' | 'onAccent';
 
 export type PluginConnectionRequest = {
     token: string;
@@ -602,7 +778,7 @@ export type PluginResources = {
     names: Array<string>;
 };
 
-export type PracticeFocus = 'mistakes' | 'weak' | 'objective';
+export type PracticeFocus = 'mistakes' | 'weak' | 'objective' | 'crossCheck';
 
 export type ProductProfile = 'course' | 'exam' | 'hybrid' | 'flashcards';
 
@@ -622,9 +798,10 @@ export type Question = {
     weight?: number;
     code?: null | CodeSample;
     knowledgeLevel?: null | KnowledgeLevel;
+    crossCheck?: null | CrossCheck;
 };
 
-export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer';
+export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer' | 'crossCheck';
 
 export type RatingRequest = {
     stars: number;
@@ -675,6 +852,36 @@ export type ResponseRequest = {
 
 export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
 
+export type RouteLeg = {
+    lineId: string;
+    objectiveIds: Array<string>;
+};
+
+export type RunRequest = {
+    revision: number;
+    requestId: string;
+    questionId: string;
+    slots: {
+        [key: string]: string;
+    };
+};
+
+export type RunResultDto = {
+    revision: number;
+    run: number;
+    passed: boolean;
+    situations: Array<RunSituationDto>;
+    parts: Array<CrossCheckPartResult>;
+};
+
+export type RunSituationDto = {
+    id: string;
+    status: SituationStatus;
+    cells: {
+        [key: string]: string;
+    };
+};
+
 export type Scenario = {
     id: string;
     title: string;
@@ -687,6 +894,8 @@ export type SiteColorScheme = 'brand' | 'ocean' | 'plum' | 'terracotta' | 'midni
 
 export type SiteLayout = 'sidebar' | 'header' | 'focus';
 
+export type SitePackDesigns = 'full' | 'viewOnly' | 'off';
+
 export type SiteSettings = {
     name?: string;
     tagline?: string;
@@ -698,11 +907,31 @@ export type SiteSettings = {
     font?: string;
     locale?: string;
     homePage?: string;
+    packDesigns?: SitePackDesigns;
     overviewLabel?: string;
     libraryLabel?: string;
     historyLabel?: string;
     studioLabel?: string;
 };
+
+export type Situation = {
+    id: string;
+    title: string;
+    when: string;
+    expected: {
+        [key: string]: string;
+    };
+};
+
+export type SituationResult = {
+    situationId: string;
+    status: SituationStatus;
+    cells: {
+        [key: string]: string;
+    };
+};
+
+export type SituationStatus = 'right' | 'wrong' | 'crashed';
 
 export type Slot = {
     id: string;
@@ -717,12 +946,21 @@ export type SourceReference = {
 
 export type StartRequest = {
     packId: string;
-    blueprintId: string;
+    blueprintId: null | string;
     mode: AssessmentMode;
     requestId: string;
     focus?: null | PracticeFocus;
     objectiveId?: null | string;
 };
+
+export type StopProgress = {
+    objectiveId: string;
+    state: StopState;
+    detour: boolean;
+    stopsAway: number;
+};
+
+export type StopState = 'done' | 'testedOut' | 'open' | 'ahead' | 'planned';
 
 export type TransitionRequest = {
     revision: number;
@@ -807,6 +1045,26 @@ export type GetApiCatalogByIdResponses = {
 };
 
 export type GetApiCatalogByIdResponse = GetApiCatalogByIdResponses[keyof GetApiCatalogByIdResponses];
+
+export type GetApiCatalogByIdRouteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        to: string;
+    };
+    url: '/api/catalog/{id}/route';
+};
+
+export type GetApiCatalogByIdRouteResponses = {
+    /**
+     * OK
+     */
+    200: CourseRoute;
+};
+
+export type GetApiCatalogByIdRouteResponse = GetApiCatalogByIdRouteResponses[keyof GetApiCatalogByIdRouteResponses];
 
 export type GetApiCatalogByIdFlashcardsExportsData = {
     body?: never;
@@ -982,6 +1240,26 @@ export type GetApiMeCoursesByIdResponses = {
 
 export type GetApiMeCoursesByIdResponse = GetApiMeCoursesByIdResponses[keyof GetApiMeCoursesByIdResponses];
 
+export type GetApiMeCoursesByIdRouteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        to: string;
+    };
+    url: '/api/me/courses/{id}/route';
+};
+
+export type GetApiMeCoursesByIdRouteResponses = {
+    /**
+     * OK
+     */
+    200: CourseRoute;
+};
+
+export type GetApiMeCoursesByIdRouteResponse = GetApiMeCoursesByIdRouteResponses[keyof GetApiMeCoursesByIdRouteResponses];
+
 export type PutApiMeEnrollmentsByIdData = {
     body: EnrollmentRequest;
     path: {
@@ -1109,6 +1387,24 @@ export type PutApiMeAttemptsByIdResponsesResponses = {
 };
 
 export type PutApiMeAttemptsByIdResponsesResponse = PutApiMeAttemptsByIdResponsesResponses[keyof PutApiMeAttemptsByIdResponsesResponses];
+
+export type PostApiMeAttemptsByIdRunsData = {
+    body: RunRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/me/attempts/{id}/runs';
+};
+
+export type PostApiMeAttemptsByIdRunsResponses = {
+    /**
+     * OK
+     */
+    200: RunResultDto;
+};
+
+export type PostApiMeAttemptsByIdRunsResponse = PostApiMeAttemptsByIdRunsResponses[keyof PostApiMeAttemptsByIdRunsResponses];
 
 export type PostApiMeAttemptsByIdSubmitData = {
     body: TransitionRequest;
@@ -1277,6 +1573,51 @@ export type PostApiAuthoringPublishResponses = {
      */
     200: unknown;
 };
+
+export type PostApiAuthoringDesignsValidateData = {
+    body: JsonElement;
+    path?: never;
+    query?: never;
+    url: '/api/authoring/designs/validate';
+};
+
+export type PostApiAuthoringDesignsValidateResponses = {
+    /**
+     * OK
+     */
+    200: DesignValidationDto;
+};
+
+export type PostApiAuthoringDesignsValidateResponse = PostApiAuthoringDesignsValidateResponses[keyof PostApiAuthoringDesignsValidateResponses];
+
+export type PostApiAuthoringDesignsPublishData = {
+    body: JsonElement;
+    path?: never;
+    query?: never;
+    url: '/api/authoring/designs/publish';
+};
+
+export type PostApiAuthoringDesignsPublishErrors = {
+    /**
+     * Bad Request
+     */
+    400: DesignValidationDto;
+    /**
+     * Conflict
+     */
+    409: ApiErrorResponse;
+};
+
+export type PostApiAuthoringDesignsPublishError = PostApiAuthoringDesignsPublishErrors[keyof PostApiAuthoringDesignsPublishErrors];
+
+export type PostApiAuthoringDesignsPublishResponses = {
+    /**
+     * OK
+     */
+    200: DesignPublishedDto;
+};
+
+export type PostApiAuthoringDesignsPublishResponse = PostApiAuthoringDesignsPublishResponses[keyof PostApiAuthoringDesignsPublishResponses];
 
 export type GetApiMeCoursesByIdFlashcardsData = {
     body?: never;
