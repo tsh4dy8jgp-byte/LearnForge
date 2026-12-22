@@ -22,11 +22,23 @@ public sealed record Pack(
     FlashcardDeck[]? FlashcardDecks = null,
     // Opt-in: keeps fixed-paper questions out of composed and focused practice until the learner has seen them.
     // Omitted from JSON when false, so earlier releases and attempt snapshots serialize exactly as before.
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool ReserveFixedPapers = false)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool ReserveFixedPapers = false,
+    // Opt-in map view. Omitted when null, so packs without one serialize exactly as before.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] CourseNetwork? Network = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public FlashcardDeck[] Decks => FlashcardDecks ?? [];
     // Older immutable releases have no profile/capabilities and retain all existing features.
     [System.Text.Json.Serialization.JsonIgnore]
     public PackCapabilities Features => Capabilities ?? (PackCapabilities.For(Profile) with { Flashcards = Decks.Length > 0 });
+    public IReadOnlySet<string> PlannedStops() => Network?.PlannedStops() ?? new HashSet<string>();
+    // Objectives a learner can work on now. Goals and counts use these, so planned stops never block a course.
+    public Objective[] AvailableObjectives()
+    {
+        if (Network is null) return Objectives;
+        var planned = PlannedStops();
+        return Objectives.Where(o => !planned.Contains(o.Id)).ToArray();
+    }
+    public IReadOnlySet<string> CrossCheckObjectives() =>
+        Questions.Where(q => q.Kind == QuestionKind.CrossCheck).SelectMany(q => q.ObjectiveIds).ToHashSet();
 }

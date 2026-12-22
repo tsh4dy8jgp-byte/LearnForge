@@ -44,7 +44,10 @@ public sealed class PackWatcher(IServiceScopeFactory scopes, IConfiguration conf
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         try
         {
-            await PackSeeder.SeedAsync(db, ready, logger, strict: false, stoppingToken);
+            // Packs first: a design is checked against its installed pack.
+            await PackSeeder.SeedAsync(db, ready.Where(f => !DesignSeeder.IsDesign(f)), logger, strict: false, stoppingToken);
+            await DesignSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<DesignStore>(), scope.ServiceProvider.GetRequiredService<ReleaseCache>(),
+                ready.Where(DesignSeeder.IsDesign), logger, stoppingToken);
             foreach (var path in ready) processed[path] = current[path];
         }
         catch (DbUpdateException)
@@ -65,7 +68,7 @@ public sealed class PackWatcher(IServiceScopeFactory scopes, IConfiguration conf
                 continue;
             }
             missing.Remove(directory);
-            foreach (var file in PackSeeder.Files([directory]))
+            foreach (var file in PackSeeder.AllFiles([directory]))
                 try
                 {
                     var info = new FileInfo(file);

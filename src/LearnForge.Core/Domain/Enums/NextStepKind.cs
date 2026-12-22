@@ -6,5 +6,6 @@ public enum NextStepKind
     Practise,
     Review,
     TakeMock,
-    ReviewFlashcards
+    ReviewFlashcards,
+    TakeCrossCheck
 }

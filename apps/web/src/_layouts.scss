@@ -36,7 +36,7 @@
   .sidebar nav > a { font-size: 0.8rem; }
   .sidebar nav > a > lf-icon { display: none; }
   .topbar { padding-inline: 38px; background: var(--subtle); }
-  main { max-width: 960px; padding: 40px 38px; min-height: calc(100vh - 330px); }
+  main { max-width: 960px; --main-y: 40px; --main-x: 38px; padding: var(--main-y) var(--main-x); min-height: calc(100vh - 330px); }
   .dashboard-grid, .practice-layout { grid-template-columns: minmax(0, 1fr); }
   .lesson-layout { grid-template-columns: 190px minmax(0, 1fr); }
   .exam-layout { grid-template-columns: minmax(0, 1fr) 190px; }
@@ -78,7 +78,7 @@
 }
 @media (max-width: 700px) {
   [data-layout='focus'] .shell { margin: 0; border: 0; border-radius: 0; }
-  [data-layout='focus'] main { padding: 28px 18px; }
+  [data-layout='focus'] main { --main-y: 28px; --main-x: 18px; padding: var(--main-y) var(--main-x); }
   [data-layout='focus'] .topbar, [data-layout='focus'] footer { padding-inline: 20px; }
   [data-layout='focus'] .exam-layout, [data-layout='focus'] .map-grid { grid-template-columns: minmax(0, 1fr); }
   .sidebar, [data-layout='header'] .sidebar, [data-layout='focus'] .sidebar { padding: 16px; }

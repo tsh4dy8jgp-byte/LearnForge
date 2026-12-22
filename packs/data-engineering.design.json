@@ -1,0 +1,487 @@
+{
+  "format": "design/1",
+  "packId": "data-engineering",
+  "revision": 1,
+  "view": "network",
+  "type": "signage",
+  "corners": "square",
+  "palette": {
+    "light": {
+      "paper": "#FFFFFF",
+      "surface": "#F0F2F2",
+      "ink": "#151515",
+      "muted": "#565A5C",
+      "line": "#C9CCCD",
+      "primary": "#151515",
+      "onPrimary": "#FFFFFF",
+      "accent": "#FFC21A",
+      "onAccent": "#151515"
+    }
+  },
+  "cover": {
+    "mark": "DE",
+    "background": "ink",
+    "foreground": "paper"
+  },
+  "map": {
+    "width": 2000,
+    "height": 690,
+    "lines": [
+      {
+        "lineId": "python",
+        "color": "#0A5FB4",
+        "path": [
+          {
+            "x": 44,
+            "y": 210
+          },
+          {
+            "x": 130,
+            "y": 210,
+            "objectiveId": "files-and-types"
+          },
+          {
+            "x": 226,
+            "y": 210,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 300,
+            "y": 210,
+            "objectiveId": "clean-a-messy-export"
+          },
+          {
+            "x": 450,
+            "y": 210,
+            "objectiveId": "calling-an-api"
+          },
+          {
+            "x": 600,
+            "y": 210,
+            "objectiveId": "a-load-you-can-rerun"
+          },
+          {
+            "x": 776,
+            "y": 210,
+            "objectiveId": "testing-code"
+          },
+          {
+            "x": 980,
+            "y": 210,
+            "objectiveId": "events-that-arrive-late"
+          },
+          {
+            "x": 1112,
+            "y": 210,
+            "objectiveId": "packaging"
+          },
+          {
+            "x": 1240,
+            "y": 210,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "sql",
+        "color": "#D6361F",
+        "path": [
+          {
+            "x": 44,
+            "y": 290
+          },
+          {
+            "x": 122,
+            "y": 290,
+            "objectiveId": "filtering"
+          },
+          {
+            "x": 218,
+            "y": 290,
+            "objectiveId": "joins-merges"
+          },
+          {
+            "x": 300,
+            "y": 290,
+            "objectiveId": "clean-a-messy-export"
+          },
+          {
+            "x": 430,
+            "y": 290,
+            "objectiveId": "build-a-star-schema"
+          },
+          {
+            "x": 600,
+            "y": 290,
+            "objectiveId": "a-load-you-can-rerun"
+          },
+          {
+            "x": 740,
+            "y": 290,
+            "objectiveId": "window-functions"
+          },
+          {
+            "x": 860,
+            "y": 290
+          },
+          {
+            "x": 940,
+            "y": 370
+          },
+          {
+            "x": 980,
+            "y": 370,
+            "objectiveId": "reconcile-two-systems"
+          },
+          {
+            "x": 1112,
+            "y": 370,
+            "objectiveId": "query-plans"
+          },
+          {
+            "x": 1240,
+            "y": 370,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "pipelines",
+        "color": "#0B7A55",
+        "path": [
+          {
+            "x": 44,
+            "y": 90
+          },
+          {
+            "x": 156,
+            "y": 90,
+            "objectiveId": "schedules"
+          },
+          {
+            "x": 280,
+            "y": 90,
+            "objectiveId": "dependencies"
+          },
+          {
+            "x": 430,
+            "y": 90,
+            "objectiveId": "backfills"
+          },
+          {
+            "x": 560,
+            "y": 90
+          },
+          {
+            "x": 600,
+            "y": 130
+          },
+          {
+            "x": 600,
+            "y": 250,
+            "objectiveId": "a-load-you-can-rerun"
+          },
+          {
+            "x": 600,
+            "y": 490
+          },
+          {
+            "x": 640,
+            "y": 530
+          },
+          {
+            "x": 760,
+            "y": 530,
+            "objectiveId": "stop-a-bad-load"
+          },
+          {
+            "x": 940,
+            "y": 530,
+            "objectiveId": "customers-who-move"
+          },
+          {
+            "x": 1112,
+            "y": 530,
+            "objectiveId": "monitoring"
+          },
+          {
+            "x": 1240,
+            "y": 530,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "quality",
+        "color": "#9A5400",
+        "path": [
+          {
+            "x": 44,
+            "y": 450
+          },
+          {
+            "x": 110,
+            "y": 450,
+            "objectiveId": "profiling"
+          },
+          {
+            "x": 240,
+            "y": 450,
+            "objectiveId": "rules-and-limits"
+          },
+          {
+            "x": 760,
+            "y": 450,
+            "objectiveId": "stop-a-bad-load"
+          },
+          {
+            "x": 980,
+            "y": 450,
+            "objectiveId": "reconcile-two-systems"
+          },
+          {
+            "x": 1112,
+            "y": 450,
+            "objectiveId": "data-contracts"
+          },
+          {
+            "x": 1240,
+            "y": 450,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "modelling",
+        "color": "#8A3FA0",
+        "path": [
+          {
+            "x": 44,
+            "y": 610
+          },
+          {
+            "x": 96,
+            "y": 610,
+            "objectiveId": "entities"
+          },
+          {
+            "x": 190,
+            "y": 610,
+            "objectiveId": "grain"
+          },
+          {
+            "x": 430,
+            "y": 370,
+            "objectiveId": "build-a-star-schema"
+          },
+          {
+            "x": 460,
+            "y": 370
+          },
+          {
+            "x": 700,
+            "y": 610
+          },
+          {
+            "x": 810,
+            "y": 610,
+            "objectiveId": "keeping-history"
+          },
+          {
+            "x": 940,
+            "y": 610,
+            "objectiveId": "customers-who-move"
+          },
+          {
+            "x": 1112,
+            "y": 610,
+            "objectiveId": "data-marts"
+          },
+          {
+            "x": 1240,
+            "y": 610,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "streaming",
+        "color": "#007A89",
+        "path": [
+          {
+            "x": 690,
+            "y": 130
+          },
+          {
+            "x": 796,
+            "y": 130,
+            "objectiveId": "topics"
+          },
+          {
+            "x": 886,
+            "y": 130,
+            "objectiveId": "windows"
+          },
+          {
+            "x": 980,
+            "y": 130,
+            "objectiveId": "events-that-arrive-late"
+          },
+          {
+            "x": 1112,
+            "y": 130,
+            "objectiveId": "exactly-once"
+          },
+          {
+            "x": 1240,
+            "y": 130,
+            "objectiveId": "ship-a-platform"
+          }
+        ]
+      },
+      {
+        "lineId": "aws",
+        "color": "#B45309",
+        "path": [
+          {
+            "x": 1240,
+            "y": 210,
+            "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 1330,
+            "y": 210
+          },
+          {
+            "x": 1470,
+            "y": 210,
+            "objectiveId": "aws-storage"
+          },
+          {
+            "x": 1620,
+            "y": 210,
+            "objectiveId": "aws-processing"
+          },
+          {
+            "x": 1770,
+            "y": 210,
+            "objectiveId": "aws-warehouse"
+          },
+          {
+            "x": 1920,
+            "y": 210,
+            "objectiveId": "aws-operate"
+          }
+        ]
+      },
+      {
+        "lineId": "azure",
+        "color": "#3B3F9E",
+        "path": [
+          {
+            "x": 1240,
+            "y": 370,
+            "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 1330,
+            "y": 370
+          },
+          {
+            "x": 1470,
+            "y": 370,
+            "objectiveId": "azure-storage"
+          },
+          {
+            "x": 1620,
+            "y": 370,
+            "objectiveId": "azure-pipelines"
+          },
+          {
+            "x": 1770,
+            "y": 370,
+            "objectiveId": "azure-analytics"
+          },
+          {
+            "x": 1920,
+            "y": 370,
+            "objectiveId": "azure-operate"
+          }
+        ]
+      },
+      {
+        "lineId": "google-cloud",
+        "color": "#4D6B00",
+        "path": [
+          {
+            "x": 1240,
+            "y": 530,
+            "objectiveId": "ship-a-platform"
+          },
+          {
+            "x": 1330,
+            "y": 530
+          },
+          {
+            "x": 1470,
+            "y": 530,
+            "objectiveId": "gcp-storage"
+          },
+          {
+            "x": 1620,
+            "y": 530,
+            "objectiveId": "gcp-processing"
+          },
+          {
+            "x": 1770,
+            "y": 530,
+            "objectiveId": "gcp-warehouse"
+          },
+          {
+            "x": 1920,
+            "y": 530,
+            "objectiveId": "gcp-operate"
+          }
+        ]
+      }
+    ],
+    "labels": {
+      "filtering": {
+        "side": "below"
+      },
+      "joins-merges": {
+        "side": "below"
+      },
+      "window-functions": {
+        "side": "below"
+      },
+      "profiling": {
+        "side": "below"
+      },
+      "rules-and-limits": {
+        "side": "below"
+      },
+      "entities": {
+        "side": "below"
+      },
+      "grain": {
+        "side": "below"
+      },
+      "keeping-history": {
+        "side": "below"
+      },
+      "data-marts": {
+        "side": "below"
+      },
+      "events-that-arrive-late": {
+        "side": "left"
+      },
+      "reconcile-two-systems": {
+        "side": "left"
+      },
+      "ship-a-platform": {
+        "side": "above"
+      }
+    }
+  }
+}

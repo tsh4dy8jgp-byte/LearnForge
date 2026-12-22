@@ -4,7 +4,12 @@
       <p class="eyebrow">A MOMENT TO REFLECT</p>
       <h1>Your results<span class="accent">.</span></h1>
       <p class="lead">
-        {{ a.size }} {{ a.mode === 'mock' ? 'mock exam' : 'learning session' }} ·
+        {{
+          a.focus === 'crossCheck'
+            ? 'Cross-check'
+            : a.size + ' ' + (a.mode === 'mock' ? 'mock exam' : 'learning session')
+        }}
+        ·
         {{ a.completedAt | date: 'medium' }}
       </p>
     </div>
@@ -68,8 +73,9 @@
     @if (a.results?.[q.id]; as g) {
       <details class="panel review-item">
         <summary>
-          <span class="review-number">{{ i + 1 }}</span
-          ><span class="prompt-text">{{ q.prompt }}</span
+          <span class="review-number">{{ i + 1 }}</span><span class="prompt-text">{{
+            q.prompt
+          }}</span
           ><span class="pill" [class.success]="g.fullyCorrect"
             >{{ g.earned | number: '1.0-2' }} / {{ g.possible }}</span
           >

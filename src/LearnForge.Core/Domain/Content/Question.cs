@@ -16,4 +16,5 @@ public sealed record Question(
     string? ScenarioId = null,
     decimal Weight = 1,
     CodeSample? Code = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] KnowledgeLevel? KnowledgeLevel = null);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] KnowledgeLevel? KnowledgeLevel = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] CrossCheck? CrossCheck = null);

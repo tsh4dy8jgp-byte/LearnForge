@@ -2,7 +2,8 @@ using LearnForge.Core;
 
 namespace LearnForge.Api;
 
-// Append-only: one row per question per attempt, written when its feedback is released.
+// Append-only: one row per question per attempt, written when its feedback is released. A cross-check adds a row for each
+// part after its first run.
 public sealed class EvidenceRecord
 {
     public long Id { get; set; }
@@ -18,5 +19,9 @@ public sealed class EvidenceRecord
     public bool FullyCorrect { get; set; }
     public decimal Earned { get; set; }
     public decimal Possible { get; set; }
+    // The slot of a cross-check part. Empty, never null, for a whole question: unique indexes treat nulls as different.
+    public string PartId { get; set; } = "";
+    // How many runs a cross-check took. Set only on its whole-check row.
+    public int? Runs { get; set; }
     public DateTime At { get; set; } = DateTime.UtcNow;
 }

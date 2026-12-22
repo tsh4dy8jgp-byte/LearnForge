@@ -34,6 +34,23 @@ With the default policy, five short mocks at 95, 93, 91, 97 and 96 qualify. Repl
 
 Readiness is a transparent practice recommendation, not a prediction or claim about an external exam.
 
+## Cross-checks
+
+A cross-check starts from its stop in learning mode and has its own session, so it never blocks a mock. Learners can run it as often as they like, and a pass completes it.
+
+- The first run writes one evidence row for each part, with that part's objectives. Later runs write no more part rows.
+- The final row, for the whole question, is written once: on a pass, or when the learner submits. A pass always counts, because the options stay in place; the evidence row keeps the number of runs, and the export includes it.
+- Repeating a request ID returns the stored result and is not another run.
+- Cross-checks never appear in mocks, balanced sessions or readiness evidence.
+
+## Stops and routes
+
+In a network course each stop is `done`, `testedOut`, `open`, `ahead` or `planned`. The server works this out from evidence and completed lessons each time it is read, and stores nothing.
+
+- A stop with a cross-check is done only when that is passed. Other stops are done when their objective is proficient or, in completion packs, when their lessons are read.
+- Everything before a passed interchange is `testedOut`. This does not change mastery. If the first run showed a weak skill, its stop is also marked as worth another look.
+- A route lists the unfinished stops before a destination and stays on a line while it can. The same progress always gives the same route.
+
 ## Mastery
 
 Each objective shows one of four states: not started, getting started (fewer than `minimumEvidence` question families), developing, or proficient. The rule looks at the learner's latest answer in each question family, keeps the latest `window` families (default 5), and requires at least `proficientPercent` (default 80%) fully correct: 4 of the last 5 qualifies.

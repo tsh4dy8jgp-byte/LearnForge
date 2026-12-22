@@ -20,11 +20,15 @@ public sealed record CourseCatalogDto(
     FlashcardUnit[]? Flashcards = null,
     FlashcardExportOptions? FlashcardExportDefaults = null,
     IReadOnlyDictionary<string, string>? LessonHashes = null,
-    string[]? MockOnlyBlueprintIds = null)
+    string[]? MockOnlyBlueprintIds = null,
+    CourseNetwork? Network = null,
+    CourseDesign? Design = null,
+    string[]? CrossCheckObjectiveIds = null)
 {
-    public static CourseCatalogDto From(Pack pack, IReadOnlyDictionary<string, string>? lessonHashes = null) => new(pack.Id, pack.Title, pack.Description, pack.Version,
+    public static CourseCatalogDto From(Pack pack, IReadOnlyDictionary<string, string>? lessonHashes = null, CourseDesign? design = null) => new(pack.Id, pack.Title, pack.Description, pack.Version,
         pack.License, pack.Objectives, pack.Lessons, pack.Blueprints, pack.Sources, pack.Readiness ?? new(),
         pack.Goal, pack.Questions.Length, pack.Profile, pack.Features, pack.Decks, LearnForge.Core.Flashcards.Expand(pack),
         pack.Features.Flashcards ? new() : null, lessonHashes,
-        pack.Blueprints.Where(b => PaperReservation.RequiresMock(pack, b)).Select(b => b.Id).ToArray());
+        pack.Blueprints.Where(b => PaperReservation.RequiresMock(pack, b)).Select(b => b.Id).ToArray(),
+        pack.Network, design, pack.Network is null ? null : pack.CrossCheckObjectives().ToArray());
 }

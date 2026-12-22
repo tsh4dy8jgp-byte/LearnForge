@@ -36,6 +36,13 @@ LearningRecordService derives enrollment, lesson progress, objective mastery, ne
 
 ExpiryWorker periodically finds overdue mock attempts and finalizes the server's latest responses. It is safe to retry because completion is guarded by status and EF concurrency.
 
+## Networks, designs and cross-checks
+
+- **Network**: lines over a pack's objectives, compiled and released with the pack. `StopEvaluator` and `RoutePlanner` are pure Core functions; stop states are never stored.
+- **Design**: a `PackDesign` row per pack and revision, compiled by `DesignEngine`. It is separate from releases so that a look can change without touching evidence. `DesignSeeder` loads `*.design.json` files after packs; one with errors is logged and skipped.
+- **Cross-check**: `CrossCheckRunner` looks up the author's outcome table. Nothing executes, and the browser receives outcomes only for combinations it has run.
+- **Web**: `pack-design/PackDesign` sets tokens on its own element. `network/` draws the map, route, list and stop pages. `cross-check/` renders runs inside the attempt page.
+
 ## Persistence model
 
 Users and Identity tables hold credentials and roles. PackReleases stores immutable compiled JSON plus a content hash. Attempts hold a snapshot, answers, revision, timing, outcome and freshness. ResponseEvents provide request-ID idempotency and an append-only trail for writes. EvidenceRecords form an append-only ledger with one row per attempt and question, written when feedback is released in the same save as the attempt transition. LessonProgress stores completion by pack and lesson ID with a content hash, so progress survives releases and revised lessons are flagged. Enrollments hold active or archived courses. AuditEvents record publishing and lifecycle actions.

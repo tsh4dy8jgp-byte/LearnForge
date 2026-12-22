@@ -1,0 +1,2419 @@
+{
+  "schemaVersion": 1,
+  "id": "data-engineering",
+  "version": "1.0.0",
+  "title": "Data engineering",
+  "description": "Six skills that only make sense together. Start with a high-level tour of the foundations; AWS, Azure and Google Cloud tracks branch off at the end and are coming later.",
+  "license": "CC0-1.0",
+  "profile": "hybrid",
+  "goal": "completion",
+  "capabilities": {
+    "lessons": true,
+    "practice": true,
+    "assessments": false,
+    "flashcards": false
+  },
+  "objectives": [
+    {
+      "id": "files-and-types",
+      "title": "Files and types",
+      "prerequisites": []
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "prerequisites": [
+        "files-and-types"
+      ]
+    },
+    {
+      "id": "clean-a-messy-export",
+      "title": "Clean a messy export",
+      "prerequisites": [
+        "functions",
+        "joins-merges"
+      ]
+    },
+    {
+      "id": "calling-an-api",
+      "title": "Calling an API",
+      "prerequisites": [
+        "clean-a-messy-export"
+      ]
+    },
+    {
+      "id": "a-load-you-can-rerun",
+      "title": "A load you can rerun",
+      "prerequisites": [
+        "calling-an-api",
+        "build-a-star-schema",
+        "backfills"
+      ]
+    },
+    {
+      "id": "testing-code",
+      "title": "Testing code",
+      "prerequisites": [
+        "a-load-you-can-rerun"
+      ]
+    },
+    {
+      "id": "events-that-arrive-late",
+      "title": "Events that arrive late",
+      "prerequisites": [
+        "testing-code",
+        "windows"
+      ]
+    },
+    {
+      "id": "packaging",
+      "title": "Packaging",
+      "prerequisites": [
+        "events-that-arrive-late"
+      ]
+    },
+    {
+      "id": "ship-a-platform",
+      "title": "Ship a platform",
+      "prerequisites": [
+        "packaging",
+        "query-plans",
+        "monitoring",
+        "data-contracts",
+        "data-marts",
+        "exactly-once"
+      ]
+    },
+    {
+      "id": "filtering",
+      "title": "Filtering",
+      "prerequisites": []
+    },
+    {
+      "id": "joins-merges",
+      "title": "Joins, merges",
+      "prerequisites": [
+        "filtering"
+      ]
+    },
+    {
+      "id": "build-a-star-schema",
+      "title": "Build a star schema",
+      "prerequisites": [
+        "clean-a-messy-export",
+        "grain"
+      ]
+    },
+    {
+      "id": "window-functions",
+      "title": "Window functions",
+      "prerequisites": [
+        "a-load-you-can-rerun"
+      ]
+    },
+    {
+      "id": "reconcile-two-systems",
+      "title": "Reconcile two systems",
+      "prerequisites": [
+        "window-functions",
+        "stop-a-bad-load"
+      ]
+    },
+    {
+      "id": "query-plans",
+      "title": "Query plans",
+      "prerequisites": [
+        "reconcile-two-systems"
+      ]
+    },
+    {
+      "id": "schedules",
+      "title": "Schedules",
+      "prerequisites": []
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies",
+      "prerequisites": [
+        "schedules"
+      ]
+    },
+    {
+      "id": "backfills",
+      "title": "Backfills",
+      "prerequisites": [
+        "dependencies"
+      ]
+    },
+    {
+      "id": "stop-a-bad-load",
+      "title": "Stop a bad load",
+      "prerequisites": [
+        "a-load-you-can-rerun",
+        "rules-and-limits"
+      ]
+    },
+    {
+      "id": "customers-who-move",
+      "title": "Customers who move",
+      "prerequisites": [
+        "stop-a-bad-load",
+        "keeping-history"
+      ]
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoring",
+      "prerequisites": [
+        "customers-who-move"
+      ]
+    },
+    {
+      "id": "profiling",
+      "title": "Profiling",
+      "prerequisites": []
+    },
+    {
+      "id": "rules-and-limits",
+      "title": "Rules and limits",
+      "prerequisites": [
+        "profiling"
+      ]
+    },
+    {
+      "id": "data-contracts",
+      "title": "Data contracts",
+      "prerequisites": [
+        "reconcile-two-systems"
+      ]
+    },
+    {
+      "id": "entities",
+      "title": "Entities",
+      "prerequisites": []
+    },
+    {
+      "id": "grain",
+      "title": "Grain",
+      "prerequisites": [
+        "entities"
+      ]
+    },
+    {
+      "id": "keeping-history",
+      "title": "Keeping history",
+      "prerequisites": [
+        "build-a-star-schema"
+      ]
+    },
+    {
+      "id": "data-marts",
+      "title": "Data marts",
+      "prerequisites": [
+        "customers-who-move"
+      ]
+    },
+    {
+      "id": "topics",
+      "title": "Topics",
+      "prerequisites": []
+    },
+    {
+      "id": "windows",
+      "title": "Windows",
+      "prerequisites": [
+        "topics"
+      ]
+    },
+    {
+      "id": "exactly-once",
+      "title": "Exactly once",
+      "prerequisites": [
+        "events-that-arrive-late"
+      ]
+    },
+    {
+      "id": "aws-storage",
+      "title": "S3 and lake tables",
+      "prerequisites": [
+        "ship-a-platform"
+      ],
+      "summary": "Object storage on Amazon S3, table formats, and who may read what."
+    },
+    {
+      "id": "aws-processing",
+      "title": "Glue, EMR and Athena",
+      "prerequisites": [
+        "aws-storage"
+      ],
+      "summary": "Ways to transform and query files in S3, and when each one fits."
+    },
+    {
+      "id": "aws-warehouse",
+      "title": "Redshift",
+      "prerequisites": [
+        "aws-processing"
+      ],
+      "summary": "Loading, modelling and tuning a warehouse on Amazon Redshift."
+    },
+    {
+      "id": "aws-operate",
+      "title": "Run it on AWS",
+      "prerequisites": [
+        "aws-warehouse"
+      ],
+      "summary": "Orchestration, monitoring, access and cost for the whole platform."
+    },
+    {
+      "id": "azure-storage",
+      "title": "Data Lake Storage",
+      "prerequisites": [
+        "ship-a-platform"
+      ],
+      "summary": "Storage accounts, folders, table formats and access on Azure."
+    },
+    {
+      "id": "azure-pipelines",
+      "title": "Data Factory",
+      "prerequisites": [
+        "azure-storage"
+      ],
+      "summary": "Moving data and orchestrating work with Azure Data Factory."
+    },
+    {
+      "id": "azure-analytics",
+      "title": "Databricks and Fabric",
+      "prerequisites": [
+        "azure-pipelines"
+      ],
+      "summary": "Transforming and serving data with Azure Databricks and Microsoft Fabric."
+    },
+    {
+      "id": "azure-operate",
+      "title": "Run it on Azure",
+      "prerequisites": [
+        "azure-analytics"
+      ],
+      "summary": "Monitoring, identity, networking and cost for the whole platform."
+    },
+    {
+      "id": "gcp-storage",
+      "title": "Cloud Storage",
+      "prerequisites": [
+        "ship-a-platform"
+      ],
+      "summary": "Buckets, table formats and access on Google Cloud."
+    },
+    {
+      "id": "gcp-processing",
+      "title": "Pub/Sub and Dataflow",
+      "prerequisites": [
+        "gcp-storage"
+      ],
+      "summary": "Streaming and batch processing with managed services."
+    },
+    {
+      "id": "gcp-warehouse",
+      "title": "BigQuery",
+      "prerequisites": [
+        "gcp-processing"
+      ],
+      "summary": "Loading, modelling and controlling query cost in BigQuery."
+    },
+    {
+      "id": "gcp-operate",
+      "title": "Run it on Google Cloud",
+      "prerequisites": [
+        "gcp-warehouse"
+      ],
+      "summary": "Orchestration, monitoring, access and cost for the whole platform."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "files-and-types-overview",
+      "title": "Files and types",
+      "summary": "Data arrives as text. Deciding what each value really is comes first.",
+      "objectiveIds": [
+        "files-and-types"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A CSV or JSON file holds characters, not numbers or dates. Reading it means choosing a type for each column: whole number, decimal, date, true or false, or plain text. Formats such as Parquet store the type with the data, so that choice is made once."
+        },
+        {
+          "kind": "table",
+          "title": "Common file formats",
+          "text": "",
+          "rows": [
+            [
+              "Format",
+              "Carries types",
+              "Good for"
+            ],
+            [
+              "CSV",
+              "No",
+              "Small exchanges between people and systems"
+            ],
+            [
+              "JSON",
+              "Partly",
+              "Nested records and API responses"
+            ],
+            [
+              "Parquet",
+              "Yes",
+              "Large tables that are read by column"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "A value such as 8,00 is a valid price in many countries and an error to a program that expects 8.00. Wrong types either stop a load or quietly change the numbers."
+        }
+      ]
+    },
+    {
+      "id": "functions-overview",
+      "title": "Functions",
+      "summary": "Give each step a name, clear inputs and one result.",
+      "objectiveIds": [
+        "functions"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A function takes inputs and returns a result. Pipelines are easier to trust when each step is a small function: one reads, one cleans, one writes. You can then test the cleaning without a file or a database."
+        },
+        {
+          "kind": "code",
+          "title": "One small, testable step",
+          "text": "def clean_amount(text):\n    return float(text.replace(\",\", \".\"))"
+        },
+        {
+          "kind": "callout",
+          "title": "A useful habit",
+          "text": "Keep reading and writing at the edges. Logic in the middle that depends only on its inputs gives the same answer every time."
+        }
+      ]
+    },
+    {
+      "id": "filtering-overview",
+      "title": "Filtering",
+      "summary": "Ask a table for only the rows and columns you need.",
+      "objectiveIds": [
+        "filtering"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "SQL describes the result you want and leaves the method to the database. SELECT names the columns, FROM names the table and WHERE keeps the rows that match."
+        },
+        {
+          "kind": "code",
+          "title": "One day of orders",
+          "text": "SELECT id, amount\nFROM orders\nWHERE order_date = DATE '2026-03-02';"
+        },
+        {
+          "kind": "callout",
+          "title": "Watch for missing values",
+          "text": "A missing value is NULL, and a comparison with NULL is neither true nor false. Rows with a missing date disappear from this query without a warning."
+        }
+      ]
+    },
+    {
+      "id": "joins-merges-overview",
+      "title": "Joins, merges",
+      "summary": "Combine tables on a shared key, and update rows without duplicating them.",
+      "objectiveIds": [
+        "joins-merges"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A join matches rows from two tables on a key, such as a customer ID. If the key repeats on one side, the matching rows multiply and totals grow. Check that the key is unique where you expect it to be."
+        },
+        {
+          "kind": "text",
+          "text": "A merge compares incoming rows with an existing table. It updates the rows whose key is already there and inserts the rest.",
+          "title": "From joining to merging"
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "Plain inserts add the same rows again whenever a job repeats. A merge on a stable key does not."
+        }
+      ]
+    },
+    {
+      "id": "clean-a-messy-export-overview",
+      "title": "Clean a messy export",
+      "summary": "First interchange: Python shapes the file and SQL checks the result.",
+      "objectiveIds": [
+        "clean-a-messy-export"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Exports made for people contain repeated headers, mixed date styles, blank lines and totals in the last row. Use Python to turn the file into tidy rows, then load those rows into a staging table that nobody reports from."
+        },
+        {
+          "kind": "text",
+          "text": "Compare the staging table with the source: count the rows, add up the amounts and look for keys that repeat. Move data on only when the two agree.",
+          "title": "Check before you continue"
+        },
+        {
+          "kind": "callout",
+          "title": "Why these lines meet",
+          "text": "Neither skill is enough alone. Clean code can drop rows without anyone noticing, and a correct query can't repair a badly parsed file."
+        }
+      ]
+    },
+    {
+      "id": "calling-an-api-overview",
+      "title": "Calling an API",
+      "summary": "Collect data over the network, where any request can fail.",
+      "objectiveIds": [
+        "calling-an-api"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "An API returns data in pages and limits how often you may ask. A reliable reader follows every page, waits when told to, and retries temporary failures with longer pauses each time."
+        },
+        {
+          "kind": "table",
+          "title": "How to react to a failed request",
+          "text": "",
+          "rows": [
+            [
+              "Response",
+              "Meaning",
+              "What to do"
+            ],
+            [
+              "401 or 403",
+              "Not allowed",
+              "Fix the credentials; don't retry"
+            ],
+            [
+              "429",
+              "Too many requests",
+              "Wait, then retry"
+            ],
+            [
+              "500 to 599",
+              "The server failed",
+              "Retry a limited number of times"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Keep the original",
+          "text": "Save the raw response before changing it. If the cleaning step has a bug, you can repair the data without asking the API again."
+        }
+      ]
+    },
+    {
+      "id": "schedules-overview",
+      "title": "Schedules",
+      "summary": "Run work at the right time, and know which period it covers.",
+      "objectiveIds": [
+        "schedules"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A scheduler starts jobs at set times or when data arrives. Every run should know two different times: when it started, and which period of data it is responsible for. A job that starts on Tuesday at 02:00 usually loads Monday."
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "Code that asks for today's date gives a different answer when it runs late. Pass the data date in from the scheduler."
+        }
+      ]
+    },
+    {
+      "id": "dependencies-overview",
+      "title": "Dependencies",
+      "summary": "Describe what must finish before each task can begin.",
+      "objectiveIds": [
+        "dependencies"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A pipeline is a set of tasks with arrows between them, and the arrows never form a loop. The orchestrator uses them to run independent tasks side by side and to stop everything that relies on a failed one."
+        },
+        {
+          "kind": "text",
+          "text": "Prefer real dependencies to timing. Starting a report at 04:00 because the load usually ends by 03:30 fails on the first slow night.",
+          "title": "Depend on results, not the clock"
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "Clear dependencies tell you what a failure affects and where to restart."
+        }
+      ]
+    },
+    {
+      "id": "backfills-overview",
+      "title": "Backfills",
+      "summary": "Load past periods with the same code that loads today.",
+      "objectiveIds": [
+        "backfills"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A backfill runs a pipeline for earlier dates, after a bug is fixed or a new table is added. It works only when each run is given its period and replaces or merges exactly that period."
+        },
+        {
+          "kind": "code",
+          "title": "The scheduler fills in the data date",
+          "text": "DELETE FROM daily_orders WHERE order_date = '\\{{ ds }}';\nINSERT INTO daily_orders\nSELECT * FROM staged_orders WHERE order_date = '\\{{ ds }}';"
+        },
+        {
+          "kind": "callout",
+          "title": "Go gently",
+          "text": "Backfills can overload the source or the warehouse. Limit how many periods run at once."
+        }
+      ]
+    },
+    {
+      "id": "entities-overview",
+      "title": "Entities",
+      "summary": "Name the things a business cares about before drawing tables.",
+      "objectiveIds": [
+        "entities"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "An entity is something with its own identity, such as a customer, an order or a product. Relationships connect entities: one customer places many orders. Agree on these words with the people who use the data."
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "Two teams may both say customer and mean different things: anyone with an account, or anyone who has paid. Settle this before writing SQL."
+        }
+      ]
+    },
+    {
+      "id": "grain-overview",
+      "title": "Grain",
+      "summary": "Decide what a single row stands for.",
+      "objectiveIds": [
+        "grain"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "The grain is the meaning of one row: one order, one order line, or one customer per day. State it in a sentence and choose a key that enforces it. Every column must make sense at that grain."
+        },
+        {
+          "kind": "table",
+          "title": "Same shop, different grains",
+          "text": "",
+          "rows": [
+            [
+              "Table",
+              "One row is"
+            ],
+            [
+              "orders",
+              "One order"
+            ],
+            [
+              "order_lines",
+              "One product within an order"
+            ],
+            [
+              "daily_customer_sales",
+              "One customer on one day"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "Most double counting comes from joining tables with different grains without noticing."
+        }
+      ]
+    },
+    {
+      "id": "build-a-star-schema-overview",
+      "title": "Build a star schema",
+      "summary": "Second interchange: SQL and modelling turn clean rows into tables people can query.",
+      "objectiveIds": [
+        "build-a-star-schema"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A star schema puts measurements in a central fact table, such as sales, and descriptions in dimension tables around it, such as customer, product and date. Questions then follow one pattern: filter by a description and add up a measurement."
+        },
+        {
+          "kind": "text",
+          "text": "Modelling chooses the grain and the entities. SQL builds the tables and keeps the keys consistent.",
+          "title": "What each line brings"
+        },
+        {
+          "kind": "callout",
+          "title": "Check your work",
+          "text": "After building it, compare the fact table's totals with the staging data. Rows that match no dimension should be visible, not dropped."
+        }
+      ]
+    },
+    {
+      "id": "a-load-you-can-rerun-overview",
+      "title": "A load you can rerun",
+      "summary": "Three skills decide whether a repeated load still gives the right numbers.",
+      "objectiveIds": [
+        "a-load-you-can-rerun"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Jobs fail halfway, and people press run again. A load is safe to rerun when running it twice leaves the same result as running it once. This property is called idempotence."
+        },
+        {
+          "kind": "table",
+          "title": "Each line protects one part",
+          "text": "",
+          "rows": [
+            [
+              "Line",
+              "Its part",
+              "If it is weak"
+            ],
+            [
+              "Python",
+              "Reads every value correctly",
+              "The load crashes or loses money quietly"
+            ],
+            [
+              "SQL",
+              "Matches rows on a key",
+              "Each rerun adds the orders again"
+            ],
+            [
+              "Pipelines",
+              "Passes in the data date",
+              "A late rerun loads the wrong day"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Try the cross-check",
+          "text": "The cross-check gives you one choice for each line and runs three situations. Your first run records which skills held; after that you can run it as often as you like."
+        }
+      ]
+    },
+    {
+      "id": "testing-code-overview",
+      "title": "Testing code",
+      "summary": "Prove that a change keeps the behaviour you rely on.",
+      "objectiveIds": [
+        "testing-code"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Unit tests check one function with small, made-up inputs. Integration tests check that steps work together, often against a temporary database. Include the awkward cases: empty files, missing values, duplicates and dates at the end of a month."
+        },
+        {
+          "kind": "callout",
+          "title": "Turn bugs into tests",
+          "text": "When a bug reaches production, write a test that fails because of it before you fix it. The same bug then can't return unnoticed."
+        }
+      ]
+    },
+    {
+      "id": "window-functions-overview",
+      "title": "Window functions",
+      "summary": "Compare each row with its neighbours without collapsing them.",
+      "objectiveIds": [
+        "window-functions"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "GROUP BY returns one row for each group. A window function calculates over a group and keeps every row, so you can number events, find the previous value or build a running total."
+        },
+        {
+          "kind": "code",
+          "title": "Find the latest version of each order",
+          "text": "SELECT id, updated_at,\n       ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) AS newest\nFROM staged_orders;"
+        },
+        {
+          "kind": "callout",
+          "title": "Make the order certain",
+          "text": "If two rows tie on the ordering column, the result can change between runs. Add a second column that breaks the tie."
+        }
+      ]
+    },
+    {
+      "id": "profiling-overview",
+      "title": "Profiling",
+      "summary": "Look at what the data contains before you trust it.",
+      "objectiveIds": [
+        "profiling"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Profiling summarises a dataset: how many rows and missing values it has, how many values are distinct, the smallest and largest, and the most common. Compare the summary with what you were told to expect."
+        },
+        {
+          "kind": "callout",
+          "title": "Look for stand-ins",
+          "text": "A birth date of 1 January 1900 or a price of 999999 often means unknown. Profiling finds these stand-in values before they reach an average."
+        }
+      ]
+    },
+    {
+      "id": "rules-and-limits-overview",
+      "title": "Rules and limits",
+      "summary": "Turn expectations into checks that run with every load.",
+      "objectiveIds": [
+        "rules-and-limits"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A data rule states something that must be true: the key is unique, the amount is not negative, the country is on the list. A limit allows for normal change, such as a row count within 20% of last week."
+        },
+        {
+          "kind": "table",
+          "title": "Choose a response for each rule",
+          "text": "",
+          "rows": [
+            [
+              "If it fails",
+              "Use it when"
+            ],
+            [
+              "Stop the load",
+              "Wrong data would do harm"
+            ],
+            [
+              "Set the rows aside",
+              "A few rows are bad and the rest are usable"
+            ],
+            [
+              "Warn only",
+              "Someone should look, but nothing is broken"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Fewer, better rules",
+          "text": "A check that warns every day is soon ignored. Keep only the rules that somebody will act on."
+        }
+      ]
+    },
+    {
+      "id": "stop-a-bad-load-overview",
+      "title": "Stop a bad load",
+      "summary": "Pipelines and quality meet to keep wrong data away from readers.",
+      "objectiveIds": [
+        "stop-a-bad-load"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Load new data where nobody reads it, run the checks there, and publish only if they pass. This pattern is often called write, audit, publish. When a check fails, readers keep yesterday's correct data."
+        },
+        {
+          "kind": "text",
+          "text": "Quality decides what counts as wrong. Pipelines make sure nothing downstream starts until the checks have passed.",
+          "title": "What each line brings"
+        },
+        {
+          "kind": "callout",
+          "title": "Decide in advance",
+          "text": "Late data that is right usually costs less than data that is on time and wrong. Agree with your readers which one they prefer."
+        }
+      ]
+    },
+    {
+      "id": "keeping-history-overview",
+      "title": "Keeping history",
+      "summary": "Remember what was true at the time, as well as what is true now.",
+      "objectiveIds": [
+        "keeping-history"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Descriptions change: a customer moves, a product changes category. Overwriting the old value is simple and loses the past. Adding a new row with start and end dates keeps both, and is known as a type 2 slowly changing dimension."
+        },
+        {
+          "kind": "callout",
+          "title": "History has a cost",
+          "text": "Keep history only for attributes that somebody will ask about over time. Each one makes queries and tables a little harder."
+        }
+      ]
+    },
+    {
+      "id": "customers-who-move-overview",
+      "title": "Customers who move",
+      "summary": "Modelling and pipelines keep last year's sales in the right city.",
+      "objectiveIds": [
+        "customers-who-move"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "When a customer moves, earlier orders should stay with the old address and new orders should use the new one. The model needs dated versions of the customer, and the pipeline must close the old version as it opens the next."
+        },
+        {
+          "kind": "text",
+          "text": "Orders and customer changes can arrive in either sequence. Join each order to the version that was valid on the order date, not the version that is current today.",
+          "title": "Match on the date"
+        },
+        {
+          "kind": "callout",
+          "title": "Check your work",
+          "text": "Check that no customer has two versions open at once, and that no gap falls between them."
+        }
+      ]
+    },
+    {
+      "id": "monitoring-overview",
+      "title": "Monitoring",
+      "summary": "Find out about problems before your readers do.",
+      "objectiveIds": [
+        "monitoring"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Watch four things: did the run succeed, is the data fresh, is the volume normal, and are values within their usual range. A successful run can still deliver an empty table."
+        },
+        {
+          "kind": "callout",
+          "title": "Make alerts useful",
+          "text": "Every alert needs an owner and a first step to take. Link it to a short page that explains what to check."
+        }
+      ]
+    },
+    {
+      "id": "reconcile-two-systems-overview",
+      "title": "Reconcile two systems",
+      "summary": "SQL and quality explain why two reports disagree.",
+      "objectiveIds": [
+        "reconcile-two-systems"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Finance and sales rarely show exactly the same revenue. Reconcile them step by step: agree on the period and the definition, compare totals, compare by day, then list the individual records that differ."
+        },
+        {
+          "kind": "table",
+          "title": "Usual causes of a difference",
+          "text": "",
+          "rows": [
+            [
+              "Cause",
+              "Clue"
+            ],
+            [
+              "Different time zones",
+              "Gaps near midnight or month end"
+            ],
+            [
+              "Refunds treated differently",
+              "One total is always higher"
+            ],
+            [
+              "Missing or repeated records",
+              "The row counts differ too"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Not every gap is a bug",
+          "text": "Some differences are correct. Write down the known ones with an agreed tolerance, so only new ones need attention."
+        }
+      ]
+    },
+    {
+      "id": "query-plans-overview",
+      "title": "Query plans",
+      "summary": "See how the database intends to answer, then help it do less work.",
+      "objectiveIds": [
+        "query-plans"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "The query plan lists the steps a database will take: which tables it scans, how it joins them and where it sorts. Slow queries usually read far more data than they return."
+        },
+        {
+          "kind": "text",
+          "text": "Read only the columns you need. Filter on the column that a large table is partitioned by. Join on keys with matching types.",
+          "title": "Three first improvements"
+        },
+        {
+          "kind": "callout",
+          "title": "Test with real sizes",
+          "text": "Measure before and after. A change that helps on a small sample can make no difference on the full table."
+        }
+      ]
+    },
+    {
+      "id": "data-contracts-overview",
+      "title": "Data contracts",
+      "summary": "Agree on the shape and meaning of data between teams.",
+      "objectiveIds": [
+        "data-contracts"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A data contract records what a producer promises: column names and types, what each column means, how fresh the data is, and how changes are announced. Automated checks hold both sides to it."
+        },
+        {
+          "kind": "callout",
+          "title": "Changing a contract",
+          "text": "Adding an optional column is usually safe. Renaming or removing one, or changing its meaning, needs notice and a period when both versions work."
+        }
+      ]
+    },
+    {
+      "id": "data-marts-overview",
+      "title": "Data marts",
+      "summary": "Prepare small, clear tables for one group of readers.",
+      "objectiveIds": [
+        "data-marts"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A data mart serves one subject, such as sales or support, with names its readers recognise and calculations already agreed. It is built from the shared model, so different marts still use the same definitions."
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "If every dashboard calculates revenue for itself, there will soon be several revenues. Define it once, upstream."
+        }
+      ]
+    },
+    {
+      "id": "topics-overview",
+      "title": "Topics",
+      "summary": "Publish events once and let many readers use them.",
+      "objectiveIds": [
+        "topics"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "In streaming, producers write events to a topic and consumers read them at their own pace. A topic is split into partitions so it can grow. Order is kept within a partition, not across the whole topic."
+        },
+        {
+          "kind": "callout",
+          "title": "Choose the key with care",
+          "text": "Events with the same key go to the same partition. Choose a key, such as the order ID, whose events must stay in sequence."
+        }
+      ]
+    },
+    {
+      "id": "windows-overview",
+      "title": "Windows",
+      "summary": "Group an endless stream into periods you can add up.",
+      "objectiveIds": [
+        "windows"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A stream has no end, so totals need boundaries. Fixed windows cover equal periods, sliding windows overlap, and session windows close after a quiet spell."
+        },
+        {
+          "kind": "text",
+          "text": "Event time is when something happened. Processing time is when you received it. Reports about the business normally need event time.",
+          "title": "Two clocks"
+        },
+        {
+          "kind": "callout",
+          "title": "Why it matters",
+          "text": "The choice of clock decides which day a sale at 23:59 belongs to."
+        }
+      ]
+    },
+    {
+      "id": "events-that-arrive-late-overview",
+      "title": "Events that arrive late",
+      "summary": "Python and streaming handle events that turn up after their window closed.",
+      "objectiveIds": [
+        "events-that-arrive-late"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A phone that was offline can send yesterday's events today. A watermark is the system's estimate of how far event time has progressed. Events behind it are late, and you decide what happens to them."
+        },
+        {
+          "kind": "table",
+          "title": "Options for a late event",
+          "text": "",
+          "rows": [
+            [
+              "Choice",
+              "Result"
+            ],
+            [
+              "Wait longer",
+              "More complete, less prompt"
+            ],
+            [
+              "Correct the earlier total",
+              "Accurate, but published numbers change"
+            ],
+            [
+              "Set it aside",
+              "Simple, and someone must review it"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "Try the hard case",
+          "text": "Test this with events that are out of order on purpose. Data from a calm day never shows the problem."
+        }
+      ]
+    },
+    {
+      "id": "packaging-overview",
+      "title": "Packaging",
+      "summary": "Make code run the same way on every machine.",
+      "objectiveIds": [
+        "packaging"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A package bundles your code with the exact versions of the libraries it needs. A container goes further and includes the operating system files. The same tested build then moves from your machine to production."
+        },
+        {
+          "kind": "callout",
+          "title": "Leave secrets outside",
+          "text": "Keep passwords and keys out of the package. Supply them when it runs, from a secret store."
+        }
+      ]
+    },
+    {
+      "id": "exactly-once-overview",
+      "title": "Exactly once",
+      "summary": "Get one correct result even when messages are repeated.",
+      "objectiveIds": [
+        "exactly-once"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Networks fail, so senders retry and a message can arrive twice. Most systems promise delivery at least once. The practical goal is a correct effect exactly once: store the result and the reading position together, or ignore an event ID you have already handled."
+        },
+        {
+          "kind": "callout",
+          "title": "Know the limits",
+          "text": "The promise ends at the edge of the system. Sending an email or calling another service needs its own protection against repeats."
+        }
+      ]
+    },
+    {
+      "id": "ship-a-platform-overview",
+      "title": "Ship a platform",
+      "summary": "Every line meets here: one small platform from source to report.",
+      "objectiveIds": [
+        "ship-a-platform"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Bring the parts together: collect data, load it safely, model it, check it, publish it and watch it. Start with one source and one report that somebody needs, then widen it."
+        },
+        {
+          "kind": "table",
+          "title": "What each line adds",
+          "text": "",
+          "rows": [
+            [
+              "Line",
+              "Question it answers"
+            ],
+            [
+              "Python",
+              "Can we collect and shape the data reliably?"
+            ],
+            [
+              "SQL",
+              "Is the result correct and affordable to query?"
+            ],
+            [
+              "Pipelines",
+              "Does it run, recover and catch up by itself?"
+            ],
+            [
+              "Quality",
+              "Would we know if it were wrong?"
+            ],
+            [
+              "Modelling",
+              "Can people understand it?"
+            ],
+            [
+              "Streaming",
+              "Is it fresh enough for its purpose?"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "title": "What comes next",
+          "text": "Everything so far applies on any cloud. From here the map divides into AWS, Azure and Google Cloud. Those lines are planned and will open as their content is added."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "rerun-check",
+      "familyId": "rerun-check",
+      "kind": "crossCheck",
+      "prompt": "The table already holds two orders from Sunday. Monday's file has three more, and one amount is written as 8,00. Choose the missing part on each line.",
+      "objectiveIds": [
+        "a-load-you-can-rerun"
+      ],
+      "options": [],
+      "slots": [
+        {
+          "id": "clean",
+          "text": "clean.py",
+          "options": [
+            {
+              "id": "float",
+              "text": "float(row[\"amount\"])"
+            },
+            {
+              "id": "comma-safe",
+              "text": "float(row[\"amount\"].replace(\",\", \".\"))"
+            },
+            {
+              "id": "default-zero",
+              "text": "safe_float(row[\"amount\"], default=0)"
+            }
+          ]
+        },
+        {
+          "id": "load",
+          "text": "load.sql",
+          "options": [
+            {
+              "id": "insert",
+              "text": "INSERT INTO orders"
+            },
+            {
+              "id": "merge",
+              "text": "MERGE INTO orders USING staged"
+            },
+            {
+              "id": "truncate-insert",
+              "text": "TRUNCATE orders; INSERT INTO orders"
+            }
+          ]
+        },
+        {
+          "id": "schedule",
+          "text": "nightly_job.py",
+          "options": [
+            {
+              "id": "today",
+              "text": "today()"
+            },
+            {
+              "id": "yesterday",
+              "text": "today() - one_day"
+            },
+            {
+              "id": "data-date",
+              "text": "run.data_date"
+            }
+          ]
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "clean": "comma-safe",
+          "load": "merge",
+          "schedule": "data-date"
+        }
+      },
+      "explanation": "Parse the amount safely, match orders by id, and load the day the run is for, whenever it starts.",
+      "crossCheck": {
+        "minutes": 15,
+        "parts": [
+          {
+            "slotId": "clean",
+            "objectiveIds": [
+              "files-and-types"
+            ],
+            "language": "python",
+            "before": "for row in read_csv(path):\n    order_id = int(row[\"id\"])\n    amount =",
+            "after": "    yield order_id, amount",
+            "feedback": {
+              "float": "float() can't read 8,00, so the load stops before it writes anything.",
+              "comma-safe": "It reads 8,00 as eight, so every order counts.",
+              "default-zero": "Nothing crashes, but 8,00 became 0. The total is 8.00 short and nobody gets an alert."
+            }
+          },
+          {
+            "slotId": "load",
+            "objectiveIds": [
+              "joins-merges"
+            ],
+            "language": "sql",
+            "before": "-- staged holds the cleaned rows",
+            "after": "  (id, amount)\nSELECT id, amount\nFROM staged;",
+            "afterByOption": {
+              "merge": "  ON orders.id = staged.id\nWHEN MATCHED THEN\n  UPDATE SET amount = staged.amount\nWHEN NOT MATCHED THEN\n  INSERT (id, amount)\n  VALUES (staged.id, staged.amount);"
+            },
+            "feedback": {
+              "insert": "INSERT adds the same three orders on every run.",
+              "merge": "Orders are matched by id, so loading them again changes nothing.",
+              "truncate-insert": "Reruns are safe, but clearing the table also threw away Sunday."
+            }
+          },
+          {
+            "slotId": "schedule",
+            "objectiveIds": [
+              "backfills"
+            ],
+            "language": "python",
+            "before": "@daily(at=\"02:00\", retries=1)\ndef nightly(run):\n    day =",
+            "after": "    rows = clean(f\"orders/{day}.csv\")\n    load(rows)",
+            "feedback": {
+              "today": "At 02:00 on Tuesday, today is Tuesday. Monday's file was never read.",
+              "yesterday": "Fine overnight. On Thursday, yesterday means Wednesday, so Wednesday's order got in.",
+              "data-date": "The run knows which day it is for, whenever it happens to start."
+            }
+          }
+        ],
+        "columns": [
+          "orders",
+          "total"
+        ],
+        "situations": [
+          {
+            "id": "first-run",
+            "title": "First run",
+            "when": "Tuesday, 02:00",
+            "expected": {
+              "orders": "5",
+              "total": "60.50"
+            }
+          },
+          {
+            "id": "run-again",
+            "title": "Someone presses run again",
+            "when": "Tuesday, 09:00",
+            "expected": {
+              "orders": "5",
+              "total": "60.50"
+            }
+          },
+          {
+            "id": "late-reload",
+            "title": "Monday is reloaded",
+            "when": "Thursday, 11:00",
+            "expected": {
+              "orders": "5",
+              "total": "60.50"
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "choice": {
+              "clean": "float",
+              "load": "insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "28.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "35.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "29.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "merge",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "31.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "merge",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "29.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "merge",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "truncate-insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "7.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "truncate-insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "9.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "float",
+              "load": "truncate-insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "crashed",
+                "cells": {
+                  "orders": "2",
+                  "total": "20.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "28.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "35.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "8",
+                  "total": "101.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "9",
+                  "total": "110.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "8",
+                  "total": "101.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "11",
+                  "total": "141.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "merge",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "31.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "merge",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "6",
+                  "total": "69.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "merge",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "right",
+                "cells": {
+                  "orders": "5",
+                  "total": "60.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "truncate-insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "7.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "truncate-insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "40.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "40.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "9.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "comma-safe",
+              "load": "truncate-insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "40.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "40.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "40.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "28.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "35.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "8",
+                  "total": "85.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "9",
+                  "total": "94.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "8",
+                  "total": "85.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "11",
+                  "total": "117.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "merge",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "24.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "4",
+                  "total": "31.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "merge",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "6",
+                  "total": "61.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "merge",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "5",
+                  "total": "52.50"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "truncate-insert",
+              "schedule": "today"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "4.00"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "7.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "truncate-insert",
+              "schedule": "yesterday"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "32.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "32.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "1",
+                  "total": "9.00"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "clean": "default-zero",
+              "load": "truncate-insert",
+              "schedule": "data-date"
+            },
+            "results": [
+              {
+                "situationId": "first-run",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "32.50"
+                }
+              },
+              {
+                "situationId": "run-again",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "32.50"
+                }
+              },
+              {
+                "situationId": "late-reload",
+                "status": "wrong",
+                "cells": {
+                  "orders": "3",
+                  "total": "32.50"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "scenarios": [],
+  "blueprints": [],
+  "sources": [],
+  "network": {
+    "lines": [
+      {
+        "id": "python",
+        "title": "Python",
+        "code": "PY",
+        "objectiveIds": [
+          "files-and-types",
+          "functions",
+          "clean-a-messy-export",
+          "calling-an-api",
+          "a-load-you-can-rerun",
+          "testing-code",
+          "events-that-arrive-late",
+          "packaging",
+          "ship-a-platform"
+        ],
+        "summary": "Read, shape and test data with code."
+      },
+      {
+        "id": "sql",
+        "title": "SQL",
+        "code": "SQ",
+        "objectiveIds": [
+          "filtering",
+          "joins-merges",
+          "clean-a-messy-export",
+          "build-a-star-schema",
+          "a-load-you-can-rerun",
+          "window-functions",
+          "reconcile-two-systems",
+          "query-plans",
+          "ship-a-platform"
+        ],
+        "summary": "Query, combine and check tables."
+      },
+      {
+        "id": "pipelines",
+        "title": "Pipelines",
+        "code": "PI",
+        "objectiveIds": [
+          "schedules",
+          "dependencies",
+          "backfills",
+          "a-load-you-can-rerun",
+          "stop-a-bad-load",
+          "customers-who-move",
+          "monitoring",
+          "ship-a-platform"
+        ],
+        "summary": "Run work on time and recover when it fails."
+      },
+      {
+        "id": "quality",
+        "title": "Quality",
+        "code": "QU",
+        "objectiveIds": [
+          "profiling",
+          "rules-and-limits",
+          "stop-a-bad-load",
+          "reconcile-two-systems",
+          "data-contracts",
+          "ship-a-platform"
+        ],
+        "summary": "Know whether the data can be trusted."
+      },
+      {
+        "id": "modelling",
+        "title": "Modelling",
+        "code": "MO",
+        "objectiveIds": [
+          "entities",
+          "grain",
+          "build-a-star-schema",
+          "keeping-history",
+          "customers-who-move",
+          "data-marts",
+          "ship-a-platform"
+        ],
+        "summary": "Arrange data so people understand it."
+      },
+      {
+        "id": "streaming",
+        "title": "Streaming",
+        "code": "ST",
+        "objectiveIds": [
+          "topics",
+          "windows",
+          "events-that-arrive-late",
+          "exactly-once",
+          "ship-a-platform"
+        ],
+        "summary": "Handle events as they arrive."
+      },
+      {
+        "id": "aws",
+        "title": "AWS",
+        "code": "AWS",
+        "objectiveIds": [
+          "ship-a-platform",
+          "aws-storage",
+          "aws-processing",
+          "aws-warehouse",
+          "aws-operate"
+        ],
+        "summary": "Build the same platform with Amazon Web Services.",
+        "planned": true
+      },
+      {
+        "id": "azure",
+        "title": "Azure",
+        "code": "AZ",
+        "objectiveIds": [
+          "ship-a-platform",
+          "azure-storage",
+          "azure-pipelines",
+          "azure-analytics",
+          "azure-operate"
+        ],
+        "summary": "Build the same platform with Microsoft Azure.",
+        "planned": true
+      },
+      {
+        "id": "google-cloud",
+        "title": "Google Cloud",
+        "code": "GC",
+        "objectiveIds": [
+          "ship-a-platform",
+          "gcp-storage",
+          "gcp-processing",
+          "gcp-warehouse",
+          "gcp-operate"
+        ],
+        "summary": "Build the same platform with Google Cloud.",
+        "planned": true
+      }
+    ]
+  }
+}

@@ -29,4 +29,5 @@ public sealed class Attempt
     public bool TimedOut { get; set; }
     public PracticeFocus? Focus { get; set; }
     public string? FocusObjectiveId { get; set; }
+    public int Runs { get; set; }
 }

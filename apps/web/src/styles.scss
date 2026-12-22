@@ -240,7 +240,7 @@ main:focus {
 main {
   max-width: 1510px;
   margin: auto;
-  padding: 46px;
+  --main-y: 46px; --main-x: 46px; padding: var(--main-y) var(--main-x);
   min-height: calc(100vh - 140px);
 }
 footer {
@@ -1231,7 +1231,7 @@ td {
 }
 @media (min-width: 1600px) {
   main {
-    padding: 60px;
+    --main-y: 60px; --main-x: 60px; padding: var(--main-y) var(--main-x);
   }
 }
 @media (max-width: 1200px) {
@@ -1248,7 +1248,7 @@ td {
     font-size: 0.6rem;
   }
   main {
-    padding: 30px;
+    --main-y: 30px; --main-x: 30px; padding: var(--main-y) var(--main-x);
   }
   .topbar,
   footer {
@@ -1348,7 +1348,7 @@ td {
 }
 @media (max-width: 700px) {
   main {
-    padding: 28px 18px;
+    --main-y: 28px; --main-x: 18px; padding: var(--main-y) var(--main-x);
   }
   .topbar,
   footer {
@@ -1581,3 +1581,5 @@ lf-mastery-badge {
 @include meta.load-css('appearance');
 // Modern is the default style; it layers over the base (Classic) rules above.
 @include meta.load-css('modern');
+@include meta.load-css('packs');
+@include meta.load-css('network');

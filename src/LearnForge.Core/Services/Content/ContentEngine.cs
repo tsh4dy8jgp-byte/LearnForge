@@ -71,6 +71,7 @@ public static partial class ContentEngine
             var matches = Variable().Matches(text);
             if (matches.Count == 1 && matches[0].Value.Length == text.Length)
             {
+                if (Escaped(matches[0])) return JsonValue.Create(text[1..]);
                 var key = matches[0].Groups[1].Value;
                 var replacement = values[key] ?? throw new InvalidOperationException($"Missing template value '{key}'.");
                 budget.Characters += replacement.ToJsonString().Length;
@@ -79,6 +80,7 @@ public static partial class ContentEngine
             }
             return JsonValue.Create(Variable().Replace(text, m =>
             {
+                if (Escaped(m)) return m.Value[1..];
                 var value = values[m.Groups[1].Value]?.ToString()
                     ?? throw new InvalidOperationException($"Missing template value '{m.Groups[1].Value}'.");
                 budget.Characters += value.Length;
@@ -89,7 +91,13 @@ public static partial class ContentEngine
         return node?.DeepClone();
     }
 
-    [GeneratedRegex(@"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")]
+    // Writes a compiled pack as source again: literal braces need their escape back, or they would read as template variables.
+    public static string ToSource(Pack pack) => Variable().Replace(Json.Write(pack), m => @"\\" + m.Value);
+
+    // A backslash keeps the braces: \{{ ds }} is shown as {{ ds }}, which lesson code often needs.
+    private static bool Escaped(Match match) => match.Value[0] == '\\';
+
+    [GeneratedRegex(@"\\?\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")]
     private static partial Regex Variable();
     [GeneratedRegex(@"^[a-z0-9][a-z0-9._-]{0,99}$")]
     private static partial Regex Identifier();
@@ -148,6 +156,10 @@ public static partial class ContentEngine
             ? "The lessons capability requires at least one lesson." : "Remove lessons or enable the lessons capability.");
         if (questionsEnabled != (p.Questions.Length > 0)) Error("questions", questionsEnabled
             ? "Practice or assessments require at least one question." : "Remove questions or enable practice or assessments.");
+        // A cross-check belongs to its interchange, not to a session, so a pack with nothing else needs no blueprint.
+        var crossChecksOnly = !features.Assessments && p.Questions.Length > 0 && p.Questions.All(q => q.Kind == QuestionKind.CrossCheck);
+        var crossCheckObjectives = p.CrossCheckObjectives();
+        var planned = p.PlannedStops();
         if (!questionsEnabled && (p.Blueprints.Length > 0 || p.Scenarios.Length > 0))
             Error("capabilities", "Blueprints and scenarios require practice or assessments.");
         if (p.Goal == CourseGoal.Completion && !features.Lessons) Error("goal", "A completion goal requires lessons.");
@@ -177,11 +189,22 @@ public static partial class ContentEngine
                 visiting.Remove(id); visited.Add(id); return result;
             }
             if (Cycle(objective.Id)) Error(objective.Id, "Prerequisite cycle.");
+            if (objective.Summary is { } about && (string.IsNullOrWhiteSpace(about) || about.Length > 300)) Error(objective.Id, "An objective summary has 1–300 characters.");
+            if (planned.Contains(objective.Id))
+            {
+                if (p.Lessons.Any(l => l.ObjectiveIds.Contains(objective.Id)) || p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))
+                    || p.Blueprints.Any(b => b.ObjectiveIds.Contains(objective.Id)) || p.Decks.Any(d => d.Notes.Any(n => n.ObjectiveIds.Contains(objective.Id))))
+                    Error(objective.Id, "A stop on planned lines cannot have content yet. Remove planned from its line to open it.");
+                continue;
+            }
+            if (objective.Prerequisites.Any(planned.Contains)) Error(objective.Id, "An available stop cannot depend on a planned one.");
             if (features.Lessons && !p.Lessons.Any(l => l.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no teaching lesson.");
-            if (questionsEnabled && !p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no questions.");
+            if (questionsEnabled && !crossChecksOnly && !p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no questions.");
         }
+        if (p.Network is { } network) ValidateNetwork(p, network, Error);
         foreach (var l in p.Lessons)
         {
+            if (l.Minutes is < 1 or > 600) Error(l.Id, "Lesson minutes must be 1–600.");
             References(l.Id, l.ObjectiveIds);
             if (string.IsNullOrWhiteSpace(l.Title) || l.Blocks.Length == 0) Error(l.Id, "A lesson requires a title and blocks.");
             if (l.Blocks.Any(b => !Enum.IsDefined(b.Kind))) Error(l.Id, "Unsupported block. Use text, callout, example, code or table.");
@@ -211,7 +234,7 @@ public static partial class ContentEngine
             {
                 QuestionKind.Multiple => q.SelectCount,
                 QuestionKind.Sequence => q.Options.Length,
-                QuestionKind.Matching or QuestionKind.Dropdown => q.Slots.Length,
+                QuestionKind.Matching or QuestionKind.Dropdown or QuestionKind.CrossCheck => q.Slots.Length,
                 _ => 0,
             };
             if (responseEntries > Grader.MaxResponseEntries)
@@ -226,7 +249,7 @@ public static partial class ContentEngine
                 if (q.Kind == QuestionKind.Sequence && !options.SetEquals(q.Grading.Correct)) Error(q.Id, "Sequence key must be a complete permutation.");
                 if (q.Slots.Length > 0 || q.Grading.Matches is { Count: > 0 }) Error(q.Id, "Choice and sequence questions cannot contain slots/matches.");
             }
-            else if (q.Kind is QuestionKind.Matching or QuestionKind.Dropdown)
+            else if (q.Kind is QuestionKind.Matching or QuestionKind.Dropdown or QuestionKind.CrossCheck)
             {
                 if (q.Slots.Length == 0 || q.Grading.Correct.Length > 0 || q.Grading.Matches is null || !q.Slots.Select(s => s.Id).ToHashSet().SetEquals(q.Grading.Matches.Keys)) Error(q.Id, "Every slot requires exactly one match key.");
                 foreach (var slot in q.Slots)
@@ -267,6 +290,8 @@ public static partial class ContentEngine
             else if (q.Kind != QuestionKind.CodeOutput && q.Code is { } exhibit
                 && (!Identifier().IsMatch(exhibit.Language) || string.IsNullOrWhiteSpace(exhibit.Source) || exhibit.Source.Length > 20_000))
                 Error(q.Id, "A code exhibit needs source of at most 20,000 characters and a lowercase language ID.");
+            if (q.Kind == QuestionKind.CrossCheck) ValidateCrossCheck(p, q, objectiveIds, Error);
+            else if (q.CrossCheck is not null) Error(q.Id, "Only cross-check questions carry a cross-check.");
             if (q.Kind != QuestionKind.Numeric && q.Grading.Tolerance is not null) Error(q.Id, "Only numeric questions have a tolerance.");
             if (q.KnowledgeLevel is { } level && !Enum.IsDefined(level)) Error(q.Id, "Invalid knowledgeLevel.");
             if (q.Kind != QuestionKind.ShortAnswer && q.Grading.IgnoreDiacritics is not null) Error(q.Id, "Only short-answer questions can ignore diacritics.");
@@ -279,6 +304,8 @@ public static partial class ContentEngine
             if (b.Size is not (AssessmentSize.Short or AssessmentSize.Full) || b.Count < 1 || b.Count > 100 || b.Minutes is < 1 or > 600) Error(b.Id, "Invalid size/count/duration.");
             if (b.ObjectiveWeights is { } weights && (!weights.Keys.ToHashSet().SetEquals(b.ObjectiveIds) || weights.Values.Any(w => w is <= 0 or > 1000)))
                 Error(b.Id, "objectiveWeights needs one positive weight (at most 1000) for each blueprint objective.");
+            if (b.RequiredKinds.Contains(QuestionKind.CrossCheck) || p.Questions.Any(q => q.Kind == QuestionKind.CrossCheck && b.QuestionIds?.Contains(q.Id) == true))
+                Error(b.Id, "Blueprints cannot include cross-checks; learners open them from their interchange.");
             if (b.PassPoints is { } pass)
             {
                 if (b.QuestionIds is null) Error(b.Id, "passPoints requires a fixed paper with a known possible score.");
@@ -292,7 +319,7 @@ public static partial class ContentEngine
                 try { ExamComposer.Compose(p, b, [], "validation"); }
                 catch (InvalidOperationException ex) { Error(b.Id, ex.Message); }
         }
-        if (questionsEnabled && p.Blueprints.Length == 0) Error("blueprints", "Practice or assessments require at least one session blueprint.");
+        if (questionsEnabled && !crossChecksOnly && p.Blueprints.Length == 0) Error("blueprints", "Practice or assessments require at least one session blueprint.");
         var r = p.Readiness ?? new();
         if (r.ShortAttempts is < 0 or > 20 || r.FullAttempts is < 1 or > 20 || r.Threshold is < 0 or >= 100 || r.LookbackDays is < 1 or > 365 || r.MinimumFreshPercent is < 0 or > 100) Error("readiness", "Readiness policy is out of bounds.");
         if (r.ShortAttempts == 0 && !p.Blueprints.Any(b => b.Size == AssessmentSize.Full)) Error("readiness", "A readiness policy with shortAttempts 0 needs a full blueprint.");
@@ -302,7 +329,8 @@ public static partial class ContentEngine
             Error("mastery", "Mastery policy is out of bounds: 1 ≤ minimumEvidence ≤ window ≤ 20, proficientPercent 50–100, reviewAfterDays 1–365.");
         else if (p.Goal == CourseGoal.Mastery)
             // Like blueprint feasibility: an objective with too few families could never become proficient.
-            foreach (var objective in p.Objectives)
+            // A cross-check finishes its objective by itself.
+            foreach (var objective in p.Objectives.Where(o => !planned.Contains(o.Id) && !crossCheckObjectives.Contains(o.Id)))
                 if (p.Questions.Where(q => q.ObjectiveIds.Contains(objective.Id)).Select(q => q.FamilyId).Distinct().Count() < m.MinimumEvidence)
                     Error(objective.Id, $"A mastery goal needs at least {m.MinimumEvidence} question families for this objective.");
         return errors.ToArray();

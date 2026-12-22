@@ -122,6 +122,22 @@
     }
   </div>
 </fieldset>
+<fieldset class="appearance-section">
+  <legend><strong>04 / Pack designs</strong><span>Let a course bring its own look.</span></legend>
+  <label class="checkbox-line">
+    <input
+      type="checkbox"
+      name="packDesigns"
+      [checked]="appearance.packDesigns()"
+      (change)="togglePackDesigns($event)"
+    />
+    Use pack designs
+  </label>
+  <p class="muted small">
+    Some courses have their own colours, type and view. Turn this off to see every course in your
+    chosen look. Timed mocks always use the site’s design.
+  </p>
+</fieldset>
 <p class="muted small">
   Layout and colour scheme work with either style. These preferences apply to your learning pages,
   practice sessions, and Content Studio. Use site defaults to follow the look chosen by your

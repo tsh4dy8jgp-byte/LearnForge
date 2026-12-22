@@ -13,6 +13,15 @@ Open **Learning library**, choose a subject, and work through its lessons. A cou
 
 Lesson completion is a reading record, separate from assessment performance. A newly published version keeps your lesson completion and mastery evidence (changed lessons are flagged); readiness evidence starts fresh for each release, and older attempts remain in history.
 
+### Courses with a map
+
+Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.
+
+- Choose a destination under **Take me to**, or select a stop on the map. The course plans the stops you still need. The route is advice: every available stop is open to you.
+- The same stops are listed as text below the map (above it on small screens).
+- Dashed lines under **Coming later** are planned. They have no lessons yet and do not count toward finishing.
+- Some interchanges have a cross-check: choose a part for each skill, run the situations, and see which skill held. You can try it early. Passing marks the stops before it as tested out.
+
 ## My courses
 
 A course is added to **My courses** when you read a lesson or start a session in it, or when you choose **Add to my courses**. **Archive course** hides it from the overview without deleting anything; **Restore to my courses**, or any new activity, brings it back.

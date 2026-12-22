@@ -51,7 +51,13 @@
                 "input": "public"
               }
             ],
-            "styles": ["@fontsource-variable/geist/wght.css", "src/styles.scss"]
+            "styles": [
+              "@fontsource-variable/geist/wght.css",
+              "@fontsource-variable/overpass/wght.css",
+              "@fontsource-variable/rubik/wght.css",
+              "@fontsource-variable/sofia-sans-extra-condensed/wght.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

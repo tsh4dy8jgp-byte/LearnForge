@@ -12,6 +12,9 @@ WCAG 2.2 AA is a design and release requirement for every feature. Follow the [a
 - QTI/Markdown/YAML adapters, richer templates and semantic duplicate detection, all routed through the compiler.
 - Additional question formats, strategy-based renderers, per-option rationale, hints, difficulty and richer numeric policies; independent validation and compatibility review before adoption.
 
+- Networks: a map editor in Content Studio, and cross-checks for the remaining interchanges of the data engineering example.
+- In-lesson activities and short recall checks, writing tasks and labs. The example pack's AWS, Azure and Google Cloud lines are planned and have no lessons yet.
+
 ## Learner tools
 
 - Sibling-question practice, confidence calibration and transparent adaptive practice. Assisted evidence must remain separate from independent readiness evidence.

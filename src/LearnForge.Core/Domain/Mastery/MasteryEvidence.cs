@@ -7,4 +7,6 @@ public sealed record MasteryEvidence(
     string[] ObjectiveIds,
     bool FullyCorrect,
     bool Independent,
-    DateTime At);
+    DateTime At,
+    // The whole cross-check, every part right in one run.
+    bool PassedCheck = false);

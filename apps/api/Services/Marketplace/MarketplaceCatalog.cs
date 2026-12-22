@@ -33,7 +33,15 @@ public sealed partial class MarketplaceCatalog(IConfiguration configuration, IHo
 
     private MarketplaceEntry[] Read(string index)
     {
-        try { return Json.Read<MarketplaceIndex>(File.ReadAllText(index)).Listings; }
+        try
+        {
+            // Entries are read one at a time, so a field this version does not know costs one listing and not all of them.
+            var entries = new List<MarketplaceEntry>();
+            foreach (var element in Json.Read<MarketplaceIndex>(File.ReadAllText(index)).Listings)
+                try { entries.Add(Json.Read<MarketplaceEntry>(element.GetRawText())); }
+                catch (System.Text.Json.JsonException e) { logger.LogWarning("Skipped an unreadable marketplace listing: {Message}", e.Message); }
+            return entries.ToArray();
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             logger.LogWarning("Could not read marketplace index {Path}: {Message}", index, e.Message);
@@ -42,7 +50,7 @@ public sealed partial class MarketplaceCatalog(IConfiguration configuration, IHo
     }
 
     private static string Fingerprint(string index, string root, MarketplaceEntry[] entries) =>
-        string.Join('|', entries.Select(e => Resolve(root, e.File) is { } path && File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0)
+        string.Join('|', entries.SelectMany(e => new[] { e.File, e.Design ?? "" }).Select(f => Resolve(root, f) is { } path && File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0)
             .Prepend(File.GetLastWriteTimeUtc(index).Ticks));
 
     // Listing files must stay inside the marketplace folder.
@@ -77,9 +85,29 @@ public sealed partial class MarketplaceCatalog(IConfiguration configuration, IHo
                 logger.LogWarning("Skipped marketplace listing {File}: {Problem}", entry.File, problem);
                 continue;
             }
-            listings.Add(new(entry, compiled!.Pack!, compiled.Hash));
+            var design = Design(root, entry, compiled!.Pack!);
+            listings.Add(new(entry, compiled.Pack!, compiled.Hash, design?.Design, design?.Hash));
         }
         return listings.ToArray();
+    }
+
+    // A bad design never hides its pack: the listing appears with the site's look.
+    private DesignCompilation? Design(string root, MarketplaceEntry entry, Pack pack)
+    {
+        if (entry.Design is null) return null;
+        var path = Resolve(root, entry.Design);
+        string? problem;
+        if (path is null || !File.Exists(path)) problem = "the design file is missing or outside the marketplace folder";
+        else if (new FileInfo(path).Length > DesignEngine.MaxSourceBytes + 3) problem = "the design exceeds 200 KB";
+        else
+        {
+            var compiled = DesignEngine.Compile(File.ReadAllText(path));
+            var diagnostics = compiled.Success ? DesignEngine.ValidateFor(compiled.Design!, pack) : compiled.Diagnostics;
+            if (diagnostics.Length == 0) return compiled;
+            problem = string.Join("; ", diagnostics.Take(5).Select(d => $"{d.Code} {d.Path}: {d.Message}"));
+        }
+        logger.LogWarning("Ignored the design of marketplace listing {File}: {Problem}", entry.File, problem);
+        return null;
     }
 
     private static string? Check(MarketplaceEntry entry)

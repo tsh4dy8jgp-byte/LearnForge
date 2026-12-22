@@ -20,6 +20,8 @@ export function describeStep(step: NextStepDto): string {
       return 'Take an assessment to demonstrate what you know and build objective evidence.';
     case 'cardsDue':
       return 'Resume your review or recall the flashcards that are due.';
+    case 'crossCheckReady':
+      return `Bring your skills together in the cross-check for "${objective}".`;
     case 'newCards':
       return 'Introduce new flashcards for spaced recall practice.';
   }
@@ -33,6 +35,8 @@ export function stepLink(
   switch (step.kind) {
     case 'reviewFlashcards':
       return { path, query: { tab: 'flashcards' } };
+    case 'takeCrossCheck':
+      return { path: [...path, 'stops', step.objectiveId ?? ''], query: {} };
     case 'readLesson':
       return { path, query: { tab: 'learn', lesson: step.lessonId ?? '' } };
     case 'takeMock':
@@ -51,4 +55,5 @@ export const stepActions: Record<NextStepDto['kind'], string> = {
   review: 'Review',
   takeMock: 'Start a mock',
   reviewFlashcards: 'Review flashcards',
+  takeCrossCheck: 'Open the interchange',
 };

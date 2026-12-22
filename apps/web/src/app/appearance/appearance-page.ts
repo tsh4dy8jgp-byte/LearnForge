@@ -37,6 +37,11 @@ export class AppearancePage {
     this.appearance.setColorScheme(scheme);
     this.announce();
   }
+  protected togglePackDesigns(event: Event) {
+    const on = (event.target as HTMLInputElement).checked;
+    this.appearance.setPackDesigns(on);
+    this.announcement.set(on ? 'Pack designs are on.' : 'Pack designs are off.');
+  }
   protected reset() {
     this.appearance.reset();
     this.announcement.set(`Site defaults restored. ${this.currentLook()}.`);

@@ -4,5 +4,6 @@ public enum PracticeFocus
 {
     Mistakes,
     Weak,
-    Objective
+    Objective,
+    CrossCheck
 }

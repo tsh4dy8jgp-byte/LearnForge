@@ -24,6 +24,8 @@ check-content:
 	dotnet run --project tools/cli -- check packs/reasoning-foundations.json
 	dotnet run --project tools/cli -- check packs/evidence-lab.json
 	dotnet run --project tools/cli -- check packs/recall-foundations.json
+	dotnet run --project tools/cli -- lint packs/data-engineering.json --strict
+	dotnet run --project tools/cli -- check packs/data-engineering.design.json
 	dotnet run --project tools/cli -- check docs/examples/exam-sample.json
 	dotnet run --project tools/cli -- check docs/examples/flashcards-sample.json
 	dotnet run --project tools/cli -- lint docs/examples/exam-sample.json --strict

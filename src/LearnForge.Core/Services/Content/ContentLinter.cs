@@ -27,8 +27,19 @@ public static partial class ContentLinter
         void Warn(string code, string path, string message) => warnings.Add(new(code, path, message));
         foreach (var q in pack.Questions) Question(q, Warn);
         Bank(pack, Warn);
+        if (pack.Network is { } network) Network(network, Warn);
         if (pack.Features.Flashcards) warnings.AddRange(Flashcards.Lint(pack));
         return warnings.ToArray();
+    }
+
+    // The map earns its place when lines meet often. Below this, a single line or the course tabs read better.
+    private static void Network(CourseNetwork network, Action<string, string, string> warn)
+    {
+        var visits = network.Lines.Where(l => !l.Planned).SelectMany(l => l.ObjectiveIds).GroupBy(id => id).Select(g => g.Count()).ToArray();
+        var lines = network.Lines.Count(l => !l.Planned);
+        if (lines < 3) warn("LF214", "network", $"The map suits three or more available lines; this pack has {lines}.");
+        else if (visits.Count(n => n > 1) * 4 < visits.Length)
+            warn("LF214", "network", $"The map suits about one interchange for every four stops; this pack has {visits.Count(n => n > 1)} among {visits.Length}.");
     }
 
     private static void Question(Question q, Action<string, string, string> warn)

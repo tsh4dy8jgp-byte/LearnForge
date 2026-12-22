@@ -41,11 +41,23 @@ The API validates named enum values at startup and exposes them through `GET /ap
 
 Explicit choices are saved under `learnforge.appearance.v1` in localStorage for the current browser and origin. They are shared by people using that browser profile and do not sync with an account. A choice for one setting leaves the others at their defaults: Modern for style, and the deployment defaults for layout and colour scheme. **Use site defaults** deletes the override. Invalid or obsolete saved values fall back independently; if writing browser storage fails, the current choice still applies and the page explains that it could not be saved.
 
+## Pack designs
+
+A course can bring its own colours, type, corners and view (see [Designs](authoring.md#designs)). They apply inside that course only: its page, its stops and its learning-mode sessions. Navigation, account pages, Content Studio and timed mocks keep the site's design, and so do success, warning, error and focus colours.
+
+The learner decides first, then the pack, then the site:
+
+- **Use pack designs** on the Appearance page is on by default and saved with the other preferences. Turning it off shows every course in the learner's chosen look.
+- On Midnight, a pack's `dark` palette is used if it has one. Otherwise its type, corners and view apply and Midnight's colours stay.
+- `Site__PackDesigns` sets the deployment's limit: `Full` (default), `ViewOnly` (the pack's view in the site's look) or `Off`.
+
 ## Extend the frontend
 
 - `apps/web/src/_themes.scss`: surface, text, accent, focus, border and feedback tokens; scoped palette previews use the same tokens as real pages.
 - `apps/web/src/_layouts.scss`: responsive shell variants. Navigation and the router outlet are shared.
 - `apps/web/src/_modern.scss`: the Modern style, scoped to `html[data-style='modern']` and layered over the shared base rules, which are the Classic look. `index.html` sets `data-style="modern"` so the first paint already uses it.
+- `apps/web/src/_packs.scss` and `apps/web/src/app/pack-design`: pack type, corners, covers and the directive that sets a pack's tokens on its own element.
+- `apps/web/src/_network.scss`: the map, routes, stops and cross-checks.
 - `apps/web/src/app/appearance/appearance-preferences.ts`: typed preset descriptions and preference persistence.
 - `apps/web/src/app/appearance/appearance-page.ts` and `apps/web/src/_appearance.scss`: accessible live picker and CSS previews.
 

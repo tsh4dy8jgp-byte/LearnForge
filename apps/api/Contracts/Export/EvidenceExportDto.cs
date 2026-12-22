@@ -12,4 +12,6 @@ public sealed record EvidenceExportDto(
     bool FullyCorrect,
     decimal Earned,
     decimal Possible,
-    DateTime At);
+    DateTime At,
+    string PartId = "",
+    int? Runs = null);

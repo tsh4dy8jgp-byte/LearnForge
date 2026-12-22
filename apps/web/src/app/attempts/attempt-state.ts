@@ -1,8 +1,8 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiClient } from '../http/api-client';
-import { message } from '../http/api-error';
-import { Answer, Attempt } from '../api-contracts';
+import { ApiError, message } from '../http/api-error';
+import { Answer, Attempt, RunResult } from '../api-contracts';
 import { hasResponse } from '../assessment/answer-description';
 import { Session } from '../authentication/session';
 import { draftKey } from './attempt-drafts';
@@ -152,6 +152,41 @@ export class AttemptState {
       localStorage.removeItem(this.key());
     } catch (e) {
       this.error.set(message(e));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  // The last run is kept until it succeeds, so a retry of the same choices replays it and never counts twice.
+  private pendingRun: { key: string; body: { revision: number; requestId: string } } | null = null;
+  readonly ranHere = signal(false);
+  async run(questionId: string, slots: Record<string, string>): Promise<RunResult | null> {
+    const a = this.attempt()!;
+    const key = JSON.stringify([questionId, slots]);
+    if (this.pendingRun?.key !== key)
+      this.pendingRun = { key, body: { revision: a.revision, requestId: crypto.randomUUID() } };
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const result = await this.api.post<RunResult>(`/me/attempts/${a.id}/runs`, {
+        ...this.pendingRun.body,
+        questionId,
+        slots,
+      });
+      this.pendingRun = null;
+      this.ranHere.set(true);
+      this.attempt.set({
+        ...a,
+        revision: result.revision,
+        runs: result.run,
+        status: result.passed ? 'completed' : a.status,
+        answers: { ...a.answers, [questionId]: { selected: [], slots } },
+      });
+      return result;
+    } catch (e) {
+      // A stale revision needs the reload that the error message offers, then a new request.
+      if (e instanceof ApiError && e.status && e.status < 500) this.pendingRun = null;
+      this.error.set(message(e));
+      return null;
     } finally {
       this.busy.set(false);
     }

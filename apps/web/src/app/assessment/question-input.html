@@ -110,8 +110,7 @@
         [cdkDropListDisabled]="disabled()"
         (cdkDropListDropped)="place(slot.id, $event.item.data)"
       >
-        <span>{{ slot.text }}</span
-        ><button
+        <span>{{ slot.text }}</span><button
           type="button"
           class="token target"
           [disabled]="disabled() || !picked()"
@@ -128,7 +127,7 @@
       </div>
     }
   </div>
-} @else if (question().kind === 'dropdown') {
+} @else if (question().kind === 'dropdown' || question().kind === 'crossCheck') {
   <fieldset [disabled]="disabled()">
     <legend>Choose an option for every blank.</legend>
     @for (slot of question().slots; track slot.id) {

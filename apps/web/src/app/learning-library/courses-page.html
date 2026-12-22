@@ -18,20 +18,16 @@
 }
 <div class="course-grid">
   @for (course of filtered(); track course.id; let i = $index) {
-    <a class="course-card" [routerLink]="['/courses', course.id]"
-      ><div class="course-art" [class.alternate]="i % 2">
-        <span class="course-number">0{{ i + 1 }}</span>
-        <div class="art-orbit"></div>
-        <span class="tiny-label">{{
-          course.profile === 'exam'
-            ? 'EXAM PREP'
-            : course.profile === 'hybrid'
-              ? 'LEARNING PATH'
-              : course.profile === 'flashcards'
-                ? 'SPACED RECALL'
-                : 'COURSE'
-        }}</span>
-      </div>
+    <a class="course-card" [routerLink]="['/courses', course.id]">
+      @if (course.design && looks.resolve(course.design); as look) {
+        @if (look.type) {
+          <lf-pack-cover class="course-art" [design]="course.design!" [dark]="look.dark" />
+        } @else {
+          <ng-container [ngTemplateOutlet]="art" [ngTemplateOutletContext]="{ course, i }" />
+        }
+      } @else {
+        <ng-container [ngTemplateOutlet]="art" [ngTemplateOutletContext]="{ course, i }" />
+      }
       <div class="course-card-body">
         <div class="row">
           <span class="eyebrow">{{ course.objectiveCount }} CONNECTED OBJECTIVES</span
@@ -47,7 +43,10 @@
             <span>{{ course.lessonCount }} lessons</span>
           }
           @if (course.capabilities.practice || course.capabilities.assessments) {
-            <span>{{ course.questionCount }} questions</span>
+            <span
+              >{{ course.questionCount }}
+              {{ course.questionCount === 1 ? 'question' : 'questions' }}</span
+            >
           }
         </div>
       </div></a
@@ -58,3 +57,18 @@
     </p>
   }
 </div>
+<ng-template #art let-course="course" let-i="i">
+  <div class="course-art" [class.alternate]="i % 2">
+    <span class="course-number">0{{ i + 1 }}</span>
+    <div class="art-orbit"></div>
+    <span class="tiny-label">{{
+      course.profile === 'exam'
+        ? 'EXAM PREP'
+        : course.profile === 'hybrid'
+          ? 'LEARNING PATH'
+          : course.profile === 'flashcards'
+            ? 'SPACED RECALL'
+            : 'COURSE'
+    }}</span>
+  </div>
+</ng-template>

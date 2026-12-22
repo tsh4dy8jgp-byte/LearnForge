@@ -4,5 +4,6 @@ public enum EvidenceSource
 {
     MockSubmission,
     LearningCheck,
-    LearningSubmission
+    LearningSubmission,
+    CrossCheck
 }

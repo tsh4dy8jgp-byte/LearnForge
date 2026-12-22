@@ -19,4 +19,5 @@ public sealed record MarketplaceListingDto(
     ListingInstallState State,
     string? InstalledVersion,
     RatingSummaryDto Rating,
-    int? MyRating);
+    int? MyRating,
+    DesignSummary? Design = null);
