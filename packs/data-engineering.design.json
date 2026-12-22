@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "data-engineering",
-  "revision": 2,
+  "revision": 3,
   "view": "network",
   "type": "signage",
   "corners": "square",
@@ -24,7 +24,7 @@
     "foreground": "paper"
   },
   "map": {
-    "width": 3500,
+    "width": 3960,
     "height": 790,
     "lines": [
       {
@@ -253,6 +253,11 @@
             "x": 2180,
             "y": 490,
             "objectiveId": "dbx-quality"
+          },
+          {
+            "x": 3350,
+            "y": 490,
+            "objectiveId": "ml-monitoring"
           }
         ]
       },
@@ -308,9 +313,26 @@
             "objectiveId": "ship-a-platform"
           },
           {
+            "x": 1268,
+            "y": 622
+          },
+          {
+            "x": 1268,
+            "y": 318
+          },
+          {
+            "x": 1296,
+            "y": 290
+          },
+          {
             "x": 2050,
-            "y": 650,
+            "y": 290,
             "objectiveId": "dbx-transform"
+          },
+          {
+            "x": 3090,
+            "y": 290,
+            "objectiveId": "dbx-sql"
           }
         ]
       },
@@ -351,6 +373,11 @@
             "x": 1920,
             "y": 170,
             "objectiveId": "dbx-ingest"
+          },
+          {
+            "x": 2960,
+            "y": 170,
+            "objectiveId": "dbx-streaming"
           }
         ]
       },
@@ -420,8 +447,57 @@
         ]
       },
       {
-        "lineId": "ai-operations",
-        "color": "#A3195B",
+        "lineId": "databricks-depth",
+        "color": "#37474F",
+        "path": [
+          {
+            "x": 2570,
+            "y": 350,
+            "objectiveId": "dbx-tuning"
+          },
+          {
+            "x": 2600,
+            "y": 350
+          },
+          {
+            "x": 2660,
+            "y": 410
+          },
+          {
+            "x": 2700,
+            "y": 410,
+            "objectiveId": "dbx-delta"
+          },
+          {
+            "x": 2830,
+            "y": 410,
+            "objectiveId": "dbx-pipelines"
+          },
+          {
+            "x": 2960,
+            "y": 410,
+            "objectiveId": "dbx-streaming"
+          },
+          {
+            "x": 3090,
+            "y": 410,
+            "objectiveId": "dbx-sql"
+          },
+          {
+            "x": 3220,
+            "y": 410,
+            "objectiveId": "dbx-cost"
+          },
+          {
+            "x": 3350,
+            "y": 410,
+            "objectiveId": "dbx-recovery"
+          }
+        ]
+      },
+      {
+        "lineId": "mlops-databricks",
+        "color": "#7C3AED",
         "path": [
           {
             "x": 2440,
@@ -429,42 +505,117 @@
             "objectiveId": "dbx-lifecycle"
           },
           {
-            "x": 2500,
+            "x": 2482,
             "y": 590
           },
           {
-            "x": 2640,
+            "x": 2570,
             "y": 590,
+            "objectiveId": "ml-basics"
+          },
+          {
+            "x": 2700,
+            "y": 590,
+            "objectiveId": "ml-features"
+          },
+          {
+            "x": 2830,
+            "y": 590,
+            "objectiveId": "ml-tracking"
+          },
+          {
+            "x": 2960,
+            "y": 590,
+            "objectiveId": "ml-registry"
+          },
+          {
+            "x": 3090,
+            "y": 590,
+            "objectiveId": "ml-batch"
+          },
+          {
+            "x": 3220,
+            "y": 590,
+            "objectiveId": "ml-serving"
+          },
+          {
+            "x": 3350,
+            "y": 590,
+            "objectiveId": "ml-monitoring"
+          },
+          {
+            "x": 3480,
+            "y": 590,
+            "objectiveId": "ml-delivery"
+          },
+          {
+            "x": 3610,
+            "y": 590,
+            "objectiveId": "ship-a-model"
+          },
+          {
+            "x": 3740,
+            "y": 590,
+            "objectiveId": "ml-agents"
+          },
+          {
+            "x": 3870,
+            "y": 590,
+            "objectiveId": "ml-agent-quality"
+          }
+        ]
+      },
+      {
+        "lineId": "ai-operations",
+        "color": "#A3195B",
+        "path": [
+          {
+            "x": 2440,
+            "y": 710,
+            "objectiveId": "dbx-lifecycle"
+          },
+          {
+            "x": 2482,
+            "y": 710
+          },
+          {
+            "x": 2570,
+            "y": 710,
+            "objectiveId": "ml-basics"
+          },
+          {
+            "x": 2700,
+            "y": 710,
             "objectiveId": "aiops-workspace"
           },
           {
-            "x": 2770,
-            "y": 590,
+            "x": 2830,
+            "y": 710,
             "objectiveId": "aiops-training"
           },
           {
-            "x": 2900,
-            "y": 590,
+            "x": 2960,
+            "y": 710,
             "objectiveId": "aiops-registry"
           },
           {
-            "x": 3030,
-            "y": 590,
+            "x": 3090,
+            "y": 710,
             "objectiveId": "aiops-monitoring"
           },
           {
-            "x": 3160,
-            "y": 590,
+            "x": 3220,
+            "y": 710,
             "objectiveId": "aiops-foundry"
           },
           {
-            "x": 3290,
-            "y": 590,
+            "x": 3350,
+            "y": 710,
             "objectiveId": "aiops-evaluation"
           },
           {
-            "x": 3420,
-            "y": 590,
+            "x": 3480,
+            "y": 710,
             "objectiveId": "aiops-retrieval"
           }
         ]
@@ -608,25 +759,76 @@
         "side": "below"
       },
       "aiops-workspace": {
-        "side": "above"
+        "side": "below"
       },
       "aiops-training": {
-        "side": "below"
+        "side": "above"
       },
       "aiops-registry": {
-        "side": "above"
+        "side": "below"
       },
       "aiops-monitoring": {
-        "side": "below"
+        "side": "above"
       },
       "aiops-foundry": {
-        "side": "above"
-      },
-      "aiops-evaluation": {
         "side": "below"
       },
-      "aiops-retrieval": {
+      "aiops-evaluation": {
         "side": "above"
+      },
+      "aiops-retrieval": {
+        "side": "below"
+      },
+      "dbx-delta": {
+        "side": "below"
+      },
+      "dbx-pipelines": {
+        "side": "above"
+      },
+      "dbx-streaming": {
+        "side": "below"
+      },
+      "dbx-sql": {
+        "side": "below"
+      },
+      "dbx-cost": {
+        "side": "above"
+      },
+      "dbx-recovery": {
+        "side": "below"
+      },
+      "ml-basics": {
+        "side": "below"
+      },
+      "ml-features": {
+        "side": "above"
+      },
+      "ml-tracking": {
+        "side": "below"
+      },
+      "ml-registry": {
+        "side": "above"
+      },
+      "ml-batch": {
+        "side": "below"
+      },
+      "ml-serving": {
+        "side": "above"
+      },
+      "ml-monitoring": {
+        "side": "below"
+      },
+      "ml-delivery": {
+        "side": "above"
+      },
+      "ship-a-model": {
+        "side": "below"
+      },
+      "ml-agents": {
+        "side": "above"
+      },
+      "ml-agent-quality": {
+        "side": "below"
       }
     }
   }
