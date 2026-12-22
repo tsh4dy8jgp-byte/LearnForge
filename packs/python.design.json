@@ -24,147 +24,12 @@
     "foreground": "accent"
   },
   "map": {
-    "width": 3978,
+    "width": 3987,
     "height": 1126,
     "lines": [
       {
         "lineId": "language",
         "color": "#0A5FB4",
-        "path": [
-          {
-            "x": 50,
-            "y": 620
-          },
-          {
-            "x": 150,
-            "y": 620,
-            "objectiveId": "first-programs"
-          },
-          {
-            "x": 258,
-            "y": 620,
-            "objectiveId": "numbers-and-text"
-          },
-          {
-            "x": 366,
-            "y": 620,
-            "objectiveId": "decisions"
-          },
-          {
-            "x": 474,
-            "y": 620,
-            "objectiveId": "loops"
-          },
-          {
-            "x": 798,
-            "y": 620,
-            "objectiveId": "functions"
-          },
-          {
-            "x": 906,
-            "y": 620,
-            "objectiveId": "errors"
-          },
-          {
-            "x": 1014,
-            "y": 620,
-            "objectiveId": "files-and-formats"
-          },
-          {
-            "x": 1122,
-            "y": 620,
-            "objectiveId": "safe-import"
-          },
-          {
-            "x": 1230,
-            "y": 620,
-            "objectiveId": "functions-in-depth"
-          },
-          {
-            "x": 1338,
-            "y": 620,
-            "objectiveId": "iterators-and-generators"
-          },
-          {
-            "x": 1628,
-            "y": 620,
-            "objectiveId": "decorators-and-contexts"
-          },
-          {
-            "x": 1736,
-            "y": 620,
-            "objectiveId": "text-and-time"
-          },
-          {
-            "x": 1972,
-            "y": 620,
-            "objectiveId": "project-library"
-          }
-        ]
-      },
-      {
-        "lineId": "problems",
-        "color": "#B42318",
-        "path": [
-          {
-            "x": 374,
-            "y": 516
-          },
-          {
-            "x": 474,
-            "y": 516,
-            "objectiveId": "loops"
-          },
-          {
-            "x": 582,
-            "y": 516,
-            "objectiveId": "lists-and-tuples"
-          },
-          {
-            "x": 690,
-            "y": 516,
-            "objectiveId": "dictionaries-and-sets"
-          },
-          {
-            "x": 798,
-            "y": 516,
-            "objectiveId": "functions"
-          },
-          {
-            "x": 1142,
-            "y": 516,
-            "objectiveId": "project-tracker"
-          },
-          {
-            "x": 1446,
-            "y": 516,
-            "objectiveId": "cost-of-code"
-          },
-          {
-            "x": 1554,
-            "y": 516,
-            "objectiveId": "recursion-and-sorting"
-          },
-          {
-            "x": 1662,
-            "y": 516,
-            "objectiveId": "queues-and-trees"
-          },
-          {
-            "x": 1770,
-            "y": 516,
-            "objectiveId": "graphs-and-dynamic"
-          },
-          {
-            "x": 1972,
-            "y": 516,
-            "objectiveId": "project-library"
-          }
-        ]
-      },
-      {
-        "lineId": "craft",
-        "color": "#0B7A55",
         "path": [
           {
             "x": 50,
@@ -176,53 +41,188 @@
             "objectiveId": "first-programs"
           },
           {
-            "x": 258,
+            "x": 250,
             "y": 412,
-            "objectiveId": "terminal-and-git"
+            "objectiveId": "numbers-and-text"
           },
           {
-            "x": 818,
+            "x": 374,
             "y": 412,
-            "objectiveId": "modules-and-environments"
+            "objectiveId": "decisions"
           },
           {
-            "x": 926,
+            "x": 474,
             "y": 412,
-            "objectiveId": "debugging"
+            "objectiveId": "loops"
           },
           {
-            "x": 1142,
+            "x": 774,
             "y": 412,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 874,
+            "y": 412,
+            "objectiveId": "errors"
+          },
+          {
+            "x": 974,
+            "y": 412,
+            "objectiveId": "files-and-formats"
+          },
+          {
+            "x": 1074,
+            "y": 412,
+            "objectiveId": "safe-import"
+          },
+          {
+            "x": 1254,
+            "y": 412,
+            "objectiveId": "functions-in-depth"
+          },
+          {
+            "x": 1354,
+            "y": 412,
+            "objectiveId": "iterators-and-generators"
+          },
+          {
+            "x": 1628,
+            "y": 412,
+            "objectiveId": "decorators-and-contexts"
+          },
+          {
+            "x": 1744,
+            "y": 412,
+            "objectiveId": "text-and-time"
+          },
+          {
+            "x": 2000,
+            "y": 412,
+            "objectiveId": "project-library"
+          }
+        ]
+      },
+      {
+        "lineId": "problems",
+        "color": "#B42318",
+        "path": [
+          {
+            "x": 374,
+            "y": 308
+          },
+          {
+            "x": 474,
+            "y": 308,
+            "objectiveId": "loops"
+          },
+          {
+            "x": 574,
+            "y": 308,
+            "objectiveId": "lists-and-tuples"
+          },
+          {
+            "x": 674,
+            "y": 308,
+            "objectiveId": "dictionaries-and-sets"
+          },
+          {
+            "x": 774,
+            "y": 308,
+            "objectiveId": "functions"
+          },
+          {
+            "x": 1094,
+            "y": 308,
             "objectiveId": "project-tracker"
           },
           {
-            "x": 1250,
-            "y": 412,
+            "x": 1454,
+            "y": 308,
+            "objectiveId": "cost-of-code"
+          },
+          {
+            "x": 1554,
+            "y": 308,
+            "objectiveId": "recursion-and-sorting"
+          },
+          {
+            "x": 1654,
+            "y": 308,
+            "objectiveId": "queues-and-trees"
+          },
+          {
+            "x": 1754,
+            "y": 308,
+            "objectiveId": "graphs-and-dynamic"
+          },
+          {
+            "x": 2000,
+            "y": 308,
+            "objectiveId": "project-library"
+          }
+        ]
+      },
+      {
+        "lineId": "craft",
+        "color": "#0B7A55",
+        "path": [
+          {
+            "x": 50,
+            "y": 204
+          },
+          {
+            "x": 150,
+            "y": 204,
+            "objectiveId": "first-programs"
+          },
+          {
+            "x": 274,
+            "y": 204,
+            "objectiveId": "terminal-and-git"
+          },
+          {
+            "x": 794,
+            "y": 204,
+            "objectiveId": "modules-and-environments"
+          },
+          {
+            "x": 894,
+            "y": 204,
+            "objectiveId": "debugging"
+          },
+          {
+            "x": 1094,
+            "y": 204,
+            "objectiveId": "project-tracker"
+          },
+          {
+            "x": 1194,
+            "y": 204,
             "objectiveId": "testing"
           },
           {
             "x": 1648,
-            "y": 412,
+            "y": 204,
             "objectiveId": "test-design"
           },
           {
-            "x": 1756,
-            "y": 412,
+            "x": 1748,
+            "y": 204,
             "objectiveId": "logging-and-settings"
           },
           {
-            "x": 1864,
-            "y": 412,
+            "x": 1900,
+            "y": 204,
             "objectiveId": "packaging"
           },
           {
-            "x": 1972,
-            "y": 412,
+            "x": 2000,
+            "y": 204,
             "objectiveId": "project-library"
           },
           {
-            "x": 2876,
-            "y": 412,
+            "x": 2962,
+            "y": 204,
             "objectiveId": "ci-cd"
           }
         ]
@@ -232,57 +232,57 @@
         "color": "#8A3FA0",
         "path": [
           {
-            "x": 698,
-            "y": 828
+            "x": 674,
+            "y": 620
           },
           {
-            "x": 798,
-            "y": 828,
+            "x": 774,
+            "y": 620,
             "objectiveId": "functions"
           },
           {
-            "x": 1176,
-            "y": 828,
+            "x": 1128,
+            "y": 620,
             "objectiveId": "classes"
           },
           {
-            "x": 1284,
-            "y": 828,
+            "x": 1228,
+            "y": 620,
             "objectiveId": "data-model"
           },
           {
-            "x": 1392,
-            "y": 828,
+            "x": 1328,
+            "y": 620,
             "objectiveId": "dataclasses-and-enums"
           },
           {
-            "x": 1500,
-            "y": 828,
+            "x": 1428,
+            "y": 620,
             "objectiveId": "interfaces"
           },
           {
             "x": 1628,
-            "y": 828,
+            "y": 620,
             "objectiveId": "decorators-and-contexts"
           },
           {
-            "x": 1736,
-            "y": 828,
+            "x": 1728,
+            "y": 620,
             "objectiveId": "type-hints"
           },
           {
-            "x": 1844,
-            "y": 828,
+            "x": 1828,
+            "y": 620,
             "objectiveId": "design-for-change"
           },
           {
-            "x": 2100,
-            "y": 828,
+            "x": 2068,
+            "y": 620,
             "objectiveId": "flask-structure"
           },
           {
-            "x": 2856,
-            "y": 828,
+            "x": 2884,
+            "y": 620,
             "objectiveId": "project-web-app"
           }
         ]
@@ -292,47 +292,47 @@
         "color": "#9A5400",
         "path": [
           {
-            "x": 1238,
-            "y": 724
+            "x": 1254,
+            "y": 516
           },
           {
-            "x": 1338,
-            "y": 724,
+            "x": 1354,
+            "y": 516,
             "objectiveId": "iterators-and-generators"
           },
           {
-            "x": 1446,
-            "y": 724,
+            "x": 1454,
+            "y": 516,
             "objectiveId": "cost-of-code"
           },
           {
-            "x": 1554,
-            "y": 724,
+            "x": 1742,
+            "y": 516,
             "objectiveId": "profiling"
           },
           {
-            "x": 1716,
-            "y": 724,
+            "x": 1842,
+            "y": 516,
             "objectiveId": "threads-and-processes"
           },
           {
-            "x": 1880,
-            "y": 724,
+            "x": 1942,
+            "y": 516,
             "objectiveId": "asyncio"
           },
           {
             "x": 2444,
-            "y": 724,
+            "y": 516,
             "objectiveId": "calling-services"
           },
           {
-            "x": 2552,
-            "y": 724,
+            "x": 2544,
+            "y": 516,
             "objectiveId": "caching-and-jobs"
           },
           {
-            "x": 2856,
-            "y": 724,
+            "x": 2884,
+            "y": 516,
             "objectiveId": "project-web-app"
           }
         ]
@@ -342,57 +342,57 @@
         "color": "#007A89",
         "path": [
           {
-            "x": 914,
-            "y": 932
+            "x": 874,
+            "y": 828
           },
           {
-            "x": 1014,
-            "y": 932,
+            "x": 974,
+            "y": 828,
             "objectiveId": "files-and-formats"
           },
           {
-            "x": 1122,
-            "y": 932,
+            "x": 1074,
+            "y": 828,
             "objectiveId": "safe-import"
           },
           {
-            "x": 1230,
-            "y": 932,
+            "x": 1174,
+            "y": 828,
             "objectiveId": "sql-basics"
           },
           {
-            "x": 1338,
-            "y": 932,
+            "x": 1274,
+            "y": 828,
             "objectiveId": "relational-design"
           },
           {
-            "x": 1446,
-            "y": 932,
+            "x": 1374,
+            "y": 828,
             "objectiveId": "transactions-and-indexes"
           },
           {
-            "x": 1756,
-            "y": 932,
+            "x": 1748,
+            "y": 828,
             "objectiveId": "sqlalchemy"
           },
           {
-            "x": 1864,
-            "y": 932,
+            "x": 1848,
+            "y": 828,
             "objectiveId": "migrations-and-postgres"
           },
           {
-            "x": 2208,
-            "y": 932,
+            "x": 2184,
+            "y": 828,
             "objectiveId": "flask-and-databases"
           },
           {
-            "x": 2748,
-            "y": 932,
+            "x": 2784,
+            "y": 828,
             "objectiveId": "safe-checkout"
           },
           {
-            "x": 2856,
-            "y": 932,
+            "x": 2884,
+            "y": 828,
             "objectiveId": "project-web-app"
           }
         ]
@@ -402,62 +402,62 @@
         "color": "#A3205A",
         "path": [
           {
-            "x": 1676,
-            "y": 1036
+            "x": 1668,
+            "y": 724
           },
           {
-            "x": 1776,
-            "y": 1036,
+            "x": 1768,
+            "y": 724,
             "objectiveId": "http-from-scratch"
           },
           {
-            "x": 1884,
-            "y": 1036,
+            "x": 1868,
+            "y": 724,
             "objectiveId": "flask-basics"
           },
           {
-            "x": 1992,
-            "y": 1036,
+            "x": 1968,
+            "y": 724,
             "objectiveId": "templates-and-forms"
           },
           {
-            "x": 2100,
-            "y": 1036,
+            "x": 2068,
+            "y": 724,
             "objectiveId": "flask-structure"
           },
           {
-            "x": 2208,
-            "y": 1036,
+            "x": 2184,
+            "y": 724,
             "objectiveId": "flask-and-databases"
           },
           {
-            "x": 2316,
-            "y": 1036,
+            "x": 2324,
+            "y": 724,
             "objectiveId": "accounts-and-sessions"
           },
           {
             "x": 2424,
-            "y": 1036,
+            "y": 724,
             "objectiveId": "rest-apis"
           },
           {
-            "x": 2532,
-            "y": 1036,
+            "x": 2524,
+            "y": 724,
             "objectiveId": "testing-web-apps"
           },
           {
-            "x": 2640,
-            "y": 1036,
+            "x": 2648,
+            "y": 724,
             "objectiveId": "web-security"
           },
           {
-            "x": 2748,
-            "y": 1036,
+            "x": 2784,
+            "y": 724,
             "objectiveId": "safe-checkout"
           },
           {
-            "x": 2856,
-            "y": 1036,
+            "x": 2884,
+            "y": 724,
             "objectiveId": "project-web-app"
           }
         ]
@@ -467,42 +467,42 @@
         "color": "#3B3F9E",
         "path": [
           {
-            "x": 1764,
-            "y": 204
+            "x": 2022,
+            "y": 932
           },
           {
-            "x": 1864,
-            "y": 204,
+            "x": 2122,
+            "y": 932,
             "objectiveId": "linux-and-networks"
           },
           {
-            "x": 1972,
-            "y": 204,
+            "x": 2222,
+            "y": 932,
             "objectiveId": "container-images"
           },
           {
-            "x": 2080,
-            "y": 204,
+            "x": 2322,
+            "y": 932,
             "objectiveId": "dockerfiles"
           },
           {
-            "x": 2228,
-            "y": 204,
+            "x": 2422,
+            "y": 932,
             "objectiveId": "compose"
           },
           {
-            "x": 2660,
-            "y": 204,
+            "x": 2702,
+            "y": 932,
             "objectiveId": "serving-in-production"
           },
           {
-            "x": 2876,
-            "y": 204,
+            "x": 2962,
+            "y": 932,
             "objectiveId": "ci-cd"
           },
           {
-            "x": 3868,
-            "y": 204,
+            "x": 3882,
+            "y": 932,
             "objectiveId": "capstone"
           }
         ]
@@ -512,62 +512,62 @@
         "color": "#4D6B00",
         "path": [
           {
-            "x": 2128,
-            "y": 100
+            "x": 2322,
+            "y": 1036
           },
           {
-            "x": 2228,
-            "y": 100,
+            "x": 2422,
+            "y": 1036,
             "objectiveId": "compose"
           },
           {
-            "x": 2896,
-            "y": 100,
+            "x": 2982,
+            "y": 1036,
             "objectiveId": "cluster-basics"
           },
           {
-            "x": 3004,
-            "y": 100,
+            "x": 3082,
+            "y": 1036,
             "objectiveId": "services-and-gateways"
           },
           {
-            "x": 3112,
-            "y": 100,
+            "x": 3182,
+            "y": 1036,
             "objectiveId": "config-and-storage"
           },
           {
-            "x": 3220,
-            "y": 100,
+            "x": 3282,
+            "y": 1036,
             "objectiveId": "health-and-scaling"
           },
           {
-            "x": 3328,
-            "y": 100,
+            "x": 3382,
+            "y": 1036,
             "objectiveId": "kustomize-and-helm"
           },
           {
-            "x": 3436,
-            "y": 100,
+            "x": 3482,
+            "y": 1036,
             "objectiveId": "observability"
           },
           {
-            "x": 3544,
-            "y": 100,
+            "x": 3582,
+            "y": 1036,
             "objectiveId": "cluster-security"
           },
           {
-            "x": 3652,
-            "y": 100,
+            "x": 3682,
+            "y": 1036,
             "objectiveId": "cluster-rescue"
           },
           {
-            "x": 3760,
-            "y": 100,
+            "x": 3782,
+            "y": 1036,
             "objectiveId": "safe-release"
           },
           {
-            "x": 3868,
-            "y": 100,
+            "x": 3882,
+            "y": 1036,
             "objectiveId": "capstone"
           }
         ]
@@ -577,47 +577,47 @@
         "color": "#5B5B5B",
         "path": [
           {
-            "x": 158,
-            "y": 308
+            "x": 174,
+            "y": 100
           },
           {
-            "x": 258,
-            "y": 308,
+            "x": 274,
+            "y": 100,
             "objectiveId": "terminal-and-git"
           },
           {
-            "x": 1756,
-            "y": 308,
+            "x": 1748,
+            "y": 100,
             "objectiveId": "logging-and-settings"
           },
           {
-            "x": 1864,
-            "y": 308,
+            "x": 2122,
+            "y": 100,
             "objectiveId": "linux-and-networks"
           },
           {
-            "x": 2660,
-            "y": 308,
+            "x": 2702,
+            "y": 100,
             "objectiveId": "serving-in-production"
           },
           {
-            "x": 2876,
-            "y": 308,
+            "x": 2962,
+            "y": 100,
             "objectiveId": "ci-cd"
           },
           {
-            "x": 3436,
-            "y": 308,
+            "x": 3482,
+            "y": 100,
             "objectiveId": "observability"
           },
           {
-            "x": 3544,
-            "y": 308,
+            "x": 3582,
+            "y": 100,
             "objectiveId": "cluster-security"
           },
           {
-            "x": 3868,
-            "y": 308,
+            "x": 3882,
+            "y": 100,
             "objectiveId": "capstone"
           }
         ]
@@ -637,13 +637,13 @@
         "side": "above"
       },
       "files-and-formats": {
-        "side": "below"
+        "side": "above"
       },
       "terminal-and-git": {
         "side": "below"
       },
       "safe-import": {
-        "side": "above"
+        "side": "below"
       },
       "project-tracker": {
         "side": "above"
@@ -658,7 +658,7 @@
         "side": "below"
       },
       "decorators-and-contexts": {
-        "side": "above"
+        "side": "below"
       },
       "text-and-time": {
         "side": "below"
@@ -675,22 +675,28 @@
       "graphs-and-dynamic": {
         "side": "below"
       },
+      "threads-and-processes": {
+        "side": "below"
+      },
       "project-library": {
         "side": "above"
       },
-      "relational-design": {
+      "transactions-and-indexes": {
+        "side": "below"
+      },
+      "migrations-and-postgres": {
         "side": "below"
       },
       "http-from-scratch": {
         "side": "below"
       },
+      "templates-and-forms": {
+        "side": "below"
+      },
       "flask-structure": {
-        "side": "above"
+        "side": "left"
       },
-      "flask-and-databases": {
-        "side": "above"
-      },
-      "caching-and-jobs": {
+      "calling-services": {
         "side": "below"
       },
       "safe-checkout": {
@@ -700,13 +706,13 @@
         "side": "above"
       },
       "linux-and-networks": {
-        "side": "below"
+        "side": "above"
       },
       "dockerfiles": {
         "side": "below"
       },
       "compose": {
-        "side": "below"
+        "side": "above"
       },
       "serving-in-production": {
         "side": "above"
@@ -730,7 +736,7 @@
         "side": "below"
       },
       "capstone": {
-        "side": "below"
+        "side": "above"
       }
     }
   }

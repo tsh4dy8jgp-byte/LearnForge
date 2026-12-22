@@ -91,7 +91,7 @@ class LinuxAndNetworks(unittest.TestCase):
 
     def test_polite(self):
         """5. supervise passes SIGTERM on and lets the program finish"""
-        program = "import signal, sys, time\ndef stop(*_):\n    time.sleep(0.3); print('finished', flush=True); sys.exit(0)\nsignal.signal(signal.SIGTERM, stop)\nprint('ready', flush=True)\ntime.sleep(30)"
+        program = "import signal, sys, time\nsignal.signal(signal.SIGTERM, lambda *_: sys.exit(0))\ntry:\n    print('ready', flush=True)\n    time.sleep(30)\nfinally:\n    time.sleep(0.3)\n    print('finished', flush=True)"
         code, output, _ = self.run_supervisor(program, 5)
         self.assertEqual((code, output.split()), (0, ["ready", "finished"]))
 

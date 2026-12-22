@@ -16,7 +16,7 @@ Assumptions that nobody confirmed: English; one course from the first line to th
 
 ## Content
 
-70 stops on 10 lines, with 272 lessons, 467 questions and 407 flashcard notes (521 cards).
+70 stops on 10 lines, with 272 lessons, 467 questions and 407 flashcard notes (544 cards).
 
 | Part | Stops | Hours |
 | --- | --- | --- |

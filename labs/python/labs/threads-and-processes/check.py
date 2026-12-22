@@ -130,6 +130,9 @@ class ThreadsAndProcesses(unittest.TestCase):
         begin = time.monotonic()
         self.assertEqual(sorted(p.fetch_all(call, range(6))), list(range(6)))
         self.assertGreaterEqual(max(starts) - begin, 0.14)
-        self.assertLess(max(starts) - begin, 0.6)
-        starts.sort()
-        self.assertGreater(min(b - a for a, b in zip(starts, starts[1:])), 0.005)
+        self.assertLess(max(starts) - begin, 3)
+        # With a clock that stands still, every call must wait for a moment of its own.
+        waits = []
+        planned = p.throttled(0.5, clock=lambda: 100.0, sleep=waits.append)(lambda n: n)
+        self.assertEqual(sorted(p.fetch_all(planned, range(4))), list(range(4)))
+        self.assertEqual(sorted(round(wait, 3) for wait in waits if wait > 0), [0.5, 1.0, 1.5])

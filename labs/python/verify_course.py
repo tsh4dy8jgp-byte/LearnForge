@@ -42,9 +42,11 @@ def example(program: str, before: str, expected: str) -> str | None:
     return None if printed == expected else f"prints\n{printed}\ninstead of\n{expected}"
 
 
-def table(cursor: sqlite3.Cursor) -> str:
+def table(cursor: sqlite3.Cursor, plan: bool) -> str:
     rows = [[column[0] for column in cursor.description]]
     rows += [["NULL" if value is None else str(value) for value in row] for row in cursor]
+    if plan:  # The other columns differ between builds of SQLite.
+        rows = [row[-1:] for row in rows]
     widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return "\n".join("  ".join(value.ljust(width) for value, width in zip(row, widths)).rstrip() for row in rows)
 
@@ -56,7 +58,7 @@ def query(program: str, before: list[str], expected: str) -> str | None:
         shown = []
         for statement in re.split(r";\s*\n|;\s*$", program):
             if statement.strip() and (cursor := db.execute(statement)).description:
-                shown.append(table(cursor))
+                shown.append(table(cursor, statement.strip().upper().startswith("EXPLAIN QUERY PLAN")))
     printed = "\n\n".join(shown)
     return None if printed == expected else f"returns\n{printed}\ninstead of\n{expected}"
 

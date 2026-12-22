@@ -8442,12 +8442,12 @@
     },
     {
      "kind": "text",
-     "text": "Without an index the database reads the whole table for WHERE email = 'x'. An index is a sorted structure, a B-tree, that leads to the row in a few steps. EXPLAIN QUERY PLAN shows what the database intends to do.",
+     "text": "Without an index the database reads the whole table for WHERE email = 'x'. An index is a sorted structure, a B-tree, that leads to the row in a few steps. EXPLAIN QUERY PLAN shows what the database intends to do. The results here show only its column detail.",
      "title": "Indexes"
     },
     {
      "kind": "code",
-     "text": "CREATE TABLE person (id INTEGER PRIMARY KEY, email TEXT, city TEXT, born TEXT);\nEXPLAIN QUERY PLAN SELECT * FROM person WHERE email = 'a@example.org';\nCREATE INDEX person_email ON person(email);\nEXPLAIN QUERY PLAN SELECT * FROM person WHERE email = 'a@example.org';\n\n-- Result\nid  parent  notused  detail\n2   0       216      SCAN person\n\nid  parent  notused  detail\n3   0       62       SEARCH person USING INDEX person_email (email=?)",
+     "text": "CREATE TABLE person (id INTEGER PRIMARY KEY, email TEXT, city TEXT, born TEXT);\nEXPLAIN QUERY PLAN SELECT * FROM person WHERE email = 'a@example.org';\nCREATE INDEX person_email ON person(email);\nEXPLAIN QUERY PLAN SELECT * FROM person WHERE email = 'a@example.org';\n\n-- Result\ndetail\nSCAN person\n\ndetail\nSEARCH person USING INDEX person_email (email=?)",
      "title": "Before and after the index"
     },
     {
@@ -8473,7 +8473,7 @@
     },
     {
      "kind": "code",
-     "text": "CREATE TABLE person (id INTEGER PRIMARY KEY, city TEXT, born TEXT, name TEXT);\nCREATE INDEX person_city_born ON person(city, born);\nEXPLAIN QUERY PLAN SELECT name FROM person WHERE city = 'Graz' AND born > '2000-01-01';\nEXPLAIN QUERY PLAN SELECT name FROM person WHERE born > '2000-01-01';\nEXPLAIN QUERY PLAN SELECT born FROM person WHERE city = 'Graz' ORDER BY born;\n\n-- Result\nid  parent  notused  detail\n3   0       51       SEARCH person USING INDEX person_city_born (city=? AND born>?)\n\nid  parent  notused  detail\n2   0       216      SCAN person\n\nid  parent  notused  detail\n3   0       55       SEARCH person USING COVERING INDEX person_city_born (city=?)",
+     "text": "CREATE TABLE person (id INTEGER PRIMARY KEY, city TEXT, born TEXT, name TEXT);\nCREATE INDEX person_city_born ON person(city, born);\nEXPLAIN QUERY PLAN SELECT name FROM person WHERE city = 'Graz' AND born > '2000-01-01';\nEXPLAIN QUERY PLAN SELECT name FROM person WHERE born > '2000-01-01';\nEXPLAIN QUERY PLAN SELECT born FROM person WHERE city = 'Graz' ORDER BY born;\n\n-- Result\ndetail\nSEARCH person USING INDEX person_city_born (city=? AND born>?)\n\ndetail\nSCAN person\n\ndetail\nSEARCH person USING COVERING INDEX person_city_born (city=?)",
      "title": "Which queries use the index?"
     },
     {
@@ -11566,12 +11566,12 @@
     },
     {
      "kind": "code",
-     "text": "import signal, subprocess, sys, time\n\nprogram = \"\"\"\nimport signal, sys, time\ndef stop(number, frame):\n    print(\"tidy up\", flush=True)\n    sys.exit(0)\nsignal.signal(signal.SIGTERM, stop)\nprint(\"ready\", flush=True)\ntime.sleep(60)\n\"\"\"\nprocess = subprocess.Popen([sys.executable, \"-c\", program], stdout=subprocess.PIPE, text=True)\nprint(process.stdout.readline().strip())\nprocess.send_signal(signal.SIGTERM)\nprint(process.communicate()[0].strip(), process.returncode)\n\n# Result\nready\ntidy up 0",
+     "text": "import signal, subprocess, sys, time\n\nprogram = \"\"\"\nimport signal, sys, time\ndef stop(number, frame):\n    sys.exit(0)\nsignal.signal(signal.SIGTERM, stop)\ntry:\n    print(\"ready\", flush=True)\n    time.sleep(60)\nfinally:\n    print(\"tidy up\", flush=True)\n\"\"\"\nprocess = subprocess.Popen([sys.executable, \"-c\", program], stdout=subprocess.PIPE, text=True)\nprint(process.stdout.readline().strip())\nprocess.send_signal(signal.SIGTERM)\nprint(process.communicate()[0].strip(), process.returncode)\n\n# Result\nready\ntidy up 0",
      "title": "A process that ends politely"
     },
     {
      "kind": "text",
-     "text": "A process that ends through signal n has the exit code 128 + n in the shell. So 137 means SIGKILL, often because of too much memory, and 143 means SIGTERM."
+     "text": "A signal can arrive in the middle of any line, even inside print. So the handler only starts the end, and finally does the work.\nA process that ends through signal n has the exit code 128 + n in the shell. So 137 means SIGKILL, often because of too much memory, and 143 means SIGTERM."
     },
     {
      "kind": "question",
@@ -14619,7 +14619,7 @@
     },
     {
      "kind": "text",
-     "text": "1. A mailer for SMTP_URL, such as smtp://mail:1025. It sets Message-ID from the key of the job, so that a repeated mail is recognised.\n2. Time limits for connecting and sending. A mail server that hangs must not stop the worker forever.\n3. A test with a small SMTP server of your own, or with a double.",
+     "text": "1. A mailer for SMTP_URL, such as smtp://mail:1025. It sets Message-ID from the key of the job, so that a repeated mail is recognised.\n2. Time limits for connecting and sending. A mail server that hangs must not stop the worker forever. Set local_hostname yourself, because otherwise smtplib asks the network for the name of the computer, and that can take half a minute.\n3. A test with a small SMTP server of your own, or with a double.",
      "title": "Step 3: mails (about 2.5 hours)"
     },
     {

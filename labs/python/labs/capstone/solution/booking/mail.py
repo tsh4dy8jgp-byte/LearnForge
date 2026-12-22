@@ -38,10 +38,11 @@ class SmtpMailer:
             server.send_message(message)
 
     def connect(self):
-        host, port = self.url.hostname, self.url.port
+        # Without a name smtplib asks the network for one, and on some computers that takes half a minute.
+        host, port, name = self.url.hostname, self.url.port, self.sender.rpartition("@")[2]
         if self.url.scheme == "smtps":
-            return smtplib.SMTP_SSL(host, port or 465, timeout=self.timeout, context=ssl.create_default_context())
-        server = smtplib.SMTP(host, port or 587, timeout=self.timeout)
+            return smtplib.SMTP_SSL(host, port or 465, local_hostname=name, timeout=self.timeout, context=ssl.create_default_context())
+        server = smtplib.SMTP(host, port or 587, local_hostname=name, timeout=self.timeout)
         if self.url.scheme == "smtp+starttls":
             server.starttls(context=ssl.create_default_context())
         return server

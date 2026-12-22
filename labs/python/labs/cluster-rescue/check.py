@@ -1,4 +1,5 @@
 import json
+import signal
 import time
 import unittest
 from pathlib import Path
@@ -23,6 +24,8 @@ def ended(code, reason="Error"):
 class ClusterRescue(unittest.TestCase):
     def test_explain(self):
         """1. explain"""
+        if not hasattr(signal, "SIGKILL"):
+            self.skipTest("Python on Windows does not know these signals. Use WSL")
         self.assertEqual([d.explain(code) for code in (0, 1, 3, 126, 127, 137, 139, 143)], ["finished", "error", "error", "not executable", "command not found", "SIGKILL", "SIGSEGV", "SIGTERM"])
 
     def test_reason(self):

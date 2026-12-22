@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent
 LABS = ROOT / "labs"
 WORK = ROOT / "work"
 TIMEOUT = 600 if os.environ.get("LAB_CLUSTER") or os.environ.get("LAB_DOCKER") else 120
+SKIPPED = 3  # exit code of a check that cannot run on this computer
 BEGIN = re.compile(r"^(?P<indent>\s*)(?P<open>#|--|<!--|\{#|//)\s*lab:begin\s*(?P<todo>.*?)\s*(?P<close>-->|#\})?\s*$")
 GIVE = re.compile(r"^(?P<indent>\s*)(?:#|--|<!--|\{#|//)\s*lab:give ?(?P<code>.*?)\s*(?:-->|#\})?$")
 END = re.compile(r"^\s*(?:#|--|<!--|\{#|//)\s*lab:end")
@@ -101,6 +102,7 @@ class Steps(unittest.TestResult):
     def __init__(self) -> None:
         super().__init__()
         self.passed, self.missed = 0, 0
+        self.skips = 0
         self.buffer = True
 
     def _line(self, test: unittest.TestCase, mark: str, detail: str = "") -> None:
@@ -127,7 +129,11 @@ class Steps(unittest.TestResult):
     def addError(self, test, err):
         self._missed(test, err)
 
+    def skipped_all(self) -> bool:
+        return self.skips > 0 and self.passed == self.missed == 0
+
     def addSkip(self, test, reason):
+        self.skips += 1
         self._line(test, "skip", reason)
 
 
@@ -171,6 +177,9 @@ def run_checks(folder: Path, target: Path) -> int:
     result = Steps()
     suite = unittest.defaultTestLoader.loadTestsFromModule(module)
     unittest.TestSuite(in_order(suite, source)).run(result)
+    if result.skipped_all():
+        print("  No step can run on this computer. See above for the reason.")
+        return SKIPPED
     print(f"  {result.passed} of {result.passed + result.missed} steps done")
     return 0 if result.missed == 0 and result.passed else 1
 
@@ -184,6 +193,8 @@ def child(folder: Path, target: Path, capture: bool = False) -> subprocess.Compl
 def verify(names: list[str]) -> int:
     """Every solution must pass its checks, and no starter may pass them all."""
 
+    skipped: list[str] = []
+
     def one(folder: Path) -> tuple[str, list[str]]:
         problems = []
         with tempfile.TemporaryDirectory() as temporary:
@@ -196,7 +207,9 @@ def verify(names: list[str]) -> int:
                 except subprocess.TimeoutExpired:
                     problems.append(f"{label} timed out")
                     continue
-                if label == "solution" and result.returncode:
+                if label == "solution" and result.returncode == SKIPPED:
+                    skipped.append(folder.name)
+                elif label == "solution" and result.returncode:
                     problems.append("the solution does not pass\n" + result.stdout + result.stderr[-2000:])
                 if label == "starter" and not result.returncode:
                     problems.append("the starter already passes")
@@ -209,7 +222,9 @@ def verify(names: list[str]) -> int:
             failed += bool(problems)
             if problems:
                 print(f"{name}: {', '.join(problems)}")
-    print(f"{len(chosen) - failed} of {len(chosen)} labs verified")
+    if skipped:
+        print("not on this computer: " + ", ".join(sorted(skipped)))
+    print(f"{len(chosen) - failed - len(skipped)} of {len(chosen)} labs verified")
     return 1 if failed else 0
 
 

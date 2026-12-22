@@ -18,6 +18,7 @@ import urllib.request
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 import yaml
 from booking import create_app
@@ -126,6 +127,8 @@ class Capstone(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
+        # smtplib asks for the name of the computer. On some computers the answer takes half a minute.
+        self.enterContext(mock.patch.object(socket, "getfqdn", lambda name="": "localhost"))
         before = os.environ.get("SMTP_URL")
         os.environ["SMTP_URL"] = f"smtp://127.0.0.1:{server.server_address[1]}"
         try:
