@@ -7,6 +7,9 @@ namespace LearnForge.Tests;
 public class NetworkCourseTests
 {
     private static readonly Pack Data = TestApi.LoadPack("data-engineering");
+    // The same map as a reading course: one short lesson per stop, finished by reading.
+    private static readonly Pack Reading = Data with { Goal = CourseGoal.Completion, Questions = [Data.Questions[0]], Blueprints = [],
+        Lessons = Data.Lessons.Where(l => l.Id.EndsWith("-overview")).ToArray() };
     private static readonly HashSet<string> None = [];
     // The learner in the design: two interchanges passed, with Pipelines and Quality still to finish.
     private static readonly HashSet<string> Example =
@@ -19,15 +22,15 @@ public class NetworkCourseTests
         StopEvaluator.Evaluate(pack, MasteryEvaluator.Evaluate(pack.Objectives, evidence, new(), DateTime.UtcNow), lessons, passed, evidence);
     private static StopState State(StopProgress[] stops, string id) => stops.Single(s => s.ObjectiveId == id).State;
 
-    [Fact] public void The_bundled_pack_opens_the_foundations_and_plans_three_cloud_lines()
+    [Fact] public void The_bundled_pack_opens_the_foundations_and_azure_and_plans_two_cloud_lines()
     {
         Assert.Empty(Errors(Data));
         Assert.Empty(ContentLinter.Lint(Data));
-        Assert.Equal(31, Data.AvailableObjectives().Length);
-        Assert.Equal(["aws", "azure", "google-cloud"], Data.Network!.Lines.Where(l => l.Planned).Select(l => l.Id));
+        Assert.Equal(48, Data.AvailableObjectives().Length);
+        Assert.Equal(["aws", "google-cloud"], Data.Network!.Lines.Where(l => l.Planned).Select(l => l.Id));
         Assert.All(Data.Network.Lines.Where(l => l.Planned), l => Assert.Equal("ship-a-platform", l.ObjectiveIds[0]));
         Assert.DoesNotContain("ship-a-platform", Data.PlannedStops());
-        Assert.Equal(12, Data.PlannedStops().Count);
+        Assert.Equal(8, Data.PlannedStops().Count);
     }
 
     [Theory]
@@ -43,14 +46,14 @@ public class NetworkCourseTests
 
     [Fact] public void Example_routes_match_the_design()
     {
-        var bad = RoutePlanner.Plan(Data, "stop-a-bad-load", Example);
+        var bad = RoutePlanner.Plan(Reading, "stop-a-bad-load", Example);
         Assert.Equal((5, 1), (bad.Stops, bad.Changes));
         Assert.Equal(["pipelines", "quality"], bad.Legs.Select(l => l.LineId));
         Assert.Equal(["dependencies", "backfills", "a-load-you-can-rerun"], bad.Legs[0].ObjectiveIds);
         Assert.Equal(5 * 5 + 15, bad.Minutes);
-        var platform = RoutePlanner.Plan(Data, "ship-a-platform", Example);
+        var platform = RoutePlanner.Plan(Reading, "ship-a-platform", Example);
         Assert.Equal((20, 8), (platform.Stops, platform.Changes));
-        Assert.Equal(Json.Write(platform), Json.Write(RoutePlanner.Plan(Data, "ship-a-platform", Example)));
+        Assert.Equal(Json.Write(platform), Json.Write(RoutePlanner.Plan(Reading, "ship-a-platform", Example)));
     }
 
     [Fact] public void Every_available_stop_has_a_route_that_respects_prerequisites()
@@ -77,17 +80,17 @@ public class NetworkCourseTests
 
     [Fact] public void Reading_finishes_a_stop_but_never_replaces_its_cross_check()
     {
-        var stops = Stops(Data, ["files-and-types-overview", "a-load-you-can-rerun-overview"], None);
+        var stops = Stops(Reading, ["files-and-types-overview", "a-load-you-can-rerun-overview"], None);
         Assert.Equal(StopState.Done, State(stops, "files-and-types"));
         Assert.Equal(StopState.Open, State(stops, "functions"));
         Assert.Equal(StopState.Ahead, State(stops, "a-load-you-can-rerun"));
         Assert.Equal(StopState.Planned, State(stops, "aws-storage"));
-        Assert.Equal(StopState.Ahead, State(Stops(Data with { Goal = CourseGoal.Mastery }, ["files-and-types-overview"], None), "functions"));
+        Assert.Equal(StopState.Ahead, State(Stops(Reading with { Goal = CourseGoal.Mastery }, ["files-and-types-overview"], None), "functions"));
     }
 
     [Fact] public void Passing_an_interchange_early_tests_out_of_what_is_behind_it_and_opens_what_follows()
     {
-        var stops = Stops(Data, ["files-and-types-overview"], ["a-load-you-can-rerun"]);
+        var stops = Stops(Reading, ["files-and-types-overview"], ["a-load-you-can-rerun"]);
         Assert.Equal(StopState.Done, State(stops, "a-load-you-can-rerun"));
         Assert.Equal(StopState.Done, State(stops, "files-and-types"));
         Assert.Equal(StopState.TestedOut, State(stops, "schedules"));
@@ -106,8 +109,8 @@ public class NetworkCourseTests
 
     [Fact] public void Next_steps_offer_the_cross_check_and_nothing_planned()
     {
-        var all = Data.Lessons.Select(l => l.Id).ToHashSet();
-        NextStep[] Plan(HashSet<string> passed) => NextStepPlanner.Plan(Data, MasteryEvaluator.Evaluate(Data.Objectives, [], new(), DateTime.UtcNow), all, null, stops: Stops(Data, all, passed));
+        var all = Reading.Lessons.Select(l => l.Id).ToHashSet();
+        NextStep[] Plan(HashSet<string> passed) => NextStepPlanner.Plan(Reading, MasteryEvaluator.Evaluate(Reading.Objectives, [], new(), DateTime.UtcNow), all, null, stops: Stops(Reading, all, passed));
         Assert.Equal([new NextStep(NextStepKind.TakeCrossCheck, NextStepReason.CrossCheckReady, "a-load-you-can-rerun")], Plan(None));
         Assert.Empty(Plan(["a-load-you-can-rerun"]));
     }
@@ -159,7 +162,7 @@ public class NetworkCourseTests
 
     [Fact] public void A_mastery_pack_with_a_cross_check_compiles_without_three_families_for_it()
     {
-        var pack = Data with { Goal = CourseGoal.Mastery };
+        var pack = Data with { Questions = [Data.Questions[0]] };
         Assert.DoesNotContain(ContentEngine.Validate(pack), d => d.Path == "a-load-you-can-rerun");
         Assert.Contains(ContentEngine.Validate(pack), d => d.Path == "functions" && d.Message.Contains("mastery goal"));
     }
