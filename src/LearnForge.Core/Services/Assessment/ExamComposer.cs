@@ -35,7 +35,8 @@ public static class ExamComposer
             return paper;
         }
         var hidden = PaperReservation.HiddenFamilies(pack, seenFamilies);
-        var groups = pack.Questions.Where(q => q.Kind != QuestionKind.CrossCheck).GroupBy(q => q.ScenarioId is { } id ? "case:" + id : "item:" + q.Id)
+        var inLessons = pack.LessonQuestions();
+        var groups = pack.Questions.Where(q => q.Kind != QuestionKind.CrossCheck && !inLessons.Contains(q.Id)).GroupBy(q => q.ScenarioId is { } id ? "case:" + id : "item:" + q.Id)
             .Select(g => g.ToArray()).Where(g => g.All(q => q.ObjectiveIds.Any(blueprint.ObjectiveIds.Contains)))
             .Where(g => g.All(q => !hidden.Contains(q.FamilyId)))
             .Where(g => g.Select(q => q.FamilyId).Distinct().Count() == g.Length)

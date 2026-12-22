@@ -32,9 +32,14 @@ All require authorization and ownership:
 - PUT /api/me/enrollments/{packId} with `{ "status": "active" | "archived" }`
 - GET /api/me/courses/{packId}/route?to={objectiveId}: the unfinished stops before a destination, as legs with stops, changes and minutes. A stop that is not available yet returns 400.
 - POST /api/me/attempts/{id}/runs with revision, UUID requestId, questionId and slots: one cross-check run. Start the attempt with `focus: "crossCheck"`, an `objectiveId`, and `blueprintId: null`.
+- GET /api/me/courses/{packId}/lessons/{lessonId}/activities: the release `version`, the lesson's `questions` without keys, the learner's latest `results` by question ID, and the review status of its `cards`
+- POST /api/me/courses/{packId}/lessons/{lessonId}/answers with UUID requestId, version, questionId and answer. It grades at once and returns the answer, the grade and `counted`, which is true only for the first try. An older version or a request ID reused for another answer returns 409.
+- POST /api/me/courses/{packId}/flashcards/recall with UUID requestId, unitId and rating: rates one card and returns its status with the next `dueAt`. A card that is suspended or not due returns 409.
 - GET /api/me/export
 
 `POST /api/me/attempts` accepts `objectiveId` together with `focus: "objective"` (learning mode only). The catalog's `mockOnlyBlueprintIds` identifies fixed papers reserved for mock exams. The attempt response's `questionSections` maps question IDs to entries in `sections`. The dashboard lists active enrollments with the same course progress shape plus recent attempts. The export also contains `enrollments`, `lessonProgress` and `evidence`.
+
+An answer has `selected` and `slots`, plus the optional `text`, `cases` (`[{ input, expected }]` for a caseLab), `strokes` (lists of `{ x, y }` from 0 to 1000 for writing) and `confidence` (`guessing`, `fairlySure` or `certain`). A grade may carry `details`, one verdict per fault, case or stroke. A completed attempt's summary includes `confidence` counts when any were given. Sessions cannot be started with mode `inline`.
 
 Active response projections omit keys. Completed attempts include released grades and explanations.
 

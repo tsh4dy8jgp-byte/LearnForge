@@ -66,13 +66,15 @@
       </div>
     }
   </div>
-  <button
-    class="button secondary"
-    [disabled]="disabled()"
-    (click)="changed.emit({ selected: sequenceIds(), slots: {} })"
-  >
-    Save this order
-  </button>
+  @if (saves()) {
+    <button
+      class="button secondary"
+      [disabled]="disabled()"
+      (click)="changed.emit({ selected: sequenceIds(), slots: {} })"
+    >
+      Save this order
+    </button>
+  }
 } @else if (question().kind === 'matching') {
   <p class="muted">
     Drag a token to its target, or select a token and then a target.
@@ -158,9 +160,11 @@
       (keydown.enter)="saveText()"
   /></label>
   <p class="muted small">Enter a number such as 4 or -2.5.</p>
-  <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
-    Save answer
-  </button>
+  @if (saves()) {
+    <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
+      Save answer
+    </button>
+  }
 } @else if (question().kind === 'codeOutput') {
   <label class="typed-answer"
     >Exact output
@@ -173,9 +177,11 @@
     ></textarea>
   </label>
   <p class="muted small">Spacing and line endings do not affect the mark.</p>
-  <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
-    Save answer
-  </button>
+  @if (saves()) {
+    <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
+      Save answer
+    </button>
+  }
 } @else if (question().kind === 'shortAnswer') {
   <label class="typed-answer"
     >Your answer
@@ -209,8 +215,34 @@
       }
     </div>
   </details>
-  <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
-    Save answer
-  </button>
+  @if (saves()) {
+    <button class="button secondary" [disabled]="!canSaveText()" (click)="saveText()">
+      Save answer
+    </button>
+  }
+} @else if (question().lab) {
+  <lf-case-lab-input
+    [lab]="question().lab!"
+    [cases]="cases()"
+    [disabled]="disabled()"
+    (changed)="cases.set($event)"
+  />
+  @if (saves()) {
+    <button class="button secondary" [disabled]="!canSaveWork()" (click)="saveWork()">
+      Save answer
+    </button>
+  }
+} @else if (question().writing) {
+  <lf-stroke-pad
+    [task]="question().writing!"
+    [strokes]="strokes()"
+    [disabled]="disabled()"
+    (changed)="strokes.set($event)"
+  />
+  @if (saves()) {
+    <button class="button secondary" [disabled]="!canSaveWork()" (click)="saveWork()">
+      Save answer
+    </button>
+  }
 }
 <p class="sr-only" aria-live="polite">{{ announcement() }}</p>

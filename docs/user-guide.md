@@ -13,6 +13,12 @@ Open **Learning library**, choose a subject, and work through its lessons. A cou
 
 Lesson completion is a reading record, separate from assessment performance. A newly published version keeps your lesson completion and mastery evidence (changed lessons are flagged); readiness evidence starts fresh for each release, and older attempts remain in history.
 
+### Questions and cards inside a lesson
+
+Some lessons ask a question as you read. Sign in to answer it: the result appears at once and stays with the lesson. You can try again as often as you like, and your first try counts toward your progress. These answers are not listed in your attempts and never affect exam readiness.
+
+A lesson can also show a flashcard. Say the answer to yourself, show it, then rate your recall. The lesson tells you when the card comes back; after that you find it under **Flashcards**.
+
 ### Courses with a map
 
 Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.
@@ -54,6 +60,10 @@ One active session is allowed per account/course. Resume it through **Attempts &
 | Numeric answer | Type a number such as 4 or -2.5, then save it |
 | Program output | Type the exact output of the program shown, then save it |
 | Short answer | Type a word or short phrase, then press Enter or save it. **Accents and special characters** inserts letters your keyboard lacks |
+| Test cases | Choose an input and the outcome you expect, add more cases, then save |
+| Character writing | Draw each stroke, or tap its points and choose **End stroke**, then save. With a keyboard, move with the arrow keys and press Space to put the pen down and to lift it |
+
+**How sure are you?** is optional and never changes your score. Your results compare how sure you were with how you did, and suggest a detour where you were certain but not right yet.
 
 Short answers ignore letter case, extra spaces, apostrophe style and closing punctuation. Accents count unless the course says otherwise, and feedback always shows the expected spelling.
 

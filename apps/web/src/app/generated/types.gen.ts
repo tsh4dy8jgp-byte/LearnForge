@@ -10,13 +10,16 @@ export type Answer = {
         [key: string]: string;
     };
     text?: null | string;
+    confidence?: null | Confidence;
+    cases?: null | Array<TestCase>;
+    strokes?: null | Array<Array<StrokePoint>>;
 };
 
 export type ApiErrorResponse = {
     detail: string;
 };
 
-export type AssessmentMode = 'mock' | 'learn';
+export type AssessmentMode = 'mock' | 'learn' | 'inline';
 
 export type AssessmentSize = 'short' | 'full';
 
@@ -29,6 +32,7 @@ export type AttemptResultSummary = {
     freshPercent: number;
     passPoints?: null | number;
     passed?: null | boolean;
+    confidence?: null | Array<ConfidenceBand>;
 };
 
 export type AttemptStatus = 'inProgress' | 'completed';
@@ -125,6 +129,29 @@ export type CardPaper = 'a4' | 'letter';
 
 export type CardPrintMode = 'duplex' | 'foldable';
 
+export type CaseLab = {
+    inputLabel: string;
+    outcomeLabel: string;
+    outcomes: Array<string>;
+    rows: Array<CaseRow>;
+    faults: Array<PlantedFault>;
+    maxCases: number;
+};
+
+export type CaseLabView = {
+    inputLabel: string;
+    outcomeLabel: string;
+    inputs: Array<string>;
+    outcomes: Array<string>;
+    maxCases: number;
+    faultCount: number;
+};
+
+export type CaseRow = {
+    input: string;
+    outcome: string;
+};
+
 export type CatalogSummaryDto = {
     id: string;
     title: string;
@@ -148,14 +175,24 @@ export type CodeSample = {
     source: string;
 };
 
+export type Confidence = 'guessing' | 'fairlySure' | 'certain';
+
+export type ConfidenceBand = {
+    confidence: Confidence;
+    answered: number;
+    correct: number;
+};
+
 export type ContentBlock = {
     kind: ContentBlockKind;
     text: string;
     title?: null | string;
     rows?: null | Array<Array<string>>;
+    questionId?: null | string;
+    cardId?: null | string;
 };
 
-export type ContentBlockKind = 'text' | 'callout' | 'example' | 'code' | 'table';
+export type ContentBlockKind = 'text' | 'callout' | 'example' | 'code' | 'table' | 'question' | 'recall';
 
 export type CourseCatalogDto = {
     id: string;
@@ -319,6 +356,8 @@ export type DeliveryQuestion = {
     weight: number;
     code?: null | CodeSample;
     crossCheck?: null | CrossCheckView;
+    lab?: null | CaseLabView;
+    writing?: null | WritingView;
 };
 
 export type DesignColors = {
@@ -472,6 +511,12 @@ export type FlashcardNote = {
     sources?: null | Array<SourceReference>;
 };
 
+export type FlashcardRecallRequest = {
+    requestId: string;
+    unitId: string;
+    rating: ReviewRating;
+};
+
 export type FlashcardSessionDto = {
     id: string;
     packId: string;
@@ -565,6 +610,13 @@ export type Grade = {
         [key: string]: string;
     };
     explanation: string;
+    details?: null | Array<GradeDetail>;
+};
+
+export type GradeDetail = {
+    title: string;
+    right: boolean;
+    feedback: string;
 };
 
 export type Grading = {
@@ -575,6 +627,21 @@ export type Grading = {
     };
     tolerance?: null | number;
     ignoreDiacritics?: null | boolean;
+};
+
+export type InlineAnswerRequest = {
+    requestId: string;
+    version: string;
+    questionId: string;
+    answer: Answer;
+};
+
+export type InlineResultDto = {
+    attemptId: string;
+    answer: Answer;
+    grade: Grade;
+    counted: boolean;
+    at: string;
 };
 
 export type JsonElement = unknown;
@@ -590,6 +657,15 @@ export type Lesson = {
     objectiveIds: Array<string>;
     blocks: Array<ContentBlock>;
     minutes?: null | number;
+};
+
+export type LessonActivitiesDto = {
+    version: string;
+    questions: Array<DeliveryQuestion>;
+    results: {
+        [key: string]: InlineResultDto;
+    };
+    cards: Array<FlashcardStatusDto>;
 };
 
 export type LessonCompletionRequest = {
@@ -749,6 +825,15 @@ export type PackCapabilities = {
 
 export type PaletteColor = 'paper' | 'surface' | 'ink' | 'muted' | 'line' | 'primary' | 'onPrimary' | 'accent' | 'onAccent';
 
+export type PlantedFault = {
+    id: string;
+    title: string;
+    feedback: string;
+    outcomes: {
+        [key: string]: string;
+    };
+};
+
 export type PluginConnectionRequest = {
     token: string;
     projectEndpoint?: null | string;
@@ -799,9 +884,11 @@ export type Question = {
     code?: null | CodeSample;
     knowledgeLevel?: null | KnowledgeLevel;
     crossCheck?: null | CrossCheck;
+    lab?: null | CaseLab;
+    writing?: null | WritingTask;
 };
 
-export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer' | 'crossCheck';
+export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer' | 'crossCheck' | 'caseLab' | 'writing';
 
 export type RatingRequest = {
     stars: number;
@@ -962,6 +1049,16 @@ export type StopProgress = {
 
 export type StopState = 'done' | 'testedOut' | 'open' | 'ahead' | 'planned';
 
+export type StrokePoint = {
+    x: number;
+    y: number;
+};
+
+export type TestCase = {
+    input: string;
+    expected: string;
+};
+
 export type TransitionRequest = {
     revision: number;
 };
@@ -973,6 +1070,20 @@ export type ValidationResponseDto = {
     questionCount: null | number;
     lessonCount: null | number;
     warnings: Array<Diagnostic>;
+};
+
+export type WritingTask = {
+    character: string;
+    language: string;
+    strokes: Array<Array<StrokePoint>>;
+    reading?: null | string;
+    showCharacter?: boolean;
+};
+
+export type WritingView = {
+    language: string;
+    reading: null | string;
+    character: null | string;
 };
 
 export type GetHealthData = {
@@ -1221,6 +1332,44 @@ export type PutApiMeCoursesByIdLessonsByLessonIdResponses = {
      */
     200: unknown;
 };
+
+export type GetApiMeCoursesByIdLessonsByLessonIdActivitiesData = {
+    body?: never;
+    path: {
+        id: string;
+        lessonId: string;
+    };
+    query?: never;
+    url: '/api/me/courses/{id}/lessons/{lessonId}/activities';
+};
+
+export type GetApiMeCoursesByIdLessonsByLessonIdActivitiesResponses = {
+    /**
+     * OK
+     */
+    200: LessonActivitiesDto;
+};
+
+export type GetApiMeCoursesByIdLessonsByLessonIdActivitiesResponse = GetApiMeCoursesByIdLessonsByLessonIdActivitiesResponses[keyof GetApiMeCoursesByIdLessonsByLessonIdActivitiesResponses];
+
+export type PostApiMeCoursesByIdLessonsByLessonIdAnswersData = {
+    body: InlineAnswerRequest;
+    path: {
+        id: string;
+        lessonId: string;
+    };
+    query?: never;
+    url: '/api/me/courses/{id}/lessons/{lessonId}/answers';
+};
+
+export type PostApiMeCoursesByIdLessonsByLessonIdAnswersResponses = {
+    /**
+     * OK
+     */
+    200: InlineResultDto;
+};
+
+export type PostApiMeCoursesByIdLessonsByLessonIdAnswersResponse = PostApiMeCoursesByIdLessonsByLessonIdAnswersResponses[keyof PostApiMeCoursesByIdLessonsByLessonIdAnswersResponses];
 
 export type GetApiMeCoursesByIdData = {
     body?: never;
@@ -1730,6 +1879,24 @@ export type PostApiMeCoursesByIdFlashcardsSessionsBySessionIdFinishResponses = {
 };
 
 export type PostApiMeCoursesByIdFlashcardsSessionsBySessionIdFinishResponse = PostApiMeCoursesByIdFlashcardsSessionsBySessionIdFinishResponses[keyof PostApiMeCoursesByIdFlashcardsSessionsBySessionIdFinishResponses];
+
+export type PostApiMeCoursesByIdFlashcardsRecallData = {
+    body: FlashcardRecallRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/me/courses/{id}/flashcards/recall';
+};
+
+export type PostApiMeCoursesByIdFlashcardsRecallResponses = {
+    /**
+     * OK
+     */
+    200: FlashcardStatusDto;
+};
+
+export type PostApiMeCoursesByIdFlashcardsRecallResponse = PostApiMeCoursesByIdFlashcardsRecallResponses[keyof PostApiMeCoursesByIdFlashcardsRecallResponses];
 
 export type PutApiMeCoursesByIdFlashcardsSuspensionData = {
     body: FlashcardSuspendRequest;

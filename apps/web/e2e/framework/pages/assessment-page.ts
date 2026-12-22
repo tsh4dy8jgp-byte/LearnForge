@@ -133,7 +133,7 @@ export class AssessmentPage {
   }
 
   private get singleChoice() {
-    return this.question.getByRole('radio').first();
+    return this.question.locator('.choices').getByRole('radio').first();
   }
 
   private async expectSaved() {

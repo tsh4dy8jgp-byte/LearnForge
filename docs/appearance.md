@@ -58,6 +58,7 @@ The learner decides first, then the pack, then the site:
 - `apps/web/src/_modern.scss`: the Modern style, scoped to `html[data-style='modern']` and layered over the shared base rules, which are the Classic look. `index.html` sets `data-style="modern"` so the first paint already uses it.
 - `apps/web/src/_packs.scss` and `apps/web/src/app/pack-design`: pack type, corners, covers and the directive that sets a pack's tokens on its own element.
 - `apps/web/src/_network.scss`: the map, routes, stops and cross-checks.
+- `apps/web/src/_activities.scss`: lesson activities, test-case labs, the writing square and confidence.
 - `apps/web/src/app/appearance/appearance-preferences.ts`: typed preset descriptions and preference persistence.
 - `apps/web/src/app/appearance/appearance-page.ts` and `apps/web/src/_appearance.scss`: accessible live picker and CSS previews.
 

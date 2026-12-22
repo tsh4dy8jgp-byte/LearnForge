@@ -478,6 +478,90 @@
         }
       }
     },
+    "/api/me/courses/{id}/lessons/{lessonId}/activities": {
+      "get": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonActivitiesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/courses/{id}/lessons/{lessonId}/answers": {
+      "post": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InlineAnswerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/courses/{id}": {
       "get": {
         "tags": [
@@ -1411,6 +1495,45 @@
         }
       }
     },
+    "/api/me/courses/{id}/flashcards/recall": {
+      "post": {
+        "tags": [
+          "LearnForge.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlashcardRecallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlashcardStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/courses/{id}/flashcards/suspension": {
       "put": {
         "tags": [
@@ -1860,6 +1983,37 @@
               "null",
               "string"
             ]
+          },
+          "confidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Confidence"
+              }
+            ]
+          },
+          "cases": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TestCase"
+            }
+          },
+          "strokes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/StrokePoint"
+              }
+            }
           }
         }
       },
@@ -1877,7 +2031,8 @@
       "AssessmentMode": {
         "enum": [
           "mock",
-          "learn"
+          "learn",
+          "inline"
         ]
       },
       "AssessmentSize": {
@@ -1932,6 +2087,15 @@
               "null",
               "boolean"
             ]
+          },
+          "confidence": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ConfidenceBand"
+            }
           }
         }
       },
@@ -2359,6 +2523,101 @@
         ],
         "default": "duplex"
       },
+      "CaseLab": {
+        "required": [
+          "inputLabel",
+          "outcomeLabel",
+          "outcomes",
+          "rows",
+          "faults",
+          "maxCases"
+        ],
+        "type": "object",
+        "properties": {
+          "inputLabel": {
+            "type": "string"
+          },
+          "outcomeLabel": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseRow"
+            }
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlantedFault"
+            }
+          },
+          "maxCases": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CaseLabView": {
+        "required": [
+          "inputLabel",
+          "outcomeLabel",
+          "inputs",
+          "outcomes",
+          "maxCases",
+          "faultCount"
+        ],
+        "type": "object",
+        "properties": {
+          "inputLabel": {
+            "type": "string"
+          },
+          "outcomeLabel": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxCases": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "faultCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CaseRow": {
+        "required": [
+          "input",
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        }
+      },
       "CatalogSummaryDto": {
         "required": [
           "id",
@@ -2447,6 +2706,35 @@
           }
         }
       },
+      "Confidence": {
+        "enum": [
+          "guessing",
+          "fairlySure",
+          "certain",
+          null
+        ]
+      },
+      "ConfidenceBand": {
+        "required": [
+          "confidence",
+          "answered",
+          "correct"
+        ],
+        "type": "object",
+        "properties": {
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "answered": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ContentBlock": {
         "required": [
           "kind",
@@ -2477,6 +2765,18 @@
                 "type": "string"
               }
             }
+          },
+          "questionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cardId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2486,7 +2786,9 @@
           "callout",
           "example",
           "code",
-          "table"
+          "table",
+          "question",
+          "recall"
         ]
       },
       "CourseCatalogDto": {
@@ -3234,6 +3536,26 @@
                 "$ref": "#/components/schemas/CrossCheckView"
               }
             ]
+          },
+          "lab": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CaseLabView"
+              }
+            ]
+          },
+          "writing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WritingView"
+              }
+            ]
           }
         }
       },
@@ -3819,6 +4141,25 @@
           }
         }
       },
+      "FlashcardRecallRequest": {
+        "required": [
+          "requestId",
+          "unitId",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/ReviewRating"
+          }
+        }
+      },
       "FlashcardSessionDto": {
         "required": [
           "id",
@@ -4187,6 +4528,34 @@
           },
           "explanation": {
             "type": "string"
+          },
+          "details": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GradeDetail"
+            }
+          }
+        }
+      },
+      "GradeDetail": {
+        "required": [
+          "title",
+          "right",
+          "feedback"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "right": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
           }
         }
       },
@@ -4227,6 +4596,60 @@
               "null",
               "boolean"
             ]
+          }
+        }
+      },
+      "InlineAnswerRequest": {
+        "required": [
+          "requestId",
+          "version",
+          "questionId",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "questionId": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/Answer"
+          }
+        }
+      },
+      "InlineResultDto": {
+        "required": [
+          "attemptId",
+          "answer",
+          "grade",
+          "counted",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/Answer"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/Grade"
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -4284,6 +4707,38 @@
               "integer"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "LessonActivitiesDto": {
+        "required": [
+          "version",
+          "questions",
+          "results",
+          "cards"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryQuestion"
+            }
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/InlineResultDto"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlashcardStatusDto"
+            }
           }
         }
       },
@@ -4967,6 +5422,32 @@
           "onAccent"
         ]
       },
+      "PlantedFault": {
+        "required": [
+          "id",
+          "title",
+          "feedback",
+          "outcomes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "PluginConnectionRequest": {
         "required": [
           "token"
@@ -5202,6 +5683,26 @@
                 "$ref": "#/components/schemas/CrossCheck"
               }
             ]
+          },
+          "lab": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CaseLab"
+              }
+            ]
+          },
+          "writing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WritingTask"
+              }
+            ]
           }
         }
       },
@@ -5215,7 +5716,9 @@
           "numeric",
           "codeOutput",
           "shortAnswer",
-          "crossCheck"
+          "crossCheck",
+          "caseLab",
+          "writing"
         ]
       },
       "RatingRequest": {
@@ -5778,6 +6281,38 @@
           "planned"
         ]
       },
+      "StrokePoint": {
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "y": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TestCase": {
+        "required": [
+          "input",
+          "expected"
+        ],
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          }
+        }
+      },
       "TransitionRequest": {
         "required": [
           "revision"
@@ -5832,6 +6367,66 @@
             "items": {
               "$ref": "#/components/schemas/Diagnostic"
             }
+          }
+        }
+      },
+      "WritingTask": {
+        "required": [
+          "character",
+          "language",
+          "strokes"
+        ],
+        "type": "object",
+        "properties": {
+          "character": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "strokes": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/StrokePoint"
+              }
+            }
+          },
+          "reading": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "showCharacter": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "WritingView": {
+        "required": [
+          "language",
+          "reading",
+          "character"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "reading": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "character": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }
