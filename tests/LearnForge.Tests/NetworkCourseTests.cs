@@ -26,7 +26,7 @@ public class NetworkCourseTests
     {
         Assert.Empty(Errors(Data));
         Assert.Empty(ContentLinter.Lint(Data));
-        Assert.Equal(48, Data.AvailableObjectives().Length);
+        Assert.Equal(65, Data.AvailableObjectives().Length);
         Assert.Equal(["aws", "google-cloud"], Data.Network!.Lines.Where(l => l.Planned).Select(l => l.Id));
         Assert.All(Data.Network.Lines.Where(l => l.Planned), l => Assert.Equal("ship-a-platform", l.ObjectiveIds[0]));
         Assert.DoesNotContain("ship-a-platform", Data.PlannedStops());
