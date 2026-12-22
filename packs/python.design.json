@@ -66,12 +66,7 @@
             "objectiveId": "errors"
           },
           {
-            "x": 974,
-            "y": 412,
-            "objectiveId": "files-and-formats"
-          },
-          {
-            "x": 1074,
+            "x": 994,
             "y": 412,
             "objectiveId": "safe-import"
           },
@@ -129,6 +124,11 @@
             "x": 774,
             "y": 308,
             "objectiveId": "functions"
+          },
+          {
+            "x": 994,
+            "y": 308,
+            "objectiveId": "safe-import"
           },
           {
             "x": 1094,
@@ -241,22 +241,22 @@
             "objectiveId": "functions"
           },
           {
-            "x": 1128,
+            "x": 1114,
             "y": 620,
             "objectiveId": "classes"
           },
           {
-            "x": 1228,
+            "x": 1214,
             "y": 620,
             "objectiveId": "data-model"
           },
           {
-            "x": 1328,
+            "x": 1314,
             "y": 620,
             "objectiveId": "dataclasses-and-enums"
           },
           {
-            "x": 1428,
+            "x": 1414,
             "y": 620,
             "objectiveId": "interfaces"
           },
@@ -331,6 +331,11 @@
             "objectiveId": "caching-and-jobs"
           },
           {
+            "x": 2784,
+            "y": 516,
+            "objectiveId": "safe-checkout"
+          },
+          {
             "x": 2884,
             "y": 516,
             "objectiveId": "project-web-app"
@@ -342,31 +347,31 @@
         "color": "#007A89",
         "path": [
           {
-            "x": 874,
+            "x": 794,
             "y": 828
           },
           {
-            "x": 974,
+            "x": 894,
             "y": 828,
             "objectiveId": "files-and-formats"
           },
           {
-            "x": 1074,
+            "x": 994,
             "y": 828,
             "objectiveId": "safe-import"
           },
           {
-            "x": 1174,
+            "x": 1114,
             "y": 828,
             "objectiveId": "sql-basics"
           },
           {
-            "x": 1274,
+            "x": 1214,
             "y": 828,
             "objectiveId": "relational-design"
           },
           {
-            "x": 1374,
+            "x": 1314,
             "y": 828,
             "objectiveId": "transactions-and-indexes"
           },
@@ -394,6 +399,11 @@
             "x": 2884,
             "y": 828,
             "objectiveId": "project-web-app"
+          },
+          {
+            "x": 3782,
+            "y": 828,
+            "objectiveId": "safe-release"
           }
         ]
       },
@@ -508,6 +518,61 @@
         ]
       },
       {
+        "lineId": "operations",
+        "color": "#5B5B5B",
+        "path": [
+          {
+            "x": 174,
+            "y": 100
+          },
+          {
+            "x": 274,
+            "y": 100,
+            "objectiveId": "terminal-and-git"
+          },
+          {
+            "x": 1748,
+            "y": 100,
+            "objectiveId": "logging-and-settings"
+          },
+          {
+            "x": 2122,
+            "y": 100,
+            "objectiveId": "linux-and-networks"
+          },
+          {
+            "x": 2702,
+            "y": 100,
+            "objectiveId": "serving-in-production"
+          },
+          {
+            "x": 2962,
+            "y": 100,
+            "objectiveId": "ci-cd"
+          },
+          {
+            "x": 3482,
+            "y": 100,
+            "objectiveId": "observability"
+          },
+          {
+            "x": 3582,
+            "y": 100,
+            "objectiveId": "cluster-security"
+          },
+          {
+            "x": 3782,
+            "y": 100,
+            "objectiveId": "safe-release"
+          },
+          {
+            "x": 3882,
+            "y": 100,
+            "objectiveId": "capstone"
+          }
+        ]
+      },
+      {
         "lineId": "kubernetes",
         "color": "#4D6B00",
         "path": [
@@ -571,56 +636,6 @@
             "objectiveId": "capstone"
           }
         ]
-      },
-      {
-        "lineId": "operations",
-        "color": "#5B5B5B",
-        "path": [
-          {
-            "x": 174,
-            "y": 100
-          },
-          {
-            "x": 274,
-            "y": 100,
-            "objectiveId": "terminal-and-git"
-          },
-          {
-            "x": 1748,
-            "y": 100,
-            "objectiveId": "logging-and-settings"
-          },
-          {
-            "x": 2122,
-            "y": 100,
-            "objectiveId": "linux-and-networks"
-          },
-          {
-            "x": 2702,
-            "y": 100,
-            "objectiveId": "serving-in-production"
-          },
-          {
-            "x": 2962,
-            "y": 100,
-            "objectiveId": "ci-cd"
-          },
-          {
-            "x": 3482,
-            "y": 100,
-            "objectiveId": "observability"
-          },
-          {
-            "x": 3582,
-            "y": 100,
-            "objectiveId": "cluster-security"
-          },
-          {
-            "x": 3882,
-            "y": 100,
-            "objectiveId": "capstone"
-          }
-        ]
       }
     ],
     "labels": {
@@ -630,29 +645,23 @@
       "loops": {
         "side": "below"
       },
-      "dictionaries-and-sets": {
+      "lists-and-tuples": {
         "side": "below"
       },
       "functions": {
-        "side": "above"
-      },
-      "files-and-formats": {
-        "side": "above"
+        "side": "below"
       },
       "terminal-and-git": {
         "side": "below"
       },
       "safe-import": {
-        "side": "below"
+        "side": "above"
       },
       "project-tracker": {
         "side": "above"
       },
-      "functions-in-depth": {
-        "side": "below"
-      },
       "iterators-and-generators": {
-        "side": "above"
+        "side": "below"
       },
       "dataclasses-and-enums": {
         "side": "below"
@@ -681,7 +690,7 @@
       "project-library": {
         "side": "above"
       },
-      "transactions-and-indexes": {
+      "relational-design": {
         "side": "below"
       },
       "migrations-and-postgres": {
@@ -696,11 +705,11 @@
       "flask-structure": {
         "side": "left"
       },
-      "calling-services": {
+      "caching-and-jobs": {
         "side": "below"
       },
       "safe-checkout": {
-        "side": "above"
+        "side": "below"
       },
       "project-web-app": {
         "side": "above"
@@ -732,7 +741,7 @@
       "cluster-security": {
         "side": "above"
       },
-      "cluster-rescue": {
+      "safe-release": {
         "side": "below"
       },
       "capstone": {

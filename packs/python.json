@@ -3262,13 +3262,40 @@
      "title": "What each part must achieve"
     },
     {
+     "kind": "table",
+     "text": "",
+     "rows": [
+      [
+       "Situation",
+       "What happens"
+      ],
+      [
+       "The first evening",
+       "Three orders arrive. One amount is written as 7,25."
+      ],
+      [
+       "The same file twice",
+       "Somebody starts the script again with the same file."
+      ],
+      [
+       "A corrected amount",
+       "The next file contains order 2 again, now with the amount 9."
+      ],
+      [
+       "Power cut while saving",
+       "The power fails while Tuesday's order is being saved. The script starts again afterwards."
+      ]
+     ],
+     "title": "Four situations"
+    },
+    {
      "kind": "text",
      "text": "Open the cross-check on this stop. Choose one piece of code for each part and run four situations. The table shows what each version of the program really produced: every combination was run before the course was published. Change one part at a time and explain each result before you go on.",
      "title": "Take the cross-check"
     },
     {
      "kind": "callout",
-     "text": "Passing this cross-check marks the stops before it as tested out. If you succeed at the first try, go straight to the project.",
+     "text": "Passing this cross-check marks the stops before it as tested out. It does so after many runs as well. If you needed several, practise those stops before you skip them. If you succeed at the first try, go straight to the project.",
      "title": "Already know Python?"
     }
    ]
@@ -11266,13 +11293,40 @@
      "title": "What each part must achieve"
     },
     {
+     "kind": "table",
+     "text": "",
+     "rows": [
+      [
+       "Situation",
+       "What happens"
+      ],
+      [
+       "Two purchases",
+       "Five pieces are in stock. Ana buys one, and an hour later another one."
+      ],
+      [
+       "The last piece",
+       "One piece is left. Ana and Ben click at the same moment."
+      ],
+      [
+       "The answer gets lost",
+       "Five pieces are in stock. Ana's phone loses the connection and sends the same request again, with the same key."
+      ],
+      [
+       "The mail server is down",
+       "Five pieces are in stock. Ana buys one while the mail server does not answer. A minute later it is back."
+      ]
+     ],
+     "title": "Four situations"
+    },
+    {
      "kind": "text",
      "text": "Open the cross-check on this stop. Choose one piece of code for each part and run four situations. The table shows what each version really did: all 27 combinations were executed on PostgreSQL, with two buyers at the same moment. Change one part at a time and explain every number.",
      "title": "Take the cross-check"
     },
     {
      "kind": "callout",
-     "text": "Passing this cross-check marks the stops before it as tested out. If you succeed at the first try, go straight to the project.",
+     "text": "Passing this cross-check marks the stops before it as tested out. It does so after many runs as well. If you needed several, practise those stops before you skip them. If you succeed at the first try, go straight to the project.",
      "title": "Already build web applications?"
     }
    ]
@@ -14462,15 +14516,42 @@
       [
        "How does an old pod end?",
        "Finish open requests, and give the network time",
-       "Health and scaling"
+       "Health and scaling, Serving in production"
       ],
       [
        "When do the tables change?",
        "Fit both versions as long as both run",
-       "Migrations, storage"
+       "Migrations and PostgreSQL"
       ]
      ],
      "title": "What each part must achieve"
+    },
+    {
+     "kind": "table",
+     "text": "",
+     "rows": [
+      [
+       "Situation",
+       "What happens"
+      ],
+      [
+       "A normal afternoon",
+       "Visitors open the first page again and again while the release runs."
+      ],
+      [
+       "A long report",
+       "Eight reports of 25 seconds each have just been started in the old pods when the release begins."
+      ],
+      [
+       "Reading and writing",
+       "Visitors read and add teas during the release. A connection that breaks is tried again."
+      ],
+      [
+       "A bad version",
+       "A setting is missing in version 2, so every page that needs the database fails. Visitors read and add teas. A connection that breaks is tried again."
+      ]
+     ],
+     "title": "Four situations"
     },
     {
      "kind": "text",
@@ -14479,7 +14560,7 @@
     },
     {
      "kind": "callout",
-     "text": "Passing this cross-check marks the stops before it as tested out. If you succeed at the first try, go straight to the capstone.",
+     "text": "Passing this cross-check marks the stops before it as tested out. It does so after many runs as well. If you needed several, practise those stops before you skip them. If you succeed at the first try, go straight to the capstone.",
      "title": "Already run apps on Kubernetes?"
     }
    ]
@@ -32369,7 +32450,7 @@
    "id": "safe-checkout-check",
    "familyId": "safe-checkout-check",
    "kind": "crossCheck",
-   "prompt": "A checkout does three things in one function. Choose one piece of code for each part so that orders, stock and mails are right in all four situations.",
+   "prompt": "A checkout does three things in one function. A phone that repeats a request sends the same key again. Choose one piece of code for each part so that orders, stock and mails are right in all four situations.",
    "objectiveIds": [
     "safe-checkout"
    ],
@@ -32497,7 +32578,7 @@
      {
       "id": "twice-on-purpose",
       "title": "Two purchases",
-      "when": "Five pieces are in stock. Ana buys one, and an hour later another one.",
+      "when": "5 in stock, Ana buys twice",
       "expected": {
        "Orders": "2",
        "Stock": "3",
@@ -32507,7 +32588,7 @@
      {
       "id": "last-piece",
       "title": "The last piece",
-      "when": "One piece is left. Ana and Ben click at the same moment.",
+      "when": "1 in stock, Ana and Ben click",
       "expected": {
        "Orders": "1",
        "Stock": "0",
@@ -32517,7 +32598,7 @@
      {
       "id": "lost-answer",
       "title": "The answer gets lost",
-      "when": "Five pieces are in stock. Ana's phone loses the connection and sends the same request again, with the same key.",
+      "when": "5 in stock, one request, sent twice",
       "expected": {
        "Orders": "1",
        "Stock": "4",
@@ -32527,7 +32608,7 @@
      {
       "id": "mail-down",
       "title": "The mail server is down",
-      "when": "Five pieces are in stock. Ana buys one while the mail server does not answer. A minute later it is back.",
+      "when": "5 in stock, no mail for a minute",
       "expected": {
        "Orders": "1",
        "Stock": "4",
@@ -33758,7 +33839,7 @@
    "id": "safe-import-check",
    "familyId": "safe-import-check",
    "kind": "crossCheck",
-   "prompt": "The script runs every evening. Choose one piece of code for each part so that all four situations end with the right orders and the right total.",
+   "prompt": "The script runs every evening. Files repeat, amounts change, and once the power fails while Tuesday's order is being saved. Choose one piece of code for each part so that all four situations end with the right orders and the right total.",
    "objectiveIds": [
     "safe-import"
    ],
@@ -33885,7 +33966,7 @@
      {
       "id": "first",
       "title": "The first evening",
-      "when": "Three orders arrive. One amount is written as 7,25.",
+      "when": "Three orders, one of them 7,25",
       "expected": {
        "Orders": "3",
        "Total": "23.25"
@@ -33894,7 +33975,7 @@
      {
       "id": "again",
       "title": "The same file twice",
-      "when": "Somebody starts the script again with the same file.",
+      "when": "The script runs once more",
       "expected": {
        "Orders": "3",
        "Total": "23.25"
@@ -33903,7 +33984,7 @@
      {
       "id": "corrected",
       "title": "A corrected amount",
-      "when": "The next file contains order 2 again, now with the amount 9.",
+      "when": "Order 2 comes again with 9",
       "expected": {
        "Orders": "3",
        "Total": "25.00"
@@ -33912,7 +33993,7 @@
      {
       "id": "power-cut",
       "title": "Power cut while saving",
-      "when": "The power fails while Tuesday's order is being saved. The script starts again afterwards.",
+      "when": "Saving stops, then a new start",
       "expected": {
        "Orders": "4",
        "Total": "33.25"
@@ -34854,7 +34935,7 @@
    "id": "safe-release-check",
    "familyId": "safe-release-check",
    "kind": "crossCheck",
-   "prompt": "Version 2 replaces version 1 in a rolling update while visitors use the app. Choose one option for each part so that version 2 arrives, the bad version is held back, and no visitor gets an error.",
+   "prompt": "Version 2 replaces version 1 in a rolling update while visitors use the app. It needs three seconds to start and calls the column title instead of name. Choose one option for each part so that version 2 arrives, the bad version is held back, and no visitor gets an error.",
    "objectiveIds": [
     "safe-release"
    ],
@@ -34947,7 +35028,8 @@
      {
       "slotId": "end",
       "objectiveIds": [
-       "health-and-scaling"
+       "health-and-scaling",
+       "serving-in-production"
       ],
       "language": "yaml",
       "before": "",
@@ -34981,7 +35063,7 @@
      {
       "id": "visitors",
       "title": "A normal afternoon",
-      "when": "Version 2 needs three seconds to start. Visitors open the first page again and again while the release runs.",
+      "when": "Visitors open the first page",
       "expected": {
        "Version": "2",
        "Errors": "none"
@@ -34990,7 +35072,7 @@
      {
       "id": "report",
       "title": "A long report",
-      "when": "Eight reports of 25 seconds each have just been started in the old pods when the release begins.",
+      "when": "Eight reports of 25 s are open",
       "expected": {
        "Version": "2",
        "Errors": "none"
@@ -34999,7 +35081,7 @@
      {
       "id": "tables",
       "title": "Reading and writing",
-      "when": "Version 2 calls the column title instead of name. Visitors read and add teas during the release. A connection that breaks is tried again.",
+      "when": "Visitors read and add teas",
       "expected": {
        "Version": "2",
        "Errors": "none"
@@ -35008,7 +35090,7 @@
      {
       "id": "broken",
       "title": "A bad version",
-      "when": "A setting is missing in version 2, so every page that needs the database fails. Visitors read and add teas. A connection that breaks is tried again.",
+      "when": "Version 2 lacks a setting",
       "expected": {
        "Version": "1",
        "Errors": "none"
@@ -41088,7 +41170,6 @@
      "loops",
      "functions",
      "errors",
-     "files-and-formats",
      "safe-import",
      "functions-in-depth",
      "iterators-and-generators",
@@ -41107,6 +41188,7 @@
      "lists-and-tuples",
      "dictionaries-and-sets",
      "functions",
+     "safe-import",
      "project-tracker",
      "cost-of-code",
      "recursion-and-sorting",
@@ -41165,6 +41247,7 @@
      "asyncio",
      "calling-services",
      "caching-and-jobs",
+     "safe-checkout",
      "project-web-app"
     ]
    },
@@ -41183,7 +41266,8 @@
      "migrations-and-postgres",
      "flask-and-databases",
      "safe-checkout",
-     "project-web-app"
+     "project-web-app",
+     "safe-release"
     ]
    },
    {
@@ -41221,6 +41305,23 @@
     ]
    },
    {
+    "id": "operations",
+    "title": "Operations",
+    "code": "OP",
+    "summary": "Everything between working code and a service people rely on.",
+    "objectiveIds": [
+     "terminal-and-git",
+     "logging-and-settings",
+     "linux-and-networks",
+     "serving-in-production",
+     "ci-cd",
+     "observability",
+     "cluster-security",
+     "safe-release",
+     "capstone"
+    ]
+   },
+   {
     "id": "kubernetes",
     "title": "Kubernetes",
     "code": "K8",
@@ -41236,22 +41337,6 @@
      "cluster-security",
      "cluster-rescue",
      "safe-release",
-     "capstone"
-    ]
-   },
-   {
-    "id": "operations",
-    "title": "Operations",
-    "code": "OP",
-    "summary": "Everything between working code and a service people rely on.",
-    "objectiveIds": [
-     "terminal-and-git",
-     "logging-and-settings",
-     "linux-and-networks",
-     "serving-in-production",
-     "ci-cd",
-     "observability",
-     "cluster-security",
      "capstone"
     ]
    }

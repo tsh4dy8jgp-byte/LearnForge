@@ -123,10 +123,10 @@ def simulate(r, s, m, situation):
 
 
 SITS = {
-    "twice-on-purpose": ("Two purchases", "Five pieces are in stock. Ana buys one, and an hour later another one."),
-    "last-piece": ("The last piece", "One piece is left. Ana and Ben click at the same moment."),
-    "lost-answer": ("The answer gets lost", "Five pieces are in stock. Ana's phone loses the connection and sends the same request again, with the same key."),
-    "mail-down": ("The mail server is down", "Five pieces are in stock. Ana buys one while the mail server does not answer. A minute later it is back."),
+    "twice-on-purpose": ("Two purchases", "5 in stock, Ana buys twice"),
+    "last-piece": ("The last piece", "1 in stock, Ana and Ben click"),
+    "lost-answer": ("The answer gets lost", "5 in stock, one request, sent twice"),
+    "mail-down": ("The mail server is down", "5 in stock, no mail for a minute"),
 }
 
 
@@ -152,7 +152,7 @@ def question():
         "id": "safe-checkout-check",
         "familyId": "safe-checkout-check",
         "kind": "crossCheck",
-        "prompt": "A checkout does three things in one function. Choose one piece of code for each part so that orders, stock and mails are right in all four situations.",
+        "prompt": "A checkout does three things in one function. A phone that repeats a request sends the same key again. Choose one piece of code for each part so that orders, stock and mails are right in all four situations.",
         "objectiveIds": ["safe-checkout"],
         "options": [],
         "slots": [

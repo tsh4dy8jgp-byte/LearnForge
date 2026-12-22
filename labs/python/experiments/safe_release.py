@@ -205,16 +205,16 @@ def release(probe, end, tables, broken, round):
 
 
 SITS = {
-    "visitors": ("A normal afternoon", "Version 2 needs three seconds to start. Visitors open the first page again and again while the release runs.", "home"),
-    "report": ("A long report", "Eight reports of 25 seconds each have just been started in the old pods when the release begins.", "report"),
+    "visitors": ("A normal afternoon", "Visitors open the first page", "home"),
+    "report": ("A long report", "Eight reports of 25 s are open", "report"),
     "tables": (
         "Reading and writing",
-        "Version 2 calls the column title instead of name. Visitors read and add teas during the release. A connection that breaks is tried again.",
+        "Visitors read and add teas",
         "teas",
     ),
     "broken": (
         "A bad version",
-        "A setting is missing in version 2, so every page that needs the database fails. Visitors read and add teas. A connection that breaks is tried again.",
+        "Version 2 lacks a setting",
         "teas",
     ),
 }
@@ -239,7 +239,7 @@ def question(total):
         "id": "safe-release-check",
         "familyId": "safe-release-check",
         "kind": "crossCheck",
-        "prompt": "Version 2 replaces version 1 in a rolling update while visitors use the app. Choose one option for each part so that version 2 arrives, the bad version is held back, and no visitor gets an error.",
+        "prompt": "Version 2 replaces version 1 in a rolling update while visitors use the app. It needs three seconds to start and calls the column title instead of name. Choose one option for each part so that version 2 arrives, the bad version is held back, and no visitor gets an error.",
         "objectiveIds": ["safe-release"],
         "options": [],
         "slots": [
@@ -268,7 +268,7 @@ def question(total):
                 },
                 {
                     "slotId": "end",
-                    "objectiveIds": ["health-and-scaling"],
+                    "objectiveIds": ["health-and-scaling", "serving-in-production"],
                     "language": "yaml",
                     "before": "",
                     "after": "",

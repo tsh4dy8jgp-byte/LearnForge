@@ -55,10 +55,10 @@ MON = [("1", "12"), ("2", "7,25"), ("3", "4")]
 FIX = [("2", "9")]
 TUE = [("4", "10")]
 SITS = {
-    "first": ("The first evening", "Three orders arrive. One amount is written as 7,25.", [(MON, False)]),
-    "again": ("The same file twice", "Somebody starts the script again with the same file.", [(MON, False), (MON, False)]),
-    "corrected": ("A corrected amount", "The next file contains order 2 again, now with the amount 9.", [(MON, False), (FIX, False)]),
-    "power-cut": ("Power cut while saving", "The power fails while Tuesday's order is being saved. The script starts again afterwards.", [(MON, False), (TUE, True), (TUE, False)]),
+    "first": ("The first evening", "Three orders, one of them 7,25", [(MON, False)]),
+    "again": ("The same file twice", "The script runs once more", [(MON, False), (MON, False)]),
+    "corrected": ("A corrected amount", "Order 2 comes again with 9", [(MON, False), (FIX, False)]),
+    "power-cut": ("Power cut while saving", "Saving stops, then a new start", [(MON, False), (TUE, True), (TUE, False)]),
 }
 
 
@@ -96,7 +96,7 @@ def question():
         "id": "safe-import-check",
         "familyId": "safe-import-check",
         "kind": "crossCheck",
-        "prompt": "The script runs every evening. Choose one piece of code for each part so that all four situations end with the right orders and the right total.",
+        "prompt": "The script runs every evening. Files repeat, amounts change, and once the power fails while Tuesday's order is being saved. Choose one piece of code for each part so that all four situations end with the right orders and the right total.",
         "objectiveIds": ["safe-import"],
         "options": [],
         "slots": [

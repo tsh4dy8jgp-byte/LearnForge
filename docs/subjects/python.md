@@ -43,7 +43,7 @@ Four projects tie the parts together. Each has a written contract, and the lab c
 - **Workshop booking**: a Flask application with accounts, an API, a queue and PostgreSQL.
 - **Workshop booking on Kubernetes**: the capstone. Image, pipeline, two environments, alerts, backup and a rehearsed emergency.
 
-Three stops are cross-checks: **a safe import**, **a safe checkout** and **a safe release**. The learner combines three parts and sees what happens in several situations. Passing one marks the stops before it as tested out, so a learner with experience can use them to skip ahead.
+Three stops are cross-checks: **a safe import**, **a safe checkout** and **a safe release**. The learner combines three parts and sees what happens in several situations. Each part belongs to one of the lines that meet at the stop. Passing one marks the stops before it as tested out, so a learner with experience can use them to skip ahead. The app does that after any number of runs. With 27 combinations somebody can also pass by trying, and after **a safe release** only the capstone is left. The lessons say so and send a learner who needed several runs back to practice.
 
 Lesson minutes are estimates that include lab time. They come from the size of the tasks, not from measured learners.
 
@@ -74,7 +74,7 @@ LearnForge does not run learner code. The [roadmap](../roadmap.md) asks for a se
 What was run while this version was written:
 
 - Every Python example with a printed result, and every key of the questions "What does this program print?", with Python 3.13. The SQL examples ran on SQLite. [`verify_course.py`](../../labs/python/verify_course.py) repeats this.
-- Every lab: the model solution passes its check and the starter files do not. `make check-labs` repeats this.
+- Every lab: the model solution passes its check and the starter files do not. `make check-labs` repeats this, and CI does it on Linux, macOS and Windows. On Windows the lab about Linux and one step of the cluster rescue are skipped, because they need Linux signals; use WSL there.
 - The database labs and the web project also on PostgreSQL 18, the images and Compose files with Docker, and the Kubernetes labs on a kind cluster with Kubernetes 1.37: updates under load, data that survives a new database pod, traffic split by a real Gateway, network policies that stop a stranger, a restored backup.
 - The result tables of the three cross-checks are measured. The programs are in [`labs/python/experiments`](../../labs/python/experiments). For **a safe release** all 27 combinations were released three times on a cluster while visitors used the app. In 25 combinations the three runs agreed. In two, both with a renamed column, the first page failed in only some of the runs; the table shows the worst run.
 
