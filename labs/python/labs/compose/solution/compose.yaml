@@ -1,0 +1,45 @@
+# docker compose up -d --build --wait
+x-database: &database
+  DATABASE_URL: postgresql+psycopg://tea:${DB_PASSWORD:?copy .env.example to .env and choose a password}@db/tea
+
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]
+    environment: *database
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [front, back]
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    command: ["flask", "--app", "tea", "init-db"]
+    environment: *database
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [back]
+    healthcheck: {disable: true}
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: tea
+      POSTGRES_DB: tea
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env and choose a password}
+    volumes: ["data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tea -d tea -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [back]
+    restart: unless-stopped
+
+networks:
+  front:
+  back:
+    internal: true
+
+volumes:
+  data:

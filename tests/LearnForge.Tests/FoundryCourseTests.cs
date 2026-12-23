@@ -13,7 +13,7 @@ public class FoundryCourseTests
     {
         Assert.Empty(ContentEngine.Validate(Foundry));
         Assert.Empty(ContentLinter.Lint(Foundry));
-        Assert.Equal(44, Foundry.AvailableObjectives().Length);
+        Assert.Equal(60, Foundry.AvailableObjectives().Length);
         Assert.Empty(Foundry.PlannedStops());
     }
 
@@ -78,20 +78,6 @@ public class FoundryCourseTests
         return ["version " + version, stopped ? "stopped" : "released"];
     });
 
-    [Fact] public void The_model_cross_check_matches_its_rules() => Check("model-check", (situation, choice) =>
-    {
-        var changedAlone = choice["upgrade"] == "follow";
-        return situation switch
-        {
-            "forgotten" => choice["upgrade"] == "fixed" ? ["none", "no answer"] : ["new", "served"],
-            "night-fault" when choice["switch"] == "replace" => ["none", "no answer"],
-            "night-fault" => choice["switch"] == "second" && !changedAlone ? ["old", "served"] : ["new", "faulty answers"],
-            _ when changedAlone => ["new", "untested answers"],
-            "weak-refunds" when choice["compare"] != "groups" => ["new", "wrong refunds"],
-            _ => ["old", "served"],
-        };
-    });
-
     [Fact] public void The_rights_cross_check_matches_its_rules() => Check("rights-check", (situation, choice) =>
     {
         if (situation == "developer") return [choice["trace"] == "off" ? "times and tokens" : "the pay table"];
@@ -108,6 +94,51 @@ public class FoundryCourseTests
         var seen = situation switch { "hr" => Sees("hana", "hr"), "visitor" => Sees(null, "visitor"), _ => Sees("carl", "crew") };
         return [seen ? "the pay table" : "nothing found"];
     });
+
+    [Fact] public void The_form_cross_check_matches_its_rules() => Check("form-check", (situation, choice) =>
+    {
+        // File, whether the items add up to the total that was read, that total, and the confidence.
+        (string File, bool AddsUp, int Read, double Confidence)[] forms = situation switch
+        {
+            "clear" => [("a", true, 40, 0.97)],
+            "smudged" => [("b", true, 90, 0.52)],
+            "sure-wrong" => [("c", false, 800, 0.95)],
+            _ => [("d", true, 25, 0.98), ("d", true, 25, 0.98), ("e", true, 35, 0.96)],
+        };
+        var done = new HashSet<string>();
+        int booked = 0, toPerson = 0;
+        foreach (var form in forms)
+        {
+            if (choice["once"] == "by-id" && done.Contains(form.File) || choice["once"] == "first-only" && done.Count > 0) continue;
+            done.Add(form.File);
+            var sure = choice["limit"] switch { "all" => true, "sure" => form.Confidence >= 0.90, _ => false };
+            var plausible = choice["rule"] switch { "skip" => true, "sum" => form.AddsUp, _ => form.Read < 1000 };
+            if (sure && plausible) booked += form.Read; else toPerson++;
+        }
+        return [booked.ToString(), toPerson.ToString()];
+    });
+
+    [Fact] public void The_cost_cross_check_matches_its_rules() => Check("cost-check", (situation, choice) =>
+    {
+        // A tuned model costs 1.70 an hour, reserved capacity ten times that, and a week has 168 hours.
+        var hosting = choice["deployment"] switch { "day" => 0, "left-on" => 286, _ => 2856 };
+        var everyoneBlocked = choice["brake"] == "everyone";
+        return situation switch
+        {
+            "forgotten" => [hosting.ToString(), "8", "yes"],
+            // 48 hours at 6 euros, unless something stops the loop at 50.
+            "loop" => ["0", choice["brake"] == "mail" ? "288" : "50", choice["share"] != "team" || everyoneBlocked ? "no" : "yes"],
+            _ => ["0", "0", everyoneBlocked ? "no" : "yes"],
+        };
+    });
+
+    [Fact] public void The_growth_lines_add_runnable_exercises()
+    {
+        var growth = Foundry.Network!.Lines.Where(l => l.Id is "media" or "tuning" or "enterprise" or "advanced").ToArray();
+        Assert.Equal(4, growth.Length);
+        Assert.All(growth, line => Assert.Equal("open-the-harbour", line.ObjectiveIds[^1]));
+        Assert.Equal(25, Foundry.Lessons.Count(l => l.Id.EndsWith("-exercises", StringComparison.Ordinal)));
+    }
 
     private static void Check(string id, Func<string, Dictionary<string, string>, string[]> rule)
     {

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+  labels: {app: tea}
+spec:
+  # The autoscaler decides about the number, so replicas is missing here.
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: tea}
+  template:
+    metadata:
+      labels: {app: tea}
+    spec:
+      # lab:begin terminationGracePeriodSeconds (preStop and 30 seconds of gunicorn must fit), topologySpreadConstraints
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: {matchLabels: {app: tea}}
+      # lab:end
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          # lab:begin startupProbe, readinessProbe, livenessProbe, resources (request and limit for memory equal, a request for CPU), lifecycle.preStop.sleep
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 1
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 192Mi}
+          lifecycle:
+            # The other nodes need a moment until they stop sending visitors.
+            preStop: {sleep: {seconds: 5}}
+          # lab:end
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tea
+spec:
+  selector: {app: tea}
+  ports:
+    - {name: http, port: 80, targetPort: http}

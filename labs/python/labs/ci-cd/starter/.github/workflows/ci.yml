@@ -1,0 +1,12 @@
+# This workflow runs, but no careful colleague would accept it. Rewrite it with the steps of the lesson.
+name: ci
+on: push
+permissions: write-all
+jobs:
+  everything:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+      - run: echo "Checking ${{ github.head_ref }}"
+      - run: pip install pytest && pytest
+      - run: docker build -t ghcr.io/example/tea:latest . && docker push ghcr.io/example/tea:latest

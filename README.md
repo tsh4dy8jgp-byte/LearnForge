@@ -146,6 +146,7 @@ Read the [authoring guide](docs/authoring.md) for templates and question contrac
 | --- | --- |
 | [Reasoning foundations](packs/reasoning-foundations.json) | 3 objectives, 3 lessons, 40 template-generated questions across all five formats |
 | [Evidence lab](packs/evidence-lab.json) | A different subject: 2 shared cases, 10 questions and section-locking blueprints |
+| [Python](packs/python.json) | A full course of about 490 hours, from the first line to a Flask app on Kubernetes: 70 stops on a map and a [lab kit](labs/python/README.md) that tests your code on your own computer. [Subject brief](docs/subjects/python.md) |
 | [Web foundations sample](docs/examples/exam-sample.json) | The compact exam/1 format: 3 weighted domains, all eight question kinds and a case study (not seeded; copy it into `packs/` to try it) |
 
 These original demonstration materials use CC0-1.0. They are not official certification questions or validated exams. Small banks and superficial variants cannot substantiate real readiness; production authors must create enough independent families.
@@ -160,6 +161,7 @@ apps/web/                Angular application and Playwright journeys
 src/LearnForge.Core/      Contracts, compiler, grader, composer, readiness
 tools/cli/               Content authoring CLI
 packs/                   Versioned subject sources
+labs/python/             Labs of the Python course, run on the learner's computer
 tests/LearnForge.Tests/   Domain and HTTP integration tests
 deploy/                  nginx configuration
 scripts/                 Development helper

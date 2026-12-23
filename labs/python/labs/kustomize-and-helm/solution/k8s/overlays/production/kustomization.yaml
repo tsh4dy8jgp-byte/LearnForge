@@ -1,0 +1,12 @@
+# lab:begin namespace tea, the base and budget.yaml, tag 1.0.0, three copies, the patch resources.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tea
+resources: [../../base, budget.yaml]
+images:
+  - {name: tea, newTag: 1.0.0}
+replicas:
+  - {name: tea, count: 3}
+patches:
+  - path: resources.yaml
+# lab:end

@@ -1,0 +1,12 @@
+# lab:begin replicas, image.repository, image.tag (empty: appVersion), greeting, resources
+# Number of pods.
+replicas: 1
+image:
+  repository: tea
+  # Empty means: the appVersion of the chart.
+  tag: ""
+greeting: Hello
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {memory: 128Mi}
+# lab:end

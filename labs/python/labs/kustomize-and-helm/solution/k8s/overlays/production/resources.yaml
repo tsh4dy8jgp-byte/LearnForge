@@ -1,0 +1,14 @@
+# lab:begin A patch for the Deployment tea: 256Mi of memory as request and limit for the container web
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          resources:
+            requests: {memory: 256Mi}
+            limits: {memory: 256Mi}
+# lab:end

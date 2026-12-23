@@ -8,7 +8,9 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors,
 }) => {
   await network.open(pack, 'ship-the-desk');
-  await network.expectRoute('To Ship the desk: 41 stops');
+  await network.expectRoute('To Ship the desk: 35 stops');
+  await network.open(pack, 'open-the-harbour');
+  await network.expectRoute('To Open the harbour:');
   await network.chooseStopWithKeyboard('Foundry IQ');
   await network.expectRoute('To Foundry IQ:');
   for (const width of [320, 768, 1440]) {
@@ -20,7 +22,7 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors.expectNone();
 });
 
-test('a learner repairs all four Foundry cross-checks', async ({
+test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,
   network,
@@ -52,25 +54,32 @@ test('a learner repairs all four Foundry cross-checks', async ({
   await network.run();
   await network.expectVerdict('Every part held');
 
-  await network.openStop(pack, 'change-the-model');
-  await network.startCrossCheck();
-  await network.chooseParts({
-    'models.bicep': "'NoAutoUpgrade'",
-    'compare.py': 'all(new.rate(g) >= old.rate(g) for g in old.groups)',
-    'release.py': 'activate(agent_version_with("desk-next"))',
-  });
-  await network.run();
-  await network.expectVerdict('Models let you down');
-  await network.chooseParts({ 'models.bicep': "'OnceCurrentVersionExpired'" });
-  await network.run();
-  await network.expectVerdict('Every part held');
-
   await network.openStop(pack, 'answers-with-rights');
   await network.startCrossCheck();
   await network.chooseParts({
     'search.py': 'user or PUBLIC',
     'cache.py': '(question, user.id)',
     'tracing.env': 'record_content = false',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'fields-you-can-trust');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'limits.py': 'field.confidence >= 0.90',
+    'rules.py': 'sum(form.items) == form.total',
+    'webhook.py': 'event.file_id not in done:',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'what-it-costs');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'compare.py': '"Developer"',
+    'gateway.xml': 'counter-key="@(context.Subscription.Id)"',
+    budget: 'block the test project',
   });
   await network.run();
   await network.expectVerdict('Every part held');
