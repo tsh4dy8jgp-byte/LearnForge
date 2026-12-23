@@ -28,7 +28,7 @@ The compiler rejects unknown JSON properties, invalid IDs, missing references, p
 
 ## API modules
 
-Program.cs configures Identity cookies, CSRF, security headers, rate limits, authorization and built-in request validation, then maps the endpoint modules in `Endpoints/*` (C# 14 extension members). `Startup/DatabaseInitializer` migrates, backfills the evidence ledger, seeds packs through `PackSeeder` (strictly: one invalid file stops startup) and grants the Publisher role. When `Content:WatchSeconds` is positive, `PackWatcher` rescans the pack directories and publishes settled new files leniently, logging invalid ones.
+Program.cs configures Identity cookies, CSRF, security headers, rate limits, authorization and built-in request validation, then maps the endpoint modules in `Endpoints/*` (C# 14 extension members). `Startup/DatabaseInitializer` migrates, backfills the evidence ledger, seeds packs through `PackSeeder` (strictly: one invalid file stops startup) and grants the Publisher role. When `Content:WatchSeconds` is positive, `PackWatcher` rescans the pack directories and publishes settled new files leniently, logging invalid ones. It starts from the file sizes and times that seeding recorded (`SeededPackFiles`), so a file saved while the API starts is not missed.
 
 AttemptService is the state machine. It validates ownership, creates deterministic selections, shuffles delivery copies, saves idempotently, enforces revisions and locks, finalizes deadlines and produces sanitized views. DeliveryQuestion deliberately omits keys and explanations while an attempt is active.
 

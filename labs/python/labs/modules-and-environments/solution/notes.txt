@@ -1,0 +1,2 @@
+Why small modules help
+A small module has one job. You can read it, test it and reuse it.

@@ -1,0 +1,27 @@
+# lab:begin A Deployment tea with 3 copies of tea:1.0.0, the port http (8000), a readiness probe for /health/ready, and maxUnavailable 0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+  labels: {app: tea}
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 120
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: tea}
+  template:
+    metadata:
+      labels: {app: tea}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+# lab:end

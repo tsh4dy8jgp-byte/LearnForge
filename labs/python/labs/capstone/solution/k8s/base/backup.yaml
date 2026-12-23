@@ -1,0 +1,62 @@
+# Copy the files to another place as well: a backup beside the original burns with it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "17 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: {app: backup, uses-database: "true"}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: dump
+              image: postgres:18
+              envFrom: [{secretRef: {name: booking-db}}]
+              # First under another name, so that half a file never looks like a backup.
+              command:
+                - sh
+                - -ec
+                - |
+                  export PGPASSWORD="$POSTGRES_PASSWORD"
+                  # The network policies need a moment until they know a new pod.
+                  until pg_isready -h db -t 3; do sleep 1; done
+                  name="/backups/booking-$(date +%Y%m%d-%H%M%S).dump"
+                  pg_dump -h db -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f "$name.part"
+                  pg_restore --list "$name.part" > /dev/null
+                  mv "$name.part" "$name"
+                  find /backups -name 'booking-*.dump' -mtime +14 -delete
+                  ls -l /backups
+              resources:
+                requests: {cpu: 50m, memory: 256Mi}
+                limits: {memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts: [{name: backups, mountPath: /backups}]
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: backups}
