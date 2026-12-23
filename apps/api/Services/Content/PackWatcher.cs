@@ -6,25 +6,20 @@ namespace LearnForge.Api.Services.Content;
 // A file is read only after it stays unchanged for a whole interval, which skips half-written files. Invalid files are
 // logged once per change and never stop the API. Deleting a file changes nothing: published releases are immutable.
 public sealed class PackWatcher(IServiceScopeFactory scopes, IConfiguration configuration, IHostEnvironment environment,
-    ILogger<PackWatcher> logger) : BackgroundService
+    SeededPackFiles seeded, ILogger<PackWatcher> logger) : BackgroundService
 {
-    private readonly record struct Stamp(
-        long Length,
-        DateTime Written);
-
-    private readonly Dictionary<string, Stamp> processed = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PackFileStamp> processed = new(StringComparer.Ordinal);
     private readonly HashSet<string> missing = new(StringComparer.Ordinal);
-    private Dictionary<string, Stamp> previous = new(StringComparer.Ordinal);
+    private Dictionary<string, PackFileStamp> previous = new(StringComparer.Ordinal);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Read at run time rather than at registration, so every configuration source (including test hosts) applies.
         var seconds = configuration.GetValue("Content:WatchSeconds", 0);
-        if (seconds <= 0) return;
+        if (seconds <= 0 || seeded.Stamps is null) return;
         seconds = Math.Min(seconds, 3600);
-        // Startup seeding has already read every file that exists now.
-        previous = Scan();
-        foreach (var (path, stamp) in previous) processed[path] = stamp;
+        // Start from what seeding read, not from a scan: this runs in the background, and files may have been saved since.
+        foreach (var (path, stamp) in seeded.Stamps) processed[path] = stamp;
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(seconds));
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
@@ -57,9 +52,9 @@ public sealed class PackWatcher(IServiceScopeFactory scopes, IConfiguration conf
         }
     }
 
-    private Dictionary<string, Stamp> Scan()
+    private Dictionary<string, PackFileStamp> Scan()
     {
-        var stamps = new Dictionary<string, Stamp>(StringComparer.Ordinal);
+        var files = new List<string>();
         foreach (var directory in PackSeeder.Directories(configuration, environment))
         {
             if (!Directory.Exists(directory))
@@ -68,14 +63,8 @@ public sealed class PackWatcher(IServiceScopeFactory scopes, IConfiguration conf
                 continue;
             }
             missing.Remove(directory);
-            foreach (var file in PackSeeder.AllFiles([directory]))
-                try
-                {
-                    var info = new FileInfo(file);
-                    stamps[file] = new(info.Length, info.LastWriteTimeUtc);
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* Unstable or unreadable now; seen again next scan. */ }
+            files.AddRange(PackSeeder.AllFiles([directory]));
         }
-        return stamps;
+        return PackFileStamp.ReadAll(files);
     }
 }
