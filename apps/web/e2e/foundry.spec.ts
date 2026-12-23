@@ -8,7 +8,7 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors,
 }) => {
   await network.open(pack, 'ship-the-desk');
-  await network.expectRoute('To Ship the desk: 34 stops');
+  await network.expectRoute('To Ship the desk: 41 stops');
   await network.chooseStopWithKeyboard('Foundry IQ');
   await network.expectRoute('To Foundry IQ:');
   for (const width of [320, 768, 1440]) {
@@ -20,7 +20,7 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors.expectNone();
 });
 
-test('a learner repairs both Foundry cross-checks', async ({
+test('a learner repairs all four Foundry cross-checks', async ({
   signIn,
   dashboard,
   network,
@@ -32,7 +32,7 @@ test('a learner repairs both Foundry cross-checks', async ({
   await network.openStop(pack, 'ask-before-acting');
   await network.startCrossCheck();
   await network.chooseParts({
-    'agent.py': '{"always": ["pay_refund"]}',
+    'agent.py': '{"always": {"tool_names": ["pay_refund"]}}',
     'payment.py': 'if True:',
     'amount rule': 'a check inside pay_refund',
   });
@@ -48,6 +48,29 @@ test('a learner repairs both Foundry cross-checks', async ({
     'gate.py': 'all(rate(g) >= limit[g] for g in limit)',
     'deploy.yml': 'the version from the build step',
     'end of gate.py': 'raise SystemExit(1)',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'change-the-model');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'models.bicep': "'NoAutoUpgrade'",
+    'compare.py': 'all(new.rate(g) >= old.rate(g) for g in old.groups)',
+    'release.py': 'activate(agent_version_with("desk-next"))',
+  });
+  await network.run();
+  await network.expectVerdict('Models let you down');
+  await network.chooseParts({ 'models.bicep': "'OnceCurrentVersionExpired'" });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'answers-with-rights');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'search.py': 'user or PUBLIC',
+    'cache.py': '(question, user.id)',
+    'tracing.env': 'record_content = false',
   });
   await network.run();
   await network.expectVerdict('Every part held');

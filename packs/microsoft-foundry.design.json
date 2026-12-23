@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 1,
+  "revision": 2,
   "view": "network",
   "type": "condensed",
   "corners": "round",
@@ -62,14 +62,19 @@
             "objectiveId": "a-first-call"
           },
           {
-            "x": 390,
+            "x": 285,
             "y": 530,
             "objectiveId": "identity-of-an-agent"
           },
           {
-            "x": 490,
+            "x": 400,
             "y": 530,
             "objectiveId": "rebuild-from-code"
+          },
+          {
+            "x": 470,
+            "y": 530,
+            "objectiveId": "close-the-network"
           },
           {
             "x": 590,
@@ -106,14 +111,42 @@
             "objectiveId": "deployment-types"
           },
           {
-            "x": 370,
-            "y": 750,
+            "x": 340,
+            "y": 850
+          },
+          {
+            "x": 400,
+            "y": 850,
             "objectiveId": "tokens-and-cost"
           },
           {
-            "x": 430,
-            "y": 690,
+            "x": 500,
+            "y": 850,
+            "objectiveId": "think-before-answering"
+          },
+          {
+            "x": 680,
+            "y": 850,
             "objectiveId": "busy-hours"
+          },
+          {
+            "x": 740,
+            "y": 790,
+            "objectiveId": "one-door-to-models"
+          },
+          {
+            "x": 740,
+            "y": 715,
+            "objectiveId": "change-the-model"
+          },
+          {
+            "x": 740,
+            "y": 680
+          },
+          {
+            "x": 665,
+            "y": 605,
+            "objectiveId": "teach-a-model"
           },
           {
             "x": 590,
@@ -225,8 +258,13 @@
           },
           {
             "x": 590,
-            "y": 200,
+            "y": 175,
             "objectiveId": "mcp-servers"
+          },
+          {
+            "x": 590,
+            "y": 245,
+            "objectiveId": "run-code-safely"
           },
           {
             "x": 590,
@@ -269,9 +307,14 @@
             "objectiveId": "measure-the-search"
           },
           {
-            "x": 480,
-            "y": 420,
+            "x": 463,
+            "y": 403,
             "objectiveId": "foundry-iq"
+          },
+          {
+            "x": 496,
+            "y": 436,
+            "objectiveId": "search-the-web"
           },
           {
             "x": 530,
@@ -333,6 +376,15 @@
             "x": 860,
             "y": 530,
             "objectiveId": "a-gate-before-release"
+          },
+          {
+            "x": 860,
+            "y": 595
+          },
+          {
+            "x": 740,
+            "y": 715,
+            "objectiveId": "change-the-model"
           }
         ]
       },
@@ -364,12 +416,13 @@
             "objectiveId": "answers-with-rights"
           },
           {
-            "x": 440,
-            "y": 560
+            "x": 470,
+            "y": 530,
+            "objectiveId": "close-the-network"
           },
           {
-            "x": 440,
-            "y": 592,
+            "x": 470,
+            "y": 620,
             "objectiveId": "attack-your-own-desk"
           }
         ]
@@ -413,6 +466,36 @@
             "objectiveId": "ship-the-desk"
           }
         ]
+      },
+      {
+        "lineId": "channels",
+        "color": "#0E7490",
+        "path": [
+          {
+            "x": 705,
+            "y": 100,
+            "objectiveId": "conversations-and-memory"
+          },
+          {
+            "x": 705,
+            "y": 190
+          },
+          {
+            "x": 755,
+            "y": 240,
+            "objectiveId": "stream-the-answer"
+          },
+          {
+            "x": 805,
+            "y": 290,
+            "objectiveId": "read-photos-and-forms"
+          },
+          {
+            "x": 915,
+            "y": 400,
+            "objectiveId": "the-desk-speaks"
+          }
+        ]
       }
     ],
     "labels": {
@@ -423,10 +506,10 @@
         "side": "below"
       },
       "rebuild-from-code": {
-        "side": "below"
+        "side": "above"
       },
       "deployment-types": {
-        "side": "below"
+        "side": "left"
       },
       "ship-the-desk": {
         "side": "below"
@@ -489,10 +572,10 @@
         "side": "left"
       },
       "tokens-and-cost": {
-        "side": "right"
+        "side": "below"
       },
       "busy-hours": {
-        "side": "right"
+        "side": "below"
       },
       "a-versioned-agent": {
         "side": "right"
@@ -517,6 +600,36 @@
       },
       "one-toolbox": {
         "side": "right"
+      },
+      "think-before-answering": {
+        "side": "above"
+      },
+      "one-door-to-models": {
+        "side": "left"
+      },
+      "change-the-model": {
+        "side": "left"
+      },
+      "teach-a-model": {
+        "side": "right"
+      },
+      "run-code-safely": {
+        "side": "right"
+      },
+      "search-the-web": {
+        "side": "left"
+      },
+      "close-the-network": {
+        "side": "below"
+      },
+      "stream-the-answer": {
+        "side": "right"
+      },
+      "read-photos-and-forms": {
+        "side": "right"
+      },
+      "the-desk-speaks": {
+        "side": "below"
       }
     }
   }
