@@ -8,7 +8,7 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors,
 }) => {
   await network.open(pack, 'ship-the-desk');
-  await network.expectRoute('To Ship the desk: 34 stops');
+  await network.expectRoute('To Ship the desk: 35 stops');
   await network.open(pack, 'open-the-harbour');
   await network.expectRoute('To Open the harbour:');
   await network.chooseStopWithKeyboard('Foundry IQ');
@@ -34,7 +34,7 @@ test('a learner repairs the Foundry cross-checks', async ({
   await network.openStop(pack, 'ask-before-acting');
   await network.startCrossCheck();
   await network.chooseParts({
-    'agent.py': '{"always": ["pay_refund"]}',
+    'agent.py': '{"always": {"tool_names": ["pay_refund"]}}',
     'payment.py': 'if True:',
     'amount rule': 'a check inside pay_refund',
   });
@@ -50,6 +50,16 @@ test('a learner repairs the Foundry cross-checks', async ({
     'gate.py': 'all(rate(g) >= limit[g] for g in limit)',
     'deploy.yml': 'the version from the build step',
     'end of gate.py': 'raise SystemExit(1)',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'answers-with-rights');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'search.py': 'user or PUBLIC',
+    'cache.py': '(question, user.id)',
+    'tracing.env': 'record_content = false',
   });
   await network.run();
   await network.expectVerdict('Every part held');

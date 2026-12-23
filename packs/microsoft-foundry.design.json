@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 2,
+  "revision": 3,
   "view": "network",
   "type": "condensed",
   "corners": "round",
@@ -111,8 +111,13 @@
             "objectiveId": "tokens-and-cost"
           },
           {
-            "x": 430,
-            "y": 690,
+            "x": 440,
+            "y": 680,
+            "objectiveId": "think-before-answering"
+          },
+          {
+            "x": 503,
+            "y": 617,
             "objectiveId": "busy-hours"
           },
           {
@@ -760,6 +765,9 @@
       },
       "change-the-model": {
         "side": "left"
+      },
+      "think-before-answering": {
+        "side": "right"
       },
       "tokens-and-cost": {
         "side": "right"

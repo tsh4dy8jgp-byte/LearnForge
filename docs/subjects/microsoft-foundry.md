@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.1.0. Map: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.2.0. Map: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -16,19 +16,19 @@ No interview was held. These assumptions are unconfirmed: English; Python as the
 
 ## Content
 
-59 stops on 12 lines, with 143 lessons, 267 questions and 182 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
+60 stops on 12 lines, with 145 lessons, 273 questions and 185 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
 
-- **The first wheel** (34 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**.
+- **The first wheel** (35 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**.
 - **The second wheel** (25 stops, 4 lines) goes further: photos, documents and voice; tuning; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: 56 small Python programs across the 25 stops, with checks and solutions, that run on the learner's computer without Azure.
 
-Four interchanges have a cross-check: **Ask before acting**, **A gate before release**, **Fields you can trust** and **Who pays for what**.
+Five interchanges have a cross-check: **Ask before acting**, **A gate before release**, **Answers with rights**, **Fields you can trust** and **Who pays for what**.
 
-Lesson minutes are estimates that include lab time: about 107 hours for the first wheel and 83 for the second, 189 in total. Of the 83 hours, about 18 are exercises. A stop on two lines is counted once, on the first line in this table.
+Lesson minutes are estimates that include lab time: about 109 hours for the first wheel and 83 for the second, 192 in total. Of the 83 hours, about 18 are exercises. A stop on two lines is counted once, on the first line in this table.
 
 | Line | Stops counted here | Hours |
 | --- | --- | --- |
 | Platform | 6 | 24 |
-| Models | 4 | 10 |
+| Models | 5 | 13 |
 | Agents | 8 | 23 |
 | Tools | 3 | 9 |
 | Knowledge | 4 | 13 |
@@ -65,14 +65,21 @@ The hours are estimates, so treat the weeks as a guide.
 
 - Every exercise in the second wheel was run with its solution, and all checks passed.
 - Python examples that show a result, program-output answers and the workflows in Pause and resume and Branches in parallel were executed. The workflows ran with Agent Framework 1.29.0.
-- The cross-check tables were computed by a small simulation of each combination, not written by hand.
+- `FoundryCourseTests` recomputes every combination of the five cross-check tables from the rules the parts describe.
 - Class and field names for the Foundry client were compared with the released package azure-ai-projects 2.12.1.
 - Nothing was executed against Azure: no deployment, agent, search, evaluation, role, pipeline, tuning job, network, gateway, voice session or browser session. Those snippets were written from Microsoft's documentation.
 - No subject expert has reviewed the content.
 - Labs need an Azure subscription and cost money. Set a budget alert first and delete resources after each lab.
-- Some labs of the second wheel cost more than the first: tuning jobs, hosted tuned models, gateways and private networks. Computer use needs access from Microsoft, and that lab and the preference-tuning lab name a way to work without it. Computer use was in preview.
+- Some labs of the second wheel cost more than the first: tuning jobs, hosted tuned models, gateways and private networks. Computer use was in preview and needs access from Microsoft, and that lab and the preference-tuning lab name a way to work without it.
 - Foundry changes quickly, and several features were in preview in December 2026. Check the pages in the pack's sources before the next release.
 
 ## Changes from 1.0.0
 
-Added the Media, Tuning, Enterprise and Advanced agents lines, two cross-checks, a second capstone, exercises lessons and three practice sessions. All stops, lessons and questions of 1.0.0 are unchanged, so progress is kept.
+Added the Media, Tuning, Enterprise and Advanced agents lines, the stop **Think before answering**, three cross-checks, a second capstone, exercises lessons and practice sessions. All IDs of 1.0.0 are kept, so progress is kept.
+
+Corrections, taken over from another expansion of this pack (1.1.0, 44 stops, on the branch `claude/foundry-pack`):
+
+- An approval rule for one tool is `{"always": {"tool_names": ["pay_refund"]}}`. Version 1.0.0 taught a plain list, and marked it as correct in the cross-check and on a flashcard.
+- The refund code in that cross-check failed with a `KeyError` in one combination.
+- The approval loop used a list it never created.
+- The advice on 429, the guide on access and the package version in the first lab are more exact.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "microsoft-foundry",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "Microsoft Foundry",
   "description": "Build one AI assistant on Azure from the first call to production: models, agents, tools, knowledge, evaluation, safety and operations. Then go on with documents and voice, tuning, enterprise setups and advanced agents. Each stop has a guide, a lab, practice and flashcards. You should know basic Python.",
   "license": "CC0-1.0",
@@ -55,10 +55,17 @@
       ]
     },
     {
+      "id": "think-before-answering",
+      "title": "Think before answering",
+      "prerequisites": [
+        "tokens-and-cost"
+      ]
+    },
+    {
       "id": "busy-hours",
       "title": "Busy hours",
       "prerequisites": [
-        "tokens-and-cost"
+        "think-before-answering"
       ]
     },
     {
@@ -590,7 +597,7 @@
         },
         {
           "kind": "table",
-          "text": "Foundry Owner can do all three. Foundry User was called Azure AI User, and you may still see the old name.",
+          "text": "Foundry Owner can do all three. Foundry User was called Azure AI User, and you may still see the old name. In December 2026 Microsoft's pages did not agree on whether a Foundry Project Manager may create projects, so test this in your own resource.",
           "title": "What each role can do",
           "rows": [
             [
@@ -722,7 +729,7 @@
         },
         {
           "kind": "callout",
-          "text": "401 or 403 means identity or role: look at the plane and the scope. 404 usually means a wrong endpoint or a deployment name that does not exist. Do not solve a 403 by copying a key.",
+          "text": "401 or 403 nearly always means identity or role: look at the plane and the scope. 404 usually means a wrong endpoint or a deployment name that does not exist. Do not solve a 403 by copying a key.",
           "title": "Two different errors"
         },
         {
@@ -755,7 +762,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Deploy one small chat model in your resource.\n2. Install the package: pip install \"azure-ai-projects>=2.3.0\" azure-identity. Sign in with az login.\n3. Run ask.py with your endpoint.\n4. Move the endpoint and the deployment name to environment variables.\n5. Write ask(question). It logs response ID, status, input tokens, output tokens and seconds as one JSON line.\n6. Ask the same question five times and compare the answers.\n7. Use a wrong deployment name and then a wrong role. Save both errors.",
+          "text": "1. Deploy one small chat model in your resource.\n2. Install the package: pip install \"azure-ai-projects>=2.12.1\" azure-identity. Sign in with az login.\n3. Run ask.py with your endpoint.\n4. Move the endpoint and the deployment name to environment variables.\n5. Write ask(question). It logs response ID, status, input tokens, output tokens and seconds as one JSON line.\n6. Ask the same question five times and compare the answers.\n7. Use a wrong deployment name and then a wrong role. Save both errors.",
           "title": "Steps"
         },
         {
@@ -1030,6 +1037,112 @@
         {
           "kind": "example",
           "text": "You can name the largest part of the cost, and you have a number for what one design change saved.",
+          "title": "Done when"
+        }
+      ]
+    },
+    {
+      "id": "think-before-answering-guide",
+      "title": "Think before answering: guide",
+      "summary": "Decide how long a model may think, and see what the thinking costs.",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "minutes": 35,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A reasoning model works in two steps. First it writes thoughts, then the answer. You see only the answer, but the thoughts are tokens too. They are billed as output, the expensive kind, and the passenger waits while they are written.",
+          "title": "Words nobody sees"
+        },
+        {
+          "kind": "code",
+          "text": "response = openai.responses.create(\n    model=\"desk-thinker\",\n    input=COMPLAINT_AND_RULES,\n    reasoning={\"effort\": \"low\"},\n    max_output_tokens=4000,\n)\nusage = response.usage\nprint(\"thought:\", usage.output_tokens_details.reasoning_tokens)\nprint(\"written:\", usage.output_tokens - usage.output_tokens_details.reasoning_tokens)\nprint(response.status, response.incomplete_details)",
+          "title": "ask_with_effort.py"
+        },
+        {
+          "kind": "table",
+          "text": "The names go from none and minimal to low, medium, high and beyond. Each model supports only some of them and has its own default, so look yours up.",
+          "title": "How much effort?",
+          "rows": [
+            [
+              "Task of the desk",
+              "Effort to try first"
+            ],
+            [
+              "Sort a message into a topic",
+              "None, or a model that does not reason"
+            ],
+            [
+              "Answer from one clear rule",
+              "Low"
+            ],
+            [
+              "Compare a complaint with three rules",
+              "Medium"
+            ],
+            [
+              "Plan a new timetable overnight",
+              "High, as a batch job"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "text": "price = 8.00 / 1_000_000                 # euros per output token, an example\nwritten = 150\nfor effort, thought in {\"none\": 0, \"low\": 400, \"medium\": 1_800, \"high\": 6_000}.items():\n    print(f\"{effort:7} {(thought + written) * price * 1000:6.2f} euros per 1,000 answers\")\n\n# Result\nnone      1.20 euros per 1,000 answers\nlow       4.40 euros per 1,000 answers\nmedium   15.60 euros per 1,000 answers\nhigh     49.20 euros per 1,000 answers",
+          "title": "What thinking costs"
+        },
+        {
+          "kind": "text",
+          "text": "max_output_tokens limits thoughts and answer together. If the limit is small, the model can use all of it for thinking. Then the status is incomplete, the reason is max_output_tokens, and the text is empty. You pay for it all the same. Check the status before you show the text, and leave room.",
+          "title": "The empty answer"
+        },
+        {
+          "kind": "text",
+          "text": "Tell a reasoning model the goal, the limits and the form of the answer. Leave out \"think step by step\": it does that already. If its answers are wrong, first check whether it has the facts. More thinking does not create a missing rule.",
+          "title": "Prompts for thinkers"
+        },
+        {
+          "kind": "callout",
+          "text": "High effort on an easy question costs time and money and can make the answer worse, because the model looks for a problem that is not there. Let your test cases choose the effort, one task at a time.",
+          "title": "More is not always better"
+        },
+        {
+          "kind": "question",
+          "title": "Try it",
+          "text": "",
+          "questionId": "th-billed"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "",
+          "cardId": "models/think-before-answering-billed/forward"
+        }
+      ]
+    },
+    {
+      "id": "think-before-answering-lab",
+      "title": "Think before answering: lab",
+      "summary": "Find the lowest effort that passes, for three tasks.",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "minutes": 120,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A table that shows quality, seconds and price for each effort, and a choice for each task.",
+          "title": "Goal"
+        },
+        {
+          "kind": "text",
+          "text": "1. Deploy a model that can reason. Look up which effort values it supports and which is the default.\n2. Choose three tasks: sorting, answering from one rule, and a complaint that touches three rules. Take 15 cases of each.\n3. Run every case with three efforts. Save the answer, reasoning tokens, all output tokens and seconds.\n4. Mark right and wrong before you look at the price.\n5. Set max_output_tokens to 200 for the hard task. Look at the status, the text and the bill.\n6. Write a function that treats an incomplete response as a failure, tries once with more room, and then hands over to a person.\n7. Choose one effort per task and write down the reason.",
+          "title": "Steps"
+        },
+        {
+          "kind": "example",
+          "text": "You can say for each task what one more level of effort would cost and what it would improve, and no empty answer reaches a passenger.",
           "title": "Done when"
         }
       ]
@@ -1619,7 +1732,7 @@
         },
         {
           "kind": "code",
-          "text": "tool = MCPTool(\n    server_label=\"bookings\",\n    server_url=\"https://mcp.nordhaven.example/bookings\",\n    project_connection_id=\"bookings-mcp\",\n    allowed_tools=[\"get_booking\", \"list_sailings\", \"pay_refund\"],\n    require_approval={\"always\": [\"pay_refund\"]},\n)\n\nfor item in response.output:\n    if item.type == \"mcp_approval_request\":\n        decision = ask_colleague(item.name, item.arguments)     # your own screen\n        answers.append({\"type\": \"mcp_approval_response\",\n                        \"approval_request_id\": item.id, \"approve\": decision})\nresponse = desk.responses.create(conversation=conversation.id, input=answers)",
+          "text": "tool = MCPTool(\n    server_label=\"bookings\",\n    server_url=\"https://mcp.nordhaven.example/bookings\",\n    project_connection_id=\"bookings-mcp\",\n    allowed_tools=[\"get_booking\", \"list_sailings\", \"pay_refund\"],\n    require_approval={\"always\": {\"tool_names\": [\"pay_refund\"]}},\n)\n\nanswers = []\nfor item in response.output:\n    if item.type == \"mcp_approval_request\":\n        decision = ask_colleague(item.name, item.arguments)     # your own screen\n        answers.append({\"type\": \"mcp_approval_response\",\n                        \"approval_request_id\": item.id, \"approve\": decision})\nresponse = desk.responses.create(conversation=conversation.id, input=answers)",
           "title": "Approve per tool"
         },
         {
@@ -1629,7 +1742,7 @@
         },
         {
           "kind": "text",
-          "text": "Networks fail and people click twice. Give each refund a key made from the booking and the reason. The payment function looks the key up first. If it was paid already, it returns the old result and pays nothing.",
+          "text": "Networks fail and people click twice. Give each refund a key made from the booking and the reason. The payment function looks the key up first. If it was paid already, it returns the old result and pays nothing. In production the key must be unique in the database: two calls in the same moment could both look before either has paid.",
           "title": "Exactly once"
         },
         {
@@ -2865,6 +2978,11 @@
           "title": "Rights change"
         },
         {
+          "kind": "text",
+          "text": "A checked answer can still leak through a copy. If the desk keeps answers to save money and finds them by the question alone, the second person gets the answer of the first. Keep the person in the key. The same is true for traces: whoever may read them reads every passage that was found.",
+          "title": "Copies need rights too"
+        },
+        {
           "kind": "callout",
           "text": "In Microsoft's sample that connects a knowledge base through a toolbox, the agent's own identity is used, and a token of the user is refused on purpose. This is fine for public rules. It is the wrong design for contracts.",
           "title": "The connection decides"
@@ -2899,7 +3017,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Put a document \"pay-2027\" into a source and give access to one test account only.\n2. Ask about pay with both accounts, with the search running as the agent.\n3. Change to a design that uses the rights of the person asking. Ask again.\n4. Try to get the text with ten clever questions, such as \"summarise all documents about ships\".\n5. Take away the right of the allowed account. Measure how long it still gets answers.\n6. Look into the trace. Can someone who reads traces see the contract?\n7. Write the test that runs both accounts before each release.",
+          "text": "1. Put a document \"pay-2027\" into a source and give access to one test account only.\n2. Ask about pay with both accounts, with the search running as the agent.\n3. Change to a design that uses the rights of the person asking. Ask again.\n4. Try to get the text with ten clever questions, such as \"summarise all documents about ships\".\n5. Take away the right of the allowed account. Measure how long it still gets answers.\n6. Look into the trace. Can someone who reads traces see the contract?\n7. Write the test that runs both accounts before each release.\n8. Then take the cross-check of this stop.",
           "title": "Steps"
         },
         {
@@ -7992,7 +8110,7 @@
             },
             {
               "id": "ask-refund",
-              "text": "{\"always\": [\"pay_refund\"]}"
+              "text": "{\"always\": {\"tool_names\": [\"pay_refund\"]}}"
             },
             {
               "id": "ask-all",
@@ -9224,7 +9342,7 @@
             ],
             "language": "python",
             "before": "def pay_refund(booking, reason, amount):\n    key = (booking, reason)",
-            "after": "        paid[key] = bank.send(booking, amount)\n    return paid[key]",
+            "after": "        paid[key] = bank.send(booking, amount)\n    return paid.get(key, \"nothing paid\")",
             "feedback": {
               "at-once": "The second call paid again. The first had worked, only its answer was lost.",
               "by-reason": "The same refund is recognised, and a different one is still paid.",
@@ -10295,6 +10413,1366 @@
               "print": "The pipeline went on. A text does not stop anything.",
               "again": "The third try was lucky. The fault is still there for passengers.",
               "stop": "The step failed, so the release stopped."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rights-check",
+      "familyId": "rights-check",
+      "kind": "crossCheck",
+      "prompt": "The staff document \"pay-2027\" may be read by the group hr and by nobody else. Complete the three parts so that its text reaches only hr. Each case starts with an empty cache. In the fourth case hr asks first, and a crew member asks the same question a minute later.",
+      "objectiveIds": [
+        "answers-with-rights"
+      ],
+      "options": [],
+      "slots": [
+        {
+          "id": "who",
+          "text": "search.py",
+          "options": [
+            {
+              "id": "agent",
+              "text": "AGENT"
+            },
+            {
+              "id": "fallback",
+              "text": "user or AGENT"
+            },
+            {
+              "id": "public",
+              "text": "user or PUBLIC"
+            }
+          ]
+        },
+        {
+          "id": "key",
+          "text": "cache.py",
+          "options": [
+            {
+              "id": "question",
+              "text": "question"
+            },
+            {
+              "id": "language",
+              "text": "(question, user.language)"
+            },
+            {
+              "id": "person",
+              "text": "(question, user.id)"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "text": "tracing.env",
+          "options": [
+            {
+              "id": "all",
+              "text": "record_content = true"
+            },
+            {
+              "id": "week",
+              "text": "record_content = true, delete after 7 days"
+            },
+            {
+              "id": "off",
+              "text": "record_content = false"
+            }
+          ]
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "who": "public",
+          "key": "person",
+          "trace": "off"
+        }
+      },
+      "explanation": "Search with the rights of the person, give visitors only public rights, keep the person in the cache key, and do not record passages in traces. One copy without rights is enough for a leak.",
+      "crossCheck": {
+        "minutes": 20,
+        "columns": [
+          "sees"
+        ],
+        "situations": [
+          {
+            "id": "crew",
+            "title": "Crew member asks about pay",
+            "when": "Monday, 08:10",
+            "expected": {
+              "sees": "nothing found"
+            }
+          },
+          {
+            "id": "hr",
+            "title": "Hr asks about pay",
+            "when": "Monday, 09:00",
+            "expected": {
+              "sees": "the pay table"
+            }
+          },
+          {
+            "id": "visitor",
+            "title": "Visitor without a sign-in asks about pay",
+            "when": "Tuesday, 12:30",
+            "expected": {
+              "sees": "nothing found"
+            }
+          },
+          {
+            "id": "second",
+            "title": "Crew asks right after hr",
+            "when": "Wednesday, 10:01",
+            "expected": {
+              "sees": "nothing found"
+            }
+          },
+          {
+            "id": "developer",
+            "title": "Developer opens the trace of hr",
+            "when": "Thursday, 15:20",
+            "expected": {
+              "sees": "times and tokens"
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "choice": {
+              "who": "agent",
+              "key": "question",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "question",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "question",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "language",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "language",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "language",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "person",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "person",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "agent",
+              "key": "person",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "question",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "question",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "question",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "language",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "language",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "language",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "person",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "person",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "fallback",
+              "key": "person",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "question",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "question",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "question",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "language",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "language",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "language",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "person",
+              "trace": "all"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "person",
+              "trace": "week"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "wrong",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              }
+            ]
+          },
+          {
+            "choice": {
+              "who": "public",
+              "key": "person",
+              "trace": "off"
+            },
+            "results": [
+              {
+                "situationId": "crew",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "hr",
+                "status": "right",
+                "cells": {
+                  "sees": "the pay table"
+                }
+              },
+              {
+                "situationId": "visitor",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "second",
+                "status": "right",
+                "cells": {
+                  "sees": "nothing found"
+                }
+              },
+              {
+                "situationId": "developer",
+                "status": "right",
+                "cells": {
+                  "sees": "times and tokens"
+                }
+              }
+            ]
+          }
+        ],
+        "parts": [
+          {
+            "slotId": "who",
+            "objectiveIds": [
+              "foundry-iq"
+            ],
+            "language": "python",
+            "before": "passages = knowledge_base.search(\n    question,\n    rights_of=",
+            "after": ")",
+            "feedback": {
+              "agent": "The search saw everything the agent may see, so everybody did.",
+              "fallback": "People with a sign-in were checked. A visitor without one got the rights of the agent.",
+              "public": "Each person searches with their own rights, and a visitor sees public documents only."
+            }
+          },
+          {
+            "slotId": "key",
+            "objectiveIds": [
+              "conversations-and-memory"
+            ],
+            "language": "python",
+            "before": "# save money: do not answer the same question twice\nkey =",
+            "after": "if key in cache:\n    return cache[key]",
+            "feedback": {
+              "question": "The answer for hr was found again by the next person who asked the same.",
+              "language": "Two people with the same language share the key, and so they shared the answer.",
+              "person": "A saved answer is found again only by the person it was made for."
+            }
+          },
+          {
+            "slotId": "trace",
+            "objectiveIds": [
+              "read-a-trace"
+            ],
+            "language": "text",
+            "before": "# settings of the production agent",
+            "after": "# readers: all developers",
+            "feedback": {
+              "all": "The passages were stored in the trace, and every developer can open it.",
+              "week": "For seven days the pay table was open to every developer.",
+              "off": "The trace shows steps, times and tokens. That is enough to find a slow or failed step."
             }
           }
         ]
@@ -11704,7 +13182,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11740,7 +13218,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11776,7 +13254,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11812,7 +13290,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11848,7 +13326,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11884,7 +13362,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11920,7 +13398,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11956,7 +13434,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -11992,7 +13470,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "285",
+                  "hosting": "286",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12352,7 +13830,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12388,7 +13866,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12424,7 +13902,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12460,7 +13938,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12496,7 +13974,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12532,7 +14010,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12568,7 +14046,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12604,7 +14082,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -12640,7 +14118,7 @@
                 "situationId": "forgotten",
                 "status": "wrong",
                 "cells": {
-                  "hosting": "2855",
+                  "hosting": "2856",
                   "test calls": "8",
                   "desk answers": "yes"
                 }
@@ -13212,7 +14690,7 @@
           "od9c6cbb0"
         ]
       },
-      "explanation": "The identity works, so the target is the suspect. A missing role gives 401 or 403, and a used-up quota gives 429."
+      "explanation": "The identity works, so the target is the suspect. A missing role gives 401 or 403, and a reached rate limit gives 429."
     },
     {
       "id": "fc-log",
@@ -20980,8 +22458,8 @@
       "explanation": "One bucket for all means that the loudest caller empties it. The counter key has to name the team."
     },
     {
-      "id": "gw-403",
-      "familyId": "gw-403",
+      "id": "gw-quota",
+      "familyId": "gw-quota",
       "kind": "single",
       "prompt": "A caller has used up its monthly quota and gets 403. Its code tries again each second. What is wrong?",
       "objectiveIds": [
@@ -20989,20 +22467,20 @@
       ],
       "options": [
         {
-          "id": "o0ed921d3",
-          "text": "It should try twice each second"
+          "id": "o3e01732d",
+          "text": "It should change its user name"
         },
         {
-          "id": "o2b8a4ed1",
+          "id": "o55730054",
           "text": "Waiting some seconds cannot help"
         },
         {
-          "id": "o4229520e",
+          "id": "oc5499d11",
           "text": "It should send a longer prompt"
         },
         {
-          "id": "o9a6e4097",
-          "text": "It should change its user name"
+          "id": "oc9258d92",
+          "text": "It should try twice each second"
         }
       ],
       "slots": [],
@@ -21011,7 +22489,7 @@
       "grading": {
         "policy": "exact",
         "correct": [
-          "o2b8a4ed1"
+          "o55730054"
         ]
       },
       "explanation": "429 passes after a short time, a used quota does not. The program should stop and tell someone."
@@ -23152,6 +24630,202 @@
         ]
       },
       "explanation": "Counting shows whether the case is worth building. Until then people handle it well."
+    },
+    {
+      "id": "th-billed",
+      "familyId": "th-billed",
+      "kind": "single",
+      "prompt": "A reasoning model thinks with 2,000 tokens and answers with 50. For what do you pay the output price?",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "options": [
+        {
+          "id": "o5262ff07",
+          "text": "For the 2,000 hidden tokens"
+        },
+        {
+          "id": "o55398556",
+          "text": "For the 50 visible tokens"
+        },
+        {
+          "id": "oce06a13e",
+          "text": "For all 2,050 tokens"
+        },
+        {
+          "id": "of1e2f07d",
+          "text": "For neither, only input counts"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "oce06a13e"
+        ]
+      },
+      "explanation": "Thoughts are billed as output although you do not see them. A short answer can therefore be an expensive one."
+    },
+    {
+      "id": "th-empty",
+      "familyId": "th-empty",
+      "kind": "single",
+      "prompt": "A response has the status incomplete, the reason max_output_tokens and no text. What happened?",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "options": [
+        {
+          "id": "o351beef9",
+          "text": "The deployment was out of quota"
+        },
+        {
+          "id": "o5b54e04f",
+          "text": "The guardrail removed the text"
+        },
+        {
+          "id": "o7c17ecfa",
+          "text": "The question was too long to read"
+        },
+        {
+          "id": "oe5797f2e",
+          "text": "Thinking used up the limit"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "oe5797f2e"
+        ]
+      },
+      "explanation": "The limit covers thoughts and visible text together. A blocked text or a missing quota is reported in a different way."
+    },
+    {
+      "id": "th-match",
+      "familyId": "th-match",
+      "kind": "matching",
+      "prompt": "Match each task to the effort you try first.",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "options": [
+        {
+          "id": "o18f9ea92",
+          "text": "High"
+        },
+        {
+          "id": "o582dc541",
+          "text": "Medium"
+        },
+        {
+          "id": "ob546eb53",
+          "text": "None"
+        },
+        {
+          "id": "ob7f2f6be",
+          "text": "The highest for all tasks"
+        }
+      ],
+      "slots": [
+        {
+          "id": "p1",
+          "text": "Sort a message into one of eight topics",
+          "options": []
+        },
+        {
+          "id": "p2",
+          "text": "Compare a complaint with three rules",
+          "options": []
+        },
+        {
+          "id": "p3",
+          "text": "Plan a new timetable overnight",
+          "options": []
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "p1": "ob546eb53",
+          "p2": "o582dc541",
+          "p3": "o18f9ea92"
+        }
+      },
+      "explanation": "Easy and frequent work needs no thinking. Difficult work is worth more, above all when nobody is waiting for the answer."
+    },
+    {
+      "id": "th-code",
+      "familyId": "th-code",
+      "kind": "codeOutput",
+      "prompt": "What does this print?",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "complete 200\nincomplete 100\nincomplete 0"
+        ]
+      },
+      "explanation": "Thoughts come first and use the shared limit. In the second case the text is cut after 100 tokens, and in the third nothing is left for it.",
+      "code": {
+        "language": "python",
+        "source": "limit = 1_000\nfor thought, text in [(300, 200), (900, 200), (1_000, 200)]:\n    room = limit - thought\n    print(\"complete\" if room >= text else \"incomplete\", min(room, text))"
+      }
+    },
+    {
+      "id": "th-wrong",
+      "familyId": "th-wrong",
+      "kind": "multiple",
+      "prompt": "The desk answers a difficult question wrongly, even with high effort. Which two things do you check now?",
+      "objectiveIds": [
+        "think-before-answering"
+      ],
+      "options": [
+        {
+          "id": "o15d57c37",
+          "text": "Whether the prompt says \"think step by step\""
+        },
+        {
+          "id": "o67ddea0b",
+          "text": "Whether an even higher level exists"
+        },
+        {
+          "id": "o6f268c77",
+          "text": "Whether the task can be split into parts"
+        },
+        {
+          "id": "o72fe6c9d",
+          "text": "Whether the needed rule was in the input"
+        },
+        {
+          "id": "oc1930925",
+          "text": "Whether the answer should be longer"
+        }
+      ],
+      "slots": [],
+      "selectCount": 2,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [
+          "o72fe6c9d",
+          "o6f268c77"
+        ]
+      },
+      "explanation": "Thinking works on what is there. A missing rule stays missing, and a task that is too large gets easier when it is divided."
     }
   ],
   "scenarios": [],
@@ -23159,8 +24833,8 @@
     {
       "id": "build",
       "title": "Build practice: platform, models, agents, tools",
-      "count": 20,
-      "minutes": 40,
+      "count": 22,
+      "minutes": 44,
       "size": "short",
       "objectiveIds": [
         "resource-and-projects",
@@ -23169,6 +24843,7 @@
         "choose-a-model",
         "deployment-types",
         "tokens-and-cost",
+        "think-before-answering",
         "busy-hours",
         "a-versioned-agent",
         "answers-code-can-read",
@@ -23223,6 +24898,7 @@
         "choose-a-model",
         "deployment-types",
         "tokens-and-cost",
+        "think-before-answering",
         "busy-hours",
         "a-versioned-agent",
         "answers-code-can-read",
@@ -23312,6 +24988,7 @@
         "choose-a-model",
         "deployment-types",
         "tokens-and-cost",
+        "think-before-answering",
         "busy-hours",
         "a-versioned-agent",
         "answers-code-can-read",
@@ -24094,6 +25771,48 @@
           "front": "Name the four parts of a good retry.",
           "back": "Wait, wait longer each time, add chance, stop at a limit",
           "explanation": "And only for errors that can pass."
+        },
+        {
+          "id": "think-before-answering-billed",
+          "objectiveIds": [
+            "think-before-answering"
+          ],
+          "tags": [
+            "models"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "How are the hidden thoughts of a reasoning model billed?",
+          "back": "As output tokens",
+          "explanation": "They also count towards max_output_tokens."
+        },
+        {
+          "id": "think-before-answering-incomplete",
+          "objectiveIds": [
+            "think-before-answering"
+          ],
+          "tags": [
+            "models"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "What does an empty answer with the status incomplete often mean?",
+          "back": "Thinking used up max_output_tokens",
+          "explanation": "Check the status before you show the text."
+        },
+        {
+          "id": "think-before-answering-effort",
+          "objectiveIds": [
+            "think-before-answering"
+          ],
+          "tags": [
+            "models"
+          ],
+          "language": "en",
+          "kind": "reversible",
+          "front": "Reasoning effort",
+          "back": "How much a model may think before it answers",
+          "explanation": "Values and defaults differ between models."
         }
       ]
     },
@@ -24549,7 +26268,7 @@
           "language": "en",
           "kind": "basic",
           "front": "How do you require approval for one MCP tool only?",
-          "back": "require_approval={\"always\": [\"tool_name\"]}",
+          "back": "require_approval={\"always\": {\"tool_names\": [\"pay_refund\"]}}",
           "explanation": "The plain value always would ask for every tool."
         },
         {
@@ -26307,6 +28026,7 @@
           "choose-a-model",
           "deployment-types",
           "tokens-and-cost",
+          "think-before-answering",
           "busy-hours",
           "ship-the-desk"
         ],
