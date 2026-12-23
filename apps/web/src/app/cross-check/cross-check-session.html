@@ -27,11 +27,7 @@
 }
 <div class="check-parts">
   @for (part of parts(); track part.slotId) {
-    <section
-      class="check-part"
-      [style.--line-color]="part.color"
-      [attr.aria-label]="part.skill + ', ' + part.file"
-    >
+    <section class="check-part" [style.--line-color]="part.color" [attr.aria-label]="part.label">
       <h2>
         @if (part.code) {
           <b class="line-code">{{ part.code }}</b>

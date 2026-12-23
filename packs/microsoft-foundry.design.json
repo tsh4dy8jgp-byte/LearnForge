@@ -1,0 +1,523 @@
+{
+  "format": "design/1",
+  "packId": "microsoft-foundry",
+  "revision": 1,
+  "view": "network",
+  "type": "condensed",
+  "corners": "round",
+  "palette": {
+    "light": {
+      "paper": "#F3F0FA",
+      "surface": "#FFFFFF",
+      "ink": "#1B1036",
+      "muted": "#5B5275",
+      "line": "#CFC7E3",
+      "primary": "#4B1FA8",
+      "onPrimary": "#FFFFFF",
+      "accent": "#FF7A45",
+      "onAccent": "#1B1036"
+    },
+    "dark": {
+      "paper": "#140C28",
+      "surface": "#211640",
+      "ink": "#F3EEFF",
+      "muted": "#B7ABD6",
+      "line": "#3F3266",
+      "primary": "#B79BFF",
+      "onPrimary": "#140C28",
+      "accent": "#FF8A55",
+      "onAccent": "#140C28"
+    }
+  },
+  "cover": {
+    "mark": "Fo",
+    "background": "primary",
+    "foreground": "onPrimary"
+  },
+  "map": {
+    "width": 1115,
+    "height": 1000,
+    "lines": [
+      {
+        "lineId": "platform",
+        "color": "#3B3A52",
+        "path": [
+          {
+            "x": 35,
+            "y": 530
+          },
+          {
+            "x": 95,
+            "y": 530,
+            "objectiveId": "resource-and-projects"
+          },
+          {
+            "x": 165,
+            "y": 530,
+            "objectiveId": "two-kinds-of-access"
+          },
+          {
+            "x": 230,
+            "y": 530,
+            "objectiveId": "a-first-call"
+          },
+          {
+            "x": 390,
+            "y": 530,
+            "objectiveId": "identity-of-an-agent"
+          },
+          {
+            "x": 490,
+            "y": 530,
+            "objectiveId": "rebuild-from-code"
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "models",
+        "color": "#B45309",
+        "path": [
+          {
+            "x": 230,
+            "y": 530,
+            "objectiveId": "a-first-call"
+          },
+          {
+            "x": 230,
+            "y": 600
+          },
+          {
+            "x": 230,
+            "y": 680,
+            "objectiveId": "choose-a-model"
+          },
+          {
+            "x": 230,
+            "y": 740
+          },
+          {
+            "x": 305,
+            "y": 815,
+            "objectiveId": "deployment-types"
+          },
+          {
+            "x": 370,
+            "y": 750,
+            "objectiveId": "tokens-and-cost"
+          },
+          {
+            "x": 430,
+            "y": 690,
+            "objectiveId": "busy-hours"
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "agents",
+        "color": "#6D28D9",
+        "path": [
+          {
+            "x": 230,
+            "y": 530,
+            "objectiveId": "a-first-call"
+          },
+          {
+            "x": 230,
+            "y": 395
+          },
+          {
+            "x": 230,
+            "y": 350
+          },
+          {
+            "x": 320,
+            "y": 260,
+            "objectiveId": "a-versioned-agent"
+          },
+          {
+            "x": 415,
+            "y": 165,
+            "objectiveId": "answers-code-can-read"
+          },
+          {
+            "x": 480,
+            "y": 100
+          },
+          {
+            "x": 590,
+            "y": 100,
+            "objectiveId": "function-tools"
+          },
+          {
+            "x": 705,
+            "y": 100,
+            "objectiveId": "conversations-and-memory"
+          },
+          {
+            "x": 780,
+            "y": 100
+          },
+          {
+            "x": 1000,
+            "y": 320
+          },
+          {
+            "x": 1000,
+            "y": 530,
+            "objectiveId": "host-your-code"
+          },
+          {
+            "x": 1000,
+            "y": 730
+          },
+          {
+            "x": 960,
+            "y": 770,
+            "objectiveId": "agents-in-order"
+          },
+          {
+            "x": 870,
+            "y": 860,
+            "objectiveId": "pause-and-resume"
+          },
+          {
+            "x": 780,
+            "y": 950
+          },
+          {
+            "x": 690,
+            "y": 950,
+            "objectiveId": "agents-elsewhere"
+          },
+          {
+            "x": 590,
+            "y": 950
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "tools",
+        "color": "#047857",
+        "path": [
+          {
+            "x": 590,
+            "y": 40
+          },
+          {
+            "x": 590,
+            "y": 100,
+            "objectiveId": "function-tools"
+          },
+          {
+            "x": 590,
+            "y": 200,
+            "objectiveId": "mcp-servers"
+          },
+          {
+            "x": 590,
+            "y": 410,
+            "objectiveId": "ask-before-acting"
+          },
+          {
+            "x": 590,
+            "y": 470,
+            "objectiveId": "one-toolbox"
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "knowledge",
+        "color": "#1D4ED8",
+        "path": [
+          {
+            "x": 260,
+            "y": 200
+          },
+          {
+            "x": 320,
+            "y": 260,
+            "objectiveId": "a-versioned-agent"
+          },
+          {
+            "x": 375,
+            "y": 315,
+            "objectiveId": "search-your-files"
+          },
+          {
+            "x": 430,
+            "y": 370,
+            "objectiveId": "measure-the-search"
+          },
+          {
+            "x": 480,
+            "y": 420,
+            "objectiveId": "foundry-iq"
+          },
+          {
+            "x": 530,
+            "y": 470,
+            "objectiveId": "answers-with-rights"
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "quality",
+        "color": "#BE185D",
+        "path": [
+          {
+            "x": 330,
+            "y": 650
+          },
+          {
+            "x": 330,
+            "y": 590,
+            "objectiveId": "a-test-set"
+          },
+          {
+            "x": 330,
+            "y": 470
+          },
+          {
+            "x": 375,
+            "y": 425,
+            "objectiveId": "choose-evaluators"
+          },
+          {
+            "x": 430,
+            "y": 370,
+            "objectiveId": "measure-the-search"
+          },
+          {
+            "x": 500,
+            "y": 300
+          },
+          {
+            "x": 690,
+            "y": 300,
+            "objectiveId": "judge-the-path"
+          },
+          {
+            "x": 760,
+            "y": 300
+          },
+          {
+            "x": 860,
+            "y": 400
+          },
+          {
+            "x": 860,
+            "y": 530,
+            "objectiveId": "a-gate-before-release"
+          }
+        ]
+      },
+      {
+        "lineId": "safety",
+        "color": "#B91C1C",
+        "path": [
+          {
+            "x": 760,
+            "y": 360
+          },
+          {
+            "x": 690,
+            "y": 360,
+            "objectiveId": "guardrails"
+          },
+          {
+            "x": 640,
+            "y": 360
+          },
+          {
+            "x": 590,
+            "y": 410,
+            "objectiveId": "ask-before-acting"
+          },
+          {
+            "x": 530,
+            "y": 470,
+            "objectiveId": "answers-with-rights"
+          },
+          {
+            "x": 440,
+            "y": 560
+          },
+          {
+            "x": 440,
+            "y": 592,
+            "objectiveId": "attack-your-own-desk"
+          }
+        ]
+      },
+      {
+        "lineId": "operations",
+        "color": "#4D6B00",
+        "path": [
+          {
+            "x": 1062,
+            "y": 530
+          },
+          {
+            "x": 1000,
+            "y": 530,
+            "objectiveId": "host-your-code"
+          },
+          {
+            "x": 925,
+            "y": 530,
+            "objectiveId": "read-a-trace"
+          },
+          {
+            "x": 860,
+            "y": 530,
+            "objectiveId": "a-gate-before-release"
+          },
+          {
+            "x": 780,
+            "y": 530,
+            "objectiveId": "roll-out"
+          },
+          {
+            "x": 690,
+            "y": 530,
+            "objectiveId": "watch-production"
+          },
+          {
+            "x": 590,
+            "y": 530,
+            "objectiveId": "ship-the-desk"
+          }
+        ]
+      }
+    ],
+    "labels": {
+      "resource-and-projects": {
+        "side": "below"
+      },
+      "a-first-call": {
+        "side": "below"
+      },
+      "rebuild-from-code": {
+        "side": "below"
+      },
+      "deployment-types": {
+        "side": "below"
+      },
+      "ship-the-desk": {
+        "side": "below"
+      },
+      "host-your-code": {
+        "side": "below"
+      },
+      "a-gate-before-release": {
+        "side": "below"
+      },
+      "watch-production": {
+        "side": "below"
+      },
+      "agents-elsewhere": {
+        "side": "below"
+      },
+      "guardrails": {
+        "side": "below"
+      },
+      "attack-your-own-desk": {
+        "side": "below"
+      },
+      "two-kinds-of-access": {
+        "side": "above"
+      },
+      "function-tools": {
+        "side": "above"
+      },
+      "conversations-and-memory": {
+        "side": "above"
+      },
+      "judge-the-path": {
+        "side": "above"
+      },
+      "roll-out": {
+        "side": "above"
+      },
+      "read-a-trace": {
+        "side": "above"
+      },
+      "identity-of-an-agent": {
+        "side": "above"
+      },
+      "choose-a-model": {
+        "side": "left"
+      },
+      "a-test-set": {
+        "side": "left"
+      },
+      "choose-evaluators": {
+        "side": "left"
+      },
+      "answers-with-rights": {
+        "side": "left"
+      },
+      "agents-in-order": {
+        "side": "left"
+      },
+      "pause-and-resume": {
+        "side": "left"
+      },
+      "tokens-and-cost": {
+        "side": "right"
+      },
+      "busy-hours": {
+        "side": "right"
+      },
+      "a-versioned-agent": {
+        "side": "right"
+      },
+      "answers-code-can-read": {
+        "side": "right"
+      },
+      "search-your-files": {
+        "side": "right"
+      },
+      "measure-the-search": {
+        "side": "right"
+      },
+      "foundry-iq": {
+        "side": "right"
+      },
+      "mcp-servers": {
+        "side": "right"
+      },
+      "ask-before-acting": {
+        "side": "right"
+      },
+      "one-toolbox": {
+        "side": "right"
+      }
+    }
+  }
+}

@@ -26,6 +26,8 @@ check-content:
 	dotnet run --project tools/cli -- check packs/recall-foundations.json
 	dotnet run --project tools/cli -- lint packs/data-engineering.json --strict
 	dotnet run --project tools/cli -- check packs/data-engineering.design.json
+	dotnet run --project tools/cli -- lint packs/microsoft-foundry.json --strict
+	dotnet run --project tools/cli -- check packs/microsoft-foundry.design.json
 	dotnet run --project tools/cli -- lint packs/activity-sampler.json --strict
 	dotnet run --project tools/cli -- check docs/examples/exam-sample.json
 	dotnet run --project tools/cli -- check docs/examples/flashcards-sample.json

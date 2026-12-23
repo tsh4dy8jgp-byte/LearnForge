@@ -41,14 +41,19 @@ export class CrossCheckSession {
       : undefined;
     const objectives = this.state.attempt()!.objectives;
     const here = this.state.attempt()!.focusObjectiveId ?? '';
-    return this.check().parts.map((part) => {
-      const slot = this.question().slots.find((s) => s.id === part.slotId)!;
-      // The line that carries this part's skill into the interchange.
-      const line = network?.lines.find(
+    // The line that carries each part's skill into the interchange.
+    const lines = this.check().parts.map((part) =>
+      network?.lines.find(
         (l) =>
           l.objectiveIds.includes(here) &&
           part.objectiveIds.some((id) => l.objectiveIds.includes(id)),
-      );
+      ),
+    );
+    return this.check().parts.map((part, i) => {
+      const slot = this.question().slots.find((s) => s.id === part.slotId)!;
+      const line = lines[i];
+      // Two parts on one line would read "Tools held" and "Tools broke", so they go by their files.
+      const shared = lines.filter((l) => l === line).length > 1;
       const chosen = this.choices()[part.slotId] ?? '';
       const option = slot.options.find((o) => o.id === chosen);
       return {
@@ -58,7 +63,8 @@ export class CrossCheckSession {
         chosen,
         chosenText: option?.text,
         after: part.afterByOption?.[chosen] ?? part.after,
-        skill: line?.title ?? slot.text,
+        skill: line && !shared ? line.title : slot.text,
+        label: line ? `${line.title}, ${slot.text}` : slot.text,
         code: line?.code,
         color: line && colors?.get(line.id),
         revisit: part.objectiveIds.map((id) => ({

@@ -110,7 +110,7 @@ In a `writing` question the learner writes one character stroke by stroke. The b
 
 ## Networks
 
-A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan.
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its map is a wheel that fits a desktop page without scrolling, and it has light and dark colours.
 
 ```json
 "network": {
@@ -133,7 +133,7 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 
 `crossCheck` is a question kind for an interchange. The learner chooses one part per skill, runs several situations, and sees a results table with a verdict for each part. Nothing runs: the author writes the outcome of every combination, and the server looks it up.
 
-- Each part names its slot, the objectives it tests, the text before and after the gap, and feedback for every option. `afterByOption` replaces the text after the gap for one option.
+- Each part names its slot, the objectives it tests, the text before and after the gap, and feedback for every option. `afterByOption` replaces the text after the gap for one option. The result names the line that brings each skill; two parts from the same line are named by their slot text.
 - `outcomes` must cover every combination exactly once, with a result (`right`, `wrong` or `crashed`) for every situation. Only the combination that matches the key may be all `right`, and it must be.
 - Never publish guessed results. Run the real code for every combination, or work each one out by hand and have it checked.
 
