@@ -1,0 +1,83 @@
+name: release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.14", cache: pip}
+      - run: pip install -r requirements.txt pytest pip-audit
+      - run: pytest
+      - run: pip-audit -r requirements.txt
+      # Both overlays must at least be complete.
+      - run: for overlay in test production; do kubectl kustomize "k8s/overlays/$overlay" > /dev/null; done
+      - run: docker build --tag booking:test .
+
+  image:
+    needs: test
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - id: version
+        run: echo "number=${TAG#v}" >> "$GITHUB_OUTPUT"
+        env: {TAG: "${{ github.ref_name }}"}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.number }}
+          build-args: VERSION=${{ steps.version.outputs.number }}
+          provenance: true
+          sbom: true
+
+  # The cluster reads the version from Git. A person looks at the pull request and merges it.
+  version:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main}
+      - run: |
+          number="${TAG#v}"
+          sed -i -E "s/^( *newTag: ).*/\1$number/" k8s/overlays/production/kustomization.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "release-$number"
+          git commit --all --message "Release $number"
+          git push origin "release-$number"
+          gh pr create --title "Release $number" --body "Changes the version in production to $number."
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}

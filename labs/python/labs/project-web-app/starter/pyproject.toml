@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "booking"
+version = "1.0.0"
+description = "Book places in workshops"
+requires-python = ">=3.13"
+dependencies = ["flask>=3.1", "sqlalchemy>=2.0.40", "alembic>=1.15", "psycopg[binary]>=3.2", "gunicorn>=23"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["booking"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

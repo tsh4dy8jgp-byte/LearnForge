@@ -1,0 +1,21 @@
+# kubectl apply -k k8s/overlays/test, then: kubectl -n booking-test port-forward deploy/web 8000
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: booking-test
+resources: [../../base, namespace.yaml, mail.yaml]
+images:
+  - {name: booking, newTag: 1.1.0}
+replicas:
+  - {name: web, count: 1}
+patches:
+  # The settings of the test system win over the Secret, so no real mail can leave it.
+  - target: {kind: Deployment, name: worker}
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{name: SMTP_URL, value: "smtp://mail:1025"}]
+  - target: {kind: StatefulSet, name: db}
+    patch: |
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 1Gi

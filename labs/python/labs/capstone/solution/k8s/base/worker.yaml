@@ -1,0 +1,39 @@
+# Nobody calls the worker, so it has no Service. Several copies would not disturb each other, but one is enough.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: worker}
+  template:
+    metadata:
+      labels: {app: worker, uses-database: "true"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: booking
+          command: ["flask", "work"]
+          envFrom:
+            - configMapRef: {name: booking}
+            - secretRef: {name: booking}
+          # The worker touches the file in each round. A mail takes 10 seconds at most.
+          livenessProbe:
+            exec: {command: ["sh", "-c", "test $(( $(date +%s) - $(stat -c %Y /tmp/worker) )) -lt 60"]}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 64Mi}}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+{% if bookings %}
+<ul class="list">
+  {% for booking, workshop in bookings %}
+  <li>
+    <a href="{{ url_for('.workshop', id=workshop.id) }}">{{ workshop.title }}</a>
+    <span>{{ workshop.starts.strftime("%Y-%m-%d %H:%M") }} UTC, <strong>{{ booking.status }}</strong></span>
+    {% if workshop.starts > now %}
+    <form method="post" action="{{ url_for('.cancel', id=workshop.id) }}">{% include "token.html" %}<button aria-label="Cancel {{ workshop.title }}">Cancel</button></form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p>You have no bookings.</p>{% endif %}
+{% endblock %}

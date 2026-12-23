@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "fields.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" novalidate>
+  {% include "token.html" %}
+  {{ field("email", "Mail address", "email", email, None, "username") }}
+  {{ field("password", "Password", "password", "", None, "current-password") }}
+  <button>Log in</button>
+</form>
+{% endblock %}

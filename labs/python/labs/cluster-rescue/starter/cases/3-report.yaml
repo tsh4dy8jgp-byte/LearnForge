@@ -1,0 +1,29 @@
+# The report worked with the small test data. With the real data it does not.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: report}
+  template:
+    metadata:
+      labels: {app: report}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          command:
+            - python
+            - -c
+            - |
+              import time
+              rows = bytearray(150_000_000)
+              for page in range(0, len(rows), 4096):
+                  rows[page] = 1
+              print("report is ready", flush=True)
+              time.sleep(100_000)
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 64Mi}

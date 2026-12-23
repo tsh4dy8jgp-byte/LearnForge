@@ -1,0 +1,12 @@
+# lab:begin A Service tea: port 80 leads to the port http of the pods with app: tea
+apiVersion: v1
+kind: Service
+metadata:
+  name: tea
+spec:
+  selector: {app: tea}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+# lab:end
