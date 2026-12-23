@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 3,
+  "revision": 4,
   "view": "network",
   "type": "condensed",
   "corners": "round",
@@ -36,7 +36,7 @@
   },
   "map": {
     "width": 1115,
-    "height": 1760,
+    "height": 2700,
     "lines": [
       {
         "lineId": "platform",
@@ -655,6 +655,159 @@
             "objectiveId": "open-the-harbour"
           }
         ]
+      },
+      {
+        "lineId": "sdk",
+        "color": "#854D0E",
+        "path": [
+          {
+            "x": 230,
+            "y": 530,
+            "objectiveId": "a-first-call"
+          },
+          {
+            "x": 60,
+            "y": 700
+          },
+          {
+            "x": 60,
+            "y": 800,
+            "objectiveId": "the-project-client"
+          },
+          {
+            "x": 60,
+            "y": 1330,
+            "objectiveId": "async-calls"
+          },
+          {
+            "x": 60,
+            "y": 1560,
+            "objectiveId": "errors-and-retries"
+          },
+          {
+            "x": 60,
+            "y": 1730
+          },
+          {
+            "x": 180,
+            "y": 1850
+          },
+          {
+            "x": 590,
+            "y": 1850,
+            "objectiveId": "test-without-azure"
+          },
+          {
+            "x": 690,
+            "y": 1950,
+            "objectiveId": "agent-middleware"
+          },
+          {
+            "x": 780,
+            "y": 2040
+          },
+          {
+            "x": 690,
+            "y": 2130,
+            "objectiveId": "your-own-mcp-server"
+          },
+          {
+            "x": 590,
+            "y": 2230,
+            "objectiveId": "guard-the-app"
+          },
+          {
+            "x": 490,
+            "y": 2330,
+            "objectiveId": "remember-answers"
+          },
+          {
+            "x": 590,
+            "y": 2430,
+            "objectiveId": "package-the-desk"
+          },
+          {
+            "x": 490,
+            "y": 2530
+          },
+          {
+            "x": 590,
+            "y": 2630,
+            "objectiveId": "open-the-counter"
+          }
+        ]
+      },
+      {
+        "lineId": "web",
+        "color": "#166534",
+        "path": [
+          {
+            "x": 1058,
+            "y": 1260
+          },
+          {
+            "x": 1058,
+            "y": 1350,
+            "objectiveId": "a-fastapi-desk"
+          },
+          {
+            "x": 1058,
+            "y": 1560,
+            "objectiveId": "stream-from-fastapi"
+          },
+          {
+            "x": 1058,
+            "y": 1730
+          },
+          {
+            "x": 938,
+            "y": 1850
+          },
+          {
+            "x": 590,
+            "y": 1850,
+            "objectiveId": "test-without-azure"
+          },
+          {
+            "x": 490,
+            "y": 1950,
+            "objectiveId": "a-flask-desk"
+          },
+          {
+            "x": 400,
+            "y": 2040
+          },
+          {
+            "x": 490,
+            "y": 2130,
+            "objectiveId": "who-is-asking"
+          },
+          {
+            "x": 590,
+            "y": 2230,
+            "objectiveId": "guard-the-app"
+          },
+          {
+            "x": 690,
+            "y": 2330,
+            "objectiveId": "uploads-and-jobs"
+          },
+          {
+            "x": 590,
+            "y": 2430,
+            "objectiveId": "package-the-desk"
+          },
+          {
+            "x": 690,
+            "y": 2530,
+            "objectiveId": "ship-the-app"
+          },
+          {
+            "x": 590,
+            "y": 2630,
+            "objectiveId": "open-the-counter"
+          }
+        ]
       }
     ],
     "labels": {
@@ -694,6 +847,9 @@
       "open-the-harbour": {
         "side": "below"
       },
+      "open-the-counter": {
+        "side": "below"
+      },
       "two-kinds-of-access": {
         "side": "above"
       },
@@ -713,6 +869,9 @@
         "side": "above"
       },
       "identity-of-an-agent": {
+        "side": "above"
+      },
+      "test-without-azure": {
         "side": "above"
       },
       "choose-a-model": {
@@ -764,6 +923,21 @@
         "side": "left"
       },
       "change-the-model": {
+        "side": "left"
+      },
+      "a-fastapi-desk": {
+        "side": "left"
+      },
+      "stream-from-fastapi": {
+        "side": "left"
+      },
+      "a-flask-desk": {
+        "side": "left"
+      },
+      "who-is-asking": {
+        "side": "left"
+      },
+      "remember-answers": {
         "side": "left"
       },
       "think-before-answering": {
@@ -836,6 +1010,33 @@
         "side": "right"
       },
       "a-voice-desk": {
+        "side": "right"
+      },
+      "the-project-client": {
+        "side": "right"
+      },
+      "async-calls": {
+        "side": "right"
+      },
+      "errors-and-retries": {
+        "side": "right"
+      },
+      "agent-middleware": {
+        "side": "right"
+      },
+      "your-own-mcp-server": {
+        "side": "right"
+      },
+      "uploads-and-jobs": {
+        "side": "right"
+      },
+      "ship-the-app": {
+        "side": "right"
+      },
+      "guard-the-app": {
+        "side": "right"
+      },
+      "package-the-desk": {
         "side": "right"
       }
     }

@@ -11,6 +11,8 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   await network.expectRoute('To Ship the desk: 35 stops');
   await network.open(pack, 'open-the-harbour');
   await network.expectRoute('To Open the harbour:');
+  await network.open(pack, 'open-the-counter');
+  await network.expectRoute('To Open the counter: 19 stops');
   await network.chooseStopWithKeyboard('Foundry IQ');
   await network.expectRoute('To Foundry IQ:');
   for (const width of [320, 768, 1440]) {
@@ -80,6 +82,16 @@ test('a learner repairs the Foundry cross-checks', async ({
     'compare.py': '"Developer"',
     'gateway.xml': 'counter-key="@(context.Subscription.Id)"',
     budget: 'block the test project',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'guard-the-app');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'limits.py': 'user.id',
+    'talks.py': 'talks[user.id, talk_id]',
+    'errors.py': 'raise HTTPException(503, headers={"Retry-After": "60"})',
   });
   await network.run();
   await network.expectVerdict('Every part held');

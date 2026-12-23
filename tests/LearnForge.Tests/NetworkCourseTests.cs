@@ -118,7 +118,8 @@ public class NetworkCourseTests
     [Fact] public void Network_mistakes_are_reported()
     {
         void Has(string text, Pack pack) => Assert.Contains(Errors(pack), m => m.Contains(text));
-        Has("2–12 lines", Data with { Network = new([Data.Network!.Lines[0]]) });
+        Has("2–14 lines", Data with { Network = new([Data.Network!.Lines[0]]) });
+        Has("2–14 lines", Data with { Network = new([.. Data.Network.Lines, .. Data.Network.Lines.Take(3)]) });
         Has("on at least one line", Data with { Network = new(Data.Network.Lines.Skip(1).ToArray()) });
         Has("1–3 characters and is unique", WithLines(l => l with { Code = "XX" }));
         Has("Invalid or duplicate line ID", WithLines(l => l with { Id = "same" }));

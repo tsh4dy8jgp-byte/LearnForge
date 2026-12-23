@@ -115,7 +115,7 @@ public static class DesignEngine
     private static void Map(DesignMap map, Action<string, string> error)
     {
         if (map.Width is < 200 or > 4000 || map.Height is < 100 or > 4000) error("map", "A map is 200–4000 wide and 100–4000 high.");
-        if (map.Lines.Length is < 2 or > 12 || map.Lines.Select(l => l.LineId).Distinct().Count() != map.Lines.Length) error("map", "Draw 2–12 distinct lines.");
+        if (map.Lines.Length is < 2 or > 14 || map.Lines.Select(l => l.LineId).Distinct().Count() != map.Lines.Length) error("map", "Draw 2–14 distinct lines.");
         foreach (var line in map.Lines)
         {
             var path = "map/" + line.LineId;

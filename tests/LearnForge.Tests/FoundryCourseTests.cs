@@ -13,7 +13,7 @@ public class FoundryCourseTests
     {
         Assert.Empty(ContentEngine.Validate(Foundry));
         Assert.Empty(ContentLinter.Lint(Foundry));
-        Assert.Equal(60, Foundry.AvailableObjectives().Length);
+        Assert.Equal(76, Foundry.AvailableObjectives().Length);
         Assert.Empty(Foundry.PlannedStops());
     }
 
@@ -132,12 +132,29 @@ public class FoundryCourseTests
         };
     });
 
+    [Fact] public void The_app_cross_check_matches_its_rules() => Check("app-check", (situation, choice) => situation switch
+    {
+        "flood" => [choice["limit"] switch { "person" => "others get answers", "all" => "others are refused", _ => "others wait for minutes" }],
+        "foreign" => [choice["owner"] == "pair" ? "not found" : "the text of Eva"],
+        "two" => [choice["owner"] == "global" ? "two mixed talks" : "two clean talks"],
+        _ => [choice["full"] switch { "later" => "a kind wait", "raise" => "an error page", _ => "nothing for minutes" }],
+    });
+
+    [Fact] public void The_code_lines_meet_and_end_at_the_counter()
+    {
+        var sdk = Foundry.Network!.Lines.Single(l => l.Id == "sdk").ObjectiveIds;
+        var web = Foundry.Network.Lines.Single(l => l.Id == "web").ObjectiveIds;
+        Assert.Equal(["test-without-azure", "guard-the-app", "package-the-desk", "open-the-counter"], sdk.Intersect(web));
+        Assert.Equal("open-the-counter", sdk[^1]);
+        Assert.Equal("open-the-counter", web[^1]);
+    }
+
     [Fact] public void The_growth_lines_add_runnable_exercises()
     {
         var growth = Foundry.Network!.Lines.Where(l => l.Id is "media" or "tuning" or "enterprise" or "advanced").ToArray();
         Assert.Equal(4, growth.Length);
         Assert.All(growth, line => Assert.Equal("open-the-harbour", line.ObjectiveIds[^1]));
-        Assert.Equal(25, Foundry.Lessons.Count(l => l.Id.EndsWith("-exercises", StringComparison.Ordinal)));
+        Assert.Equal(41, Foundry.Lessons.Count(l => l.Id.EndsWith("-exercises", StringComparison.Ordinal)));
     }
 
     private static void Check(string id, Func<string, Dictionary<string, string>, string[]> rule)
