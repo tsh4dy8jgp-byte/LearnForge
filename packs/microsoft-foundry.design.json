@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 1,
+  "revision": 2,
   "view": "network",
   "type": "condensed",
   "corners": "round",
@@ -36,7 +36,7 @@
   },
   "map": {
     "width": 1115,
-    "height": 1000,
+    "height": 1760,
     "lines": [
       {
         "lineId": "platform",
@@ -413,6 +413,243 @@
             "objectiveId": "ship-the-desk"
           }
         ]
+      },
+      {
+        "lineId": "media",
+        "color": "#0E7490",
+        "path": [
+          {
+            "x": 810,
+            "y": 1000
+          },
+          {
+            "x": 810,
+            "y": 1070,
+            "objectiveId": "images-as-input"
+          },
+          {
+            "x": 810,
+            "y": 1160,
+            "objectiveId": "read-documents"
+          },
+          {
+            "x": 810,
+            "y": 1280,
+            "objectiveId": "fields-you-can-trust"
+          },
+          {
+            "x": 810,
+            "y": 1390,
+            "objectiveId": "speech-to-text"
+          },
+          {
+            "x": 810,
+            "y": 1500,
+            "objectiveId": "a-voice-desk"
+          },
+          {
+            "x": 810,
+            "y": 1720
+          },
+          {
+            "x": 700,
+            "y": 1610,
+            "objectiveId": "more-languages"
+          },
+          {
+            "x": 590,
+            "y": 1500,
+            "objectiveId": "open-the-harbour"
+          }
+        ]
+      },
+      {
+        "lineId": "tuning",
+        "color": "#9A3412",
+        "path": [
+          {
+            "x": 370,
+            "y": 750,
+            "objectiveId": "tokens-and-cost"
+          },
+          {
+            "x": 370,
+            "y": 900
+          },
+          {
+            "x": 370,
+            "y": 1000,
+            "objectiveId": "prompt-before-tuning"
+          },
+          {
+            "x": 370,
+            "y": 1090,
+            "objectiveId": "training-data"
+          },
+          {
+            "x": 370,
+            "y": 1180,
+            "objectiveId": "tune-a-model"
+          },
+          {
+            "x": 370,
+            "y": 1280,
+            "objectiveId": "what-it-costs"
+          },
+          {
+            "x": 370,
+            "y": 1390,
+            "objectiveId": "a-smaller-model"
+          },
+          {
+            "x": 370,
+            "y": 1500,
+            "objectiveId": "preferences-and-rewards"
+          },
+          {
+            "x": 370,
+            "y": 1720
+          },
+          {
+            "x": 480,
+            "y": 1610,
+            "objectiveId": "change-the-model"
+          },
+          {
+            "x": 590,
+            "y": 1500,
+            "objectiveId": "open-the-harbour"
+          }
+        ]
+      },
+      {
+        "lineId": "enterprise",
+        "color": "#334155",
+        "path": [
+          {
+            "x": 305,
+            "y": 815,
+            "objectiveId": "deployment-types"
+          },
+          {
+            "x": 220,
+            "y": 900
+          },
+          {
+            "x": 150,
+            "y": 970
+          },
+          {
+            "x": 150,
+            "y": 1030,
+            "objectiveId": "private-network"
+          },
+          {
+            "x": 150,
+            "y": 1120,
+            "objectiveId": "own-your-data"
+          },
+          {
+            "x": 150,
+            "y": 1210,
+            "objectiveId": "one-gateway"
+          },
+          {
+            "x": 150,
+            "y": 1230
+          },
+          {
+            "x": 200,
+            "y": 1280
+          },
+          {
+            "x": 370,
+            "y": 1280,
+            "objectiveId": "what-it-costs"
+          },
+          {
+            "x": 440,
+            "y": 1350,
+            "objectiveId": "rules-for-everyone"
+          },
+          {
+            "x": 515,
+            "y": 1425,
+            "objectiveId": "survive-an-outage"
+          },
+          {
+            "x": 590,
+            "y": 1500,
+            "objectiveId": "open-the-harbour"
+          }
+        ]
+      },
+      {
+        "lineId": "advanced",
+        "color": "#86198F",
+        "path": [
+          {
+            "x": 870,
+            "y": 860,
+            "objectiveId": "pause-and-resume"
+          },
+          {
+            "x": 960,
+            "y": 950
+          },
+          {
+            "x": 1030,
+            "y": 1020
+          },
+          {
+            "x": 1030,
+            "y": 1070,
+            "objectiveId": "run-python"
+          },
+          {
+            "x": 1030,
+            "y": 1145,
+            "objectiveId": "branches-in-parallel"
+          },
+          {
+            "x": 1030,
+            "y": 1220,
+            "objectiveId": "long-jobs"
+          },
+          {
+            "x": 1030,
+            "y": 1230
+          },
+          {
+            "x": 980,
+            "y": 1280
+          },
+          {
+            "x": 810,
+            "y": 1280,
+            "objectiveId": "fields-you-can-trust"
+          },
+          {
+            "x": 750,
+            "y": 1340,
+            "objectiveId": "stream-to-a-page"
+          },
+          {
+            "x": 697,
+            "y": 1393,
+            "objectiveId": "fresh-from-the-web"
+          },
+          {
+            "x": 644,
+            "y": 1446,
+            "objectiveId": "use-a-screen"
+          },
+          {
+            "x": 590,
+            "y": 1500,
+            "objectiveId": "open-the-harbour"
+          }
+        ]
       }
     ],
     "labels": {
@@ -447,6 +684,9 @@
         "side": "below"
       },
       "attack-your-own-desk": {
+        "side": "below"
+      },
+      "open-the-harbour": {
         "side": "below"
       },
       "two-kinds-of-access": {
@@ -488,6 +728,39 @@
       "pause-and-resume": {
         "side": "left"
       },
+      "images-as-input": {
+        "side": "left"
+      },
+      "read-documents": {
+        "side": "left"
+      },
+      "run-python": {
+        "side": "left"
+      },
+      "branches-in-parallel": {
+        "side": "left"
+      },
+      "long-jobs": {
+        "side": "left"
+      },
+      "stream-to-a-page": {
+        "side": "left"
+      },
+      "fresh-from-the-web": {
+        "side": "left"
+      },
+      "survive-an-outage": {
+        "side": "left"
+      },
+      "more-languages": {
+        "side": "left"
+      },
+      "what-it-costs": {
+        "side": "left"
+      },
+      "change-the-model": {
+        "side": "left"
+      },
       "tokens-and-cost": {
         "side": "right"
       },
@@ -516,6 +789,45 @@
         "side": "right"
       },
       "one-toolbox": {
+        "side": "right"
+      },
+      "prompt-before-tuning": {
+        "side": "right"
+      },
+      "training-data": {
+        "side": "right"
+      },
+      "tune-a-model": {
+        "side": "right"
+      },
+      "a-smaller-model": {
+        "side": "right"
+      },
+      "preferences-and-rewards": {
+        "side": "right"
+      },
+      "private-network": {
+        "side": "right"
+      },
+      "own-your-data": {
+        "side": "right"
+      },
+      "one-gateway": {
+        "side": "right"
+      },
+      "rules-for-everyone": {
+        "side": "right"
+      },
+      "use-a-screen": {
+        "side": "right"
+      },
+      "fields-you-can-trust": {
+        "side": "right"
+      },
+      "speech-to-text": {
+        "side": "right"
+      },
+      "a-voice-desk": {
         "side": "right"
       }
     }

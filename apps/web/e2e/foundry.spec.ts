@@ -9,6 +9,8 @@ test('the Foundry map fits the page and leads to the last stop', async ({
 }) => {
   await network.open(pack, 'ship-the-desk');
   await network.expectRoute('To Ship the desk: 34 stops');
+  await network.open(pack, 'open-the-harbour');
+  await network.expectRoute('To Open the harbour:');
   await network.chooseStopWithKeyboard('Foundry IQ');
   await network.expectRoute('To Foundry IQ:');
   for (const width of [320, 768, 1440]) {
@@ -20,7 +22,7 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors.expectNone();
 });
 
-test('a learner repairs both Foundry cross-checks', async ({
+test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,
   network,
@@ -48,6 +50,26 @@ test('a learner repairs both Foundry cross-checks', async ({
     'gate.py': 'all(rate(g) >= limit[g] for g in limit)',
     'deploy.yml': 'the version from the build step',
     'end of gate.py': 'raise SystemExit(1)',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'fields-you-can-trust');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'limits.py': 'field.confidence >= 0.90',
+    'rules.py': 'sum(form.items) == form.total',
+    'webhook.py': 'event.file_id not in done:',
+  });
+  await network.run();
+  await network.expectVerdict('Every part held');
+
+  await network.openStop(pack, 'what-it-costs');
+  await network.startCrossCheck();
+  await network.chooseParts({
+    'compare.py': '"Developer"',
+    'gateway.xml': 'counter-key="@(context.Subscription.Id)"',
+    budget: 'block the test project',
   });
   await network.run();
   await network.expectVerdict('Every part held');
