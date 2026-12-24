@@ -12,7 +12,25 @@
     @if (error()) {
       <p class="alert error" role="alert">{{ error() }}</p>
     }
-    @if (stop(); as s) {
+    @if (steps() && stop(); as s) {
+      <lf-step-stop
+        [course]="c"
+        [stop]="s"
+        [state]="state()"
+        [lessons]="lessons()"
+        [completed]="completed()"
+        [incoming]="incoming()"
+        [outgoing]="outgoing()"
+        [arrival]="arrival()"
+        [holding]="holding()"
+        [hasCrossCheck]="hasCrossCheck()"
+        [signedIn]="!!session.user()"
+        [busy]="busy()"
+        [part]="part()"
+        (complete)="complete($event)"
+        (startCrossCheck)="startCrossCheck()"
+      />
+    } @else if (stop(); as s) {
       <div class="page-heading">
         <div>
           <p class="eyebrow">{{ lines().length > 1 ? 'INTERCHANGE' : 'STOP' }}</p>

@@ -19,6 +19,14 @@ Some lessons ask a question as you read. Sign in to answer it: the result appear
 
 A lesson can also show a flashcard. Say the answer to yourself, show it, then rate your recall. The lesson tells you when the card comes back; after that you find it under **Flashcards**.
 
+### Lessons that go step by step
+
+Some courses explain a program or a conversation one step at a time. A yellow band joins the explanation to the line it is about. **Next step**, **Back** and **Play it for me** move the band, and the marks above it jump to any step. Sometimes the lesson asks what happens next. Your guess is checked if you are signed in, and it never counts toward your progress. **Show me** goes on without a guess.
+
+Where lines of a program are mixed up, move them with the arrow buttons and choose **Run it**. The first line in the wrong place lights up. Your code is not run: the server compares the order.
+
+Longer lessons have a list of sections and a switch to show **Only the main points**. The place where you stopped is remembered in this browser only.
+
 ### Courses with a map
 
 Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.

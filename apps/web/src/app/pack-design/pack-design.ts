@@ -11,6 +11,7 @@ import { PackLooks } from './pack-look';
     '[class.pack-colors]': '!!colors()',
     '[attr.data-pack-type]': 'look()?.type',
     '[attr.data-pack-corners]': 'look()?.corners',
+    '[attr.data-pack-lessons]': 'look()?.lessons',
     '[attr.data-color-scheme]': "colors() ? (look()?.dark ? 'midnight' : 'pack') : null",
     '[style.--paper]': 'colors()?.paper',
     '[style.--white]': 'colors()?.surface',

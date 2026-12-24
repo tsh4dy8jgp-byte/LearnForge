@@ -121,7 +121,8 @@ public sealed class AttemptService(AppDb db, TimeProvider clock, ReleaseCache re
             .Where(g => !g.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First().FullyCorrect)
             .Select(g => g.Key).ToHashSet();
         var hidden = PaperReservation.HiddenFamilies(pack, seen);
-        var standalone = pack.Questions.Where(q => q.ScenarioId == null && q.Kind != QuestionKind.CrossCheck && !hidden.Contains(q.FamilyId));
+        var predictions = pack.Predictions();
+        var standalone = pack.Questions.Where(q => q.ScenarioId == null && q.Kind != QuestionKind.CrossCheck && !predictions.Contains(q.Id) && !hidden.Contains(q.FamilyId));
         IEnumerable<Question> pool;
         Func<Question, int> tier;
         switch (focus)

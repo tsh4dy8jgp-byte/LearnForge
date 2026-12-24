@@ -9,13 +9,14 @@ import { Icon } from '../icons/icon';
 import { LessonContent } from '../learning/lesson-content';
 import { PackDesign } from '../pack-design/pack-design';
 import { PackLooks } from '../pack-design/pack-look';
+import { StepStop } from '../step-lessons/step-stop';
 import { met, stopStates } from './course-progress-map';
 import { lineColors } from './network-geometry';
 import { list, plural, stopWords } from './stop-words';
 
 // One stop: its lesson and, at an interchange, which lines have arrived and the cross-check.
 @Component({
-  imports: [RouterLink, LessonContent, Icon, PackDesign],
+  imports: [RouterLink, LessonContent, Icon, PackDesign, StepStop],
   templateUrl: './stop-page.html',
 })
 export class StopPage {
@@ -25,6 +26,8 @@ export class StopPage {
   private readonly looks = inject(PackLooks);
   readonly id = input.required<string>();
   readonly objectiveId = input.required<string>();
+  /** The open part of a stop whose design shows one part at a time. */
+  readonly part = input<string>();
 
   protected readonly catalog = httpResource<CourseCatalogDto>(() => `/api/catalog/${this.id()}`);
   protected readonly progress = httpResource<CourseProgressDto>(() =>
@@ -48,6 +51,9 @@ export class StopPage {
       : new Map<string, StopState>();
   });
   protected readonly state = computed(() => this.states().get(this.objectiveId()));
+  protected readonly steps = computed(
+    () => this.looks.resolve(this.course()?.design)?.lessons === 'steps',
+  );
   protected readonly lessons = computed(
     () => this.course()?.lessons.filter((l) => l.objectiveIds.includes(this.objectiveId())) ?? [],
   );

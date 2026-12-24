@@ -213,15 +213,17 @@ public static partial class ContentEngine
         foreach (var l in p.Lessons)
         {
             if (l.Minutes is < 1 or > 600) Error(l.Id, "Lesson minutes must be 1–600.");
+            if (l.Role is { } role && !Enum.IsDefined(role)) Error(l.Id, "A lesson's role is lab or exercises.");
             References(l.Id, l.ObjectiveIds);
             if (string.IsNullOrWhiteSpace(l.Title) || l.Blocks.Length == 0) Error(l.Id, "A lesson requires a title and blocks.");
-            if (l.Blocks.Any(b => !Enum.IsDefined(b.Kind))) Error(l.Id, "Unsupported block. Use text, callout, example, code, table, question or recall.");
+            if (l.Blocks.Any(b => !Enum.IsDefined(b.Kind))) Error(l.Id, "Unsupported block. Use text, callout, example, code, table, question, recall, key, walk, flow, beside, stages, timeline or levels.");
             foreach (var b in l.Blocks)
             {
-                if (b.Kind != ContentBlockKind.Table)
+                ValidateSteps(l, b, Error);
+                if (b.Kind is not (ContentBlockKind.Table or ContentBlockKind.Stages))
                 {
-                    if (b.Rows is not null) Error(l.Id, "Only table blocks have rows.");
-                    if (string.IsNullOrWhiteSpace(b.Text) && b.Kind is not (ContentBlockKind.Question or ContentBlockKind.Recall)) Error(l.Id, "A block requires text.");
+                    if (b.Rows is not null) Error(l.Id, "Only table and stages blocks have rows.");
+                    if (string.IsNullOrWhiteSpace(b.Text) && b.Kind is ContentBlockKind.Text or ContentBlockKind.Callout or ContentBlockKind.Example or ContentBlockKind.Code or ContentBlockKind.Key) Error(l.Id, "A block requires text.");
                     continue;
                 }
                 // The first row is the header. Cells are plain text; a body cell may be empty.
@@ -256,6 +258,8 @@ public static partial class ContentEngine
                 if (q.Kind == QuestionKind.Single && (q.SelectCount != 1 || q.Grading.Correct.Length != 1)) Error(q.Id, "Single choice needs one key and one selection.");
                 if (q.Kind == QuestionKind.Multiple && (q.SelectCount < 2 || q.SelectCount >= q.Options.Length || q.SelectCount != q.Grading.Correct.Length)) Error(q.Id, "Select-N requires N keys and at least one distractor.");
                 if (q.Kind == QuestionKind.Sequence && !options.SetEquals(q.Grading.Correct)) Error(q.Id, "Sequence key must be a complete permutation.");
+                if (q.Order is { } order && (q.Kind != QuestionKind.Sequence || order.Mistakes.Count == 0 || order.Mistakes.Any(m => !options.Contains(m.Key) || string.IsNullOrWhiteSpace(m.Value.Title) || string.IsNullOrWhiteSpace(m.Value.Text))))
+                    Error(q.Id, "Only sequence questions have an order, and its mistakes name known options with a title and text.");
                 if (q.Slots.Length > 0 || q.Grading.Matches is { Count: > 0 }) Error(q.Id, "Choice and sequence questions cannot contain slots/matches.");
             }
             else if (q.Kind is QuestionKind.Matching or QuestionKind.Dropdown or QuestionKind.CrossCheck)
@@ -345,11 +349,14 @@ public static partial class ContentEngine
         if (m.MinimumEvidence < 1 || m.Window < m.MinimumEvidence || m.Window > 20 || m.ProficientPercent is < 50 or > 100 || m.ReviewAfterDays is < 1 or > 365)
             Error("mastery", "Mastery policy is out of bounds: 1 ≤ minimumEvidence ≤ window ≤ 20, proficientPercent 50–100, reviewAfterDays 1–365.");
         else if (p.Goal == CourseGoal.Mastery)
+        {
+            var predictions = p.Predictions();
             // Like blueprint feasibility: an objective with too few families could never become proficient.
             // A cross-check finishes its objective by itself.
             foreach (var objective in p.Objectives.Where(o => !planned.Contains(o.Id) && !crossCheckObjectives.Contains(o.Id)))
-                if (p.Questions.Where(q => q.ObjectiveIds.Contains(objective.Id)).Select(q => q.FamilyId).Distinct().Count() < m.MinimumEvidence)
+                if (p.Questions.Where(q => q.ObjectiveIds.Contains(objective.Id) && !predictions.Contains(q.Id)).Select(q => q.FamilyId).Distinct().Count() < m.MinimumEvidence)
                     Error(objective.Id, $"A mastery goal needs at least {m.MinimumEvidence} question families for this objective.");
+        }
         return errors.ToArray();
     }
 }

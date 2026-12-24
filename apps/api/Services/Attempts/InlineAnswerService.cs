@@ -20,7 +20,7 @@ public sealed class InlineAnswerService(AppDb db, LearningRecordService learning
             var latest = await db.Attempts.AsNoTracking()
                 .Where(a => a.UserId == user && a.PackId == packId && a.InlineQuestionId == question.Id)
                 .OrderByDescending(a => a.StartedAt).ThenByDescending(a => a.Id).FirstOrDefaultAsync();
-            if (latest is not null) results[question.Id] = await Result(latest);
+            if (latest is not null) results[question.Id] = await Result(latest, question);
         }
         var cardIds = lesson.Blocks.Where(b => b.CardId is not null).Select(b => b.CardId!).ToHashSet();
         var cards = cardIds.Count == 0 ? [] : (await flashcards.Summary(user, release.Pack)).Cards.Where(c => cardIds.Contains(c.UnitId)).ToArray();
@@ -36,7 +36,8 @@ public sealed class InlineAnswerService(AppDb db, LearningRecordService learning
             if (replay.Mode != AssessmentMode.Inline || replay.PackId != packId || replay.InlineQuestionId != request.QuestionId
                 || Json.Write(AttemptService.Answers(replay)[request.QuestionId]) != Json.Write(request.Answer))
                 throw new DomainError(409, "Request ID was reused with a different answer.");
-            return await Result(replay);
+            var asked = Json.Read<AttemptSnapshot>(replay.SnapshotJson).Questions[0];
+            return await Result(replay, asked);
         }
         var (release, lesson) = await Lesson(packId, lessonId);
         var pack = release.Pack;
@@ -47,7 +48,8 @@ public sealed class InlineAnswerService(AppDb db, LearningRecordService learning
 
         var grade = Grader.Score(question, request.Answer);
         // The first try is the unaided one. After it the learner has seen the key, so another try proves nothing.
-        var first = !await db.Evidence.AnyAsync(e => e.UserId == user && e.PackId == packId && e.QuestionId == question.Id && e.Source == EvidenceSource.Inline);
+        // A guess about the next step of a walk is no exam of anything, so it never counts.
+        var first = !pack.Predictions().Contains(question.Id) && !await db.Evidence.AnyAsync(e => e.UserId == user && e.PackId == packId && e.QuestionId == question.Id && e.Source == EvidenceSource.Inline);
         var at = Now;
         var blueprint = new Blueprint("inline", lesson.Title, 1, 1, AssessmentSize.Short, question.ObjectiveIds, []);
         var attempt = new Attempt
@@ -63,12 +65,16 @@ public sealed class InlineAnswerService(AppDb db, LearningRecordService learning
         if (first) db.Evidence.Add(EvidenceWriter.Record(attempt, question, request.Answer, grade, EvidenceSource.Inline, at));
         await learning.Touch(user, packId);
         await db.SaveChangesAsync();
-        return new(attempt.Id, request.Answer, grade, first, at);
+        return new(attempt.Id, request.Answer, Shown(question, grade), first, at);
     }
 
-    private async Task<InlineResultDto> Result(Attempt attempt) => new(attempt.Id, AttemptService.Answers(attempt)[attempt.InlineQuestionId!],
-        Json.Read<Dictionary<string, Grade>>(attempt.FeedbackJson)[attempt.InlineQuestionId!],
+    private async Task<InlineResultDto> Result(Attempt attempt, Question question) => new(attempt.Id, AttemptService.Answers(attempt)[attempt.InlineQuestionId!],
+        Shown(question, Json.Read<Dictionary<string, Grade>>(attempt.FeedbackJson)[attempt.InlineQuestionId!]),
         await db.Evidence.AnyAsync(e => e.AttemptId == attempt.Id), attempt.StartedAt);
+
+    // Lines to put in order are meant to be tried again, so the order stays on the server until it is right.
+    private static Grade Shown(Question question, Grade grade) =>
+        question.Order is null || grade.FullyCorrect ? grade : grade with { Correct = [], Explanation = "" };
 
     private async Task<(ReleaseView Release, Lesson Lesson)> Lesson(string packId, string lessonId)
     {
@@ -79,7 +85,7 @@ public sealed class InlineAnswerService(AppDb db, LearningRecordService learning
     private static Question[] Questions(Pack pack, Lesson lesson)
     {
         var bank = pack.Questions.ToDictionary(q => q.Id);
-        return lesson.Blocks.Where(b => b.QuestionId is not null).Select(b => bank[b.QuestionId!]).ToArray();
+        return lesson.Blocks.SelectMany(b => b.Predictions().Prepend(b.QuestionId)).OfType<string>().Select(id => bank[id]).ToArray();
     }
 
     // The same learner always sees the same order, so options don't move when the lesson reloads.

@@ -1,32 +1,33 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 4,
+  "revision": 5,
   "view": "network",
-  "type": "condensed",
-  "corners": "round",
+  "type": "grotesque",
+  "corners": "square",
+  "lessons": "steps",
   "palette": {
     "light": {
-      "paper": "#F3F0FA",
+      "paper": "#E9E4FF",
       "surface": "#FFFFFF",
-      "ink": "#1B1036",
-      "muted": "#5B5275",
-      "line": "#CFC7E3",
-      "primary": "#4B1FA8",
+      "ink": "#1C1440",
+      "muted": "#4F4580",
+      "line": "#B3A9DE",
+      "primary": "#5A35D6",
       "onPrimary": "#FFFFFF",
-      "accent": "#FF7A45",
-      "onAccent": "#1B1036"
+      "accent": "#FFD84A",
+      "onAccent": "#1C1440"
     },
     "dark": {
-      "paper": "#140C28",
-      "surface": "#211640",
-      "ink": "#F3EEFF",
-      "muted": "#B7ABD6",
-      "line": "#3F3266",
-      "primary": "#B79BFF",
-      "onPrimary": "#140C28",
-      "accent": "#FF8A55",
-      "onAccent": "#140C28"
+      "paper": "#161030",
+      "surface": "#241B49",
+      "ink": "#F1EEFF",
+      "muted": "#C2B8EA",
+      "line": "#564A8C",
+      "primary": "#B8A2FF",
+      "onPrimary": "#161030",
+      "accent": "#FFD84A",
+      "onAccent": "#1C1440"
     }
   },
   "cover": {

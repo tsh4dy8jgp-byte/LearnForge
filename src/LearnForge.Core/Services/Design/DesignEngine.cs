@@ -32,8 +32,9 @@ public static class DesignEngine
         if (string.IsNullOrWhiteSpace(design.PackId) || design.PackId.Length > 100) Error("packId", "Name the pack this design belongs to.");
         if (design.Revision < 1) Error("revision", "Revisions start at 1.");
         if (!Enum.IsDefined(design.View)) Error("view", "Use path, network, workbook or cards.");
-        if (!Enum.IsDefined(design.Type)) Error("type", "Use system, serif, signage, condensed or rounded.");
+        if (!Enum.IsDefined(design.Type)) Error("type", "Use system, serif, signage, condensed, rounded or grotesque.");
         if (!Enum.IsDefined(design.Corners)) Error("corners", "Use square, soft or round.");
+        if (design.Lessons is { } lessons && !Enum.IsDefined(lessons)) Error("lessons", "Use standard or steps.");
         Colors(design.Palette.Light, "palette.light", Error);
         if (design.Palette.Dark is { } dark) Colors(dark, "palette.dark", Error);
         Cover(design, Error);

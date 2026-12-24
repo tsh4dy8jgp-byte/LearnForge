@@ -8,5 +8,13 @@ public enum ContentBlockKind
     Code,
     Table,
     Question,
-    Recall
+    Recall,
+    // One sentence to remember; the title is its short label.
+    Key,
+    Walk,
+    Flow,
+    Beside,
+    Stages,
+    Timeline,
+    Levels
 }

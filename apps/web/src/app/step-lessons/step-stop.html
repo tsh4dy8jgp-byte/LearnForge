@@ -1,0 +1,137 @@
+@let c = course();
+@let s = stop();
+@let here = ['/courses', c.id, 'stops', s.id];
+<div class="step-top">
+  <span>{{ open() ? s.title + ' · ' : '' }}{{ place() }}</span>
+  @if (lessons().length > 1 || hasOverview()) {
+    <nav aria-label="Parts of this stop">
+      @if (hasOverview()) {
+        <a [routerLink]="here" [attr.aria-current]="open() ? null : 'page'">Overview</a>
+      }
+      @for (l of lessons(); track l.id) {
+        <a
+          [routerLink]="here"
+          [queryParams]="{ part: l.id }"
+          [attr.aria-current]="open()?.id === l.id ? 'page' : null"
+          >{{ name(l) }}</a
+        >
+      }
+    </nav>
+  }
+</div>
+@if (open(); as l) {
+  @for (lesson of [l]; track lesson.id) {
+    <lf-step-lesson
+      [lesson]="lesson"
+      [course]="c"
+      [heading]="1"
+      [title]="lessons()[0] === lesson && !hasOverview() ? s.title : name(lesson)"
+    />
+  }
+  <div class="step-finish">
+    @if (!signedIn()) {
+      <a routerLink="/sign-in">Sign in to save progress</a>
+    }
+    @if (next() || hasOverview() || (signedIn() && !completed().has(l.id))) {
+      <button type="button" class="step-button" [attr.aria-disabled]="busy()" (click)="finish(l)">
+        {{
+          next()
+            ? goTo(next()!)
+            : signedIn() && !completed().has(l.id)
+              ? 'Finish this part'
+              : 'Back to the overview'
+        }}
+      </button>
+    } @else if (completed().has(l.id)) {
+      <strong>Finished</strong>
+    }
+  </div>
+} @else {
+  <div class="step-hero">
+    <h1>{{ s.title }}</h1>
+    <div>
+      <p>{{ lessons()[0]?.summary ?? s.summary }}</p>
+      @if (resume(); as r) {
+        <a class="step-button" [routerLink]="here" [queryParams]="{ part: r.id }">{{ r.label }}</a>
+      }
+    </div>
+  </div>
+  @if (state() === 'planned') {
+    <p class="alert">
+      This stop is coming later. It has no lessons yet, and it does not count toward finishing the
+      course.
+    </p>
+  }
+  <ul class="step-cards" role="list">
+    @for (card of cards(); track card.lesson.id) {
+      <li>
+        <a [routerLink]="here" [queryParams]="{ part: card.lesson.id }">
+          <lf-step-picture [lesson]="card.lesson" />
+          <strong>{{ card.title }}</strong>
+          <span>{{ card.lesson.summary }}</span>
+          <b>{{ card.status }}</b>
+        </a>
+      </li>
+    }
+  </ul>
+  <div class="step-then">
+    @for (l of after(); track l.id) {
+      <p>
+        <a [routerLink]="here" [queryParams]="{ part: l.id }"
+          >Then the {{ l.role }}{{ l.minutes ? ', ' + aboutTime(l.minutes) : '' }}.</a
+        >
+        {{ l.summary }}
+        @if (completed().has(l.id)) {
+          <strong>Finished.</strong>
+        }
+      </p>
+    }
+    @if (state() !== 'planned' && hasCrossCheck()) {
+      <div>
+        <p>
+          <strong>Then the cross-check.</strong> Choose one part for each line and run the same
+          situations against them. You can try it early, and as often as you like.
+          @if (holding(); as h) {
+            {{ arrival() }}
+            <a [routerLink]="['/courses', c.id, 'stops', h.nextToDo]"
+              >Go to {{ h.nextToDoTitle }}</a
+            >
+          }
+        </p>
+        @if (signedIn()) {
+          <button
+            type="button"
+            class="step-button line"
+            [disabled]="busy()"
+            (click)="startCrossCheck.emit()"
+          >
+            {{ holding() ? 'Try the cross-check now' : 'Start the cross-check' }}
+          </button>
+        } @else {
+          <a class="step-button line" routerLink="/sign-in">Sign in to try the cross-check</a>
+        }
+      </div>
+    }
+  </div>
+}
+@if (outgoing().length || (open() && !hasOverview() && holding())) {
+  <section class="step-next">
+    @if (open() && !hasOverview() && holding(); as h) {
+      <p>
+        {{ arrival() }}
+        <a [routerLink]="['/courses', c.id, 'stops', h.nextToDo]">Go to {{ h.nextToDoTitle }}</a>
+      </p>
+    }
+    @if (outgoing().length) {
+      <h2>Next on the line</h2>
+      <ul role="list">
+        @for (l of outgoing(); track l.id) {
+          <li>
+            <a [routerLink]="['/courses', c.id, 'stops', l.opensId]">{{ l.opens }}</a>
+            <span>{{ l.title }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

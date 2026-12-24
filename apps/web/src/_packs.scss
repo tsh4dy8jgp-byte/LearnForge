@@ -28,12 +28,19 @@
   --pack-heading: 'Rubik Variable', system-ui, sans-serif;
   font-family: 'Rubik Variable', system-ui, sans-serif;
 }
+[data-pack-type='grotesque'] {
+  --pack-heading: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  font-family: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+}
 [data-pack-type]:is(.pack-design) :is(h1, h2, h3) { font-family: var(--pack-heading, inherit); }
 [data-pack-type='signage']:is(.pack-design) :is(h1, h2, h3) { font-weight: 700; letter-spacing: -0.02em; }
 [data-pack-type='condensed']:is(.pack-design) :is(h1, h2) { font-size: 2.6rem; line-height: 1; letter-spacing: 0; }
 [data-pack-type='condensed']:is(.pack-design) h2 { font-size: 1.9rem; }
 
+[data-pack-type='grotesque']:is(.pack-design) :is(h1, h2, h3) { font-weight: 800; letter-spacing: -0.035em; }
+
 [data-pack-corners='square'] { --radius: 4px; --control-radius: 3px; }
+[data-pack-lessons='steps'][data-pack-corners='square'] { --radius: 0px; --control-radius: 0px; }
 [data-pack-corners='soft'] { --radius: 14px; --control-radius: 9px; }
 [data-pack-corners='round'] { --radius: 22px; --control-radius: 999px; }
 [data-pack-corners] :is(.panel, .stat) { border-radius: var(--radius); }

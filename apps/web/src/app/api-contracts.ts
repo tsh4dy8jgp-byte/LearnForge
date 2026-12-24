@@ -1,5 +1,12 @@
 // All API types are generated from the OpenAPI document (`make api-types`); never edit generated/.
 export type {
+  ContentBlock,
+  FlowStep,
+  LessonBeside,
+  LessonFlow,
+  LessonLevels,
+  LessonTimeline,
+  LessonWalk,
   SiteSettings,
   FlashcardNote,
   FlashcardDeck,

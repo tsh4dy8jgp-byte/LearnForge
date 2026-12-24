@@ -9,6 +9,7 @@ export interface PackLook {
   type?: DesignSummary['type'];
   corners?: DesignSummary['corners'];
   colors?: DesignColors;
+  lessons?: DesignSummary['lessons'];
   dark: boolean;
 }
 
@@ -23,6 +24,7 @@ export function resolveLook(
     view: design.view,
     type: design.type,
     corners: design.corners,
+    lessons: design.lessons,
     // Without a dark palette, a learner on Midnight keeps Midnight's colours.
     colors: options.dark ? (design.palette.dark ?? undefined) : design.palette.light,
     dark: options.dark,

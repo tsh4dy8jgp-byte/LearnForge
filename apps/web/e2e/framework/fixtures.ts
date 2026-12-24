@@ -9,6 +9,7 @@ import { LibraryPage } from './pages/library-page';
 import { MarketplacePage } from './pages/marketplace-page';
 import { NetworkPage } from './pages/network-page';
 import { SignInPage } from './pages/sign-in-page';
+import { StepLessonPage } from './pages/step-lesson-page';
 import { AppShell } from './support/app-shell';
 import { BrowserChecks } from './support/browser-checks';
 import { CourseApi } from './support/course-api';
@@ -25,6 +26,7 @@ type LearnForgeFixtures = {
   marketplace: MarketplacePage;
   network: NetworkPage;
   activities: ActivitiesPage;
+  steps: StepLessonPage;
   shell: AppShell;
   browserChecks: BrowserChecks;
   courseApi: CourseApi;
@@ -42,6 +44,7 @@ export const test = base.extend<LearnForgeFixtures>({
   marketplace: async ({ page }, use) => use(new MarketplacePage(page)),
   network: async ({ page }, use) => use(new NetworkPage(page)),
   activities: async ({ page }, use) => use(new ActivitiesPage(page)),
+  steps: async ({ page }, use) => use(new StepLessonPage(page)),
   shell: async ({ page }, use) => use(new AppShell(page)),
   browserChecks: async ({ page }, use) => use(new BrowserChecks(page)),
   courseApi: async ({ page }, use) => use(new CourseApi(page.request)),

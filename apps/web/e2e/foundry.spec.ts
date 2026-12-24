@@ -97,3 +97,80 @@ test('a learner repairs the Foundry cross-checks', async ({
   await network.expectVerdict('Every part held');
   pageErrors.expectNone();
 });
+
+test('a learner goes through a stop step by step with the keyboard', async ({
+  signIn,
+  dashboard,
+  steps,
+  pageErrors,
+}) => {
+  await signIn.open();
+  await signIn.register('Mina');
+  await dashboard.expectWelcome('Mina');
+  await steps.open(pack, 'ask-before-acting');
+  await steps.expectPart('Run the code', 'Not started');
+
+  await steps.open(pack, 'ask-before-acting', 'ask-before-acting-walk');
+  await steps.expectStep('Start with an empty list', 'paid = {}');
+  await steps.expectOneBand();
+  for (let i = 0; i < 8; i++) await steps.press('Next step');
+  await steps.expectStep('What happens now?', 'if key not in paid:');
+  await steps.expectOneBand();
+  await steps.press('Pay 40');
+  await steps.expectText('Not quite.');
+  await steps.press('The same, without the check');
+  await steps.expectNoText('Not quite.');
+
+  await steps.open(pack, 'ask-before-acting', 'ask-before-acting-build');
+  await steps.expectNoAnswersIn(pack, 'ask-before-acting-build', ['Which refund is it?']);
+  // The first order differs between learners, so begin with one that is certainly wrong.
+  await steps.putInOrder(['return f"already paid {paid[key]}"']);
+  await steps.press('Run it');
+  await steps.expectText('Not right yet. Look at the yellow line.');
+  await steps.expectOneBand();
+  await steps.putInOrder([
+    'key = (booking, reason)',
+    'if key not in paid:',
+    'paid[key] = amount',
+    'return f"paid {amount}"',
+    'return f"already paid {paid[key]}"',
+  ]);
+  await steps.press('Run it');
+  await steps.expectText('Every line is in its place');
+
+  await steps.open(pack, 'ask-before-acting');
+  await steps.expectPart('Run the code', 'You are at step');
+  pageErrors.expectNone();
+});
+
+test('long reads can be shortened, shown without code, and fit a phone', async ({
+  steps,
+  browserChecks,
+  pageErrors,
+}) => {
+  await steps.open(pack, 'guardrails');
+  await steps.expectTitle('Guardrails');
+  await steps.press('Only the main points');
+  await steps.expectRows(5);
+  await steps.open(pack, 'read-a-trace');
+  await steps.expectCode(true);
+  await steps.press('Without code');
+  await steps.expectCode(false);
+  for (const width of [320, 390, 768, 1024]) {
+    await browserChecks.setViewport(width, 844);
+    for (const [stop, part] of [
+      ['ask-before-acting'],
+      ['ask-before-acting', 'ask-before-acting-guide'],
+      ['ask-before-acting', 'ask-before-acting-flow'],
+      ['ask-before-acting', 'ask-before-acting-walk'],
+      ['ask-before-acting', 'ask-before-acting-build'],
+      ['guardrails'],
+      ['function-tools'],
+      ['read-a-trace'],
+    ]) {
+      await steps.open(pack, stop, part);
+      await browserChecks.expectFitsViewport();
+    }
+  }
+  pageErrors.expectNone();
+});

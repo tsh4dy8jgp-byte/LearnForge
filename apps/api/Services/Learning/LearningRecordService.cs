@@ -113,13 +113,14 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         if (flashcards is { Due: > 0 } || flashcards?.ActiveSessionId is not null)
             steps.Insert(0, new(NextStepKind.ReviewFlashcards, NextStepReason.CardsDue, null, null, null, null, null));
         else if (flashcards is { New: > 0 }) steps.Add(new(NextStepKind.ReviewFlashcards, NextStepReason.NewCards, null, null, null, null, null));
+        var predictions = pack.Predictions();
         var canPractice = PaperReservation.AllowsPractice(pack);
         return new CourseProgressDto(pack.Id, pack.Title, pack.Version, enrollment?.Status, pack.Lessons.Length,
             completed.ToArray(), revised,
             mastery.Select(m => new ObjectiveMasteryDto(m.ObjectiveId, objectives[m.ObjectiveId].Title, objectives[m.ObjectiveId].Prerequisites,
                 m.State, m.Correct, m.Considered, m.Independent, m.LastEvidenceAt, m.ReviewDue,
                 pack.Lessons.Where(l => l.ObjectiveIds.Contains(m.ObjectiveId)).Select(l => l.Id).ToArray(),
-                canPractice && pack.Questions.Any(q => q.ScenarioId is null && q.Kind != QuestionKind.CrossCheck && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
+                canPractice && pack.Questions.Any(q => q.ScenarioId is null && q.Kind != QuestionKind.CrossCheck && !predictions.Contains(q.Id) && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
             steps.Take(3).ToArray(),
             new CourseGoalStatusDto(pack.Goal, goalMet, proficient, available.Count, completed.Count, pack.Lessons.Length, readiness),
             enrollment?.LastActivityAt, pack.Features, flashcards, pack.Network is null ? null : stops);

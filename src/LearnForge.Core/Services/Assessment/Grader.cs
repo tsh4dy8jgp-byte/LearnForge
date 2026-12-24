@@ -57,6 +57,7 @@ public static class Grader
         {
             count = q.Grading.Correct.Length;
             right = q.Grading.Correct.Where((id, i) => a.Selected.ElementAtOrDefault(i) == id).Count();
+            if (q.Order is { } order) details = Lines(q, order, a.Selected);
         }
         else if (q.Kind == QuestionKind.Numeric)
         {
@@ -96,6 +97,17 @@ public static class Grader
         var full = right == count;
         var fraction = q.Grading.Policy == ScoringPolicy.Exact ? (full ? 1m : 0m) : (decimal)right / count;
         return new(fraction * q.Weight, q.Weight, full, correct, q.Grading.Matches, q.Explanation, details);
+    }
+
+    // The lines up to and including the first mistake. What comes after it is not judged, so the verdict never holds the order.
+    private static GradeDetail[] Lines(Question q, LineOrder order, string[] selected)
+    {
+        var key = q.Grading.Correct;
+        var right = key.TakeWhile((id, i) => selected.ElementAtOrDefault(i) == id).Count();
+        var lines = key.Take(right).Select(id => new GradeDetail(q.Options.First(o => o.Id == id).Text.Trim(), true, "")).ToList();
+        if (right < key.Length)
+            lines.Add(order.Mistakes.GetValueOrDefault(key[right]) is { } mistake ? new(mistake.Title, false, mistake.Text) : new("Not this line yet", false, "Another line belongs here."));
+        return lines.ToArray();
     }
 
     private static bool WithinTolerance(decimal value, decimal target, decimal tolerance)

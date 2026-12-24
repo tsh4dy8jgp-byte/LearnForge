@@ -25,7 +25,8 @@ public static partial class ContentLinter
     {
         var warnings = new List<Diagnostic>();
         void Warn(string code, string path, string message) => warnings.Add(new(code, path, message));
-        foreach (var q in pack.Questions) Question(q, Warn);
+        var predictions = pack.Predictions();
+        foreach (var q in pack.Questions) Question(q, predictions.Contains(q.Id), Warn);
         Bank(pack, Warn);
         if (pack.Network is { } network) Network(network, Warn);
         if (pack.Features.Flashcards) warnings.AddRange(Flashcards.Lint(pack));
@@ -42,7 +43,7 @@ public static partial class ContentLinter
             warn("LF214", "network", $"The map suits about one interchange for every four stops; this pack has {visits.Count(n => n > 1)} among {visits.Length}.");
     }
 
-    private static void Question(Question q, Action<string, string, string> warn)
+    private static void Question(Question q, bool prediction, Action<string, string, string> warn)
     {
         var keys = q.Options.Where(o => q.Grading.Correct.Contains(o.Id)).ToArray();
         var distractors = q.Options.Where(o => !q.Grading.Correct.Contains(o.Id)).ToArray();
@@ -76,7 +77,8 @@ public static partial class ContentLinter
 
         switch (q.Kind)
         {
-            case QuestionKind.Single when q.Options.Length < 4:
+            // A guess about the next step often has two honest answers, and it never counts.
+            case QuestionKind.Single when q.Options.Length < 4 && !prediction:
                 warn("LF209", q.Id, $"Offer at least four options; with {q.Options.Length}, a guess is right {100 / Math.Max(1, q.Options.Length)}% of the time.");
                 break;
             case QuestionKind.Multiple when q.Options.Length - q.SelectCount < 2:

@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.3.0. Map: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.4.0. Map: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -11,18 +11,21 @@ Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), ve
 | Running example | The service desk of Nordhaven Ferries, an invented company |
 | Goal | Mastery: a stop is finished by answering practice questions, not by reading |
 | Look | A wheel instead of a long map: rings of agents, quality and safety around the first capstone, a second wheel below it for the growth lines, and a chain below that for the code lines |
+| Lessons | Step by step: a yellow band joins each explanation to the line, message or sentence it is about. Only this course uses the look (`"lessons": "steps"` in its design) |
 
 No interview was held. These assumptions are unconfirmed: English; Python as the only language; flashcards included; no timed mock exams, because the goal is the job and not a certificate.
 
 ## Content
 
-76 stops on 14 lines, with 193 lessons, 354 questions and 233 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
+76 stops on 14 lines, with 196 lessons, 359 questions and 233 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
 
 - **The first wheel** (35 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**.
 - **The second wheel** (25 stops, 4 lines) goes further: photos, documents and voice; tuning; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: 56 small Python programs across the 25 stops, with checks and solutions, that run on the learner's computer without Azure.
 - **The chain** (16 stops, 2 lines) is about code: the Python SDK with async, failures, tests, middleware, an MCP server of your own and packaging; and web apps with FastAPI and Flask. Its capstone is **Open the counter**. It needs only the first three Platform stops, so a learner who wants to write code can start it early. Its exercises use `fastapi`, `flask`, `openai`, `mcp` or `agent-framework` on the learner's computer, without Azure.
 
 Six interchanges have a cross-check: **Ask before acting**, **A gate before release**, **Answers with rights**, **Fields you can trust**, **Who pays for what** and **An app that holds**.
+
+**Ask before acting** is worked out in full: sort the tools, who does what (a message flow), run the code (a walk in three cases) and build it yourself (lines to put in order). **Guardrails**, **Function tools** and **Read a trace** show the other layouts. Every other guide has key sentences and uses the reading layout.
 
 Lesson minutes are estimates that include lab time: about 109 hours for the first wheel and 83 for the second and 52 for the chain, 244 in total. Of the 83 hours, about 18 are exercises. A stop on two lines is counted once, on the first line in this table.
 
@@ -72,6 +75,7 @@ The hours are estimates, so treat the weeks as a guide.
 - Every program among the exercises was run with its solution, and all checks passed.
 - Python examples that show a result, program-output answers and the workflows in Pause and resume and Branches in parallel were executed. The workflows ran with Agent Framework 1.29.0.
 - `FoundryCourseTests` recomputes every combination of the five cross-check tables from the rules the parts describe.
+- The values and outputs of the walk in Ask before acting were taken from traced runs of its three programs.
 - Class and field names for the Foundry client were compared with the released package azure-ai-projects 2.12.1.
 - Nothing was executed against Azure: no deployment, agent, search, evaluation, role, pipeline, tuning job, network, gateway, voice session or browser session. Those snippets were written from Microsoft's documentation.
 - No subject expert has reviewed the content.

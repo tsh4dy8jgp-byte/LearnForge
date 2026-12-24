@@ -55,6 +55,36 @@ A block holds only an ID. Lessons are public, so an answer key never belongs in 
 - A question used in a lesson never appears in a composed session or a fixed paper, and cannot share its `familyId` with a question that does. Reading a lesson therefore never uses up fresh exam questions. Practice focused on an objective or on mistakes may bring it back.
 - See [`packs/activity-sampler.json`](../packs/activity-sampler.json) for a complete pack.
 
+#### Step-by-step blocks
+
+These blocks join an explanation to the exact line, message or sentence that it explains. They work in every course. Courses with `"lessons": "steps"` in their [design](#designs) use the same look for the whole lesson.
+
+| Kind | Contents | Use |
+| --- | --- | --- |
+| `key` | `title` (a short label, at most 60 characters) and `text` (at most 240) | The one sentence to remember in a section |
+| `walk` | `walk` | A program explained line by line, in up to six cases |
+| `flow` | `flow` | Who sends what to whom, message by message |
+| `beside` | `beside` | Text beside one long program |
+| `stages` | `rows`: a header row and 2–5 rows of name, text and an optional note | The stages something passes through |
+| `timeline` | `timeline` | One run as bars in time, with questions to ask of it |
+| `levels` | `levels` | A setting to switch, and what each level does |
+
+```json
+{ "kind": "walk", "title": "Pay every refund once", "text": "", "walk": {
+  "code": { "language": "python", "source": "paid = {}\nprint(len(paid))" },
+  "parts": ["Start", "Result"], "outputLabel": "Printed",
+  "cases": [{ "title": "Nothing paid", "steps": [
+    { "line": 1, "part": 0, "title": "Start with an empty list", "text": "Nobody has asked yet." },
+    { "line": 2, "part": 1, "title": "Count", "text": "The list is empty.", "output": "0", "questionId": "guess-count" }] }] } }
+```
+
+- **Nothing runs.** Work out `values`, `output` and `total` yourself, best by running the program on your own computer. Lines count from 1. `skipped` strikes lines out, and `wrong` marks a total that should not be.
+- **A step with a `questionId` asks first.** It must be a `single` question without code that no other block shows. The learner's guess is checked by the server and never counts as evidence. The next step is part of the public lesson, so a guess is a pause to think and not a test.
+- **`beside` parts** say how many `lines` they cover, and together they must cover the whole program. `"key": true` marks a part as the sentence to remember.
+- **Code blocks** can have a `plain` view, `{ "text": "…", "bars": [{ "title": "Search", "percent": 50 }] }`, for readers who choose to read without code. Everything after a line `# Result` is shown as what the program prints.
+- **Lines to put in order:** a `sequence` question with `"order": { "before": "def run():", "mistakes": { "<option ID>": { "title": "…", "text": "…" } } }`. A mistake explains what is missing where that line belongs. The texts leave the server only with a verdict, and the solution only when the order is right.
+- **`role`** on a lesson, `lab` or `exercises`, places it after the lessons that teach.
+
 All block content is rendered as text. Blocks cannot contain HTML or Markdown.
 
 ## Question contracts
@@ -146,10 +176,11 @@ A design is a separate file, `<pack>.design.json`, so a look can change without 
 | Field | Values |
 | --- | --- |
 | `view` | `path`, `network`, `workbook`, `cards` |
-| `type` | `system`, `serif`, `signage`, `condensed`, `rounded` (bundled fonts) |
+| `type` | `system`, `serif`, `signage`, `condensed`, `rounded`, `grotesque` (bundled fonts) |
 | `corners` | `square`, `soft`, `round` |
 | `palette` | `light`, and optionally `dark`: nine six-digit hex colours each |
 | `cover` | a short `mark` and two palette colour names |
+| `lessons` | optional: `steps` shows stops and lessons step by step, with key sentences as bands across the page |
 | `map` | optional: size, one drawn path per line, label sides |
 
 Text pairs need 4.5:1 contrast. Line colours need 4.5:1 against white, because line codes are white text. Designs hold no CSS, fonts, images or links. Every network line, planned ones included, needs a map line that visits its stops in order. Without a `map`, the app draws parallel lines.

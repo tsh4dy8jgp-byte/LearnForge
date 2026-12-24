@@ -41,7 +41,9 @@ public sealed record Pack(
     }
     // Questions that a lesson shows. Composed sessions leave them out; focused practice may repeat them.
     public IReadOnlySet<string> LessonQuestions() =>
-        Lessons.SelectMany(l => l.Blocks).Where(b => b.QuestionId is not null).Select(b => b.QuestionId!).ToHashSet();
+        Lessons.SelectMany(l => l.Blocks).Where(b => b.QuestionId is not null).Select(b => b.QuestionId!).Concat(Predictions()).ToHashSet();
+    // Guesses about the next step of a walk. They make sense only there and never count as evidence.
+    public IReadOnlySet<string> Predictions() => Lessons.SelectMany(l => l.Blocks).SelectMany(b => b.Predictions()).ToHashSet();
     public IReadOnlySet<string> CrossCheckObjectives() =>
         Questions.Where(q => q.Kind == QuestionKind.CrossCheck).SelectMany(q => q.ObjectiveIds).ToHashSet();
 }

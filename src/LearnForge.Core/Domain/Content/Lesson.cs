@@ -9,4 +9,5 @@ public sealed record Lesson(
     string[] ObjectiveIds,
     ContentBlock[] Blocks,
     // Used only for route estimates.
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Minutes = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Minutes = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LessonRole? Role = null);
