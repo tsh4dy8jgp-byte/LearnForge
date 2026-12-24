@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 6,
+  "revision": 7,
   "view": "network",
   "type": "grotesque",
   "corners": "square",
@@ -275,23 +275,28 @@
             "objectiveId": "a-versioned-agent"
           },
           {
-            "x": 362,
-            "y": 302,
+            "x": 355,
+            "y": 295,
             "objectiveId": "search-your-files"
           },
           {
-            "x": 404,
-            "y": 344,
+            "x": 390,
+            "y": 330,
             "objectiveId": "measure-the-search"
           },
           {
-            "x": 446,
-            "y": 386,
+            "x": 425,
+            "y": 365,
+            "objectiveId": "score-the-sources"
+          },
+          {
+            "x": 460,
+            "y": 400,
             "objectiveId": "better-pieces"
           },
           {
-            "x": 488,
-            "y": 428,
+            "x": 495,
+            "y": 435,
             "objectiveId": "foundry-iq"
           },
           {
@@ -330,15 +335,20 @@
           },
           {
             "x": 330,
-            "y": 418
+            "y": 390
           },
           {
-            "x": 404,
-            "y": 344,
+            "x": 390,
+            "y": 330,
             "objectiveId": "measure-the-search"
           },
           {
-            "x": 448,
+            "x": 425,
+            "y": 365,
+            "objectiveId": "score-the-sources"
+          },
+          {
+            "x": 490,
             "y": 300
           },
           {
@@ -356,8 +366,26 @@
           },
           {
             "x": 860,
-            "y": 450,
+            "y": 412,
             "objectiveId": "is-it-better"
+          },
+          {
+            "x": 860,
+            "y": 450,
+            "objectiveId": "tests-for-words"
+          },
+          {
+            "x": 860,
+            "y": 466
+          },
+          {
+            "x": 838,
+            "y": 488,
+            "objectiveId": "three-tools"
+          },
+          {
+            "x": 838,
+            "y": 508
           },
           {
             "x": 860,
@@ -439,30 +467,23 @@
             "objectiveId": "host-your-code"
           },
           {
-            "x": 965,
+            "x": 978,
             "y": 530
           },
           {
-            "x": 920,
-            "y": 485,
+            "x": 923,
+            "y": 475,
             "objectiveId": "read-a-trace"
           },
           {
-            "x": 885,
-            "y": 450
+            "x": 860,
+            "y": 412,
+            "objectiveId": "is-it-better"
           },
           {
             "x": 860,
             "y": 450,
-            "objectiveId": "is-it-better"
-          },
-          {
-            "x": 838,
-            "y": 472
-          },
-          {
-            "x": 838,
-            "y": 508
+            "objectiveId": "tests-for-words"
           },
           {
             "x": 860,
@@ -1030,6 +1051,12 @@
       "fields-you-can-trust": {
         "side": "left"
       },
+      "tests-for-words": {
+        "side": "left"
+      },
+      "three-tools": {
+        "side": "left"
+      },
       "think-before-answering": {
         "side": "right"
       },
@@ -1148,6 +1175,9 @@
         "side": "right"
       },
       "is-it-better": {
+        "side": "right"
+      },
+      "score-the-sources": {
         "side": "right"
       }
     }

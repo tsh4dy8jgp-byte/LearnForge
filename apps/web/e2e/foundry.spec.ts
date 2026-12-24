@@ -8,8 +8,8 @@ test('the Foundry map fits the page and leads to the last stop', async ({
   pageErrors,
 }) => {
   await network.open(pack, 'ship-the-desk');
-  await network.expectStudyTime('About 287 hours for the whole course');
-  await network.expectRoute('To Ship the desk: 40 stops');
+  await network.expectStudyTime('About 296 hours for the whole course');
+  await network.expectRoute('To Ship the desk: 43 stops');
   await network.open(pack, 'open-the-harbour');
   await network.expectRoute('To Open the harbour:');
   await network.open(pack, 'open-the-counter');

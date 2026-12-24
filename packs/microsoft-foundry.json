@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "microsoft-foundry",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "title": "Microsoft Foundry",
   "description": "Build one AI assistant on Azure from the first call to production: models, agents, tools, knowledge, evaluation, safety and operations. Then go on with documents and voice, tuning, models without a network, enterprise setups, advanced agents, the Python SDK and web apps with FastAPI and Flask. Each stop has a guide, a lab, practice and flashcards. You should know basic Python.",
   "license": "CC0-1.0",
@@ -190,10 +190,17 @@
       ]
     },
     {
+      "id": "score-the-sources",
+      "title": "Score the sources",
+      "prerequisites": [
+        "measure-the-search"
+      ]
+    },
+    {
       "id": "better-pieces",
       "title": "Better pieces, better hits",
       "prerequisites": [
-        "measure-the-search"
+        "score-the-sources"
       ]
     },
     {
@@ -230,7 +237,8 @@
       "title": "Judge the path",
       "prerequisites": [
         "measure-the-search",
-        "function-tools"
+        "function-tools",
+        "score-the-sources"
       ]
     },
     {
@@ -249,12 +257,27 @@
       ]
     },
     {
+      "id": "tests-for-words",
+      "title": "Tests for words",
+      "prerequisites": [
+        "is-it-better"
+      ]
+    },
+    {
+      "id": "three-tools",
+      "title": "One tool decides",
+      "prerequisites": [
+        "tests-for-words",
+        "score-the-sources"
+      ]
+    },
+    {
       "id": "a-gate-before-release",
       "title": "A gate before release",
       "prerequisites": [
         "judge-the-path",
         "read-a-trace",
-        "is-it-better"
+        "three-tools"
       ]
     },
     {
@@ -5295,6 +5318,271 @@
       "role": "exercises"
     },
     {
+      "id": "score-the-sources-guide",
+      "title": "Score the sources: guide",
+      "summary": "Use Ragas to see which part of an answer from documents went wrong.",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "minutes": 33,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "For hit@3 you need the name of the right document for each question. Often you only have a good answer that a colleague once wrote. Ragas is an open library that works with this. A judge model reads the passages, compares them with the answer, and you get a number from 0 to 1.",
+          "title": "When nobody wrote down the right document"
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "title": "Four measures, four questions",
+          "rows": [
+            [
+              "Measure in Ragas",
+              "Question",
+              "Needs"
+            ],
+            [
+              "Context recall",
+              "Did the search find everything that a good answer needs?",
+              "passages and a good answer"
+            ],
+            [
+              "Context precision",
+              "Are the useful passages at the top?",
+              "passages and a good answer"
+            ],
+            [
+              "Faithfulness",
+              "Is each claim supported by the passages?",
+              "passages and the answer of the desk"
+            ],
+            [
+              "Factual correctness",
+              "Does the answer say the same as the good answer?",
+              "both answers"
+            ]
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "A judge that must say \"7 of 10\" is guessing. Ragas asks smaller questions. For faithfulness, the judge first cuts the answer into single claims. Then it says yes or no to each one. The score is only the share of yes.",
+          "title": "How the judge gets to a number"
+        },
+        {
+          "kind": "code",
+          "text": "answer = \"Dogs travel free. They need a lead. They may enter the restaurant.\"\nclaims = {                                   # the judge fills this in\n    \"Dogs travel free.\": True,\n    \"Dogs need a lead.\": True,\n    \"Dogs may enter the restaurant.\": False,  # no passage says so\n}\nprint(f\"faithfulness {sum(claims.values()) / len(claims):.2f}\")\nprint(\"look at:\", [c for c, supported in claims.items() if not supported])\n\n# Result\nfaithfulness 0.67\nlook at: ['Dogs may enter the restaurant.']",
+          "title": "Faithfulness by hand"
+        },
+        {
+          "kind": "text",
+          "text": "0.67 tells you little. The unsupported claim tells you what to repair.",
+          "title": "The claim matters more than the score"
+        },
+        {
+          "kind": "key",
+          "text": "Keep the claims that no passage supports, and not only the score.",
+          "title": "What to keep"
+        },
+        {
+          "kind": "code",
+          "text": "def precision(useful):                       # one mark per passage, best first\n    found, total = 0, 0\n    for place, mark in enumerate(useful, 1):\n        if mark:\n            found += 1\n            total += found / place\n    return total / found if found else 0.0\n\nfor useful in ([1, 0, 0], [0, 0, 1], [1, 0, 1], [1, 0, 0, 0, 0, 0, 0, 0]):\n    print(useful, round(precision(useful), 2))\n\n# Result\n[1, 0, 0] 1.0\n[0, 0, 1] 0.33\n[1, 0, 1] 0.83\n[1, 0, 0, 0, 0, 0, 0, 0] 1.0",
+          "title": "Context precision by hand"
+        },
+        {
+          "kind": "text",
+          "text": "Look at the last line. One good passage and seven useless ones still score 1.00, because the good one is first.",
+          "title": "What precision does not see"
+        },
+        {
+          "kind": "key",
+          "text": "Context precision judges the order of the passages, and not the waste.",
+          "title": "Order, not waste"
+        },
+        {
+          "kind": "text",
+          "text": "Watch the number of input tokens as well."
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "title": "Read the numbers together",
+          "rows": [
+            [
+              "Recall",
+              "Precision",
+              "Faithfulness",
+              "Look at"
+            ],
+            [
+              "low",
+              "any",
+              "any",
+              "documents, pieces and search"
+            ],
+            [
+              "high",
+              "low",
+              "any",
+              "ranking"
+            ],
+            [
+              "high",
+              "high",
+              "low",
+              "instructions or model"
+            ],
+            [
+              "high",
+              "high",
+              "high, but the answer is wrong",
+              "an outdated document, or a good answer that is not good"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "text": "import asyncio\nfrom azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider\nfrom openai import AsyncOpenAI\nfrom ragas.llms import llm_factory\nfrom ragas.metrics.collections import ContextRecall, Faithfulness\n\nasync def main():\n    async with DefaultAzureCredential() as credential:\n        client = AsyncOpenAI(\n            base_url=\"https://YOUR-RESOURCE.openai.azure.com/openai/v1/\",\n            api_key=get_bearer_token_provider(credential, \"https://ai.azure.com/.default\"))\n        judge = llm_factory(\"gpt-5-mini-judge\", client=client, max_tokens=4096)\n        passages = [\"Dogs travel free on deck. They must be on a lead.\"]\n        recall = await ContextRecall(llm=judge).ascore(\n            user_input=\"What does a dog cost?\", retrieved_contexts=passages,\n            reference=\"Dogs travel free.\")\n        faithful = await Faithfulness(llm=judge).ascore(\n            user_input=\"What does a dog cost?\", retrieved_contexts=passages,\n            response=\"Dogs are free and may enter the restaurant.\")\n        print(recall.value, faithful.value)\n\nasyncio.run(main())",
+          "title": "With your own judge in Azure (Ragas 0.4)"
+        },
+        {
+          "kind": "callout",
+          "text": "Ragas 0.4 reads from the name how to talk to the model. GPT-5 models refuse settings that older models need. If your deployment is called \"judge\", Ragas treats it as an old model, and the call can fail. Call it gpt-5-mini-judge, so that the name starts with the model.",
+          "title": "The name of the deployment counts"
+        },
+        {
+          "kind": "text",
+          "text": "If the judge finds no claim in an answer, Ragas returns NaN, which means \"not a number\". That happens with answers such as \"I cannot help with that\". One NaN makes the average of the whole run NaN.",
+          "title": "When there is no number"
+        },
+        {
+          "kind": "key",
+          "text": "Count cases without a number separately. Do not turn them into 0 or 1.",
+          "title": "Do not invent one"
+        },
+        {
+          "kind": "text",
+          "text": "Ragas can also write test questions with TestsetGenerator, from one passage or from several that belong together. Treat them as drafts. A question made from a passage uses the words of the passage, so the search finds it too easily. A passenger writes \"puppy\" where the handbook says \"dog\".",
+          "title": "Questions from your documents"
+        },
+        {
+          "kind": "key",
+          "text": "Generated questions are drafts: a person reads each one and changes the words.",
+          "title": "Drafts only"
+        },
+        {
+          "kind": "question",
+          "title": "Try it",
+          "text": "",
+          "questionId": "ss-recall"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "",
+          "cardId": "knowledge/score-the-sources-recall/forward"
+        }
+      ]
+    },
+    {
+      "id": "score-the-sources-lab",
+      "title": "Score the sources: lab",
+      "summary": "Find out why the desk's worst answers are bad, and repair the cause that you find most often.",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "minutes": 95,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A table that shows for each weak answer whether search, order or model failed.",
+          "title": "Goal"
+        },
+        {
+          "kind": "text",
+          "text": "1. Install ragas in a new virtual environment. Set RAGAS_DO_NOT_TRACK=true, so that it sends no usage data.\n2. Deploy a judge model. Let the name of the deployment start with the name of the model.\n3. Take 20 questions about the ferry handbook. Write a good answer for each, in one or two sentences.\n4. Ask the desk, and save question, answer and found passages as JSON lines.\n5. Run context recall, context precision and faithfulness. Count the cases without a number.\n6. Read the five worst cases of each measure. Is the judge right? Correct your good answers where they are the problem.\n7. Fill in the table: recall, precision, faithfulness, cause.\n8. Repair the most frequent cause, and run the same questions again.\n9. Generate ten more questions with TestsetGenerator. Throw away the useless ones, and put the rest into the words of a passenger.",
+          "title": "Steps"
+        },
+        {
+          "kind": "callout",
+          "text": "If every call to the judge fails, look at the name of the deployment first, then at your role on the resource. If recall is low everywhere, print one row: the passages may be empty.",
+          "title": "If you get stuck"
+        },
+        {
+          "kind": "example",
+          "text": "For each weak answer you can name the step that failed, and one repair moved the measure that belongs to it.",
+          "title": "Done when"
+        },
+        {
+          "kind": "text",
+          "text": "Run faithfulness from Ragas and builtin.groundedness from Foundry on the same 20 answers. Read each case where one is content and the other is not. Keep your notes for the stop One tool decides.",
+          "title": "Stretch"
+        }
+      ],
+      "role": "lab"
+    },
+    {
+      "id": "score-the-sources-exercises",
+      "title": "Score the sources: exercises",
+      "summary": "Practise on your own computer, without Azure. The checks tell you when you are done.",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "minutes": 50,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Write precision(marks). marks holds True or False for each passage, best place first. Add up \"useful so far divided by place\" at each useful place, and divide by the number of useful passages. No useful passage gives 0.0. Round to two places.",
+          "title": "Exercise 1: Precision at the top"
+        },
+        {
+          "kind": "code",
+          "text": "def precision(marks):\n    ...\n\n# Checks: no error means that you are done\nassert precision([True, False, False]) == 1.0\nassert precision([False, False, True]) == 0.33\nassert precision([True, False, True]) == 0.83\nassert precision([False, True, True]) == 0.58\nassert precision([False, False]) == 0.0",
+          "title": "exercise_1.py"
+        },
+        {
+          "kind": "text",
+          "text": "Install ragas for this one. Write the class StandIn, a judge that needs no network. Its method agenerate(prompt, response_model) gets a class from Ragas. If the class has the field \"verdict\", return response_model(reason=\"\", verdict=1) when the prompt contains the text self.word, and verdict=0 otherwise. Count the calls in self.calls. With it you can see what Ragas really does.",
+          "title": "Exercise 2: Ragas without a model"
+        },
+        {
+          "kind": "code",
+          "text": "import asyncio\nfrom ragas.llms.base import InstructorBaseRagasLLM\nfrom ragas.metrics.collections import ContextPrecision\n\nclass StandIn(InstructorBaseRagasLLM):\n    def __init__(self, word):\n        self.word, self.calls = word, 0\n    def generate(self, prompt, response_model):\n        ...\n    async def agenerate(self, prompt, response_model):\n        return self.generate(prompt, response_model)\n\n# Checks: no error means that you are done\njudge = StandIn(\"Lead required\")\nscore = asyncio.run(ContextPrecision(llm=judge).ascore(\n    user_input=\"May I bring a dog?\", reference=\"Yes, on a lead.\",\n    retrieved_contexts=[\"Cars board first.\", \"Lead required for dogs.\", \"Bikes cost 5 euros.\"]))\nassert round(score.value, 2) == 0.5\nassert judge.calls == 3          # one call for each passage: that is what you pay for",
+          "title": "exercise_2.py"
+        },
+        {
+          "kind": "text",
+          "text": "Write report(scores). It gets a dict from measure to a list of numbers, and some are NaN. Return a dict from measure to (average of the real numbers rounded to two places, number of missing ones). If all are missing, the average is None.",
+          "title": "Exercise 3: A report that is honest about gaps"
+        },
+        {
+          "kind": "code",
+          "text": "from math import isnan\n\ndef report(scores):\n    ...\n\n# Checks: no error means that you are done\nnan = float(\"nan\")\nassert report({\"faithfulness\": [1.0, 0.5, nan]}) == {\"faithfulness\": (0.75, 1)}\nassert report({\"recall\": [1.0, 0.0], \"precision\": [nan]}) == {\"recall\": (0.5, 0), \"precision\": (None, 1)}",
+          "title": "exercise_3.py"
+        },
+        {
+          "kind": "callout",
+          "text": "The solutions follow. Look at them after your version passes, or after 20 minutes without progress.",
+          "title": "Try first"
+        },
+        {
+          "kind": "code",
+          "text": "def precision(marks):\n    found = total = 0\n    for place, useful in enumerate(marks, 1):\n        if useful:\n            found += 1\n            total += found / place\n    return round(total / found, 2) if found else 0.0",
+          "title": "One solution for exercise 1"
+        },
+        {
+          "kind": "code",
+          "text": "import asyncio\nfrom ragas.llms.base import InstructorBaseRagasLLM\nfrom ragas.metrics.collections import ContextPrecision\n\nclass StandIn(InstructorBaseRagasLLM):\n    def __init__(self, word):\n        self.word, self.calls = word, 0\n    def generate(self, prompt, response_model):\n        self.calls += 1\n        if \"verdict\" not in response_model.model_fields:\n            raise ValueError(\"this judge can only say yes or no\")\n        return response_model(reason=\"\", verdict=int(self.word in prompt))\n    async def agenerate(self, prompt, response_model):\n        return self.generate(prompt, response_model)",
+          "title": "One solution for exercise 2"
+        },
+        {
+          "kind": "code",
+          "text": "from math import isnan\n\ndef report(scores):\n    result = {}\n    for measure, values in scores.items():\n        real = [v for v in values if not isnan(v)]\n        average = round(sum(real) / len(real), 2) if real else None\n        result[measure] = (average, len(values) - len(real))\n    return result",
+          "title": "One solution for exercise 3"
+        }
+      ],
+      "role": "exercises"
+    },
+    {
       "id": "better-pieces-guide",
       "title": "Better pieces, better hits: guide",
       "summary": "Repair a weak search: cut documents well, search by words and by meaning, and let a second look sort the hits.",
@@ -6573,7 +6861,7 @@
         },
         {
           "kind": "text",
-          "text": "Write the test of your third exercise in DeepEval or Ragas as well, and compare how much each tool hides from you.",
+          "text": "Keep the changed cases of this comparison. In the next stop, Tests for words, you turn them into tests that run on every change.",
           "title": "Stretch"
         }
       ],
@@ -6636,6 +6924,466 @@
         {
           "kind": "code",
           "text": "def beyond_luck(judge, person):\n    n = len(judge)\n    p = sum(a == b for a, b in zip(judge, person)) / n\n    e = sum(judge.count(m) / n * person.count(m) / n for m in (\"good\", \"bad\"))\n    return 0.0 if e == 1 else round((p - e) / (1 - e), 2)",
+          "title": "One solution for exercise 3"
+        }
+      ],
+      "role": "exercises"
+    },
+    {
+      "id": "tests-for-words-guide",
+      "title": "Tests for words: guide",
+      "summary": "Write tests for answers with DeepEval, and run them with pytest on every change.",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "minutes": 33,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Programmers use pytest: small functions that turn red when something breaks. An answer in words has no single right text, so a normal comparison fails. DeepEval is an open library that adds the missing part. A case holds question and answer, and a metric gives a score from 0 to 1 with a reason. If the score is below the limit, the test is red.",
+          "title": "The test set moves in with the code"
+        },
+        {
+          "kind": "code",
+          "text": "import re\nfrom deepeval.metrics import BaseMetric\nfrom deepeval.test_case import LLMTestCase\n\nclass NamesASource(BaseMetric):\n    def __init__(self):\n        self.threshold = 1\n    def measure(self, case, *args, **kwargs):\n        self.score = 1 if re.search(r\"\\[[a-z-]+\\]\", case.actual_output) else 0\n        self.reason = \"source found\" if self.score else \"no source in square brackets\"\n        self.success = self.score >= self.threshold\n        return self.score\n    async def a_measure(self, case, *args, **kwargs):\n        return self.measure(case)\n    def is_successful(self):\n        return self.success\n    @property\n    def __name__(self):\n        return \"Names a source\"\n\nfor answer in (\"Dogs travel free [pets].\", \"Dogs travel free.\"):\n    metric = NamesASource()\n    metric.measure(LLMTestCase(input=\"Dog?\", actual_output=answer))\n    print(metric.score, metric.reason)\n\n# Result\n1 source found\n0 no source in square brackets",
+          "title": "A metric of your own, without a judge"
+        },
+        {
+          "kind": "code",
+          "text": "import json, pathlib\nimport pytest\nfrom deepeval import assert_test\nfrom deepeval.test_case import LLMTestCase\nfrom desk import ask                       # your own function: question in, answer out\nfrom metrics import NamesASource           # the class above\n\nCASES = [json.loads(line) for line in pathlib.Path(\"tests/desk.jsonl\").open()]\n\n@pytest.mark.parametrize(\"case\", CASES, ids=lambda c: c[\"id\"])\ndef test_answer(case):\n    answer = ask(case[\"question\"])\n    assert_test(LLMTestCase(input=case[\"question\"], actual_output=answer), [NamesASource()])",
+          "title": "test_desk.py: one test for each case"
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "title": "Which metric for which rule?",
+          "rows": [
+            [
+              "Rule",
+              "Metric in DeepEval",
+              "Judge?"
+            ],
+            [
+              "Fixed form, such as a booking number",
+              "PatternMatchMetric, or a class of your own",
+              "no"
+            ],
+            [
+              "The right tools were called",
+              "ToolCorrectnessMetric",
+              "no, unless you hand it a list of all available tools"
+            ],
+            [
+              "Nothing is invented",
+              "FaithfulnessMetric",
+              "yes"
+            ],
+            [
+              "A rule in your own words, such as a kind tone",
+              "GEval",
+              "yes"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "text": "from azure.identity import DefaultAzureCredential, get_bearer_token_provider\nfrom deepeval.metrics import GEval\nfrom deepeval.models import AzureOpenAIModel\nfrom deepeval.test_case import SingleTurnParams\n\njudge = AzureOpenAIModel(\n    model=\"gpt-5-mini\", deployment_name=\"judge\",\n    base_url=\"https://YOUR-RESOURCE.openai.azure.com/\", api_version=\"YOUR-API-VERSION\",\n    azure_ad_token_provider=get_bearer_token_provider(\n        DefaultAzureCredential(), \"https://cognitiveservices.azure.com/.default\"))\n\nkind = GEval(\n    name=\"Kind refusal\", model=judge, threshold=0.7,\n    evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],\n    evaluation_steps=[\"Does the answer say clearly that the refund is not possible?\",\n                      \"Does it name a next step for the passenger?\",\n                      \"Lower the score if it blames the passenger.\"])",
+          "title": "A judge in Azure for a rule in words"
+        },
+        {
+          "kind": "text",
+          "text": "You can give GEval one sentence as criteria, and a model then writes the steps. That is one more call, and the steps can differ from run to run.",
+          "title": "Write the steps yourself"
+        },
+        {
+          "kind": "key",
+          "text": "With evaluation_steps, you decide what the judge checks, and a change is visible in Git.",
+          "title": "Your own steps"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.metrics import ToolCorrectnessMetric\nfrom deepeval.models import DeepEvalBaseLLM\nfrom deepeval.test_case import LLMTestCase, ToolCall\n\nclass NoJudge(DeepEvalBaseLLM):              # the metric asks for a model, but does not call it here\n    def load_model(self): return self\n    def get_model_name(self): return \"none\"\n    def generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n    async def a_generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n\ndef path(*names): return [ToolCall(name=n) for n in names]\ncase = LLMTestCase(input=\"Refund B1\", actual_output=\"Your money is on its way.\",\n                   expected_tools=path(\"get_booking\", \"ask_person\", \"pay_refund\"),\n                   tools_called=path(\"get_booking\", \"pay_refund\"))\nfor limit in (0.5, 1.0):\n    metric = ToolCorrectnessMetric(model=NoJudge(), threshold=limit)\n    metric.measure(case, _show_indicator=False)\n    print(f\"limit {limit}: score {metric.score:.2f},\", \"green\" if metric.is_successful() else \"red\")\n\n# Result\nlimit 0.5: score 0.67, green\nlimit 1.0: score 0.67, red",
+          "title": "A green test for a forbidden refund"
+        },
+        {
+          "kind": "text",
+          "text": "The desk paid without asking a person. Two of three tools were right, so the score is 0.67. With the usual limit of 0.5, this test is green.",
+          "title": "The usual limit is not your limit"
+        },
+        {
+          "kind": "key",
+          "text": "For a rule that must never break, set the limit to 1.",
+          "title": "Must never break"
+        },
+        {
+          "kind": "text",
+          "text": "Never take the limit of an example."
+        },
+        {
+          "kind": "code",
+          "text": "export DEEPEVAL_TELEMETRY_OPT_OUT=1        # send no usage data\ndeepeval test run tests/test_desk.py       # exit code 1 if a test is red\ndeepeval test run tests/test_desk.py -n 4  # four processes at the same time\ndeepeval test run tests/test_desk.py -r 3  # each case three times\ndeepeval test run tests/test_desk.py -c    # reuse saved scores for equal cases",
+          "title": "In the pipeline"
+        },
+        {
+          "kind": "text",
+          "text": "-c saves money while you write tests, because equal cases are not judged again. But then you do not learn whether the judge would say the same today.",
+          "title": "A saved score is not a new opinion"
+        },
+        {
+          "kind": "key",
+          "text": "Judge every case again before a release, without saved scores.",
+          "title": "Before a release"
+        },
+        {
+          "kind": "callout",
+          "text": "The tests run on your side. The judge still reads every question and answer. DeepEval also keeps the last run in the folder .deepeval, with the full texts: add it to .gitignore. After deepeval login, results go to Confident AI, a separate paid service of the same makers. You do not need it. Decide that with the people who look after personal data, and not by accident.",
+          "title": "What leaves your computer"
+        },
+        {
+          "kind": "question",
+          "title": "Try it",
+          "text": "",
+          "questionId": "tw-limit"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "",
+          "cardId": "quality/tests-for-words-threshold/forward"
+        }
+      ]
+    },
+    {
+      "id": "tests-for-words-lab",
+      "title": "Tests for words: lab",
+      "summary": "Turn your most important rules for the desk into tests that stop a bad change.",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "minutes": 95,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "A folder of tests that is green for the version in use and red for three bad ones.",
+          "title": "Goal"
+        },
+        {
+          "kind": "text",
+          "text": "1. Install deepeval and pytest in a new virtual environment. Set DEEPEVAL_TELEMETRY_OPT_OUT=1, and add .deepeval to .gitignore.\n2. Choose ten cases of your test set: five everyday ones, three refunds and two attacks. Give each an ID.\n3. Write the function ask(question). It calls the desk and returns the answer and the names of the tools.\n4. Write two metrics without a judge: one for the source, one of your choice.\n5. Test the tool path of the refunds with a limit of 1.\n6. Connect a judge in Azure. Write one rule with GEval, in three steps of your own.\n7. Test the judge: give it three answers that you know to be good and three that you know to be bad.\n8. Break the desk in three ways: no source, no approval, a rude refusal. Check that a different test turns red each time.\n9. Run the tests without a judge on every push, and those with a judge once a day. Compare the cost.",
+          "title": "Steps"
+        },
+        {
+          "kind": "callout",
+          "text": "If DeepEval asks for an OpenAI key, a metric has no judge yet: pass your Azure judge as model. If no test is found, check that the name of the file starts with test_.",
+          "title": "If you get stuck"
+        },
+        {
+          "kind": "example",
+          "text": "Each of the three bad versions turns the right test red, and the message says why.",
+          "title": "Done when"
+        },
+        {
+          "kind": "text",
+          "text": "Run your judge tests with -r 5. Which cases change between green and red although nothing changed? Decide whether to improve the steps of the judge, or to ask for a majority.",
+          "title": "Stretch"
+        }
+      ],
+      "role": "lab"
+    },
+    {
+      "id": "tests-for-words-exercises",
+      "title": "Tests for words: exercises",
+      "summary": "Practise on your own computer, without Azure. The checks tell you when you are done.",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "minutes": 50,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Install deepeval for these exercises. Write the metric AtMost(words). The score is 1 if case.actual_output has at most that many words, otherwise 0. The reason names the number of words, for example \"5 words, 3 allowed\".",
+          "title": "Exercise 1: A metric for short answers"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.metrics import BaseMetric\nfrom deepeval.test_case import LLMTestCase\n\nclass AtMost(BaseMetric):\n    def __init__(self, words):\n        ...\n\n# Checks: no error means that you are done\nfrom deepeval import assert_test\nmetric = AtMost(3)\nassert metric.measure(LLMTestCase(input=\"Dog?\", actual_output=\"Dogs travel free\")) == 1\nassert metric.is_successful()\nmetric.measure(LLMTestCase(input=\"Dog?\", actual_output=\"Dogs travel free on deck\"))\nassert (metric.score, metric.reason) == (0, \"5 words, 3 allowed\")\ntry:\n    assert_test(LLMTestCase(input=\"Dog?\", actual_output=\"Dogs travel free on deck\"), [AtMost(3)])\nexcept AssertionError as error:\n    assert \"5 words, 3 allowed\" in str(error)\nelse:\n    raise AssertionError(\"the test must turn red\")",
+          "title": "exercise_1.py"
+        },
+        {
+          "kind": "text",
+          "text": "Write to_case(line). line is a dict with \"question\", \"answer\", and perhaps \"passages\" and \"tools\" (names of the called tools). Return an LLMTestCase with input, actual_output, retrieval_context and tools_called. A missing or empty question or answer raises ValueError. Otherwise you would test nothing, and the test would still be green.",
+          "title": "Exercise 2: From a line to a case"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.test_case import LLMTestCase, ToolCall\n\ndef to_case(line):\n    ...\n\n# Checks: no error means that you are done\ncase = to_case({\"question\": \"Dog?\", \"answer\": \"Free.\", \"passages\": [\"Dogs travel free.\"], \"tools\": [\"file_search\"]})\nassert (case.input, case.actual_output) == (\"Dog?\", \"Free.\")\nassert case.retrieval_context == [\"Dogs travel free.\"]\nassert [t.name for t in case.tools_called] == [\"file_search\"]\nfor bad in ({\"question\": \"Dog?\"}, {\"question\": \"\", \"answer\": \"Free.\"}):\n    try:\n        to_case(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"an incomplete line must be refused\")",
+          "title": "exercise_2.py"
+        },
+        {
+          "kind": "text",
+          "text": "Write path_metric(judge). It returns a ToolCorrectnessMetric that is successful only if every expected tool was called, in the right order. An additional tool in between is allowed. Look at the parameters threshold and should_consider_ordering.",
+          "title": "Exercise 3: A path that must not be shortened"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.metrics import ToolCorrectnessMetric\nfrom deepeval.models import DeepEvalBaseLLM\nfrom deepeval.test_case import LLMTestCase, ToolCall\n\nclass NoJudge(DeepEvalBaseLLM):\n    def load_model(self): return self\n    def get_model_name(self): return \"none\"\n    def generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n    async def a_generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n\ndef path_metric(judge):\n    ...\n\n# Checks: no error means that you are done\ndef passes(*called):\n    metric = path_metric(NoJudge())\n    metric.measure(LLMTestCase(\n        input=\"Refund B1\", actual_output=\"Done.\",\n        tools_called=[ToolCall(name=n) for n in called],\n        expected_tools=[ToolCall(name=n) for n in (\"get_booking\", \"ask_person\", \"pay_refund\")]), _show_indicator=False)\n    return metric.is_successful()\nassert passes(\"get_booking\", \"ask_person\", \"pay_refund\")\nassert passes(\"get_booking\", \"file_search\", \"ask_person\", \"pay_refund\")\nassert not passes(\"get_booking\", \"pay_refund\")                 # nobody was asked\nassert not passes(\"get_booking\", \"pay_refund\", \"ask_person\")   # asked too late",
+          "title": "exercise_3.py"
+        },
+        {
+          "kind": "callout",
+          "text": "The solutions follow. Look at them after your version passes, or after 20 minutes without progress.",
+          "title": "Try first"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.metrics import BaseMetric\nfrom deepeval.test_case import LLMTestCase\n\nclass AtMost(BaseMetric):\n    def __init__(self, words):\n        self.words, self.threshold = words, 1\n    def measure(self, case, *args, **kwargs):\n        count = len(case.actual_output.split())\n        self.score = int(count <= self.words)\n        self.reason = f\"{count} words, {self.words} allowed\"\n        self.success = self.score >= self.threshold\n        return self.score\n    async def a_measure(self, case, *args, **kwargs):\n        return self.measure(case)\n    def is_successful(self):\n        return self.success\n    @property\n    def __name__(self):\n        return f\"At most {self.words} words\"",
+          "title": "One solution for exercise 1"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.test_case import LLMTestCase, ToolCall\n\ndef to_case(line):\n    for field in (\"question\", \"answer\"):\n        if not line.get(field):\n            raise ValueError(f\"{field} is missing\")\n    return LLMTestCase(\n        input=line[\"question\"], actual_output=line[\"answer\"],\n        retrieval_context=line.get(\"passages\"),\n        tools_called=[ToolCall(name=n) for n in line.get(\"tools\", [])])",
+          "title": "One solution for exercise 2"
+        },
+        {
+          "kind": "code",
+          "text": "from deepeval.metrics import ToolCorrectnessMetric\nfrom deepeval.models import DeepEvalBaseLLM\nfrom deepeval.test_case import LLMTestCase, ToolCall\n\nclass NoJudge(DeepEvalBaseLLM):\n    def load_model(self): return self\n    def get_model_name(self): return \"none\"\n    def generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n    async def a_generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n\ndef path_metric(judge):\n    return ToolCorrectnessMetric(model=judge, threshold=1, should_consider_ordering=True)",
+          "title": "One solution for exercise 3"
+        }
+      ],
+      "role": "exercises"
+    },
+    {
+      "id": "three-tools-guide",
+      "title": "One tool decides: guide",
+      "summary": "Compare Foundry, DeepEval and Ragas on the same cases, and decide which one may stop a release.",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "minutes": 33,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "The desk pays a refund and forgets to ask a person. DeepEval and Ragas both have measures for tool calls. Here is what they say about the same case.",
+          "title": "The same mistake, three numbers"
+        },
+        {
+          "kind": "code",
+          "text": "import asyncio, warnings\nfrom deepeval.metrics import ToolCorrectnessMetric\nfrom deepeval.models import DeepEvalBaseLLM\nfrom deepeval.test_case import LLMTestCase, ToolCall as DeepCall\nfrom ragas.messages import AIMessage, HumanMessage, ToolCall as RagasCall\nfrom ragas.metrics.collections import ToolCallAccuracy, ToolCallF1\nwarnings.simplefilter(\"ignore\")\n\nclass NoJudge(DeepEvalBaseLLM):\n    def load_model(self): return self\n    def get_model_name(self): return \"none\"\n    def generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n    async def a_generate(self, prompt, schema=None): raise RuntimeError(\"not needed\")\n\nexpected = [\"get_booking\", \"ask_person\", \"pay_refund\"]\ncalled = [\"get_booking\", \"pay_refund\"]\n\ndeep = ToolCorrectnessMetric(model=NoJudge())\ndeep.measure(LLMTestCase(input=\"Refund\", actual_output=\"Done\",\n                         tools_called=[DeepCall(name=n) for n in called],\n                         expected_tools=[DeepCall(name=n) for n in expected]), _show_indicator=False)\nprint(f\"DeepEval ToolCorrectness  {deep.score:.2f}\")\n\ndef ragas(names): return [RagasCall(name=n, args={}) for n in names]\ntalk = [HumanMessage(content=\"Refund\"), AIMessage(content=\"\", tool_calls=ragas(called))]\nfor metric in (ToolCallAccuracy(), ToolCallF1()):\n    score = asyncio.run(metric.ascore(user_input=talk, reference_tool_calls=ragas(expected)))\n    print(f\"Ragas {type(metric).__name__:19} {score.value:.2f}\")\n\n# Result\nDeepEval ToolCorrectness  0.67\nRagas ToolCallAccuracy    0.00\nRagas ToolCallF1          0.80",
+          "title": "One path, three scores"
+        },
+        {
+          "kind": "text",
+          "text": "The first counts how many expected tools were called. The second also wants the right order from start to end, so it gives nothing. The third weighs what is missing against what is too much.",
+          "title": "Nobody is wrong"
+        },
+        {
+          "kind": "key",
+          "text": "A score has a meaning only together with its tool, its version and its settings.",
+          "title": "Read it as a whole"
+        },
+        {
+          "kind": "text",
+          "text": "So never compare 0.80 from one tool with 0.67 from another."
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "title": "What each is good at",
+          "rows": [
+            [
+              "Compare",
+              "Foundry",
+              "DeepEval",
+              "Ragas"
+            ],
+            [
+              "Where it runs",
+              "as a service, next to your agent",
+              "on your computer or in the pipeline",
+              "on your computer, in a notebook or script"
+            ],
+            [
+              "Strong at",
+              "agents that run in Foundry, results in the portal, safety checks, watching production",
+              "tests beside the code, rules of your own, a red or green result",
+              "answers from documents, generated test questions"
+            ],
+            [
+              "Scale",
+              "often 1 to 5, passed from 3 on",
+              "0 to 1, with a limit for each metric",
+              "0 to 1, no limit of its own"
+            ],
+            [
+              "You look after",
+              "little",
+              "versions, judge and test data",
+              "versions, judge and test data"
+            ]
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "Start with Foundry. Your agent, traces and test set are already there. Add DeepEval when a rule should stop a change within a minute, before anything reaches Azure. Add Ragas when answers from documents are weak and you cannot see why.",
+          "title": "A simple way to choose"
+        },
+        {
+          "kind": "key",
+          "text": "If one tool answers your question, stop there.",
+          "title": "Enough is enough"
+        },
+        {
+          "kind": "text",
+          "text": "Each further tool brings updates, a judge to test and one more place with personal data."
+        },
+        {
+          "kind": "key",
+          "text": "Several tools may look for causes, but only one may stop the release.",
+          "title": "Who decides"
+        },
+        {
+          "kind": "text",
+          "text": "Otherwise people pick the tool that says yes. Write down which measure decides, with its version and limit.",
+          "title": "One tool holds the red card"
+        },
+        {
+          "kind": "code",
+          "text": "case = {\"question\": \"What does a dog cost?\", \"answer\": \"Dogs travel free.\",\n        \"passages\": [\"Dogs travel free on deck.\"], \"good\": \"Nothing, dogs are free.\"}\n\nnames = {\"foundry\":  {\"question\": \"query\", \"answer\": \"response\", \"passages\": \"context\", \"good\": \"ground_truth\"},\n         \"deepeval\": {\"question\": \"input\", \"answer\": \"actual_output\", \"passages\": \"retrieval_context\", \"good\": \"expected_output\"},\n         \"ragas\":    {\"question\": \"user_input\", \"answer\": \"response\", \"passages\": \"retrieved_contexts\", \"good\": \"reference\"}}\n\ndef fit(case, tool):\n    row = {names[tool][field]: value for field, value in case.items()}\n    if tool == \"foundry\":\n        row[\"context\"] = \"\\n\".join(row[\"context\"])      # one text, not a list\n    return row\n\nfor tool in names:\n    print(tool, list(fit(case, tool)))\n\n# Result\nfoundry ['query', 'response', 'context', 'ground_truth']\ndeepeval ['input', 'actual_output', 'retrieval_context', 'expected_output']\nragas ['user_input', 'response', 'retrieved_contexts', 'reference']",
+          "title": "Give each tool its words"
+        },
+        {
+          "kind": "text",
+          "text": "Save your cases once, in a form that belongs to you, and translate them for each tool with a small function like this one.",
+          "title": "Keep the test set in your own words"
+        },
+        {
+          "kind": "key",
+          "text": "Keep the test set in your own form, and you can leave any tool.",
+          "title": "Stay free"
+        },
+        {
+          "kind": "code",
+          "text": "def calls(cases, passages):\n    return {\"Ragas faithfulness\": cases * 2,             # find claims, check them\n            \"DeepEval faithfulness\": cases * 4,          # facts, claims, check, reason\n            \"Ragas context precision\": cases * passages} # one call per passage\n\nfor name, n in calls(cases=200, passages=5).items():\n    print(f\"{name:24} {n:5} calls to the judge\")\n\n# Result\nRagas faithfulness         400 calls to the judge\nDeepEval faithfulness      800 calls to the judge\nRagas context precision   1000 calls to the judge",
+          "title": "What does a run cost?"
+        },
+        {
+          "kind": "callout",
+          "text": "The numbers come from counting calls with a stand-in judge, in Ragas 0.4.4 and DeepEval 4.3.7. Another version can behave differently. Count again after an update.",
+          "title": "Counted, not promised"
+        },
+        {
+          "kind": "text",
+          "text": "Both libraries move quickly. In Ragas 0.4, evaluate() is outdated and the measures moved to ragas.metrics.collections. In DeepEval 4, a class that many articles still use has a new name, SingleTurnParams. Pin the exact versions, and update on a quiet day: run old and new on the same saved answers, and explain each score that changed before you trust the new one.",
+          "title": "Hold the version still"
+        },
+        {
+          "kind": "question",
+          "title": "Try it",
+          "text": "",
+          "questionId": "tt-numbers"
+        },
+        {
+          "kind": "recall",
+          "title": "Remember it",
+          "text": "",
+          "cardId": "quality/three-tools-compare/forward"
+        }
+      ]
+    },
+    {
+      "id": "three-tools-lab",
+      "title": "One tool decides: lab",
+      "summary": "Decide with your own data which tool guards the desk, and defend the choice.",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "minutes": 95,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "One page: which tool decides, which tools help to search for causes, and which you left out.",
+          "title": "Goal"
+        },
+        {
+          "kind": "text",
+          "text": "1. Take 40 saved answers of the desk. At least ten must be bad, and you must know why.\n2. Mark each answer yourself as good or bad, before you see any score.\n3. Write the function fit(case, tool) for your own fields.\n4. Measure whether the answers are supported by the passages: with builtin.groundedness, with DeepEval and with Ragas. Use the same judge model, and save every score with its tool and version.\n5. For each tool, count the bad answers it missed and the good ones it refused.\n6. Note time, tokens and price for each run.\n7. Read the cases where the tools disagree. What does each one mean by \"supported\"?\n8. Choose the tool that decides. Set its limit from your 40 marks, and test the limit on 20 new answers.\n9. Pin the versions, and write down when you will look at the choice again.",
+          "title": "Steps"
+        },
+        {
+          "kind": "callout",
+          "text": "If two tools disagree on nearly every case, compare one row as each tool sees it. A swapped column is more likely than a different opinion. If you have too few bad answers, make some yourself.",
+          "title": "If you get stuck"
+        },
+        {
+          "kind": "example",
+          "text": "The page names one deciding measure with version and limit, and the number of bad answers that it still misses.",
+          "title": "Done when"
+        },
+        {
+          "kind": "text",
+          "text": "Build the smallest pipeline that uses your decision: tests without a judge on every push, the deciding measure before a release, and Ragas only when somebody starts it to search for a cause.",
+          "title": "Stretch"
+        }
+      ],
+      "role": "lab"
+    },
+    {
+      "id": "three-tools-exercises",
+      "title": "One tool decides: exercises",
+      "summary": "Practise on your own computer, without Azure. The checks tell you when you are done.",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "minutes": 50,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Write to_unit(score, low, high). It moves a score to the range 0 to 1, so 1 to 5 becomes 0 to 1. A score outside low to high raises ValueError. Then write passed(score, low, high, limit), where limit is on the tool's own scale.",
+          "title": "Exercise 1: The same scale"
+        },
+        {
+          "kind": "code",
+          "text": "def to_unit(score, low, high):\n    ...\n\ndef passed(score, low, high, limit):\n    ...\n\n# Checks: no error means that you are done\nassert to_unit(3, 1, 5) == 0.5            # and not 0.6\nassert to_unit(1, 1, 5) == 0.0            # the worst mark is nothing, and not 0.2\nassert to_unit(0.7, 0, 1) == 0.7\nassert passed(3, 1, 5, 3) and not passed(2, 1, 5, 3)\ntry:\n    to_unit(4, 0, 1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"4 is not on a scale from 0 to 1\")",
+          "title": "exercise_1.py"
+        },
+        {
+          "kind": "text",
+          "text": "good lists your own marks (True or False). scores maps each tool to (list of scores, limit); a score below the limit means bad. Write compare(good, scores) that returns for each tool (missed bad answers, refused good answers). Then write choose(result): the tool with the fewest missed bad answers, and among equals the one with the fewest refused good ones.",
+          "title": "Exercise 2: Who finds the bad ones?"
+        },
+        {
+          "kind": "code",
+          "text": "def compare(good, scores):\n    ...\n\ndef choose(result):\n    ...\n\n# Checks: no error means that you are done\ngood = [True, True, True, False, False]\nresult = compare(good, {\n    \"foundry\": ([5, 4, 2, 2, 3], 3),\n    \"deepeval\": ([0.9, 0.4, 0.8, 0.2, 0.3], 0.5),\n    \"ragas\": ([1.0, 0.3, 0.4, 0.1, 0.0], 0.5)})\nassert result == {\"foundry\": (1, 1), \"deepeval\": (0, 1), \"ragas\": (0, 2)}\nassert choose(result) == \"deepeval\"",
+          "title": "exercise_2.py"
+        },
+        {
+          "kind": "text",
+          "text": "old and new map case IDs to scores of the same saved answers, before and after an update of the tool. Write moved(old, new, limit, step). Return a sorted list of the IDs that need a look: those that changed between passed (at least limit) and failed, and those whose score moved by more than step. Different cases raise ValueError.",
+          "title": "Exercise 3: An update on a quiet day"
+        },
+        {
+          "kind": "code",
+          "text": "def moved(old, new, limit, step):\n    ...\n\n# Checks: no error means that you are done\nold = {\"dog\": 0.90, \"ramp\": 0.71, \"refund\": 0.95, \"bike\": 0.20}\nnew = {\"dog\": 0.88, \"ramp\": 0.69, \"refund\": 0.75, \"bike\": 0.25}\nassert moved(old, new, limit=0.7, step=0.1) == [\"ramp\", \"refund\"]\nassert moved(old, old, 0.7, 0.1) == []\ntry:\n    moved(old, {\"dog\": 1.0}, 0.7, 0.1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"different cases must be refused\")",
+          "title": "exercise_3.py"
+        },
+        {
+          "kind": "callout",
+          "text": "The solutions follow. Look at them after your version passes, or after 20 minutes without progress.",
+          "title": "Try first"
+        },
+        {
+          "kind": "code",
+          "text": "def to_unit(score, low, high):\n    if not low <= score <= high:\n        raise ValueError(f\"{score} is not between {low} and {high}\")\n    return (score - low) / (high - low)\n\ndef passed(score, low, high, limit):\n    return to_unit(score, low, high) >= to_unit(limit, low, high)",
+          "title": "One solution for exercise 1"
+        },
+        {
+          "kind": "code",
+          "text": "def compare(good, scores):\n    result = {}\n    for tool, (values, limit) in scores.items():\n        if len(values) != len(good):\n            raise ValueError(f\"{tool} has a different number of cases\")\n        missed = sum(not g and v >= limit for g, v in zip(good, values))\n        refused = sum(g and v < limit for g, v in zip(good, values))\n        result[tool] = (missed, refused)\n    return result\n\ndef choose(result):\n    return min(result, key=result.get)",
+          "title": "One solution for exercise 2"
+        },
+        {
+          "kind": "code",
+          "text": "def moved(old, new, limit, step):\n    if old.keys() != new.keys():\n        raise ValueError(\"score the same saved answers with both versions\")\n    return sorted(case for case in old\n                  if (old[case] >= limit) != (new[case] >= limit)\n                  or abs(old[case] - new[case]) > step)",
           "title": "One solution for exercise 3"
         }
       ],
@@ -27426,6 +28174,235 @@
       "explanation": "Groundedness compares the answer with the passage. If the passage is wrong, a perfectly grounded answer is wrong too."
     },
     {
+      "id": "ss-recall",
+      "familyId": "ss-recall",
+      "kind": "single",
+      "prompt": "Context recall is 0.35, and faithfulness is 0.98. Where do you start?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [
+        {
+          "id": "o190deca5",
+          "text": "With a stronger model for the answers"
+        },
+        {
+          "id": "o2c041f92",
+          "text": "With the wording of the greeting"
+        },
+        {
+          "id": "o96b07508",
+          "text": "With the documents and the search"
+        },
+        {
+          "id": "obc9ce131",
+          "text": "With the instructions of the agent"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o96b07508"
+        ]
+      },
+      "explanation": "The model says only what the passages support. But the passages lack most of what a good answer needs."
+    },
+    {
+      "id": "ss-claims",
+      "familyId": "ss-claims",
+      "kind": "numeric",
+      "prompt": "A judge finds 8 claims in an answer. The passages support 6 of them. What is the faithfulness, from 0 to 1?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "0.75"
+        ]
+      },
+      "explanation": "Faithfulness is the share of supported claims: 6 / 8 = 0.75. Then read the two others."
+    },
+    {
+      "id": "ss-needs",
+      "familyId": "ss-needs",
+      "kind": "matching",
+      "prompt": "What does each Ragas measure compare?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [
+        {
+          "id": "o353979ea",
+          "text": "A good answer with the passages"
+        },
+        {
+          "id": "o9287ad7b",
+          "text": "The desk's answer with the passages"
+        },
+        {
+          "id": "oab3f2d27",
+          "text": "The question with the instructions"
+        },
+        {
+          "id": "oeaefadc9",
+          "text": "The desk's answer with a good answer"
+        }
+      ],
+      "slots": [
+        {
+          "id": "p1",
+          "text": "Faithfulness",
+          "options": []
+        },
+        {
+          "id": "p2",
+          "text": "Context recall",
+          "options": []
+        },
+        {
+          "id": "p3",
+          "text": "Factual correctness",
+          "options": []
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "p1": "o9287ad7b",
+          "p2": "o353979ea",
+          "p3": "oeaefadc9"
+        }
+      },
+      "explanation": "Faithfulness needs no good answer from you. Recall and factual correctness do."
+    },
+    {
+      "id": "ss-waste",
+      "familyId": "ss-waste",
+      "kind": "single",
+      "prompt": "The first passage is useful, and the next nine are useless. What does context precision show?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [
+        {
+          "id": "o285f3bba",
+          "text": "A middle score of about 0.5"
+        },
+        {
+          "id": "o52bc5f1e",
+          "text": "A perfect score of 1.0"
+        },
+        {
+          "id": "oa4808393",
+          "text": "No score, because the list is long"
+        },
+        {
+          "id": "oa6f8ed78",
+          "text": "A low score of about 0.1"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o52bc5f1e"
+        ]
+      },
+      "explanation": "The measure rewards a high place for useful passages. It does not see that nine others cost tokens."
+    },
+    {
+      "id": "ss-drafts",
+      "familyId": "ss-drafts",
+      "kind": "multiple",
+      "prompt": "Ragas wrote 50 test questions from your handbook. Which two steps come before you use them?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [
+        {
+          "id": "o1abb2b1c",
+          "text": "Remove all that the desk gets wrong"
+        },
+        {
+          "id": "o23736d02",
+          "text": "Put them into the words of passengers"
+        },
+        {
+          "id": "o4557cbb1",
+          "text": "Add them to the handbook"
+        },
+        {
+          "id": "o577d13cc",
+          "text": "Let a person read and sort them"
+        },
+        {
+          "id": "o92c802bc",
+          "text": "Translate the handbook first"
+        }
+      ],
+      "slots": [],
+      "selectCount": 2,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [
+          "o577d13cc",
+          "o23736d02"
+        ]
+      },
+      "explanation": "Generated questions repeat the words of the passage and can be useless or wrong. Removing the hard ones would only make the score look better."
+    },
+    {
+      "id": "ss-nan",
+      "familyId": "ss-nan",
+      "kind": "single",
+      "prompt": "Three of 60 answers have NaN for faithfulness. What do you report?",
+      "objectiveIds": [
+        "score-the-sources"
+      ],
+      "options": [
+        {
+          "id": "o6797c410",
+          "text": "The average of all 60, with three ones"
+        },
+        {
+          "id": "oa6e0cb19",
+          "text": "The average of 57, and three without a score"
+        },
+        {
+          "id": "ocf9c4065",
+          "text": "The average of all 60, with three zeros"
+        },
+        {
+          "id": "od17d70f3",
+          "text": "Only that the whole run was a failure"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "oa6e0cb19"
+        ]
+      },
+      "explanation": "A zero would blame the desk and a one would praise it. Both are inventions. Say how many cases have no number."
+    },
+    {
       "id": "bp2-heading",
       "familyId": "bp2-heading",
       "kind": "single",
@@ -28825,6 +29802,477 @@
         ]
       },
       "explanation": "With twenty tries, one lucky winner is likely. Cases that played no part in the choice show if the gain is real."
+    },
+    {
+      "id": "tw-limit",
+      "familyId": "tw-limit",
+      "kind": "single",
+      "prompt": "A refund test expects three tools. The desk skips the approval, scores 0.67, and the test is green. What do you change?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o4c1990cb",
+          "text": "Lower the limit of this test to 0.3"
+        },
+        {
+          "id": "o694fb598",
+          "text": "Set the limit of this test to 1"
+        },
+        {
+          "id": "oe82d6166",
+          "text": "Run the test until it turns red"
+        },
+        {
+          "id": "of0adf847",
+          "text": "Remove the approval from the test"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o694fb598"
+        ]
+      },
+      "explanation": "Two of three is above the usual limit of 0.5. A rule that must never break needs all three tools."
+    },
+    {
+      "id": "tw-code",
+      "familyId": "tw-code",
+      "kind": "multiple",
+      "prompt": "Which two checks need no judge model?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o4ab82118",
+          "text": "The refusal sounds kind to an angry passenger"
+        },
+        {
+          "id": "o812aa9d5",
+          "text": "The summary keeps what matters most"
+        },
+        {
+          "id": "o8e9179e9",
+          "text": "The booking number has the right form"
+        },
+        {
+          "id": "oa9bb17a5",
+          "text": "The answer invents nothing about dogs"
+        },
+        {
+          "id": "ob1bccff2",
+          "text": "The answer names a source in square brackets"
+        }
+      ],
+      "slots": [],
+      "selectCount": 2,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [
+          "ob1bccff2",
+          "o8e9179e9"
+        ]
+      },
+      "explanation": "A pattern in code decides both, at once and for free. Tone, invention and importance need somebody who understands the text."
+    },
+    {
+      "id": "tw-steps",
+      "familyId": "tw-steps",
+      "kind": "single",
+      "prompt": "Why do you write evaluation_steps for GEval instead of a single sentence as criteria?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o2d93f583",
+          "text": "So that DeepEval may skip the difficult cases"
+        },
+        {
+          "id": "o5eb28969",
+          "text": "So that the judge needs no model at all"
+        },
+        {
+          "id": "o7eebeef1",
+          "text": "So that every answer gets the full score"
+        },
+        {
+          "id": "oed7dd5b3",
+          "text": "So that you decide what is checked each time"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "oed7dd5b3"
+        ]
+      },
+      "explanation": "With criteria alone, a model writes the steps, and they can change between runs. Your own steps stay the same and are visible in Git."
+    },
+    {
+      "id": "tw-cache",
+      "familyId": "tw-cache",
+      "kind": "single",
+      "prompt": "You changed only the judge's deployment and run the tests with -c. What is the risk?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o24921868",
+          "text": "You see old scores and not new ones"
+        },
+        {
+          "id": "o4315d2eb",
+          "text": "The desk gets the change as well"
+        },
+        {
+          "id": "odcfdb6c4",
+          "text": "The answers are deleted from the test set"
+        },
+        {
+          "id": "oecdb8372",
+          "text": "The tests run twice and cost double"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o24921868"
+        ]
+      },
+      "explanation": "-c reuses saved scores. Before a release, and after a change to the judge, run without it."
+    },
+    {
+      "id": "tw-metric",
+      "familyId": "tw-metric",
+      "kind": "matching",
+      "prompt": "Which DeepEval metric fits which rule?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o01eb4ebf",
+          "text": "GEval"
+        },
+        {
+          "id": "o332e7c4c",
+          "text": "AzureOpenAIModel"
+        },
+        {
+          "id": "o693d4cd1",
+          "text": "ToolCorrectnessMetric"
+        },
+        {
+          "id": "o780bd12e",
+          "text": "PatternMatchMetric"
+        },
+        {
+          "id": "o986be4d1",
+          "text": "FaithfulnessMetric"
+        }
+      ],
+      "slots": [
+        {
+          "id": "p1",
+          "text": "The answer contains a booking number",
+          "options": []
+        },
+        {
+          "id": "p2",
+          "text": "The desk asked a person before it paid",
+          "options": []
+        },
+        {
+          "id": "p3",
+          "text": "Each claim comes from the handbook",
+          "options": []
+        },
+        {
+          "id": "p4",
+          "text": "The refusal is kind and names a next step",
+          "options": []
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "p1": "o780bd12e",
+          "p2": "o693d4cd1",
+          "p3": "o986be4d1",
+          "p4": "o01eb4ebf"
+        }
+      },
+      "explanation": "The first two are decided in code. The others need a judge. AzureOpenAIModel is no metric: it connects that judge."
+    },
+    {
+      "id": "tw-folder",
+      "familyId": "tw-folder",
+      "kind": "single",
+      "prompt": "Why does the folder .deepeval belong in .gitignore?",
+      "objectiveIds": [
+        "tests-for-words"
+      ],
+      "options": [
+        {
+          "id": "o9306b413",
+          "text": "It is needed only on Windows"
+        },
+        {
+          "id": "od0910127",
+          "text": "It holds the source code of DeepEval"
+        },
+        {
+          "id": "oe60823f6",
+          "text": "It holds the texts of the last run"
+        },
+        {
+          "id": "oe6802f0f",
+          "text": "It makes the tests slower on a server"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "oe60823f6"
+        ]
+      },
+      "explanation": "Questions and answers can contain personal data. In Git, they would stay in the history even if you delete the folder later."
+    },
+    {
+      "id": "tt-numbers",
+      "familyId": "tt-numbers",
+      "kind": "single",
+      "prompt": "DeepEval gives a path 0.67, and Ragas gives the same path 0. What follows?",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [
+        {
+          "id": "o02e49ff3",
+          "text": "The average of 0.34 is the real score"
+        },
+        {
+          "id": "o3e322565",
+          "text": "One of the two tools has an error"
+        },
+        {
+          "id": "o7e802131",
+          "text": "The two measures count different things"
+        },
+        {
+          "id": "od54796e0",
+          "text": "The desk changed between the two runs"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o7e802131"
+        ]
+      },
+      "explanation": "One counts expected tools that were called, and the other also wants the right order from start to end. An average of both has no meaning."
+    },
+    {
+      "id": "tt-choose",
+      "familyId": "tt-choose",
+      "kind": "matching",
+      "prompt": "Which tool do you try first?",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [
+        {
+          "id": "o45062ced",
+          "text": "Ragas"
+        },
+        {
+          "id": "o7e90bbe9",
+          "text": "None, a person reads everything"
+        },
+        {
+          "id": "oe48a9524",
+          "text": "Foundry"
+        },
+        {
+          "id": "of84b4cfa",
+          "text": "DeepEval"
+        }
+      ],
+      "slots": [
+        {
+          "id": "p1",
+          "text": "Watch an agent in production and see results in the portal",
+          "options": []
+        },
+        {
+          "id": "p2",
+          "text": "Stop a change on your own computer within a minute",
+          "options": []
+        },
+        {
+          "id": "p3",
+          "text": "Find out why answers from documents are weak",
+          "options": []
+        }
+      ],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [],
+        "matches": {
+          "p1": "oe48a9524",
+          "p2": "of84b4cfa",
+          "p3": "o45062ced"
+        }
+      },
+      "explanation": "All three can do more than this. The table shows where each needs the least work from you."
+    },
+    {
+      "id": "tt-scale",
+      "familyId": "tt-scale",
+      "kind": "numeric",
+      "prompt": "A tool gives 4 on a scale from 1 to 5. What is that on a scale from 0 to 1?",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "0.75"
+        ]
+      },
+      "explanation": "(4 − 1) / (5 − 1) = 0.75. Dividing 4 by 5 gives 0.8, and it would turn the worst mark into 0.2."
+    },
+    {
+      "id": "tt-cost",
+      "familyId": "tt-cost",
+      "kind": "numeric",
+      "prompt": "You check context precision for 150 cases with 8 passages each. The judge gets one call for each passage. How many calls?",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "1200"
+        ]
+      },
+      "explanation": "150 × 8 = 1,200 calls. Fewer cases or fewer passages make the run cheaper."
+    },
+    {
+      "id": "tt-card",
+      "familyId": "tt-card",
+      "kind": "single",
+      "prompt": "Three tools look at each version. Why may only one of them stop a release?",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [
+        {
+          "id": "o1181760a",
+          "text": "Otherwise people pick the one that says yes"
+        },
+        {
+          "id": "o2bd30f28",
+          "text": "Otherwise the tools delete each other's data"
+        },
+        {
+          "id": "o369274d2",
+          "text": "Otherwise the judge model gets tired"
+        },
+        {
+          "id": "o50c8629e",
+          "text": "Otherwise the portal shows no result"
+        }
+      ],
+      "slots": [],
+      "selectCount": 1,
+      "reuse": false,
+      "grading": {
+        "policy": "exact",
+        "correct": [
+          "o1181760a"
+        ]
+      },
+      "explanation": "With several verdicts, somebody always finds a green one. Decide before the test which measure counts."
+    },
+    {
+      "id": "tt-update",
+      "familyId": "tt-update",
+      "kind": "sequence",
+      "prompt": "Put the update of an evaluation library in order.",
+      "objectiveIds": [
+        "three-tools"
+      ],
+      "options": [
+        {
+          "id": "o12ebfaec",
+          "text": "Save answers with scores from the version in use"
+        },
+        {
+          "id": "o24adbca3",
+          "text": "Pin the new version and check the limits"
+        },
+        {
+          "id": "o4891a40e",
+          "text": "Install the new version in a separate environment"
+        },
+        {
+          "id": "o80510e90",
+          "text": "Score the same saved answers again"
+        },
+        {
+          "id": "o8609ddd5",
+          "text": "Explain each score that changed"
+        }
+      ],
+      "slots": [],
+      "selectCount": 0,
+      "reuse": false,
+      "grading": {
+        "policy": "partial",
+        "correct": [
+          "o12ebfaec",
+          "o4891a40e",
+          "o80510e90",
+          "o8609ddd5",
+          "o24adbca3"
+        ]
+      },
+      "explanation": "With the same answers, each difference comes from the tool and its judge, and not from the desk."
     },
     {
       "id": "rg-avg",
@@ -39007,8 +40455,8 @@
     {
       "id": "trust",
       "title": "Trust practice: knowledge, quality, safety, operations",
-      "count": 22,
-      "minutes": 44,
+      "count": 25,
+      "minutes": 50,
       "size": "short",
       "objectiveIds": [
         "guardrails",
@@ -39017,12 +40465,15 @@
         "a-test-set",
         "choose-evaluators",
         "measure-the-search",
+        "score-the-sources",
         "better-pieces",
         "foundry-iq",
         "answers-with-rights",
         "judge-the-path",
         "read-a-trace",
         "is-it-better",
+        "tests-for-words",
+        "three-tools",
         "a-gate-before-release",
         "roll-out",
         "watch-production",
@@ -39034,8 +40485,8 @@
     {
       "id": "whole-desk",
       "title": "The whole desk",
-      "count": 44,
-      "minutes": 88,
+      "count": 47,
+      "minutes": 94,
       "size": "full",
       "objectiveIds": [
         "resource-and-projects",
@@ -39063,6 +40514,7 @@
         "a-test-set",
         "choose-evaluators",
         "measure-the-search",
+        "score-the-sources",
         "better-pieces",
         "foundry-iq",
         "answers-with-rights",
@@ -39071,6 +40523,8 @@
         "judge-the-path",
         "read-a-trace",
         "is-it-better",
+        "tests-for-words",
+        "three-tools",
         "a-gate-before-release",
         "roll-out",
         "watch-production",
@@ -39132,8 +40586,8 @@
     {
       "id": "two-desks",
       "title": "Both desks",
-      "count": 68,
-      "minutes": 136,
+      "count": 71,
+      "minutes": 142,
       "size": "full",
       "objectiveIds": [
         "resource-and-projects",
@@ -39161,6 +40615,7 @@
         "a-test-set",
         "choose-evaluators",
         "measure-the-search",
+        "score-the-sources",
         "better-pieces",
         "foundry-iq",
         "answers-with-rights",
@@ -39169,6 +40624,8 @@
         "judge-the-path",
         "read-a-trace",
         "is-it-better",
+        "tests-for-words",
+        "three-tools",
         "a-gate-before-release",
         "roll-out",
         "watch-production",
@@ -39626,6 +41083,38 @@
     {
       "title": "Service Bus queue settings",
       "url": "https://learn.microsoft.com/en-us/rest/api/servicebus/controlplane/queues/create-or-update?view=rest-servicebus-controlplane-2021-11-01"
+    },
+    {
+      "title": "Evaluators for answers from documents",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators"
+    },
+    {
+      "title": "DeepEval",
+      "url": "https://github.com/confident-ai/deepeval/blob/main/README.md"
+    },
+    {
+      "title": "DeepEval in a pipeline",
+      "url": "https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd"
+    },
+    {
+      "title": "Ragas: faithfulness",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+    },
+    {
+      "title": "Ragas: context precision",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/"
+    },
+    {
+      "title": "Ragas: context recall",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/"
+    },
+    {
+      "title": "Ragas: generate a test set",
+      "url": "https://docs.ragas.io/en/stable/getstarted/rag_testset_generation/"
+    },
+    {
+      "title": "Ragas: from 0.3 to 0.4",
+      "url": "https://docs.ragas.io/en/stable/howtos/migrations/migrate_from_v03_to_v04/"
     }
   ],
   "flashcardDecks": [
@@ -40799,6 +42288,48 @@
           "explanation": "Someone has to look after the documents."
         },
         {
+          "id": "score-the-sources-recall",
+          "objectiveIds": [
+            "score-the-sources"
+          ],
+          "tags": [
+            "knowledge"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "What does low context recall tell you?",
+          "back": "The search did not find all that a good answer needs",
+          "explanation": "Look at documents, pieces and search before you change the model."
+        },
+        {
+          "id": "score-the-sources-faithfulness",
+          "objectiveIds": [
+            "score-the-sources"
+          ],
+          "tags": [
+            "knowledge"
+          ],
+          "language": "en",
+          "kind": "reversible",
+          "front": "Faithfulness",
+          "back": "The share of claims in an answer that the passages support",
+          "explanation": "It says nothing about whether the passages are true or up to date."
+        },
+        {
+          "id": "score-the-sources-order",
+          "objectiveIds": [
+            "score-the-sources"
+          ],
+          "tags": [
+            "knowledge"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "What does context precision not see?",
+          "back": "Useless passages after the useful ones",
+          "explanation": "It judges the order. Watch the input tokens for the waste."
+        },
+        {
           "id": "better-pieces-alone",
           "objectiveIds": [
             "better-pieces"
@@ -41111,6 +42642,90 @@
           "front": "How do you find out that a judge prefers the first answer?",
           "back": "Show the pair again with swapped places",
           "explanation": "If the winner changes, count a tie."
+        },
+        {
+          "id": "tests-for-words-threshold",
+          "objectiveIds": [
+            "tests-for-words"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "What limit does a test need for a rule that must never break?",
+          "back": "The full score",
+          "explanation": "A usual limit of 0.5 stays green when one of three required tools is missing."
+        },
+        {
+          "id": "tests-for-words-geval",
+          "objectiveIds": [
+            "tests-for-words"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "reversible",
+          "front": "GEval",
+          "back": "A DeepEval metric where a judge follows steps that you write",
+          "explanation": "Write the steps yourself, so that they are the same in each run."
+        },
+        {
+          "id": "tests-for-words-split",
+          "objectiveIds": [
+            "tests-for-words"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "Which tests run on every push?",
+          "back": "Those without a judge",
+          "explanation": "They cost nothing and give the same result each time. Run the others daily and before a release."
+        },
+        {
+          "id": "three-tools-compare",
+          "objectiveIds": [
+            "three-tools"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "Why can you not compare 0.8 from one tool with 0.67 from another?",
+          "back": "They may count different things",
+          "explanation": "A score has a meaning only with its tool, version and settings."
+        },
+        {
+          "id": "three-tools-own-form",
+          "objectiveIds": [
+            "three-tools"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "basic",
+          "front": "In which form do you keep the test set?",
+          "back": "In your own, and translate it for each tool",
+          "explanation": "Then you can leave a tool without losing your cases."
+        },
+        {
+          "id": "three-tools-pin",
+          "objectiveIds": [
+            "three-tools"
+          ],
+          "tags": [
+            "quality"
+          ],
+          "language": "en",
+          "kind": "reversible",
+          "front": "Pin a version",
+          "back": "Write down the exact version of a library that will be installed",
+          "explanation": "An update can change scores although the desk is the same."
         },
         {
           "id": "a-gate-before-release-gate-three",
@@ -43376,6 +44991,7 @@
           "a-versioned-agent",
           "search-your-files",
           "measure-the-search",
+          "score-the-sources",
           "better-pieces",
           "foundry-iq",
           "answers-with-rights",
@@ -43391,8 +45007,11 @@
           "a-test-set",
           "choose-evaluators",
           "measure-the-search",
+          "score-the-sources",
           "judge-the-path",
           "is-it-better",
+          "tests-for-words",
+          "three-tools",
           "a-gate-before-release"
         ],
         "summary": "Prove that a version is good enough before it goes out."
@@ -43418,6 +45037,7 @@
           "host-your-code",
           "read-a-trace",
           "is-it-better",
+          "tests-for-words",
           "a-gate-before-release",
           "roll-out",
           "watch-production",

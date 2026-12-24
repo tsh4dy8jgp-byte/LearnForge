@@ -13,7 +13,7 @@ public class FoundryCourseTests
     {
         Assert.Empty(ContentEngine.Validate(Foundry));
         Assert.Empty(ContentLinter.Lint(Foundry));
-        Assert.Equal(84, Foundry.AvailableObjectives().Length);
+        Assert.Equal(87, Foundry.AvailableObjectives().Length);
         Assert.Empty(Foundry.PlannedStops());
     }
 
@@ -156,13 +156,13 @@ public class FoundryCourseTests
         Assert.All(growth, line => Assert.Equal("open-the-harbour", line.ObjectiveIds[^1]));
         Assert.All(growth.SelectMany(line => line.ObjectiveIds).Where(id => id.StartsWith("open-the-", StringComparison.Ordinal)),
             id => Assert.Contains(Foundry.Lessons, l => l.Id == id + "-exercises"));
-        Assert.Equal(65, Foundry.Lessons.Count(l => l.Role == LessonRole.Exercises));
+        Assert.Equal(68, Foundry.Lessons.Count(l => l.Role == LessonRole.Exercises));
     }
 
     [Fact] public void The_first_wheel_helps_in_each_lab_and_offers_exercises()
     {
         var first = Foundry.Lessons.Where(l => l.Role == LessonRole.Lab && l.Blocks.Any(b => b.Title == "If you get stuck")).ToArray();
-        Assert.Equal(35, first.Length);
+        Assert.Equal(38, first.Length);
         Assert.All(first, lab => Assert.Contains(lab.Blocks, b => b.Title == "Done when"));
         Assert.True(first.Count(lab => Foundry.Lessons.Any(l => l.Role == LessonRole.Exercises && l.ObjectiveIds.SequenceEqual(lab.ObjectiveIds))) >= 16);
     }
