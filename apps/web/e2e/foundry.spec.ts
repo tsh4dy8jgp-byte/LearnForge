@@ -2,25 +2,42 @@ import { test } from './framework/fixtures';
 
 const pack = 'microsoft-foundry';
 
-test('the Foundry map fits the page and leads to the last stop', async ({
-  network,
+const tools = [
+  'Function tools',
+  'MCP servers',
+  'Ask before acting',
+  'One toolbox',
+  'Use an API you have',
+];
+
+test('the Foundry course opens on a topic tree that works with the keyboard and fits a phone', async ({
+  topics,
   browserChecks,
   pageErrors,
 }) => {
-  await network.open(pack, 'ship-the-desk');
-  await network.expectStudyTime('About 296 hours for the whole course');
-  await network.expectRoute('To Ship the desk: 43 stops');
-  await network.open(pack, 'open-the-harbour');
-  await network.expectRoute('To Open the harbour:');
-  await network.open(pack, 'open-the-counter');
-  await network.expectRoute('To Open the counter: 19 stops');
-  await network.chooseStopWithKeyboard('Foundry IQ');
-  await network.expectRoute('To Foundry IQ:');
-  for (const width of [320, 768, 1440]) {
+  await topics.open(pack);
+  await topics.expectStudyTime('About 296 hours for the whole course');
+  await topics.expectGroup(
+    'First steps',
+    ['Resource and projects', 'Two kinds of access', 'A first call'],
+    2,
+  );
+  // Down to Agents, open it, and on to its second group.
+  await topics.walkTree(
+    ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown'],
+    'Tools and approval',
+  );
+  await topics.press('Enter');
+  await topics.expectGroup('Tools and approval', tools, 4);
+  await topics.expectDependent('Answers with rights');
+  await topics.openCardWithKeyboard('Ask before acting');
+  await topics.goBack();
+  await topics.expectGroup('Tools and approval', tools, 4);
+  for (const width of [320, 768, 1024, 1440]) {
     await browserChecks.setViewport(width, 900);
-    await network.open(pack);
+    await topics.open(pack, 'better-pieces');
     await browserChecks.expectFitsViewport();
-    if (width === 320) await network.expectListBeforeMap();
+    if (width === 320) await topics.chooseOnPhone('Agents', 'Tools and approval');
   }
   pageErrors.expectNone();
 });
@@ -29,6 +46,7 @@ test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,
   network,
+  topics,
   pageErrors,
 }) => {
   await signIn.open();
@@ -46,6 +64,9 @@ test('a learner repairs the Foundry cross-checks', async ({
   await network.chooseParts({ 'payment.py': 'if key not in paid:' });
   await network.run();
   await network.expectVerdict('Every part held');
+  // Passing also counts for the topics before it.
+  await topics.open(pack, 'ask-before-acting');
+  await topics.expectDone('Tools and approval', '3 of 5');
 
   await network.openStop(pack, 'a-gate-before-release');
   await network.startCrossCheck();

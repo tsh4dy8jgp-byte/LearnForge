@@ -4,10 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { Session } from '../authentication/session';
+import { treeCourse } from '../topic-tree/testing/tree-course';
 import { StopPage } from './stop-page';
 import { networkCourse, networkProgress } from './testing/network-course';
 
-async function render(objectiveId: string) {
+async function render(objectiveId: string, course = networkCourse) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
@@ -23,7 +24,7 @@ async function render(objectiveId: string) {
   fixture.detectChanges();
   TestBed.tick();
   const http = TestBed.inject(HttpTestingController);
-  http.expectOne('/api/catalog/made-up').flush(networkCourse);
+  http.expectOne('/api/catalog/made-up').flush(course);
   http.expectOne('/api/me/courses/made-up').flush({
     completedLessons: ['a1-lesson'],
     revisedLessons: [],
@@ -72,5 +73,14 @@ describe('stop page', () => {
     expect(element.textContent).toContain('This stop is coming later.');
     expect(element.querySelector('button')).toBeNull();
     expect(element.querySelector('lf-lesson-content')).toBeNull();
+  });
+
+  it('speaks of topics, not of lines, when the course opens on a topic tree', async () => {
+    const { element } = await render('meet', treeCourse);
+    expect(element.querySelector('.breadcrumb')?.textContent).toContain('back to the topics');
+    expect(element.querySelector('.eyebrow')?.textContent?.trim()).toBe('Together');
+    expect(element.querySelector('.stop-actions a')?.textContent).toContain('Go to First of B');
+    expect(element.querySelector('.next-stops')?.textContent).toContain('Something later');
+    expect(element.textContent).not.toMatch(/\b(lines?|stops?|interchange)\b|the network/i);
   });
 });

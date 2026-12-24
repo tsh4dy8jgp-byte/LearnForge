@@ -7,7 +7,8 @@
       class="breadcrumb"
       [routerLink]="['/courses', c.id]"
       [queryParams]="{ tab: 'map', to: objectiveId() }"
-      ><lf-icon name="arrow-left" />{{ c.title }}: back to the network</a
+      ><lf-icon name="arrow-left" />{{ c.title }}: back to the
+      {{ topic() ? 'topics' : 'network' }}</a
     >
     @if (error()) {
       <p class="alert error" role="alert">{{ error() }}</p>
@@ -27,13 +28,16 @@
         [signedIn]="!!session.user()"
         [busy]="busy()"
         [part]="part()"
+        [topic]="topic()"
         (complete)="complete($event)"
         (startCrossCheck)="startCrossCheck()"
       />
     } @else if (stop(); as s) {
       <div class="page-heading">
         <div>
-          <p class="eyebrow">{{ lines().length > 1 ? 'INTERCHANGE' : 'STOP' }}</p>
+          <p class="eyebrow">
+            {{ topic()?.group ?? (lines().length > 1 ? 'INTERCHANGE' : 'STOP') }}
+          </p>
           <h1>{{ s.title }}</h1>
           <p class="lead">{{ lessons()[0]?.summary ?? s.summary }}</p>
         </div>
@@ -63,8 +67,8 @@
       </div>
       @if (state() === 'planned') {
         <p class="alert">
-          This stop is coming later. It has no lessons yet, and it does not count toward finishing
-          the course.
+          This {{ topic() ? 'topic' : 'stop' }} is coming later. It has no lessons yet, and it does
+          not count toward finishing the course.
         </p>
       }
       @if (incoming().length > 1) {
@@ -108,15 +112,16 @@
           <section>
             <h2>What happens at a cross-check</h2>
             <p>
-              You choose one part for each line, then run the same situations against them. The
-              table shows what came out, and each line gets its own verdict.
+              You choose one part for each {{ topic() ? 'file' : 'line' }}, then run the same
+              situations against them. The table shows what came out, and each
+              {{ topic() ? 'part' : 'line' }} gets its own verdict.
             </p>
           </section>
           <section>
             <h2>If you try it early</h2>
             <p>
-              Passing marks the stops before it as tested out. Your first run shows which skills
-              held; you can run it again as often as you like.
+              Passing marks the {{ topic() ? 'topics' : 'stops' }} before it as tested out. Your
+              first run shows which skills held; you can run it again as often as you like.
             </p>
           </section>
         </div>
@@ -144,11 +149,13 @@
       }
       @if (outgoing().length && incoming().length < 2) {
         <section class="next-stops">
-          <h2>Next on the line</h2>
+          <h2>{{ topic() ? 'Topics that build on this one' : 'Next on the line' }}</h2>
           <ul role="list">
             @for (l of outgoing(); track l.id) {
               <li [style.--line-color]="l.color">
-                <b class="line-code">{{ l.code }}</b>
+                @if (l.code) {
+                  <b class="line-code">{{ l.code }}</b>
+                }
                 <a [routerLink]="['/courses', c.id, 'stops', l.opensId]">{{ l.opens }}</a>
                 @if (states().get(l.opensId!) === 'planned') {
                   <span class="muted small">Coming later</span>
@@ -159,9 +166,9 @@
         </section>
       }
     } @else {
-      <p class="empty">This stop is not in the course.</p>
+      <p class="empty">This page is not in the course.</p>
     }
   </div>
 } @else if (catalog.isLoading()) {
-  <p class="empty">Loading the stop…</p>
+  <p class="empty">Loading the page…</p>
 }

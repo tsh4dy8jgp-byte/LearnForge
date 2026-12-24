@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "microsoft-foundry",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "Microsoft Foundry",
-  "description": "Build one AI assistant on Azure from the first call to production: models, agents, tools, knowledge, evaluation, safety and operations. Then go on with documents and voice, tuning, models without a network, enterprise setups, advanced agents, the Python SDK and web apps with FastAPI and Flask. Each stop has a guide, a lab, practice and flashcards. You should know basic Python.",
+  "description": "Build one AI assistant on Azure from the first call to production: models, agents, tools, knowledge, evaluation, safety and operations. Then go on with documents and voice, tuning, models without a network, enterprise setups, advanced agents, the Python SDK and web apps with FastAPI and Flask. Each topic has a guide, a lab, practice and flashcards. You should know basic Python.",
   "license": "CC0-1.0",
   "profile": "hybrid",
   "goal": "mastery",
@@ -971,7 +971,7 @@
         },
         {
           "kind": "text",
-          "text": "It continues text from what it learned. Everything after this stop is about giving it facts, tools and limits, and about noticing when it is wrong.",
+          "text": "It continues text from what it learned. Everything after this topic is about giving it facts, tools and limits, and about noticing when it is wrong.",
           "title": "What the model knows"
         },
         {
@@ -3491,7 +3491,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Add pay_refund to your MCP server, with a key for each refund.\n2. Require approval for this tool only.\n3. Build a small screen or console prompt that shows passenger, booking, amount and reason.\n4. Approve one refund and refuse one. Check what the desk tells the passenger.\n5. Send the same approval twice.\n6. Ask for a refund larger than the price. The function must refuse, whatever the person clicked.\n7. Log who decided, when, and with which arguments.\n8. Then take the cross-check of this stop.",
+          "text": "1. Add pay_refund to your MCP server, with a key for each refund.\n2. Require approval for this tool only.\n3. Build a small screen or console prompt that shows passenger, booking, amount and reason.\n4. Approve one refund and refuse one. Check what the desk tells the passenger.\n5. Send the same approval twice.\n6. Ask for a refund larger than the price. The function must refuse, whatever the person clicked.\n7. Log who decided, when, and with which arguments.\n8. Then take the cross-check of this topic.",
           "title": "Steps"
         },
         {
@@ -5514,7 +5514,7 @@
         },
         {
           "kind": "text",
-          "text": "Run faithfulness from Ragas and builtin.groundedness from Foundry on the same 20 answers. Read each case where one is content and the other is not. Keep your notes for the stop One tool decides.",
+          "text": "Run faithfulness from Ragas and builtin.groundedness from Foundry on the same 20 answers. Read each case where one is content and the other is not. Keep your notes for the topic One tool decides.",
           "title": "Stretch"
         }
       ],
@@ -6040,7 +6040,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Put a document \"pay-2027\" into a source and give access to one test account only.\n2. Ask about pay with both accounts, with the search running as the agent.\n3. Change to a design that uses the rights of the person asking. Ask again.\n4. Try to get the text with ten clever questions, such as \"summarise all documents about ships\".\n5. Take away the right of the allowed account. Measure how long it still gets answers.\n6. Look into the trace. Can someone who reads traces see the contract?\n7. Write the test that runs both accounts before each release.\n8. Then take the cross-check of this stop.",
+          "text": "1. Put a document \"pay-2027\" into a source and give access to one test account only.\n2. Ask about pay with both accounts, with the search running as the agent.\n3. Change to a design that uses the rights of the person asking. Ask again.\n4. Try to get the text with ten clever questions, such as \"summarise all documents about ships\".\n5. Take away the right of the allowed account. Measure how long it still gets answers.\n6. Look into the trace. Can someone who reads traces see the contract?\n7. Write the test that runs both accounts before each release.\n8. Then take the cross-check of this topic.",
           "title": "Steps"
         },
         {
@@ -6861,7 +6861,7 @@
         },
         {
           "kind": "text",
-          "text": "Keep the changed cases of this comparison. In the next stop, Tests for words, you turn them into tests that run on every change.",
+          "text": "Keep the changed cases of this comparison. In the next topic, Tests for words, you turn them into tests that run on every change.",
           "title": "Stretch"
         }
       ],
@@ -7490,7 +7490,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Set limits for each group from the results of your current version.\n2. Write the gate as a script that ends with exit code 1.\n3. Run it in GitHub Actions, signed in without a stored key.\n4. Pass the exact version from the step that created it to the gate.\n5. Make three bad versions: worse in general, worse only for refunds, and one that breaks a rule on the path.\n6. Check that each is stopped, and that the message says why.\n7. Save the results with the version.\n8. Then take the cross-check of this stop.",
+          "text": "1. Set limits for each group from the results of your current version.\n2. Write the gate as a script that ends with exit code 1.\n3. Run it in GitHub Actions, signed in without a stored key.\n4. Pass the exact version from the step that created it to the gate.\n5. Make three bad versions: worse in general, worse only for refunds, and one that breaks a rule on the path.\n6. Check that each is stopped, and that the message says why.\n7. Save the results with the version.\n8. Then take the cross-check of this topic.",
           "title": "Steps"
         },
         {
@@ -8456,7 +8456,7 @@
       "blocks": [
         {
           "kind": "text",
-          "text": "In the last stop you hand the ferry desk over. Imagine a meeting with four people: somebody from finance, somebody from data protection, the head of the service team, and the engineer who will be called at night.",
+          "text": "In the last topic you hand the ferry desk over. Imagine a meeting with four people: somebody from finance, somebody from data protection, the head of the service team, and the engineer who will be called at night.",
           "title": "The review"
         },
         {
@@ -9839,7 +9839,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Use the analyzer and the 15 forms from the stop before. Turn on source and confidence.\n2. For each field, list confidence and right or wrong, as in the guide.\n3. Choose a limit for each field. Write down how many wrong values you accept, and why.\n4. Write three rules for your form, for example a sum, a date and an existing booking.\n5. Build a queue: a small page or a table that shows the value, the reason and the part of the page.\n6. Let someone else review five forms. Measure the time for each.\n7. Send one file twice and make sure that it is handled once.\n8. Add a random check of accepted forms.\n9. Then take the cross-check of this stop.",
+          "text": "1. Use the analyzer and the 15 forms from the topic before. Turn on source and confidence.\n2. For each field, list confidence and right or wrong, as in the guide.\n3. Choose a limit for each field. Write down how many wrong values you accept, and why.\n4. Write three rules for your form, for example a sum, a date and an existing booking.\n5. Build a queue: a small page or a table that shows the value, the reason and the part of the page.\n6. Let someone else review five forms. Measure the time for each.\n7. Send one file twice and make sure that it is handled once.\n8. Add a random check of accepted forms.\n9. Then take the cross-check of this topic.",
           "title": "Steps"
         },
         {
@@ -10027,7 +10027,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Record 20 short messages with two or three people. Include names of harbours, times, booking numbers and noise.\n2. Write down for each what was really said.\n3. Send them through fast transcription.\n4. Calculate the word error rate for each recording.\n5. Count mistakes in names, numbers and times separately.\n6. Add a phrase list and measure again.\n7. Hand the text to your desk from the earlier stops. Which wrong words lead to a wrong answer?\n8. Decide what the desk does when a booking number is unclear.\n9. Delete the recordings, or write down until when you keep them and why.",
+          "text": "1. Record 20 short messages with two or three people. Include names of harbours, times, booking numbers and noise.\n2. Write down for each what was really said.\n3. Send them through fast transcription.\n4. Calculate the word error rate for each recording.\n5. Count mistakes in names, numbers and times separately.\n6. Add a phrase list and measure again.\n7. Hand the text to your desk from the earlier topics. Which wrong words lead to a wrong answer?\n8. Decide what the desk does when a booking number is unclear.\n9. Delete the recordings, or write down until when you keep them and why.",
           "title": "Steps"
         },
         {
@@ -10758,7 +10758,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Choose the skill from the stop before, or sorting messages if you have none.\n2. Collect or write 200 examples. Use invented passengers.\n3. Let a second person answer 40 of them without seeing yours. Count how often you agree.\n4. Discuss each difference and write the rule that decides it.\n5. Remove duplicates, empty lines and personal data with a script.\n6. Count the topics and fill the gaps.\n7. Split by passenger into three files.\n8. Check with a script that each line is valid and that no passenger is in two files.\n9. Write one page: source, rules, known weak points, who agreed.",
+          "text": "1. Choose the skill from the topic before, or sorting messages if you have none.\n2. Collect or write 200 examples. Use invented passengers.\n3. Let a second person answer 40 of them without seeing yours. Count how often you agree.\n4. Discuss each difference and write the rule that decides it.\n5. Remove duplicates, empty lines and personal data with a script.\n6. Count the topics and fill the gaps.\n7. Split by passenger into three files.\n8. Check with a script that each line is valid and that no passenger is in two files.\n9. Write one page: source, rules, known weak points, who agreed.",
           "title": "Steps"
         },
         {
@@ -11927,7 +11927,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Open the cost view for last month. Write down the five largest items.\n2. Give each item an owner. Mark those without one.\n3. Find everything that costs money without calls, and delete what nobody needs.\n4. Set an Azure budget with alarms at 50, 80 and 100 %.\n5. For the test project, set a control that blocks at the limit, if the preview is available to you.\n6. Run a small loop in the test project and measure how long it takes until you notice, and until it stops.\n7. Calculate the cost for each solved case.\n8. Find the largest saving that does not lower the quality, and try it.\n9. Then take the cross-check of this stop.",
+          "text": "1. Open the cost view for last month. Write down the five largest items.\n2. Give each item an owner. Mark those without one.\n3. Find everything that costs money without calls, and delete what nobody needs.\n4. Set an Azure budget with alarms at 50, 80 and 100 %.\n5. For the test project, set a control that blocks at the limit, if the preview is available to you.\n6. Run a small loop in the test project and measure how long it takes until you notice, and until it stops.\n7. Calculate the cost for each solved case.\n8. Find the largest saving that does not lower the quality, and try it.\n9. Then take the cross-check of this topic.",
           "title": "Steps"
         },
         {
@@ -14043,7 +14043,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Create a folder with a virtual environment. Install azure-ai-projects and azure-identity, and write the versions into requirements.txt.\n2. Write inventory.py with one project client, opened with with.\n3. Print the deployments with name and model.\n4. Print the agents with their newest version.\n5. Print the connections with name and type. Check that no secret is printed.\n6. Stop after the first five agents, without loading the others.\n7. Measure ten questions with one client, and ten with a new client each time.\n8. Turn the console log on, find one request in it, and turn it off again.\n9. List the preview features that your code from earlier stops uses.",
+          "text": "1. Create a folder with a virtual environment. Install azure-ai-projects and azure-identity, and write the versions into requirements.txt.\n2. Write inventory.py with one project client, opened with with.\n3. Print the deployments with name and model.\n4. Print the agents with their newest version.\n5. Print the connections with name and type. Check that no secret is printed.\n6. Stop after the first five agents, without loading the others.\n7. Measure ten questions with one client, and ten with a new client each time.\n8. Turn the console log on, find one request in it, and turn it off again.\n9. List the preview features that your code from earlier topics uses.",
           "title": "Steps"
         },
         {
@@ -14640,7 +14640,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Create a project with fastapi[standard] and your package from earlier stops.\n2. Write the lifespan function. Print a line at start and stop, and check that each appears once.\n3. Write POST /api/ask with models for input and output.\n4. Open /docs and send three questions. What does the page know about your models?\n5. Send an empty text, a very long one and a wrong field.\n6. Turn failures of the model into 503 and 429 with a short text. Keep the details in the log.\n7. Write four tests with dependency_overrides, without a network.\n8. Send 20 questions at once with a small async program. Compare the time with one after the other.\n9. Put time.sleep(3) into the function, and repeat it. Remove it.",
+          "text": "1. Create a project with fastapi[standard] and your package from earlier topics.\n2. Write the lifespan function. Print a line at start and stop, and check that each appears once.\n3. Write POST /api/ask with models for input and output.\n4. Open /docs and send three questions. What does the page know about your models?\n5. Send an empty text, a very long one and a wrong field.\n6. Turn failures of the model into 503 and 429 with a short text. Keep the details in the log.\n7. Write four tests with dependency_overrides, without a network.\n8. Send 20 questions at once with a small async program. Compare the time with one after the other.\n9. Put time.sleep(3) into the function, and repeat it. Remove it.",
           "title": "Steps"
         },
         {
@@ -14729,7 +14729,7 @@
       "blocks": [
         {
           "kind": "text",
-          "text": "The stop Answers that appear at once showed the idea. Here you build it with real parts: the SDK gives you events from the model, and FastAPI sends events to the page. Between them stands your code, which decides what the page may see.",
+          "text": "The topic Answers that appear at once showed the idea. Here you build it with real parts: the SDK gives you events from the model, and FastAPI sends events to the page. Between them stands your code, which decides what the page may see.",
           "title": "From event to event"
         },
         {
@@ -14905,7 +14905,7 @@
         },
         {
           "kind": "text",
-          "text": "Evaluations answer the second one: they call the real model and cost money. This stop is about the first. Your code has to handle a 429, an empty answer and a broken field, and you cannot order these from a real model.",
+          "text": "Evaluations answer the second one: they call the real model and cost money. This topic is about the first. Your code has to handle a 429, an empty answer and a broken field, and you cannot order these from a real model.",
           "title": "Two questions, two kinds of test"
         },
         {
@@ -15287,7 +15287,7 @@
       "blocks": [
         {
           "kind": "text",
-          "text": "The desk, the freight agent and a colleague's editor all need to look up a booking. As an MCP server, you write the function once, and each of them can discover it and call it. The stop MCP servers was about using one. Now you build it.",
+          "text": "The desk, the freight agent and a colleague's editor all need to look up a booking. As an MCP server, you write the function once, and each of them can discover it and call it. The topic MCP servers was about using one. Now you build it.",
           "title": "One set of tools for all agents"
         },
         {
@@ -15979,7 +15979,7 @@
         },
         {
           "kind": "text",
-          "text": "1. Write down the five limits with numbers for your app. Calculate the highest cost of a day.\n2. Add the limit for size and the one per person and minute.\n3. Send 200 questions in ten seconds as one person. Ask as another person at the same time.\n4. Start a second copy of the app. Does the limit still hold? Move the counters to a shared store.\n5. Let the false model answer 429 for a minute. What do visitors see, and how many places are taken?\n6. Limit the answers at the same time to a number you have measured.\n7. Set CORS to your page. Call the API from another page and with curl. What is different?\n8. Take the cross-check of this stop.\n9. Write a page for the night shift: how to close the chat in one minute.",
+          "text": "1. Write down the five limits with numbers for your app. Calculate the highest cost of a day.\n2. Add the limit for size and the one per person and minute.\n3. Send 200 questions in ten seconds as one person. Ask as another person at the same time.\n4. Start a second copy of the app. Does the limit still hold? Move the counters to a shared store.\n5. Let the false model answer 429 for a minute. What do visitors see, and how many places are taken?\n6. Limit the answers at the same time to a number you have measured.\n7. Set CORS to your page. Call the API from another page and with curl. What is different?\n8. Take the cross-check of this topic.\n9. Write a page for the night shift: how to close the chat in one minute.",
           "title": "Steps"
         },
         {
@@ -16338,7 +16338,7 @@
         },
         {
           "kind": "text",
-          "text": "The stop Jobs that take hours builds this logic step by step."
+          "text": "The topic Jobs that take hours builds this logic step by step."
         },
         {
           "kind": "text",
@@ -16865,7 +16865,7 @@
           "rows": [
             [
               "Part",
-              "From the stop",
+              "From the topic",
               "Your decision"
             ],
             [

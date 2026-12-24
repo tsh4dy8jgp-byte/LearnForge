@@ -57,6 +57,7 @@ export type {
   NextStepKind,
   NextStepReason,
   Objective,
+  DesignTopic,
   ObjectiveMasteryDto,
   Option,
   QuestionKind,

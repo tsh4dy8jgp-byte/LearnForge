@@ -1,10 +1,10 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 7,
-  "view": "network",
+  "revision": 8,
+  "view": "tree",
   "type": "grotesque",
-  "corners": "square",
+  "corners": "soft",
   "lessons": "steps",
   "palette": {
     "light": {
@@ -35,1151 +35,228 @@
     "background": "primary",
     "foreground": "onPrimary"
   },
-  "map": {
-    "width": 1115,
-    "height": 2700,
-    "lines": [
-      {
-        "lineId": "platform",
-        "color": "#3B3A52",
-        "path": [
-          {
-            "x": 35,
-            "y": 530
-          },
-          {
-            "x": 95,
-            "y": 530,
-            "objectiveId": "resource-and-projects"
-          },
-          {
-            "x": 165,
-            "y": 530,
-            "objectiveId": "two-kinds-of-access"
-          },
-          {
-            "x": 230,
-            "y": 530,
-            "objectiveId": "a-first-call"
-          },
-          {
-            "x": 390,
-            "y": 530,
-            "objectiveId": "identity-of-an-agent"
-          },
-          {
-            "x": 490,
-            "y": 530,
-            "objectiveId": "rebuild-from-code"
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "models",
-        "color": "#B45309",
-        "path": [
-          {
-            "x": 230,
-            "y": 530,
-            "objectiveId": "a-first-call"
-          },
-          {
-            "x": 230,
-            "y": 600
-          },
-          {
-            "x": 230,
-            "y": 680,
-            "objectiveId": "choose-a-model"
-          },
-          {
-            "x": 230,
-            "y": 740
-          },
-          {
-            "x": 305,
-            "y": 815,
-            "objectiveId": "deployment-types"
-          },
-          {
-            "x": 370,
-            "y": 750,
-            "objectiveId": "tokens-and-cost"
-          },
-          {
-            "x": 440,
-            "y": 680,
-            "objectiveId": "think-before-answering"
-          },
-          {
-            "x": 503,
-            "y": 617,
-            "objectiveId": "busy-hours"
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "agents",
-        "color": "#6D28D9",
-        "path": [
-          {
-            "x": 230,
-            "y": 530,
-            "objectiveId": "a-first-call"
-          },
-          {
-            "x": 230,
-            "y": 395
-          },
-          {
-            "x": 230,
-            "y": 350
-          },
-          {
-            "x": 320,
-            "y": 260,
-            "objectiveId": "a-versioned-agent"
-          },
-          {
-            "x": 415,
-            "y": 165,
-            "objectiveId": "answers-code-can-read"
-          },
-          {
-            "x": 480,
-            "y": 100
-          },
-          {
-            "x": 590,
-            "y": 100,
-            "objectiveId": "function-tools"
-          },
-          {
-            "x": 705,
-            "y": 100,
-            "objectiveId": "conversations-and-memory"
-          },
-          {
-            "x": 780,
-            "y": 100
-          },
-          {
-            "x": 890,
-            "y": 210,
-            "objectiveId": "a-long-chat"
-          },
-          {
-            "x": 1000,
-            "y": 320
-          },
-          {
-            "x": 1000,
-            "y": 530,
-            "objectiveId": "host-your-code"
-          },
-          {
-            "x": 1000,
-            "y": 730
-          },
-          {
-            "x": 960,
-            "y": 770,
-            "objectiveId": "agents-in-order"
-          },
-          {
-            "x": 870,
-            "y": 860,
-            "objectiveId": "pause-and-resume"
-          },
-          {
-            "x": 780,
-            "y": 950
-          },
-          {
-            "x": 690,
-            "y": 950,
-            "objectiveId": "agents-elsewhere"
-          },
-          {
-            "x": 590,
-            "y": 950
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "tools",
-        "color": "#047857",
-        "path": [
-          {
-            "x": 590,
-            "y": 40
-          },
-          {
-            "x": 590,
-            "y": 100,
-            "objectiveId": "function-tools"
-          },
-          {
-            "x": 590,
-            "y": 200,
-            "objectiveId": "mcp-servers"
-          },
-          {
-            "x": 590,
-            "y": 410,
-            "objectiveId": "ask-before-acting"
-          },
-          {
-            "x": 590,
-            "y": 450,
-            "objectiveId": "one-toolbox"
-          },
-          {
-            "x": 590,
-            "y": 488,
-            "objectiveId": "use-an-api"
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "knowledge",
-        "color": "#1D4ED8",
-        "path": [
-          {
-            "x": 260,
-            "y": 200
-          },
-          {
-            "x": 320,
-            "y": 260,
-            "objectiveId": "a-versioned-agent"
-          },
-          {
-            "x": 355,
-            "y": 295,
-            "objectiveId": "search-your-files"
-          },
-          {
-            "x": 390,
-            "y": 330,
-            "objectiveId": "measure-the-search"
-          },
-          {
-            "x": 425,
-            "y": 365,
-            "objectiveId": "score-the-sources"
-          },
-          {
-            "x": 460,
-            "y": 400,
-            "objectiveId": "better-pieces"
-          },
-          {
-            "x": 495,
-            "y": 435,
-            "objectiveId": "foundry-iq"
-          },
-          {
-            "x": 530,
-            "y": 470,
-            "objectiveId": "answers-with-rights"
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "quality",
-        "color": "#BE185D",
-        "path": [
-          {
-            "x": 330,
-            "y": 650
-          },
-          {
-            "x": 330,
-            "y": 590,
-            "objectiveId": "a-test-set"
-          },
-          {
-            "x": 330,
-            "y": 480
-          },
-          {
-            "x": 330,
-            "y": 430,
-            "objectiveId": "choose-evaluators"
-          },
-          {
-            "x": 330,
-            "y": 390
-          },
-          {
-            "x": 390,
-            "y": 330,
-            "objectiveId": "measure-the-search"
-          },
-          {
-            "x": 425,
-            "y": 365,
-            "objectiveId": "score-the-sources"
-          },
-          {
-            "x": 490,
-            "y": 300
-          },
-          {
-            "x": 690,
-            "y": 300,
-            "objectiveId": "judge-the-path"
-          },
-          {
-            "x": 760,
-            "y": 300
-          },
-          {
-            "x": 860,
-            "y": 400
-          },
-          {
-            "x": 860,
-            "y": 412,
-            "objectiveId": "is-it-better"
-          },
-          {
-            "x": 860,
-            "y": 450,
-            "objectiveId": "tests-for-words"
-          },
-          {
-            "x": 860,
-            "y": 466
-          },
-          {
-            "x": 838,
-            "y": 488,
-            "objectiveId": "three-tools"
-          },
-          {
-            "x": 838,
-            "y": 508
-          },
-          {
-            "x": 860,
-            "y": 530,
-            "objectiveId": "a-gate-before-release"
-          }
-        ]
-      },
-      {
-        "lineId": "safety",
-        "color": "#B91C1C",
-        "path": [
-          {
-            "x": 760,
-            "y": 360
-          },
-          {
-            "x": 690,
-            "y": 360,
-            "objectiveId": "guardrails"
-          },
-          {
-            "x": 640,
-            "y": 360
-          },
-          {
-            "x": 590,
-            "y": 410,
-            "objectiveId": "ask-before-acting"
-          },
-          {
-            "x": 530,
-            "y": 470,
-            "objectiveId": "answers-with-rights"
-          },
-          {
-            "x": 440,
-            "y": 560
-          },
-          {
-            "x": 440,
-            "y": 615
-          },
-          {
-            "x": 480,
-            "y": 655
-          },
-          {
-            "x": 600,
-            "y": 655
-          },
-          {
-            "x": 628,
-            "y": 627,
-            "objectiveId": "attack-your-own-desk"
-          },
-          {
-            "x": 655,
-            "y": 600
-          },
-          {
-            "x": 655,
-            "y": 530,
-            "objectiveId": "when-it-goes-wrong"
-          }
-        ]
-      },
-      {
-        "lineId": "operations",
-        "color": "#4D6B00",
-        "path": [
-          {
-            "x": 1062,
-            "y": 530
-          },
-          {
-            "x": 1000,
-            "y": 530,
-            "objectiveId": "host-your-code"
-          },
-          {
-            "x": 978,
-            "y": 530
-          },
-          {
-            "x": 923,
-            "y": 475,
-            "objectiveId": "read-a-trace"
-          },
-          {
-            "x": 860,
-            "y": 412,
-            "objectiveId": "is-it-better"
-          },
-          {
-            "x": 860,
-            "y": 450,
-            "objectiveId": "tests-for-words"
-          },
-          {
-            "x": 860,
-            "y": 530,
-            "objectiveId": "a-gate-before-release"
-          },
-          {
-            "x": 773,
-            "y": 530,
-            "objectiveId": "roll-out"
-          },
-          {
-            "x": 712,
-            "y": 530,
-            "objectiveId": "watch-production"
-          },
-          {
-            "x": 655,
-            "y": 530,
-            "objectiveId": "when-it-goes-wrong"
-          },
-          {
-            "x": 590,
-            "y": 530,
-            "objectiveId": "ship-the-desk"
-          }
-        ]
-      },
-      {
-        "lineId": "media",
-        "color": "#0E7490",
-        "path": [
-          {
-            "x": 810,
-            "y": 1000
-          },
-          {
-            "x": 810,
-            "y": 1070,
-            "objectiveId": "images-as-input"
-          },
-          {
-            "x": 810,
-            "y": 1160,
-            "objectiveId": "read-documents"
-          },
-          {
-            "x": 810,
-            "y": 1280,
-            "objectiveId": "fields-you-can-trust"
-          },
-          {
-            "x": 810,
-            "y": 1390,
-            "objectiveId": "speech-to-text"
-          },
-          {
-            "x": 810,
-            "y": 1500,
-            "objectiveId": "a-voice-desk"
-          },
-          {
-            "x": 810,
-            "y": 1720
-          },
-          {
-            "x": 700,
-            "y": 1610,
-            "objectiveId": "more-languages"
-          },
-          {
-            "x": 590,
-            "y": 1500,
-            "objectiveId": "open-the-harbour"
-          }
-        ]
-      },
-      {
-        "lineId": "tuning",
-        "color": "#9A3412",
-        "path": [
-          {
-            "x": 370,
-            "y": 750,
-            "objectiveId": "tokens-and-cost"
-          },
-          {
-            "x": 370,
-            "y": 900
-          },
-          {
-            "x": 370,
-            "y": 1000,
-            "objectiveId": "prompt-before-tuning"
-          },
-          {
-            "x": 370,
-            "y": 1090,
-            "objectiveId": "training-data"
-          },
-          {
-            "x": 370,
-            "y": 1180,
-            "objectiveId": "tune-a-model"
-          },
-          {
-            "x": 370,
-            "y": 1280,
-            "objectiveId": "what-it-costs"
-          },
-          {
-            "x": 370,
-            "y": 1390,
-            "objectiveId": "a-smaller-model"
-          },
-          {
-            "x": 370,
-            "y": 1445,
-            "objectiveId": "a-model-on-board"
-          },
-          {
-            "x": 370,
-            "y": 1500,
-            "objectiveId": "preferences-and-rewards"
-          },
-          {
-            "x": 370,
-            "y": 1720
-          },
-          {
-            "x": 480,
-            "y": 1610,
-            "objectiveId": "change-the-model"
-          },
-          {
-            "x": 590,
-            "y": 1500,
-            "objectiveId": "open-the-harbour"
-          }
-        ]
-      },
-      {
-        "lineId": "enterprise",
-        "color": "#334155",
-        "path": [
-          {
-            "x": 305,
-            "y": 815,
-            "objectiveId": "deployment-types"
-          },
-          {
-            "x": 220,
-            "y": 900
-          },
-          {
-            "x": 150,
-            "y": 970
-          },
-          {
-            "x": 150,
-            "y": 1020,
-            "objectiveId": "private-network"
-          },
-          {
-            "x": 150,
-            "y": 1085,
-            "objectiveId": "own-your-data"
-          },
-          {
-            "x": 150,
-            "y": 1150,
-            "objectiveId": "private-details"
-          },
-          {
-            "x": 150,
-            "y": 1210,
-            "objectiveId": "one-gateway"
-          },
-          {
-            "x": 150,
-            "y": 1230
-          },
-          {
-            "x": 200,
-            "y": 1280
-          },
-          {
-            "x": 370,
-            "y": 1280,
-            "objectiveId": "what-it-costs"
-          },
-          {
-            "x": 440,
-            "y": 1350,
-            "objectiveId": "rules-for-everyone"
-          },
-          {
-            "x": 515,
-            "y": 1425,
-            "objectiveId": "survive-an-outage"
-          },
-          {
-            "x": 590,
-            "y": 1500,
-            "objectiveId": "open-the-harbour"
-          }
-        ]
-      },
-      {
-        "lineId": "advanced",
-        "color": "#86198F",
-        "path": [
-          {
-            "x": 870,
-            "y": 860,
-            "objectiveId": "pause-and-resume"
-          },
-          {
-            "x": 960,
-            "y": 950
-          },
-          {
-            "x": 1030,
-            "y": 1020
-          },
-          {
-            "x": 1030,
-            "y": 1070,
-            "objectiveId": "run-python"
-          },
-          {
-            "x": 1030,
-            "y": 1145,
-            "objectiveId": "branches-in-parallel"
-          },
-          {
-            "x": 1030,
-            "y": 1220,
-            "objectiveId": "long-jobs"
-          },
-          {
-            "x": 1030,
-            "y": 1230
-          },
-          {
-            "x": 980,
-            "y": 1280
-          },
-          {
-            "x": 915,
-            "y": 1280,
-            "objectiveId": "work-that-starts-itself"
-          },
-          {
-            "x": 810,
-            "y": 1280,
-            "objectiveId": "fields-you-can-trust"
-          },
-          {
-            "x": 750,
-            "y": 1340,
-            "objectiveId": "stream-to-a-page"
-          },
-          {
-            "x": 697,
-            "y": 1393,
-            "objectiveId": "fresh-from-the-web"
-          },
-          {
-            "x": 644,
-            "y": 1446,
-            "objectiveId": "use-a-screen"
-          },
-          {
-            "x": 590,
-            "y": 1500,
-            "objectiveId": "open-the-harbour"
-          }
-        ]
-      },
-      {
-        "lineId": "sdk",
-        "color": "#854D0E",
-        "path": [
-          {
-            "x": 230,
-            "y": 530,
-            "objectiveId": "a-first-call"
-          },
-          {
-            "x": 60,
-            "y": 700
-          },
-          {
-            "x": 60,
-            "y": 800,
-            "objectiveId": "the-project-client"
-          },
-          {
-            "x": 60,
-            "y": 1330,
-            "objectiveId": "async-calls"
-          },
-          {
-            "x": 60,
-            "y": 1560,
-            "objectiveId": "errors-and-retries"
-          },
-          {
-            "x": 60,
-            "y": 1730
-          },
-          {
-            "x": 180,
-            "y": 1850
-          },
-          {
-            "x": 590,
-            "y": 1850,
-            "objectiveId": "test-without-azure"
-          },
-          {
-            "x": 690,
-            "y": 1950,
-            "objectiveId": "agent-middleware"
-          },
-          {
-            "x": 780,
-            "y": 2040
-          },
-          {
-            "x": 690,
-            "y": 2130,
-            "objectiveId": "your-own-mcp-server"
-          },
-          {
-            "x": 590,
-            "y": 2230,
-            "objectiveId": "guard-the-app"
-          },
-          {
-            "x": 490,
-            "y": 2330,
-            "objectiveId": "remember-answers"
-          },
-          {
-            "x": 590,
-            "y": 2430,
-            "objectiveId": "package-the-desk"
-          },
-          {
-            "x": 490,
-            "y": 2530
-          },
-          {
-            "x": 590,
-            "y": 2630,
-            "objectiveId": "open-the-counter"
-          }
-        ]
-      },
-      {
-        "lineId": "web",
-        "color": "#166534",
-        "path": [
-          {
-            "x": 1058,
-            "y": 1260
-          },
-          {
-            "x": 1058,
-            "y": 1350,
-            "objectiveId": "a-fastapi-desk"
-          },
-          {
-            "x": 1058,
-            "y": 1560,
-            "objectiveId": "stream-from-fastapi"
-          },
-          {
-            "x": 1058,
-            "y": 1730
-          },
-          {
-            "x": 938,
-            "y": 1850
-          },
-          {
-            "x": 590,
-            "y": 1850,
-            "objectiveId": "test-without-azure"
-          },
-          {
-            "x": 490,
-            "y": 1950,
-            "objectiveId": "a-flask-desk"
-          },
-          {
-            "x": 400,
-            "y": 2040
-          },
-          {
-            "x": 490,
-            "y": 2130,
-            "objectiveId": "who-is-asking"
-          },
-          {
-            "x": 590,
-            "y": 2230,
-            "objectiveId": "guard-the-app"
-          },
-          {
-            "x": 690,
-            "y": 2330,
-            "objectiveId": "uploads-and-jobs"
-          },
-          {
-            "x": 590,
-            "y": 2430,
-            "objectiveId": "package-the-desk"
-          },
-          {
-            "x": 690,
-            "y": 2530,
-            "objectiveId": "ship-the-app"
-          },
-          {
-            "x": 590,
-            "y": 2630,
-            "objectiveId": "open-the-counter"
-          }
-        ]
-      }
-    ],
-    "labels": {
-      "resource-and-projects": {
-        "side": "below"
-      },
-      "a-first-call": {
-        "side": "below"
-      },
-      "rebuild-from-code": {
-        "side": "below"
-      },
-      "deployment-types": {
-        "side": "below"
-      },
-      "ship-the-desk": {
-        "side": "below"
-      },
-      "host-your-code": {
-        "side": "below"
-      },
-      "a-gate-before-release": {
-        "side": "below"
-      },
-      "agents-elsewhere": {
-        "side": "below"
-      },
-      "guardrails": {
-        "side": "below"
-      },
-      "open-the-harbour": {
-        "side": "below"
-      },
-      "open-the-counter": {
-        "side": "below"
-      },
-      "work-that-starts-itself": {
-        "side": "below"
-      },
-      "watch-production": {
-        "side": "below"
-      },
-      "two-kinds-of-access": {
-        "side": "above"
-      },
-      "function-tools": {
-        "side": "above"
-      },
-      "conversations-and-memory": {
-        "side": "above"
-      },
-      "judge-the-path": {
-        "side": "above"
-      },
-      "identity-of-an-agent": {
-        "side": "above"
-      },
-      "test-without-azure": {
-        "side": "above"
-      },
-      "when-it-goes-wrong": {
-        "side": "above"
-      },
-      "roll-out": {
-        "side": "above"
-      },
-      "choose-a-model": {
-        "side": "left"
-      },
-      "a-test-set": {
-        "side": "left"
-      },
-      "choose-evaluators": {
-        "side": "left"
-      },
-      "answers-with-rights": {
-        "side": "left"
-      },
-      "agents-in-order": {
-        "side": "left"
-      },
-      "pause-and-resume": {
-        "side": "left"
-      },
-      "images-as-input": {
-        "side": "left"
-      },
-      "read-documents": {
-        "side": "left"
-      },
-      "run-python": {
-        "side": "left"
-      },
-      "branches-in-parallel": {
-        "side": "left"
-      },
-      "long-jobs": {
-        "side": "left"
-      },
-      "stream-to-a-page": {
-        "side": "left"
-      },
-      "fresh-from-the-web": {
-        "side": "left"
-      },
-      "survive-an-outage": {
-        "side": "left"
-      },
-      "more-languages": {
-        "side": "left"
-      },
-      "what-it-costs": {
-        "side": "left"
-      },
-      "change-the-model": {
-        "side": "left"
-      },
-      "a-fastapi-desk": {
-        "side": "left"
-      },
-      "stream-from-fastapi": {
-        "side": "left"
-      },
-      "a-flask-desk": {
-        "side": "left"
-      },
-      "who-is-asking": {
-        "side": "left"
-      },
-      "remember-answers": {
-        "side": "left"
-      },
-      "fields-you-can-trust": {
-        "side": "left"
-      },
-      "tests-for-words": {
-        "side": "left"
-      },
-      "three-tools": {
-        "side": "left"
-      },
-      "think-before-answering": {
-        "side": "right"
-      },
-      "tokens-and-cost": {
-        "side": "right"
-      },
-      "busy-hours": {
-        "side": "right"
-      },
-      "a-versioned-agent": {
-        "side": "right"
-      },
-      "answers-code-can-read": {
-        "side": "right"
-      },
-      "search-your-files": {
-        "side": "right"
-      },
-      "measure-the-search": {
-        "side": "right"
-      },
-      "foundry-iq": {
-        "side": "right"
-      },
-      "mcp-servers": {
-        "side": "right"
-      },
-      "ask-before-acting": {
-        "side": "right"
-      },
-      "one-toolbox": {
-        "side": "right"
-      },
-      "prompt-before-tuning": {
-        "side": "right"
-      },
-      "training-data": {
-        "side": "right"
-      },
-      "tune-a-model": {
-        "side": "right"
-      },
-      "a-smaller-model": {
-        "side": "right"
-      },
-      "preferences-and-rewards": {
-        "side": "right"
-      },
-      "private-network": {
-        "side": "right"
-      },
-      "own-your-data": {
-        "side": "right"
-      },
-      "one-gateway": {
-        "side": "right"
-      },
-      "rules-for-everyone": {
-        "side": "right"
-      },
-      "use-a-screen": {
-        "side": "right"
-      },
-      "speech-to-text": {
-        "side": "right"
-      },
-      "a-voice-desk": {
-        "side": "right"
-      },
-      "the-project-client": {
-        "side": "right"
-      },
-      "async-calls": {
-        "side": "right"
-      },
-      "errors-and-retries": {
-        "side": "right"
-      },
-      "agent-middleware": {
-        "side": "right"
-      },
-      "your-own-mcp-server": {
-        "side": "right"
-      },
-      "uploads-and-jobs": {
-        "side": "right"
-      },
-      "ship-the-app": {
-        "side": "right"
-      },
-      "guard-the-app": {
-        "side": "right"
-      },
-      "package-the-desk": {
-        "side": "right"
-      },
-      "attack-your-own-desk": {
-        "side": "right"
-      },
-      "better-pieces": {
-        "side": "right"
-      },
-      "a-long-chat": {
-        "side": "right"
-      },
-      "a-model-on-board": {
-        "side": "right"
-      },
-      "private-details": {
-        "side": "right"
-      },
-      "use-an-api": {
-        "side": "right"
-      },
-      "read-a-trace": {
-        "side": "right"
-      },
-      "is-it-better": {
-        "side": "right"
-      },
-      "score-the-sources": {
-        "side": "right"
-      }
+  "tree": [
+    {
+      "title": "Foundations",
+      "topics": [
+        {
+          "title": "First steps",
+          "objectiveIds": [
+            "resource-and-projects",
+            "two-kinds-of-access",
+            "a-first-call"
+          ]
+        },
+        {
+          "title": "Models and cost",
+          "objectiveIds": [
+            "choose-a-model",
+            "deployment-types",
+            "tokens-and-cost",
+            "think-before-answering",
+            "busy-hours"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Agents",
+      "topics": [
+        {
+          "title": "An agent and its memory",
+          "objectiveIds": [
+            "a-versioned-agent",
+            "answers-code-can-read",
+            "conversations-and-memory",
+            "a-long-chat"
+          ]
+        },
+        {
+          "title": "Tools and approval",
+          "objectiveIds": [
+            "function-tools",
+            "mcp-servers",
+            "ask-before-acting",
+            "one-toolbox",
+            "use-an-api"
+          ]
+        },
+        {
+          "title": "Workflows",
+          "topics": [
+            {
+              "title": "One after another",
+              "objectiveIds": [
+                "host-your-code",
+                "agents-in-order",
+                "pause-and-resume",
+                "agents-elsewhere"
+              ]
+            },
+            {
+              "title": "Parallel and long jobs",
+              "objectiveIds": [
+                "run-python",
+                "branches-in-parallel",
+                "long-jobs",
+                "work-that-starts-itself"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Pages, web and screen",
+          "objectiveIds": [
+            "stream-to-a-page",
+            "fresh-from-the-web",
+            "use-a-screen"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Data and documents",
+      "topics": [
+        {
+          "title": "Answers from files",
+          "objectiveIds": [
+            "search-your-files",
+            "measure-the-search",
+            "score-the-sources",
+            "better-pieces",
+            "foundry-iq",
+            "answers-with-rights"
+          ]
+        },
+        {
+          "title": "Documents and voice",
+          "objectiveIds": [
+            "images-as-input",
+            "read-documents",
+            "fields-you-can-trust",
+            "speech-to-text",
+            "a-voice-desk",
+            "more-languages"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quality and safety",
+      "topics": [
+        {
+          "title": "Evaluation",
+          "objectiveIds": [
+            "a-test-set",
+            "choose-evaluators",
+            "judge-the-path",
+            "is-it-better",
+            "tests-for-words",
+            "three-tools"
+          ]
+        },
+        {
+          "title": "Release and watch",
+          "objectiveIds": [
+            "read-a-trace",
+            "a-gate-before-release",
+            "roll-out",
+            "watch-production"
+          ]
+        },
+        {
+          "title": "Attacks and accidents",
+          "objectiveIds": [
+            "guardrails",
+            "attack-your-own-desk",
+            "when-it-goes-wrong"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Model tuning",
+      "objectiveIds": [
+        "prompt-before-tuning",
+        "training-data",
+        "tune-a-model",
+        "a-smaller-model",
+        "a-model-on-board",
+        "preferences-and-rewards",
+        "change-the-model"
+      ]
+    },
+    {
+      "title": "Python apps",
+      "topics": [
+        {
+          "title": "The Python SDK",
+          "objectiveIds": [
+            "the-project-client",
+            "async-calls",
+            "errors-and-retries",
+            "test-without-azure",
+            "agent-middleware",
+            "your-own-mcp-server"
+          ]
+        },
+        {
+          "title": "Web apps",
+          "topics": [
+            {
+              "title": "FastAPI and Flask",
+              "objectiveIds": [
+                "a-fastapi-desk",
+                "stream-from-fastapi",
+                "a-flask-desk",
+                "who-is-asking",
+                "guard-the-app"
+              ]
+            },
+            {
+              "title": "Ready for real users",
+              "objectiveIds": [
+                "remember-answers",
+                "uploads-and-jobs",
+                "package-the-desk",
+                "ship-the-app"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Foundry in a company",
+      "topics": [
+        {
+          "title": "Identity and data",
+          "objectiveIds": [
+            "identity-of-an-agent",
+            "rebuild-from-code",
+            "private-network",
+            "own-your-data",
+            "private-details"
+          ]
+        },
+        {
+          "title": "Costs and rules",
+          "objectiveIds": [
+            "one-gateway",
+            "what-it-costs",
+            "rules-for-everyone",
+            "survive-an-outage"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Final projects",
+      "objectiveIds": [
+        "ship-the-desk",
+        "open-the-harbour",
+        "open-the-counter"
+      ]
     }
-  }
+  ]
 }

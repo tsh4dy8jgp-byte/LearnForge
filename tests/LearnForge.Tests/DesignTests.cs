@@ -49,4 +49,27 @@ public class DesignTests
         Assert.Contains(DesignEngine.ValidateFor(Line(l => l.LineId == "sql" ? l with { Path = [.. l.Path.Reverse()] } : l), Data), d => d.Message.Contains("same order"));
         Assert.Contains(DesignEngine.ValidateFor(Design, TestApi.LoadPack("evidence-lab")), d => d.Path == "packId");
     }
+
+    [Fact] public void A_topic_tree_holds_every_objective_once()
+    {
+        var ids = Data.Objectives.Select(o => o.Id).ToArray();
+        CourseDesign Tree(params DesignTopic[] topics) => Design with { View = DesignView.Tree, Map = null, Tree = topics };
+        var groups = ids.Chunk(6).Select((chunk, i) => new DesignTopic("Group " + i, ObjectiveIds: chunk)).ToArray();
+        var good = Tree([new DesignTopic("Branch", groups[..1]), .. groups[1..]]);
+        Assert.Empty(DesignEngine.Validate(good));
+        Assert.Empty(DesignEngine.ValidateFor(good, Data));
+        // The tree survives a round trip, and designs without one do not mention it.
+        Assert.Equal(6, DesignEngine.Compile(Json.Write(good)).Design!.Tree![0].Topics![0].ObjectiveIds!.Length);
+        Assert.DoesNotContain("\"tree\"", Json.Write(Design));
+
+        Has("needs a tree", Design with { View = DesignView.Tree });
+        Has("more than once", Tree([.. groups, new DesignTopic("Again", ObjectiveIds: [ids[0]])]));
+        Has("either topics or objectiveIds", Tree(new DesignTopic("Empty")));
+        Has("different titles", Tree(new DesignTopic("Same", ObjectiveIds: [ids[0]]), new DesignTopic("Same", ObjectiveIds: [ids[1]])));
+        Has("1–60 characters", Tree(new DesignTopic(" ", ObjectiveIds: ids[..1])));
+        Has("1–12 objectives", Tree(new DesignTopic("Wide", ObjectiveIds: ids[..13])));
+        Has("four levels", Tree(new DesignTopic("1", [new("2", [new("3", [new("4", [new("5", ObjectiveIds: ids[..1])])])])])));
+        Assert.Contains(DesignEngine.ValidateFor(Tree(groups[1..]), Data), d => d.Message.Contains("every objective"));
+        Assert.Contains(DesignEngine.ValidateFor(good, TestApi.LoadPack("evidence-lab")), d => d.Path == "view");
+    }
 }

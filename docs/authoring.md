@@ -140,7 +140,7 @@ In a `writing` question the learner writes one character stroke by stroke. The b
 
 ## Networks
 
-A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its map is a wheel that fits a desktop page without scrolling, and it has light and dark colours.
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its design replaces the map with a [topic tree](#topic-trees).
 
 ```json
 "network": {
@@ -175,17 +175,36 @@ A design is a separate file, `<pack>.design.json`, so a look can change without 
 
 | Field | Values |
 | --- | --- |
-| `view` | `path`, `network`, `workbook`, `cards` |
+| `view` | `path`, `network`, `workbook`, `cards`, `tree` |
 | `type` | `system`, `serif`, `signage`, `condensed`, `rounded`, `grotesque` (bundled fonts) |
 | `corners` | `square`, `soft`, `round` |
 | `palette` | `light`, and optionally `dark`: nine six-digit hex colours each |
 | `cover` | a short `mark` and two palette colour names |
 | `lessons` | optional: `steps` shows stops and lessons step by step, with key sentences as bands across the page |
 | `map` | optional: size, one drawn path per line, label sides |
+| `tree` | for the `tree` view: the outline of the course, see [Topic trees](#topic-trees) |
 
 Text pairs need 4.5:1 contrast. Line colours need 4.5:1 against white, because line codes are white text. Designs hold no CSS, fonts, images or links. Every network line, planned ones included, needs a map line that visits its stops in order. Without a `map`, the app draws parallel lines.
 
 A design with an error (`LF120`) never blocks its pack: the course keeps the site's look. `POST /api/authoring/designs/validate` and `learnforge check <pack>.design.json` (next to its pack) explain what is wrong.
+
+### Topic trees
+
+With `"view": "tree"` a course opens on an outline instead of a map. The learner opens a branch, chooses a group, and sees its topics as cards joined by arrows.
+
+```json
+"tree": [
+  { "title": "Agents", "topics": [
+    { "title": "Tools and approval", "objectiveIds": ["function-tools", "mcp-servers"] }
+  ] },
+  { "title": "Final projects", "objectiveIds": ["ship-the-desk"] }
+]
+```
+
+- An entry has either `topics` (a branch) or `objectiveIds` (a group of 1–12 cards). A tree is at most four levels deep, and a branch has at most 20 entries.
+- Every objective of the pack is in the tree exactly once. If a later release no longer fits, the course falls back to its network until the design is updated.
+- The arrows come from the prerequisites. One that another prerequisite already brings is not drawn. Needs in other groups are listed under **Topics you need first** and **Dependent topics**. Put the objectives of a group in learning order, so arrows run from left to right.
+- The pack still needs a `network`: its lines decide which topics are planned and carry skills into cross-checks. The learner does not see them, and pages say topic where a network course says stop. Learners who turn pack designs off see the network.
 
 ## Templates
 

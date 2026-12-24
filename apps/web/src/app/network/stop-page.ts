@@ -9,10 +9,13 @@ import { Icon } from '../icons/icon';
 import { LessonContent } from '../learning/lesson-content';
 import { PackDesign } from '../pack-design/pack-design';
 import { PackLooks } from '../pack-design/pack-look';
-import { StepStop } from '../step-lessons/step-stop';
+import { topicPlace } from '../topic-tree/topic-place';
+import { StepStop, StopLine } from '../step-lessons/step-stop';
 import { met, stopStates } from './course-progress-map';
 import { lineColors } from './network-geometry';
 import { list, plural, stopWords } from './stop-words';
+
+type Way = Pick<StopLine, 'id' | 'title' | 'opens' | 'opensId'> & { code?: string; color?: string };
 
 // One stop: its lesson and, at an interchange, which lines have arrived and the cross-check.
 @Component({
@@ -89,9 +92,22 @@ export class StopPage {
         };
       });
   });
-  protected readonly incoming = computed(() => this.lines().filter((l) => !l.planned && l.bring));
-  protected readonly outgoing = computed(() => this.lines().filter((l) => l.opens));
+  /** Set when the course opens on a topic tree, where lines are not shown. */
+  protected readonly topic = computed(() => {
+    const course = this.course();
+    return course && this.looks.resolve(course.design)?.view === 'tree'
+      ? topicPlace(course, this.states(), this.objectiveId())
+      : undefined;
+  });
+  protected readonly incoming = computed(() =>
+    this.topic() ? [] : this.lines().filter((l) => !l.planned && l.bring),
+  );
+  protected readonly outgoing = computed<Way[]>(
+    () => this.topic()?.next ?? this.lines().filter((l) => l.opens),
+  );
   protected readonly arrival = computed(() => {
+    const topic = this.topic();
+    if (topic) return topic.waiting;
     const incoming = this.incoming();
     const late = incoming.filter((l) => l.away);
     if (!late.length) return 'Every line has arrived.';
@@ -100,8 +116,9 @@ export class StopPage {
       late.map((l) => `${l.title} is ${plural(l.away, 'stop')} away`),
     )}.`;
   });
-  protected readonly holding = computed(
+  protected readonly holding = computed<Pick<StopLine, 'nextToDo' | 'nextToDoTitle'> | undefined>(
     () =>
+      this.topic()?.begin ??
       this.incoming()
         .filter((l) => l.away)
         .sort((a, b) => a.away - b.away)[0],

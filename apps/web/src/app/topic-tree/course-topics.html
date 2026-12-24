@@ -1,0 +1,116 @@
+@let c = course();
+@let g = group();
+<div class="topics">
+  <div class="topics-side">
+    <button
+      type="button"
+      class="topics-open"
+      [attr.aria-expanded]="treeOpen()"
+      (click)="treeOpen.set(!treeOpen())"
+    >
+      All topics
+    </button>
+    <lf-topic-tree
+      [class.open]="treeOpen()"
+      [courseId]="c.id"
+      [entries]="entries()"
+      [states]="states()"
+      [selected]="g.key"
+      (chosen)="treeOpen.set(false)"
+    />
+  </div>
+  <section class="topics-main" aria-labelledby="topics-title">
+    <header>
+      @if (g.above.length) {
+        <p class="topics-above">{{ g.above.join(' / ') }}</p>
+      }
+      <h2 id="topics-title">{{ g.title }}</h2>
+      <p class="muted">
+        {{ done() }} of {{ plural(g.objectiveIds.length, 'topic') }} done{{
+          time() ? ', about ' + time() + ' in all' : ''
+        }}
+      </p>
+    </header>
+    <div class="topics-links">
+      @if (before().length) {
+        <details class="topics-more">
+          <summary>Topics you need first ({{ before().length }})</summary>
+          <ul role="list">
+            @for (t of before(); track t.id) {
+              <li>
+                <a [routerLink]="['/courses', c.id, 'stops', t.id]">{{ t.title }}</a>
+                <span class="muted"
+                  >{{ t.group }}{{ t.done ? ', ' + t.word.toLowerCase() : '' }}</span
+                >
+              </li>
+            }
+          </ul>
+        </details>
+      }
+      <div class="topics-panel">
+        <div class="topics-grid" #grid>
+          <svg aria-hidden="true" focusable="false">
+            <defs>
+              <marker
+                id="topic-arrow"
+                viewBox="0 0 8 8"
+                refX="7.5"
+                refY="4"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto"
+                markerUnits="userSpaceOnUse"
+              >
+                <path d="M0 0L8 4L0 8z" />
+              </marker>
+            </defs>
+            @for (a of arrows(); track a.key) {
+              <path class="topic-way" [attr.d]="a.path" marker-end="url(#topic-arrow)" />
+            }
+          </svg>
+          <ol role="list">
+            @for (t of cards(); track t.id) {
+              <li [attr.data-topic]="t.id" [attr.data-state]="t.state">
+                <a
+                  class="topic-card"
+                  [class.next]="t.id === next()"
+                  [routerLink]="['/courses', c.id, 'stops', t.id]"
+                >
+                  <strong>{{ t.title }}</strong>
+                  @if (t.about) {
+                    <span class="muted">{{ t.about }}</span>
+                  }
+                  @if (t.id === next()) {
+                    <b>Next for you</b>
+                  } @else if (t.done || t.state === 'planned') {
+                    <b>{{ t.word }}</b>
+                  } @else {
+                    <span class="sr-only">{{ t.word }}</span>
+                  }
+                  @if (t.needs) {
+                    <span class="sr-only">Comes after {{ t.needs }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ol>
+        </div>
+      </div>
+      @if (after().length) {
+        <details class="topics-more">
+          <summary>Dependent topics ({{ after().length }})</summary>
+          <ul role="list">
+            @for (t of after(); track t.id) {
+              <li>
+                <a [routerLink]="['/courses', c.id, 'stops', t.id]">{{ t.title }}</a>
+                <span class="muted"
+                  >{{ t.group }}{{ t.done ? ', ' + t.word.toLowerCase() : '' }}</span
+                >
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+  </section>
+</div>

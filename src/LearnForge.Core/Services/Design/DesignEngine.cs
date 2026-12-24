@@ -31,7 +31,7 @@ public static class DesignEngine
         if (design.Format != Format) Error("format", $"Unknown design format. Supported: {Format}.");
         if (string.IsNullOrWhiteSpace(design.PackId) || design.PackId.Length > 100) Error("packId", "Name the pack this design belongs to.");
         if (design.Revision < 1) Error("revision", "Revisions start at 1.");
-        if (!Enum.IsDefined(design.View)) Error("view", "Use path, network, workbook or cards.");
+        if (!Enum.IsDefined(design.View)) Error("view", "Use path, network, workbook, cards or tree.");
         if (!Enum.IsDefined(design.Type)) Error("type", "Use system, serif, signage, condensed, rounded or grotesque.");
         if (!Enum.IsDefined(design.Corners)) Error("corners", "Use square, soft or round.");
         if (design.Lessons is { } lessons && !Enum.IsDefined(lessons)) Error("lessons", "Use standard or steps.");
@@ -40,6 +40,12 @@ public static class DesignEngine
         Cover(design, Error);
         if (design.View == DesignView.Network && design.Map is null) Error("map", "The network view needs a map.");
         if (design.Map is { } map) Map(map, Error);
+        if (design.View == DesignView.Tree && design.Tree is null) Error("tree", "The tree view needs a tree.");
+        if (design.Tree is { } tree)
+        {
+            Topics(tree, "tree", 1, Error);
+            if (Groups(tree).SelectMany(ids => ids).GroupBy(id => id).FirstOrDefault(g => g.Count() > 1) is { } twice) Error("tree", $"'{twice.Key}' is in the tree more than once.");
+        }
         return errors.ToArray();
     }
 
@@ -50,6 +56,8 @@ public static class DesignEngine
         void Error(string path, string message) => errors.Add(new(Code, path, message));
         if (design.PackId != pack.Id) Error("packId", $"This design is for '{design.PackId}', not '{pack.Id}'.");
         if (design.View == DesignView.Network && pack.Network is null) Error("view", "This pack has no network.");
+        if (design.View == DesignView.Tree && pack.Network is null) Error("view", "The tree view needs a pack with a network, because its lines decide which topics are open.");
+        if (design.Tree is { } tree && !Groups(tree).SelectMany(ids => ids).ToHashSet().SetEquals(pack.Objectives.Select(o => o.Id))) Error("tree", "Put every objective of the pack in the tree, and no others.");
         if (design.Map is { } map)
         {
             if (pack.Network is not { } network) Error("map", "This pack has no network to draw.");
@@ -65,6 +73,24 @@ public static class DesignEngine
         }
         return errors.ToArray();
     }
+
+    private static void Topics(DesignTopic[] topics, string path, int depth, Action<string, string> error)
+    {
+        if (topics.Length is < 1 or > 20) error(path, "A branch has 1–20 entries.");
+        if (depth > 4) { error(path, "A tree is at most four levels deep."); return; }
+        if (topics.Select(t => t.Title).Distinct().Count() != topics.Length) error(path, "Entries next to each other need different titles.");
+        for (var i = 0; i < topics.Length; i++)
+        {
+            var (topic, here) = (topics[i], $"{path}/{i}");
+            if (string.IsNullOrWhiteSpace(topic.Title) || topic.Title.Length > 60) error(here, "A title has 1–60 characters.");
+            if (topic.Topics is null == topic.ObjectiveIds is null) { error(here, "An entry has either topics or objectiveIds."); continue; }
+            if (topic.Topics is { } inner) Topics(inner, here, depth + 1, error);
+            else if (topic.ObjectiveIds!.Length is < 1 or > 12) error(here, "A group has 1–12 objectives.");
+        }
+    }
+
+    private static IEnumerable<string[]> Groups(DesignTopic[] topics) =>
+        topics.SelectMany(t => t.Topics is { } inner ? Groups(inner) : [t.ObjectiveIds ?? []]);
 
     private static void Colors(DesignColors c, string path, Action<string, string> error)
     {

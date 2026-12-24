@@ -31,6 +31,15 @@ Where lines of a program are mixed up, move them with the arrow buttons and choo
 
 Longer lessons have a list of sections and a switch to show **Only the main points**. The place where you stopped is remembered in this browser only.
 
+### Courses with a topic tree
+
+Some courses open on an outline of their topics. Open a branch with its triangle, then choose a group to see its topics as cards. On a phone, the outline is behind **All topics**.
+
+- An arrow leads from a topic to the one that builds on it. The order is advice: you can open every card.
+- The small bar beside a name fills up as you finish its topics, and **Next for you** marks where to go on.
+- **Topics you need first** and **Dependent topics** list topics of other groups.
+- With the keyboard, the up and down arrows move through the outline, and the left and right arrows close and open a branch.
+
 ### Courses with a map
 
 Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.

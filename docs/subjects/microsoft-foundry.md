@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.6.0. Map: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.6.1. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -10,18 +10,18 @@ Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), ve
 | Starting point | Basic Python; no earlier Azure or AI knowledge |
 | Running example | The service desk of Nordhaven Ferries, an invented company |
 | Goal | Mastery: a stop is finished by answering practice questions, not by reading |
-| Look | A wheel instead of a long map: rings of agents, quality and safety around the first capstone, a second wheel below it for the growth lines, and a chain below that for the code lines |
+| Look | A topic tree with 19 groups; the topics of a group are cards joined by arrows. A subway-like map was used until 1.6.0 and dropped, because the course should read as an outline |
 | Lessons | Step by step: a yellow band joins each explanation to the line, message or sentence it is about. Only this course uses the look (`"lessons": "steps"` in its design) |
 
 No interview was held. These assumptions are unconfirmed: English; Python as the only language; flashcards included; no timed mock exams, because the goal is the job and not a certificate.
 
 ## Content
 
-87 stops on 14 lines, with 245 lessons, 417 questions and 266 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
+87 topics (called stops below) on 14 lines, which learners do not see, with 245 lessons, 417 questions and 266 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
 
-- **The first wheel** (43 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**. 38 of its labs have a hint for people who get stuck, and 24 of its stops have an exercises lesson.
-- **The second wheel** (28 stops, 4 lines) goes further: photos, documents and voice; tuning and a model on your own computer; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: small Python programs with checks and solutions that run on the learner's computer without Azure.
-- **The chain** (16 stops, 2 lines) is about code: the Python SDK with async, failures, tests, middleware, an MCP server of your own and packaging; and web apps with FastAPI and Flask. Its capstone is **Open the counter**. It needs only the first three Platform stops, so a learner who wants to write code can start it early. Its exercises use `fastapi`, `flask`, `openai`, `mcp` or `agent-framework` on the learner's computer, without Azure.
+- **The first part** (43 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**. 38 of its labs have a hint for people who get stuck, and 24 of its stops have an exercises lesson.
+- **The second part** (28 stops, 4 lines) goes further: photos, documents and voice; tuning and a model on your own computer; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: small Python programs with checks and solutions that run on the learner's computer without Azure.
+- **The third part** (16 stops, 2 lines) is about code: the Python SDK with async, failures, tests, middleware, an MCP server of your own and packaging; and web apps with FastAPI and Flask. Its capstone is **Open the counter**. It needs only the first three Platform stops, so a learner who wants to write code can start it early. Its exercises use `fastapi`, `flask`, `openai`, `mcp` or `agent-framework` on the learner's computer, without Azure.
 
 Six interchanges have a cross-check: **Ask before acting**, **A gate before release**, **Answers with rights**, **Fields you can trust**, **Who pays for what** and **An app that holds**.
 
@@ -38,7 +38,7 @@ The course page shows the estimated time for everything: **about 296 hours**.
 | Six cross-checks | 2 |
 | Each practice question once, two minutes each | 11 |
 
-Flashcard reviews are not counted, because they repeat for as long as the learner wants. By part of the map, the lessons take about 139 hours for the first wheel, 92 for the second and 52 for the chain. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
+Flashcard reviews are not counted, because they repeat for as long as the learner wants. The lessons take about 139 hours for the first part, 92 for the second and 52 for the third. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
 
 | Line | Stops counted here | Hours |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Flashcard reviews are not counted, because they repeat for as long as the learne
 | 42–46 | Rules around an agent, Your own MCP server, A desk in Flask, Who is asking?, An app that holds, Do not ask twice, Files and long work, Code that lasts, Into the cloud |
 | 47 | Open the counter |
 
-The growth lines do not depend on Ship the desk. After their first interchange, learners can take them in any order that the map allows.
+The growth lines do not depend on Ship the desk. After their first interchange, learners can take them in any order that the prerequisites allow.
 
 The hours are estimates, so treat the weeks as a guide.
 
@@ -95,10 +95,14 @@ The hours are estimates, so treat the weeks as a guide.
 - The DeepEval and Ragas examples that show a result, and the exercises that need them, were executed with deepeval 4.3.7 and ragas 0.4.4 and a stand-in for the judge. The numbers of calls to the judge were counted in the same way. No judge model in Azure was called, and no test set was generated.
 - No subject expert has reviewed the content.
 - Labs need an Azure subscription and cost money. Set a budget alert first and delete resources after each lab.
-- Some labs of the second wheel cost more than the first: tuning jobs, hosted tuned models, gateways and private networks. Computer use was in preview and needs access from Microsoft, and that lab and the preference-tuning lab name a way to work without it.
+- Some labs of the second part cost more than the first: tuning jobs, hosted tuned models, gateways and private networks. Computer use was in preview and needs access from Microsoft, and that lab and the preference-tuning lab name a way to work without it.
 - Foundry changes quickly, and several features were in preview in December 2026. Check the pages in the pack's sources before the next release.
 
 - The FastAPI, Flask, `openai`, `mcp` and middleware examples that show a result were executed with fastapi 0.162.7, flask 3.1.3, openai 3.76.1, mcp 2.4.1 and agent-framework 1.29.0. The Dockerfile, the sign-in with Microsoft Entra ID and the release to Azure were not.
+
+## Changes from 1.6.0
+
+The course opens on a topic tree instead of a map (design revision 8), and its text says topic where it said stop. All IDs are kept, so progress is kept; about twenty lessons with a changed word are marked as revised.
 
 ## Changes from 1.5.0
 
@@ -120,7 +124,7 @@ Still left out: Langfuse, image generation, LangGraph on Foundry, and a full tre
 The course was checked for gaps, repeats and times that did not fit. All IDs are kept, so progress is kept.
 
 - Eight new stops for topics that were missing: **Better pieces, better hits** (chunks, hybrid search, ranking), **Is it really better?** (comparing versions, testing the judge), **When it goes wrong** (incidents), **Use an API you have** (OpenAPI tools), **A very long chat** (context limits, compaction), **Private details** (personal data, saying that it is a machine), **A model on board** (Foundry Local) and **Work that starts itself** (routines, queues, events).
-- Exercises for sixteen stops of the first wheel, which had none, and a hint for each of its 35 labs.
+- Exercises for sixteen stops of the first part, which had none, and a hint for each of its 35 labs.
 - The estimates of 34 older guides were too generous for the length of their text and are ten minutes lower. That took off 5.7 hours, which the new material replaces before it adds 30.
 - **Better words first** repeated the experiment on luck from **A test set**. It now shows how to read the cases that changed. Nine yellow bands that repeated the heading beside them have new labels.
 - The course page shows the time for the whole course.

@@ -5,5 +5,6 @@ public enum DesignView
     Path,
     Network,
     Workbook,
-    Cards
+    Cards,
+    Tree
 }

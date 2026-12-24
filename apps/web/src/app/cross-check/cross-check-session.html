@@ -16,8 +16,8 @@
       <a
         class="button accent"
         [routerLink]="['/courses', state.attempt()!.packId]"
-        [queryParams]="{ tab: 'map' }"
-        >Back to the network</a
+        [queryParams]="{ tab: 'map', to: topics() ? state.attempt()!.focusObjectiveId : null }"
+        >{{ topics() ? 'Back to the topics' : 'Back to the network' }}</a
       >
     }
   </div>
@@ -113,7 +113,7 @@
         Run {{ r.run }}.
         {{
           r.passed
-            ? 'You passed, and the stops after this one are open.'
+            ? 'You passed, and the ' + (topics() ? 'topics' : 'stops') + ' after this one are open.'
             : 'Your first run is on record. Run it again as often as you like.'
         }}
       </p>

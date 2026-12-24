@@ -22,6 +22,7 @@ public class FoundryCourseTests
         Assert.Empty(DesignEngine.Validate(Design));
         Assert.Empty(DesignEngine.ValidateFor(Design, Foundry));
         Assert.NotNull(Design.Palette.Dark);
+        Assert.Equal(DesignView.Tree, Design.View);
     }
 
     [Fact] public void Every_stop_has_a_guide_a_lab_and_enough_practice_for_mastery()

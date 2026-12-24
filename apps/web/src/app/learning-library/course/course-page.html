@@ -78,7 +78,11 @@
     @if (progress.hasValue() && progress.value().nextSteps.length) {
       <section class="panel">
         <p class="eyebrow">A GOOD NEXT STEP</p>
-        <lf-next-steps [packId]="c.id" [steps]="progress.value().nextSteps" />
+        <lf-next-steps
+          [packId]="c.id"
+          [steps]="progress.value().nextSteps"
+          [topics]="showTopics()"
+        />
       </section>
     }
     <div ngTabs>
@@ -111,7 +115,13 @@
       }
       <div ngTabPanel value="map" class="tab-panel">
         <ng-template ngTabContent>
-          @if (showNetwork()) {
+          @if (showTopics()) {
+            <lf-course-topics
+              [course]="c"
+              [progress]="progress.hasValue() ? progress.value().stops : null"
+              [to]="to()"
+            />
+          } @else if (showNetwork()) {
             <lf-course-network
               [course]="c"
               [progress]="progress.hasValue() ? progress.value().stops : null"

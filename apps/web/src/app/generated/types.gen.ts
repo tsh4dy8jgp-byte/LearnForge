@@ -246,6 +246,7 @@ export type CourseDesign = {
     cover: DesignCover;
     map?: null | DesignMap;
     lessons?: null | DesignLessons;
+    tree?: null | Array<DesignTopic>;
 };
 
 export type CourseGoal = 'readiness' | 'mastery' | 'completion' | 'review';
@@ -426,6 +427,12 @@ export type DesignSummary = {
     lessons?: null | DesignLessons;
 };
 
+export type DesignTopic = {
+    title: string;
+    topics?: null | Array<DesignTopic>;
+    objectiveIds?: null | Array<string>;
+};
+
 export type DesignType = 'system' | 'serif' | 'signage' | 'condensed' | 'rounded' | 'grotesque';
 
 export type DesignValidationDto = {
@@ -435,7 +442,7 @@ export type DesignValidationDto = {
     summary: null | DesignSummary;
 };
 
-export type DesignView = 'path' | 'network' | 'workbook' | 'cards';
+export type DesignView = 'path' | 'network' | 'workbook' | 'cards' | 'tree';
 
 export type Diagnostic = {
     code: string;

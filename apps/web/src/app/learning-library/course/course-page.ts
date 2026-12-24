@@ -17,6 +17,7 @@ import { StudyTimeSummary } from './study-time-summary';
 import { CourseFlashcards } from '../../flashcards/course-flashcards';
 import { Icon } from '../../icons/icon';
 import { CourseNetworkView } from '../../network/course-network';
+import { CourseTopics } from '../../topic-tree/course-topics';
 import { PackDesign } from '../../pack-design/pack-design';
 import { PackLooks } from '../../pack-design/pack-look';
 import { ProgressView, supportsView } from '../../pack-design/progress-view';
@@ -36,6 +37,7 @@ import { ProgressView, supportsView } from '../../pack-design/progress-view';
     StudyTimeSummary,
     CourseFlashcards,
     CourseNetworkView,
+    CourseTopics,
     PackDesign,
     ProgressView,
     Icon,
@@ -62,10 +64,16 @@ export class CoursePage {
   );
   private readonly looks = inject(PackLooks);
   protected readonly look = computed(() => this.looks.resolve(this.course()?.design));
-  // A pack with a network shows it unless its design chooses another view.
-  protected readonly showNetwork = computed(
-    () => !!this.course()?.network && (this.look()?.view ?? 'network') === 'network',
+  protected readonly showTopics = computed(
+    () => this.look()?.view === 'tree' && !!this.course()?.design?.tree,
   );
+  // A pack with a network shows it unless its design chooses another view.
+  protected readonly showNetwork = computed(() => {
+    const view = this.look()?.view ?? 'network';
+    return !!this.course()?.network && !this.showTopics() && ['network', 'tree'].includes(view);
+  });
+  /** The network and the topic tree are ways into the course, so they come before the other tabs. */
+  private readonly mapFirst = computed(() => this.showNetwork() || this.showTopics());
   protected readonly progressView = computed(() => {
     const course = this.course();
     const view = this.look()?.view;
@@ -83,11 +91,14 @@ export class CoursePage {
   protected readonly busy = signal(false);
   protected readonly tabs = computed(() => {
     const features = this.course()?.capabilities;
-    const map = { id: 'map', title: this.showNetwork() ? 'Network' : 'Content map' };
+    const map = {
+      id: 'map',
+      title: this.showTopics() ? 'Topics' : this.showNetwork() ? 'Network' : 'Content map',
+    };
     return [
-      ...(this.showNetwork() ? [map] : []),
+      ...(this.mapFirst() ? [map] : []),
       ...(features?.lessons ? [{ id: 'learn', title: 'Lessons' }] : []),
-      ...(this.showNetwork() ? [] : [map]),
+      ...(this.mapFirst() ? [] : [map]),
       ...(features?.flashcards ? [{ id: 'flashcards', title: 'Flashcards' }] : []),
       ...(features && this.hasSessions()
         ? [
@@ -110,11 +121,11 @@ export class CoursePage {
     const requested = this.tab();
     return requested && this.tabs().some((t) => t.id === requested)
       ? requested
-      : this.course()?.capabilities.lessons && !this.showNetwork()
+      : this.course()?.capabilities.lessons && !this.mapFirst()
         ? 'learn'
-        : !this.showNetwork() && this.tabs().some((t) => t.id === 'practice')
+        : !this.mapFirst() && this.tabs().some((t) => t.id === 'practice')
           ? 'practice'
-          : !this.showNetwork() && this.course()?.capabilities.flashcards
+          : !this.mapFirst() && this.course()?.capabilities.flashcards
             ? 'flashcards'
             : 'map';
   });

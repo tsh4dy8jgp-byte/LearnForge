@@ -33,11 +33,15 @@ export class CrossCheckSession {
   });
   protected readonly result = signal<RunResult | null>(null);
   private readonly ran = signal<Record<string, string>>({});
+  protected readonly topics = computed(
+    () => this.looks.resolve(this.course()?.design)?.view === 'tree',
+  );
   protected readonly parts = computed(() => {
     const course = this.course();
-    const network = course?.network;
+    // Beside a topic tree, parts go by their files, because lines are not shown there.
+    const network = this.topics() ? undefined : course?.network;
     const colors = network
-      ? lineColors(network, this.looks.resolve(course.design) ? course.design?.map : null)
+      ? lineColors(network, this.looks.resolve(course?.design) ? course?.design?.map : null)
       : undefined;
     const objectives = this.state.attempt()!.objectives;
     const here = this.state.attempt()!.focusObjectiveId ?? '';

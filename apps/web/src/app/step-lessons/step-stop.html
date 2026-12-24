@@ -4,7 +4,7 @@
 <div class="step-top">
   <span>{{ open() ? s.title + ' · ' : '' }}{{ place() }}</span>
   @if (lessons().length > 1 || hasOverview()) {
-    <nav aria-label="Parts of this stop">
+    <nav [attr.aria-label]="topic() ? 'Parts of this topic' : 'Parts of this stop'">
       @if (hasOverview()) {
         <a [routerLink]="here" [attr.aria-current]="open() ? null : 'page'">Overview</a>
       }
@@ -58,8 +58,8 @@
   </div>
   @if (state() === 'planned') {
     <p class="alert">
-      This stop is coming later. It has no lessons yet, and it does not count toward finishing the
-      course.
+      This {{ topic() ? 'topic' : 'stop' }} is coming later. It has no lessons yet, and it does not
+      count toward finishing the course.
     </p>
   }
   <ul class="step-cards" role="list">
@@ -89,8 +89,9 @@
     @if (state() !== 'planned' && hasCrossCheck()) {
       <div>
         <p>
-          <strong>Then the cross-check.</strong> Choose one part for each line and run the same
-          situations against them. You can try it early, and as often as you like.
+          <strong>Then the cross-check.</strong> Choose one part for each
+          {{ topic() ? 'file' : 'line' }} and run the same situations against them. You can try it
+          early, and as often as you like.
           @if (holding(); as h) {
             {{ arrival() }}
             <a [routerLink]="['/courses', c.id, 'stops', h.nextToDo]"
@@ -123,7 +124,7 @@
       </p>
     }
     @if (outgoing().length) {
-      <h2>Next on the line</h2>
+      <h2>{{ topic() ? 'Topics that build on this one' : 'Next on the line' }}</h2>
       <ul role="list">
         @for (l of outgoing(); track l.id) {
           <li>

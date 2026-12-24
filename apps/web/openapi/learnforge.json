@@ -3104,6 +3104,15 @@
                 "$ref": "#/components/schemas/DesignLessons"
               }
             ]
+          },
+          "tree": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DesignTopic"
+            }
           }
         }
       },
@@ -3867,6 +3876,35 @@
           }
         }
       },
+      "DesignTopic": {
+        "required": [
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "topics": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DesignTopic"
+            }
+          },
+          "objectiveIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "DesignType": {
         "enum": [
           "system",
@@ -3915,7 +3953,8 @@
           "path",
           "network",
           "workbook",
-          "cards"
+          "cards",
+          "tree"
         ]
       },
       "Diagnostic": {

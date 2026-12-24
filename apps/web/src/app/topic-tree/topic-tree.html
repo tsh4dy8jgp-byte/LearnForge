@@ -1,0 +1,48 @@
+<nav class="topic-tree" aria-label="Topics of this course" #tree (keydown)="move($event)">
+  <ng-container *ngTemplateOutlet="branch; context: { $implicit: entries() }" />
+</nav>
+
+<ng-template #branch let-entries>
+  <ul role="list">
+    @for (e of entries; track e.key) {
+      @let count = counts().get(e.key)!;
+      <li [class.way]="onWay(e)" [class.passes]="passes(e, entries)">
+        @if (e.topics.length) {
+          <button
+            type="button"
+            class="topic-name"
+            [attr.aria-expanded]="isOpen(e)"
+            (click)="toggle(e)"
+          >
+            <ng-container *ngTemplateOutlet="label; context: { $implicit: e, count }" />
+          </button>
+          @if (isOpen(e)) {
+            <ng-container *ngTemplateOutlet="branch; context: { $implicit: e.topics }" />
+          }
+        } @else {
+          <a
+            class="topic-name"
+            [routerLink]="['/courses', courseId()]"
+            [queryParams]="{ tab: 'map', to: e.objectiveIds[0] }"
+            [attr.aria-current]="e.key === selected() ? 'true' : null"
+            (click)="chosen.emit()"
+          >
+            <ng-container *ngTemplateOutlet="label; context: { $implicit: e, count }" />
+          </a>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #label let-e let-count="count">
+  <i class="topic-sign" aria-hidden="true"></i>
+  <i class="topic-mark" aria-hidden="true" [style.--done.%]="(count.done * 100) / count.total"></i>
+  <span class="topic-title"
+    >{{ e.title }}
+    <span [class.sr-only]="e.key !== selected()"
+      >{{ count.done }}<span aria-hidden="true"> / </span><span class="sr-only"> of </span
+      >{{ count.total }}<span class="sr-only"> done</span></span
+    ></span
+  >
+</ng-template>

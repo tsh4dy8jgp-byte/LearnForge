@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { CourseCatalogDto, Lesson, Objective, StopState } from '../api-contracts';
 import { list, plural } from '../network/stop-words';
+import type { TopicPlace } from '../topic-tree/topic-place';
 import { aboutTime, partTitle } from './part-title';
 import { StepLesson, walks } from './step-lesson';
 import { StepPicture } from './step-picture';
@@ -32,9 +33,11 @@ export class StepStop {
   readonly lessons = input.required<Lesson[]>();
   readonly completed = input.required<ReadonlySet<string>>();
   readonly incoming = input.required<StopLine[]>();
-  readonly outgoing = input.required<StopLine[]>();
+  readonly outgoing = input.required<Pick<StopLine, 'id' | 'title' | 'opens' | 'opensId'>[]>();
   readonly arrival = input('');
-  readonly holding = input<StopLine>();
+  readonly holding = input<Pick<StopLine, 'nextToDo' | 'nextToDoTitle'>>();
+  /** Set when the course opens on a topic tree instead of a network. */
+  readonly topic = input<TopicPlace>();
   readonly hasCrossCheck = input(false);
   readonly signedIn = input(false);
   readonly busy = input(false);
@@ -62,6 +65,8 @@ export class StepStop {
     return this.lessons()[at + 1];
   });
   protected readonly place = computed(() => {
+    const topic = this.topic();
+    if (topic) return topic.text;
     const planned = new Set(
       (this.course().network?.lines ?? []).filter((l) => l.planned).flatMap((l) => l.objectiveIds),
     );

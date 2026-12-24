@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CourseCatalogDto } from '../../api-contracts';
 import { Session } from '../../authentication/session';
 import { networkCourse } from '../../network/testing/network-course';
+import { treeCourse } from '../../topic-tree/testing/tree-course';
 import { CoursePage } from './course-page';
 
 const catalog: CourseCatalogDto = {
@@ -80,7 +81,7 @@ async function render(
       nextSteps: [],
       enrollment: 'none',
     });
-  if (data.network) {
+  if (data.network && !data.design) {
     await Promise.resolve();
     fixture.detectChanges();
     TestBed.tick();
@@ -183,5 +184,21 @@ describe('course presentation boundaries', () => {
     expect(tabs).not.toContain('Practice & exams');
     expect(element.querySelector('lf-course-network')).not.toBeNull();
     expect(element.textContent).not.toContain('1 questions');
+  });
+
+  it('opens a course with a topic tree on its topics, and never asks for a route', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { element, http } = await render(treeCourse);
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]'), (t) => t.textContent?.trim());
+    expect(tabs[0]).toBe('Topics');
+    expect(element.querySelector('lf-course-topics')).not.toBeNull();
+    expect(element.querySelector('lf-course-network')).toBeNull();
+    http.verify();
   });
 });
