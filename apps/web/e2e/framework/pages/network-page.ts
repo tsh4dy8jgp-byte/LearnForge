@@ -11,6 +11,10 @@ export class NetworkPage {
     );
   }
 
+  async expectStudyTime(text: string) {
+    await expect(this.page.locator('.study-time')).toContainText(text);
+  }
+
   async expectRoute(text: string) {
     await expect(this.page.locator('.route-banner')).toContainText(text);
   }

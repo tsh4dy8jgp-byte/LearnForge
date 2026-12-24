@@ -13,6 +13,7 @@ import { CourseLessons } from './course-lessons';
 import { ObjectiveMap } from './objective-map';
 import { PracticeSetup } from './practice-setup';
 import { blueprintsForMode, PracticeSelection } from './practice-selection';
+import { StudyTimeSummary } from './study-time-summary';
 import { CourseFlashcards } from '../../flashcards/course-flashcards';
 import { Icon } from '../../icons/icon';
 import { CourseNetworkView } from '../../network/course-network';
@@ -32,6 +33,7 @@ import { ProgressView, supportsView } from '../../pack-design/progress-view';
     CourseLessons,
     ObjectiveMap,
     PracticeSetup,
+    StudyTimeSummary,
     CourseFlashcards,
     CourseNetworkView,
     PackDesign,
@@ -126,6 +128,15 @@ export class CoursePage {
   protected readonly revised = computed(
     () => new Set(this.progress.hasValue() ? this.progress.value().revisedLessons : []),
   );
+  /** Minutes of lessons still to do; unknown until the learner has completed one. */
+  protected readonly lessonTimeLeft = computed(() => {
+    const done = this.completed();
+    return done.size
+      ? this.course()!
+          .lessons.filter((l) => !done.has(l.id))
+          .reduce((sum, l) => sum + (l.minutes ?? 0), 0)
+      : undefined;
+  });
   protected readonly mastery = computed(
     () =>
       new Map(

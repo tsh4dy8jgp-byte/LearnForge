@@ -154,7 +154,7 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 ```
 
 - A line lists its objectives in order. Each one must depend, directly or not, on the one before it. The compiler reports what is missing; it never adds prerequisites.
-- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none.
+- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none. When every lesson and cross-check has an estimate, the course page also shows the time for the whole course (`StudyTime`): lessons by `role`, cross-checks, and each practice question once at the average pace of the pack's blueprints. Flashcard reviews are not counted.
 - **Planned lines** (`"planned": true`) show what is coming. A stop that only planned lines reach has no lessons or questions, needs a `summary` on its objective, and cannot be a prerequisite of an available stop. It never counts toward the goal, next steps or routes.
 - To open a planned line, write its lessons and questions, remove `planned`, and publish a new version.
 - Adding a network to an existing pack needs a new version, so it restarts release-scoped readiness once. Mastery and lesson progress carry over.

@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 5,
+  "revision": 6,
   "view": "network",
   "type": "grotesque",
   "corners": "square",
@@ -174,6 +174,11 @@
             "y": 100
           },
           {
+            "x": 890,
+            "y": 210,
+            "objectiveId": "a-long-chat"
+          },
+          {
             "x": 1000,
             "y": 320
           },
@@ -241,8 +246,13 @@
           },
           {
             "x": 590,
-            "y": 470,
+            "y": 450,
             "objectiveId": "one-toolbox"
+          },
+          {
+            "x": 590,
+            "y": 488,
+            "objectiveId": "use-an-api"
           },
           {
             "x": 590,
@@ -265,18 +275,23 @@
             "objectiveId": "a-versioned-agent"
           },
           {
-            "x": 375,
-            "y": 315,
+            "x": 362,
+            "y": 302,
             "objectiveId": "search-your-files"
           },
           {
-            "x": 430,
-            "y": 370,
+            "x": 404,
+            "y": 344,
             "objectiveId": "measure-the-search"
           },
           {
-            "x": 480,
-            "y": 420,
+            "x": 446,
+            "y": 386,
+            "objectiveId": "better-pieces"
+          },
+          {
+            "x": 488,
+            "y": 428,
             "objectiveId": "foundry-iq"
           },
           {
@@ -306,20 +321,24 @@
           },
           {
             "x": 330,
-            "y": 470
+            "y": 480
           },
           {
-            "x": 375,
-            "y": 425,
+            "x": 330,
+            "y": 430,
             "objectiveId": "choose-evaluators"
           },
           {
-            "x": 430,
-            "y": 370,
+            "x": 330,
+            "y": 418
+          },
+          {
+            "x": 404,
+            "y": 344,
             "objectiveId": "measure-the-search"
           },
           {
-            "x": 500,
+            "x": 448,
             "y": 300
           },
           {
@@ -334,6 +353,11 @@
           {
             "x": 860,
             "y": 400
+          },
+          {
+            "x": 860,
+            "y": 450,
+            "objectiveId": "is-it-better"
           },
           {
             "x": 860,
@@ -375,8 +399,29 @@
           },
           {
             "x": 440,
-            "y": 592,
+            "y": 615
+          },
+          {
+            "x": 480,
+            "y": 655
+          },
+          {
+            "x": 600,
+            "y": 655
+          },
+          {
+            "x": 628,
+            "y": 627,
             "objectiveId": "attack-your-own-desk"
+          },
+          {
+            "x": 655,
+            "y": 600
+          },
+          {
+            "x": 655,
+            "y": 530,
+            "objectiveId": "when-it-goes-wrong"
           }
         ]
       },
@@ -394,9 +439,30 @@
             "objectiveId": "host-your-code"
           },
           {
-            "x": 925,
-            "y": 530,
+            "x": 965,
+            "y": 530
+          },
+          {
+            "x": 920,
+            "y": 485,
             "objectiveId": "read-a-trace"
+          },
+          {
+            "x": 885,
+            "y": 450
+          },
+          {
+            "x": 860,
+            "y": 450,
+            "objectiveId": "is-it-better"
+          },
+          {
+            "x": 838,
+            "y": 472
+          },
+          {
+            "x": 838,
+            "y": 508
           },
           {
             "x": 860,
@@ -404,14 +470,19 @@
             "objectiveId": "a-gate-before-release"
           },
           {
-            "x": 780,
+            "x": 773,
             "y": 530,
             "objectiveId": "roll-out"
           },
           {
-            "x": 690,
+            "x": 712,
             "y": 530,
             "objectiveId": "watch-production"
+          },
+          {
+            "x": 655,
+            "y": 530,
+            "objectiveId": "when-it-goes-wrong"
           },
           {
             "x": 590,
@@ -509,6 +580,11 @@
           },
           {
             "x": 370,
+            "y": 1445,
+            "objectiveId": "a-model-on-board"
+          },
+          {
+            "x": 370,
             "y": 1500,
             "objectiveId": "preferences-and-rewards"
           },
@@ -547,13 +623,18 @@
           },
           {
             "x": 150,
-            "y": 1030,
+            "y": 1020,
             "objectiveId": "private-network"
           },
           {
             "x": 150,
-            "y": 1120,
+            "y": 1085,
             "objectiveId": "own-your-data"
+          },
+          {
+            "x": 150,
+            "y": 1150,
+            "objectiveId": "private-details"
           },
           {
             "x": 150,
@@ -629,6 +710,11 @@
           {
             "x": 980,
             "y": 1280
+          },
+          {
+            "x": 915,
+            "y": 1280,
+            "objectiveId": "work-that-starts-itself"
           },
           {
             "x": 810,
@@ -833,22 +919,22 @@
       "a-gate-before-release": {
         "side": "below"
       },
-      "watch-production": {
-        "side": "below"
-      },
       "agents-elsewhere": {
         "side": "below"
       },
       "guardrails": {
         "side": "below"
       },
-      "attack-your-own-desk": {
-        "side": "below"
-      },
       "open-the-harbour": {
         "side": "below"
       },
       "open-the-counter": {
+        "side": "below"
+      },
+      "work-that-starts-itself": {
+        "side": "below"
+      },
+      "watch-production": {
         "side": "below"
       },
       "two-kinds-of-access": {
@@ -863,16 +949,16 @@
       "judge-the-path": {
         "side": "above"
       },
-      "roll-out": {
-        "side": "above"
-      },
-      "read-a-trace": {
-        "side": "above"
-      },
       "identity-of-an-agent": {
         "side": "above"
       },
       "test-without-azure": {
+        "side": "above"
+      },
+      "when-it-goes-wrong": {
+        "side": "above"
+      },
+      "roll-out": {
         "side": "above"
       },
       "choose-a-model": {
@@ -941,6 +1027,9 @@
       "remember-answers": {
         "side": "left"
       },
+      "fields-you-can-trust": {
+        "side": "left"
+      },
       "think-before-answering": {
         "side": "right"
       },
@@ -1004,9 +1093,6 @@
       "use-a-screen": {
         "side": "right"
       },
-      "fields-you-can-trust": {
-        "side": "right"
-      },
       "speech-to-text": {
         "side": "right"
       },
@@ -1038,6 +1124,30 @@
         "side": "right"
       },
       "package-the-desk": {
+        "side": "right"
+      },
+      "attack-your-own-desk": {
+        "side": "right"
+      },
+      "better-pieces": {
+        "side": "right"
+      },
+      "a-long-chat": {
+        "side": "right"
+      },
+      "a-model-on-board": {
+        "side": "right"
+      },
+      "private-details": {
+        "side": "right"
+      },
+      "use-an-api": {
+        "side": "right"
+      },
+      "read-a-trace": {
+        "side": "right"
+      },
+      "is-it-better": {
         "side": "right"
       }
     }

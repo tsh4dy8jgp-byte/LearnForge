@@ -27,6 +27,9 @@
         </p>
         <h1>{{ c.title }}</h1>
         <p class="lead">{{ c.description }}</p>
+        @if (c.studyTime; as time) {
+          <lf-study-time [time]="time" [left]="lessonTimeLeft()" />
+        }
       </div>
       <div class="row course-facts">
         @if (c.capabilities.lessons) {

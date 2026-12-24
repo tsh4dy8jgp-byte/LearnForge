@@ -3034,6 +3034,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "studyTime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyTime"
+              }
+            ]
           }
         }
       },
@@ -6829,6 +6839,43 @@
             "format": "int32"
           },
           "y": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StudyTime": {
+        "required": [
+          "total",
+          "lessons",
+          "labs",
+          "exercises",
+          "crossChecks",
+          "practice"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lessons": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "labs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exercises": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "crossChecks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "practice": {
             "type": "integer",
             "format": "int32"
           }

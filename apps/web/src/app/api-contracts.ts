@@ -81,5 +81,6 @@ export type {
   RunResultDto as RunResult,
   SitePackDesigns,
   StopProgress,
+  StudyTime,
   StopState,
 } from './generated/types.gen';

@@ -287,6 +287,16 @@ footer {
   gap: 14px;
 }
 /* Course facts (lesson, question and flashcard counts plus the enrolment button) wrap instead of widening the page. */
+.study-time {
+  margin: 0.75rem 0 0;
+
+  strong {
+    font-size: 1.15em;
+  }
+  span {
+    display: block;
+  }
+}
 .course-facts {
   flex-wrap: wrap;
   justify-content: flex-start;

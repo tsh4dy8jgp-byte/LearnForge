@@ -232,6 +232,7 @@ export type CourseCatalogDto = {
     network?: null | CourseNetwork;
     design?: null | CourseDesign;
     crossCheckObjectiveIds?: null | Array<string>;
+    studyTime?: null | StudyTime;
 };
 
 export type CourseDesign = {
@@ -1170,6 +1171,15 @@ export type StopState = 'done' | 'testedOut' | 'open' | 'ahead' | 'planned';
 export type StrokePoint = {
     x: number;
     y: number;
+};
+
+export type StudyTime = {
+    total: number;
+    lessons: number;
+    labs: number;
+    exercises: number;
+    crossChecks: number;
+    practice: number;
 };
 
 export type TestCase = {

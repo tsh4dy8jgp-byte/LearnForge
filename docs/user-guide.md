@@ -19,6 +19,10 @@ Some lessons ask a question as you read. Sign in to answer it: the result appear
 
 A lesson can also show a flashcard. Say the answer to yourself, show it, then rate your recall. The lesson tells you when the card comes back; after that you find it under **Flashcards**.
 
+### How long a course takes
+
+When the author has given a time for every lesson, the course page shows an estimate for the whole course and what it is made of: reading, labs, exercises, cross-checks, and each practice question once. Flashcard reviews are not included. After your first completed lesson it also shows how much lesson time is left.
+
 ### Lessons that go step by step
 
 Some courses explain a program or a conversation one step at a time. A yellow band joins the explanation to the line it is about. **Next step**, **Back** and **Play it for me** move the band, and the marks above it jump to any step. Sometimes the lesson asks what happens next. Your guess is checked if you are signed in, and it never counts toward your progress. **Show me** goes on without a guess.
