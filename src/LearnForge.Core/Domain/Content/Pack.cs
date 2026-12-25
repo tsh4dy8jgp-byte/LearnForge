@@ -39,6 +39,20 @@ public sealed record Pack(
         var planned = PlannedStops();
         return Objectives.Where(o => !planned.Contains(o.Id)).ToArray();
     }
+    // What a learner has to finish. Optional objectives are open to everyone and counted for nobody.
+    public Objective[] RequiredObjectives() => AvailableObjectives().Where(o => !o.Optional).ToArray();
+    public Lesson[] RequiredLessons()
+    {
+        var optional = Objectives.Where(o => o.Optional).Select(o => o.Id).ToHashSet();
+        return Lessons.Where(l => l.ObjectiveIds.Length == 0 || !l.ObjectiveIds.All(optional.Contains)).ToArray();
+    }
+    // What to do before each objective. An optional prerequisite is replaced by its own prerequisites, so skipping it is always fine.
+    public IReadOnlyDictionary<string, string[]> Needs()
+    {
+        var byId = Objectives.ToDictionary(o => o.Id);
+        IEnumerable<string> Past(string id) => byId[id].Optional ? byId[id].Prerequisites.SelectMany(Past) : [id];
+        return byId.ToDictionary(o => o.Key, o => o.Value.Prerequisites.SelectMany(Past).Distinct().ToArray());
+    }
     // Questions that a lesson shows. Composed sessions leave them out; focused practice may repeat them.
     public IReadOnlySet<string> LessonQuestions() =>
         Lessons.SelectMany(l => l.Blocks).Where(b => b.QuestionId is not null).Select(b => b.QuestionId!).Concat(Predictions()).ToHashSet();

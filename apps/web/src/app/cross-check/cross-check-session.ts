@@ -4,7 +4,7 @@ import type { CourseCatalogDto, RunResult } from '../api-contracts';
 import { AttemptState } from '../attempts/attempt-state';
 import { lineColors } from '../network/network-geometry';
 import { list, plural } from '../network/stop-words';
-import { PackLooks } from '../pack-design/pack-look';
+import { PackLooks, showsTopics } from '../pack-design/pack-look';
 
 // One part from each skill, several situations, and a verdict for each skill. The server decides every result.
 @Component({
@@ -33,8 +33,8 @@ export class CrossCheckSession {
   });
   protected readonly result = signal<RunResult | null>(null);
   private readonly ran = signal<Record<string, string>>({});
-  protected readonly topics = computed(
-    () => this.looks.resolve(this.course()?.design)?.view === 'tree',
+  protected readonly topics = computed(() =>
+    showsTopics(this.looks.resolve(this.course()?.design)),
   );
   protected readonly parts = computed(() => {
     const course = this.course();

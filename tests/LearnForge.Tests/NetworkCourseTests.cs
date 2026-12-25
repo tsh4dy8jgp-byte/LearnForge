@@ -56,6 +56,18 @@ public class NetworkCourseTests
         Assert.Equal(Json.Write(platform), Json.Write(RoutePlanner.Plan(Reading, "ship-a-platform", Example)));
     }
 
+    [Fact] public void An_optional_stop_opens_with_its_neighbours_and_holds_nothing_up()
+    {
+        var pack = Reading with { Objectives = Reading.Objectives.Select(o => o.Id == "backfills" ? o with { Optional = true } : o).ToArray() };
+        var route = RoutePlanner.Plan(pack, "stop-a-bad-load", Example);
+        Assert.Equal(4, route.Stops);
+        Assert.DoesNotContain("backfills", route.Legs.SelectMany(l => l.ObjectiveIds));
+        var lessons = Reading.Lessons.Where(l => l.ObjectiveIds.Any(id => Example.Contains(id) || id == "dependencies")).Select(l => l.Id).ToHashSet();
+        Assert.Equal(StopState.Ahead, State(Stops(Reading, lessons, None), "a-load-you-can-rerun"));
+        var stops = Stops(pack, lessons, None);
+        Assert.Equal((StopState.Open, StopState.Open), (State(stops, "backfills"), State(stops, "a-load-you-can-rerun")));
+    }
+
     [Fact] public void Every_available_stop_has_a_route_that_respects_prerequisites()
     {
         foreach (var target in Data.AvailableObjectives())

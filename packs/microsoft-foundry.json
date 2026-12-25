@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "microsoft-foundry",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "title": "Microsoft Foundry",
   "description": "Build one AI assistant on Azure from the first call to production: models, agents, tools, knowledge, evaluation, safety and operations. Then go on with documents and voice, tuning, models without a network, enterprise setups, advanced agents, the Python SDK and web apps with FastAPI and Flask. Each topic has a guide, a lab, practice and flashcards. You should know basic Python.",
   "license": "CC0-1.0",
@@ -10,7 +10,7 @@
   "capabilities": {
     "lessons": true,
     "practice": true,
-    "assessments": false,
+    "assessments": true,
     "flashcards": true
   },
   "objectives": [
@@ -158,7 +158,8 @@
       "title": "Agents elsewhere",
       "prerequisites": [
         "pause-and-resume"
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "search-your-files",
@@ -478,14 +479,16 @@
       "title": "A model on board",
       "prerequisites": [
         "a-smaller-model"
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "preferences-and-rewards",
       "title": "Preferences and rewards",
       "prerequisites": [
         "a-model-on-board"
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "change-the-model",
@@ -531,7 +534,8 @@
       "prerequisites": [
         "fresh-from-the-web",
         "ask-before-acting"
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "open-the-harbour",
@@ -40445,7 +40449,6 @@
         "host-your-code",
         "agents-in-order",
         "pause-and-resume",
-        "agents-elsewhere",
         "identity-of-an-agent",
         "rebuild-from-code",
         "use-an-api"
@@ -40509,7 +40512,6 @@
         "host-your-code",
         "agents-in-order",
         "pause-and-resume",
-        "agents-elsewhere",
         "search-your-files",
         "a-test-set",
         "choose-evaluators",
@@ -40554,7 +40556,6 @@
         "more-languages",
         "stream-to-a-page",
         "fresh-from-the-web",
-        "use-a-screen",
         "open-the-harbour"
       ],
       "requiredKinds": []
@@ -40575,8 +40576,6 @@
         "one-gateway",
         "what-it-costs",
         "a-smaller-model",
-        "a-model-on-board",
-        "preferences-and-rewards",
         "change-the-model",
         "rules-for-everyone",
         "survive-an-outage"
@@ -40610,7 +40609,6 @@
         "host-your-code",
         "agents-in-order",
         "pause-and-resume",
-        "agents-elsewhere",
         "search-your-files",
         "a-test-set",
         "choose-evaluators",
@@ -40652,14 +40650,11 @@
         "one-gateway",
         "what-it-costs",
         "a-smaller-model",
-        "a-model-on-board",
-        "preferences-and-rewards",
         "change-the-model",
         "rules-for-everyone",
         "survive-an-outage",
         "stream-to-a-page",
         "fresh-from-the-web",
-        "use-a-screen",
         "open-the-harbour"
       ],
       "requiredKinds": []

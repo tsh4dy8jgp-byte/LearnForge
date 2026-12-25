@@ -15,4 +15,5 @@ public sealed record CourseDesign(
     DesignCover Cover,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DesignMap? Map = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DesignLessons? Lessons = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DesignTopic[]? Tree = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DesignTopic[]? Tree = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DesignStage[]? Blocks = null);

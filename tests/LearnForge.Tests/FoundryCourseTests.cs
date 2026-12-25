@@ -22,7 +22,18 @@ public class FoundryCourseTests
         Assert.Empty(DesignEngine.Validate(Design));
         Assert.Empty(DesignEngine.ValidateFor(Design, Foundry));
         Assert.NotNull(Design.Palette.Dark);
-        Assert.Equal(DesignView.Tree, Design.View);
+        Assert.Equal(DesignView.Blocks, Design.View);
+    }
+
+    [Fact] public void Four_topics_are_optional_and_nothing_required_asks_for_them()
+    {
+        var optional = Foundry.Objectives.Where(o => o.Optional).Select(o => o.Id).ToArray();
+        Assert.Equal(["a-model-on-board", "agents-elsewhere", "preferences-and-rewards", "use-a-screen"], optional.Order());
+        Assert.Equal(83, Foundry.RequiredObjectives().Length);
+        // The map shows blueprints as exams, so the pack has to offer them as timed exams.
+        Assert.True(Foundry.Features.Assessments);
+        Assert.All(Foundry.Blueprints, b => Assert.Empty(b.ObjectiveIds.Intersect(optional)));
+        Assert.All(Foundry.Needs(), n => Assert.Empty(n.Value.Intersect(optional)));
     }
 
     [Fact] public void Every_stop_has_a_guide_a_lab_and_enough_practice_for_mastery()

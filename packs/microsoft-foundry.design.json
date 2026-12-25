@@ -1,8 +1,8 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 8,
-  "view": "tree",
+  "revision": 9,
+  "view": "blocks",
   "type": "grotesque",
   "corners": "soft",
   "lessons": "steps",
@@ -16,7 +16,8 @@
       "primary": "#5A35D6",
       "onPrimary": "#FFFFFF",
       "accent": "#FFD84A",
-      "onAccent": "#1C1440"
+      "onAccent": "#1C1440",
+      "deep": "#C9BCFF"
     },
     "dark": {
       "paper": "#161030",
@@ -27,7 +28,8 @@
       "primary": "#B8A2FF",
       "onPrimary": "#161030",
       "accent": "#FFD84A",
-      "onAccent": "#1C1440"
+      "onAccent": "#1C1440",
+      "deep": "#352A6B"
     }
   },
   "cover": {
@@ -57,7 +59,64 @@
             "busy-hours"
           ]
         }
-      ]
+      ],
+      "screen": {
+        "title": "First steps and models",
+        "summary": "Eight blocks, one order. Learn where things live, then choose a model and know its price.",
+        "ground": "paper",
+        "joined": true,
+        "opening": {
+          "answer": {
+            "question": "When does the last ferry leave?",
+            "outer": "Project",
+            "inner": "Model",
+            "reply": "At 21:40, from pier 2.",
+            "note": "Question, thinking and answer all cost tokens."
+          }
+        },
+        "cards": [
+          {
+            "column": 0,
+            "row": 0,
+            "objectiveId": "resource-and-projects"
+          },
+          {
+            "column": 1,
+            "row": 0,
+            "objectiveId": "two-kinds-of-access"
+          },
+          {
+            "column": 2,
+            "row": 0,
+            "objectiveId": "a-first-call"
+          },
+          {
+            "column": 3,
+            "row": 0,
+            "objectiveId": "choose-a-model"
+          },
+          {
+            "column": 0,
+            "row": 1,
+            "objectiveId": "deployment-types"
+          },
+          {
+            "column": 1,
+            "row": 1,
+            "objectiveId": "tokens-and-cost"
+          },
+          {
+            "column": 2,
+            "row": 1,
+            "objectiveId": "think-before-answering"
+          },
+          {
+            "column": 3,
+            "row": 1,
+            "objectiveId": "busy-hours"
+          }
+        ]
+      }
     },
     {
       "title": "Agents",
@@ -69,7 +128,34 @@
             "answers-code-can-read",
             "conversations-and-memory",
             "a-long-chat"
-          ]
+          ],
+          "screen": {
+            "title": "An agent and its memory",
+            "summary": "Give the desk a name, a version and a fixed shape for its answers. Then decide what it remembers.",
+            "ground": "paper",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "a-versioned-agent"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "answers-code-can-read"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "conversations-and-memory"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "a-long-chat"
+              }
+            ]
+          }
         },
         {
           "title": "Tools and approval",
@@ -79,7 +165,70 @@
             "ask-before-acting",
             "one-toolbox",
             "use-an-api"
-          ]
+          ],
+          "screen": {
+            "title": "Tools and approval",
+            "summary": "Let the agent act. The more a tool can break, the more a person decides.",
+            "ground": "surface",
+            "opening": {
+              "requests": [
+                {
+                  "title": "Find booking A17",
+                  "text": "Reads only. The agent runs it at once.",
+                  "tone": "soft"
+                },
+                {
+                  "title": "Pay back 48 euros",
+                  "text": "Cannot be undone. A person decides first.",
+                  "tone": "accent"
+                },
+                {
+                  "title": "Delete the booking",
+                  "text": "The desk never needs this. It is not in the toolbox.",
+                  "tone": "ink"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "function-tools"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "mcp-servers"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "ask-before-acting"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "one-toolbox"
+              },
+              {
+                "column": 1,
+                "row": 1,
+                "objectiveId": "guardrails"
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "crossCheckId": "ask-before-acting",
+                "title": "Pay each refund once",
+                "summary": "Two rightful refunds, one trick and a tired colleague. Set three parts so that each refund is paid once."
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "use-an-api"
+              }
+            ]
+          }
         },
         {
           "title": "Workflows",
@@ -102,7 +251,62 @@
                 "work-that-starts-itself"
               ]
             }
-          ]
+          ],
+          "screen": {
+            "title": "Workflows",
+            "summary": "Run your own code, let several agents work one after another or side by side, and wait for people.",
+            "ground": "ink",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "host-your-code"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "agents-in-order"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "pause-and-resume"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "agents-elsewhere"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "objectiveId": "run-python"
+              },
+              {
+                "column": 1,
+                "row": 1,
+                "objectiveId": "branches-in-parallel"
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "long-jobs"
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "work-that-starts-itself"
+              },
+              {
+                "column": 0,
+                "row": 2,
+                "blueprintId": "build",
+                "width": 2,
+                "title": "Build practice",
+                "summary": "24 questions on the platform, models, agents and tools. Take it at any time."
+              }
+            ]
+          }
         },
         {
           "title": "Pages, web and screen",
@@ -110,7 +314,36 @@
             "stream-to-a-page",
             "fresh-from-the-web",
             "use-a-screen"
-          ]
+          ],
+          "screen": {
+            "title": "Pages, web and screen",
+            "summary": "Show answers while they are written, look things up on the web, and know when a screen is the last way in.",
+            "ground": "primary",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "stream-to-a-page"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "fresh-from-the-web"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "use-a-screen"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "blueprintId": "media-advanced",
+                "title": "New skills practice",
+                "summary": "22 questions on papers, voice, long jobs and the web."
+              }
+            ]
+          }
         }
       ]
     },
@@ -126,7 +359,63 @@
             "better-pieces",
             "foundry-iq",
             "answers-with-rights"
-          ]
+          ],
+          "screen": {
+            "title": "Answers from files",
+            "summary": "Answer from company papers, show the page, and keep each person’s rights.",
+            "ground": "deep",
+            "opening": {
+              "source": {
+                "title": "Luggage rules, page 4",
+                "before": "Two bags are free.",
+                "marked": "A bicycle travels on the car deck and needs a ticket.",
+                "after": "Dogs stay on a lead.",
+                "question": "Can I bring my bike?",
+                "reply": "Yes, on the car deck, with a ticket.",
+                "reference": "page 4"
+              }
+            },
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "search-your-files"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "measure-the-search"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "score-the-sources"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "better-pieces"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "crossCheckId": "answers-with-rights",
+                "width": 2,
+                "title": "Keep one paper secret",
+                "summary": "The file “pay-2027” is for one group only. Set the search, the stored answers and the trace so that nobody else reads it."
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "answers-with-rights"
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "foundry-iq"
+              }
+            ]
+          }
         },
         {
           "title": "Documents and voice",
@@ -137,7 +426,77 @@
             "speech-to-text",
             "a-voice-desk",
             "more-languages"
-          ]
+          ],
+          "screen": {
+            "title": "Documents and voice",
+            "summary": "Read photos, papers and calls. Send the doubtful parts to a person.",
+            "ground": "surface",
+            "opening": {
+              "form": {
+                "before": "Four crates of fish to Hamar",
+                "marked": "at nine",
+                "after": "",
+                "fields": [
+                  {
+                    "name": "Goods",
+                    "value": "4 crates of fish",
+                    "result": "goes through"
+                  },
+                  {
+                    "name": "Port",
+                    "value": "Hamar",
+                    "result": "goes through"
+                  },
+                  {
+                    "name": "Time",
+                    "value": "9:00 or 21:00?",
+                    "result": "a person checks",
+                    "doubtful": true
+                  }
+                ]
+              }
+            },
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "images-as-input"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "read-documents"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "fields-you-can-trust"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "speech-to-text"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "crossCheckId": "fields-you-can-trust",
+                "width": 2,
+                "title": "A smudged form at night",
+                "summary": "Freight forms are booked while the office sleeps. Set the limit, the rule and the repeat check, then run each case."
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "more-languages"
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "a-voice-desk"
+              }
+            ]
+          }
         }
       ]
     },
@@ -153,7 +512,67 @@
             "is-it-better",
             "tests-for-words",
             "three-tools"
-          ]
+          ],
+          "screen": {
+            "title": "Evaluation",
+            "summary": "A feeling is not a result. Ask the same questions again and count.",
+            "ground": "ink",
+            "opening": {
+              "comparison": {
+                "versions": [
+                  {
+                    "title": "Version 7",
+                    "results": "1101100111101111100111110111110110111111"
+                  },
+                  {
+                    "title": "Version 8",
+                    "results": "1111101111111111101111111111011110111111"
+                  }
+                ],
+                "note": "The same 40 questions for both. One question got worse. Look at that one first."
+              }
+            },
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "a-test-set"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "choose-evaluators"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "judge-the-path"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "is-it-better"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "blueprintId": "trust",
+                "width": 2,
+                "title": "Trust practice",
+                "summary": "25 questions from files, evaluation, safety and release. Take it at any time. An early try shows you the gaps."
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "three-tools"
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "tests-for-words"
+              }
+            ]
+          }
         },
         {
           "title": "Release and watch",
@@ -162,7 +581,50 @@
             "a-gate-before-release",
             "roll-out",
             "watch-production"
-          ]
+          ],
+          "screen": {
+            "title": "Release and watch",
+            "summary": "Let the pipeline stop a worse version, release slowly, and see trouble before the passengers do.",
+            "ground": "surface",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "read-a-trace"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "a-gate-before-release"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "roll-out"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "watch-production"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "crossCheckId": "a-gate-before-release",
+                "width": 2,
+                "title": "Friday, twenty to six",
+                "summary": "Version 8 is ready, and it is weak in one place. Set three parts so that only a good version goes out."
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "blueprintId": "whole-desk",
+                "width": 2,
+                "title": "The whole desk",
+                "summary": "47 questions on everything up to your first project."
+              }
+            ]
+          }
         },
         {
           "title": "Attacks and accidents",
@@ -170,7 +632,29 @@
             "guardrails",
             "attack-your-own-desk",
             "when-it-goes-wrong"
-          ]
+          ],
+          "screen": {
+            "title": "Attacks and accidents",
+            "summary": "Filter what comes in, attack your own desk, and know what to do when something goes wrong.",
+            "ground": "ink",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "guardrails"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "attack-your-own-desk"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "when-it-goes-wrong"
+              }
+            ]
+          }
         }
       ]
     },
@@ -184,7 +668,64 @@
         "a-model-on-board",
         "preferences-and-rewards",
         "change-the-model"
-      ]
+      ],
+      "screen": {
+        "title": "Model tuning",
+        "summary": "Try better words first. Train only when you can measure that it helps.",
+        "ground": "primary",
+        "opening": {
+          "curves": {
+            "stop": "Stop here",
+            "rising": "Errors on new questions",
+            "falling": "Errors on training questions",
+            "description": "Two error curves. The training error keeps falling. The error on new questions falls, then rises again."
+          }
+        },
+        "cards": [
+          {
+            "column": 0,
+            "row": 0,
+            "objectiveId": "prompt-before-tuning"
+          },
+          {
+            "column": 1,
+            "row": 0,
+            "objectiveId": "training-data"
+          },
+          {
+            "column": 2,
+            "row": 0,
+            "objectiveId": "tune-a-model"
+          },
+          {
+            "column": 3,
+            "row": 0,
+            "objectiveId": "a-smaller-model"
+          },
+          {
+            "column": 0,
+            "row": 1,
+            "objectiveId": "a-model-on-board"
+          },
+          {
+            "column": 1,
+            "row": 1,
+            "objectiveId": "preferences-and-rewards"
+          },
+          {
+            "column": 2,
+            "row": 1,
+            "objectiveId": "change-the-model"
+          },
+          {
+            "column": 3,
+            "row": 1,
+            "blueprintId": "tuning-enterprise",
+            "title": "Scale practice",
+            "summary": "22 questions on tuning and on running Foundry in a company."
+          }
+        ]
+      }
     },
     {
       "title": "Python apps",
@@ -198,7 +739,52 @@
             "test-without-azure",
             "agent-middleware",
             "your-own-mcp-server"
-          ]
+          ],
+          "screen": {
+            "title": "The Python SDK",
+            "summary": "Two clients, many calls at once, honest errors, and tests that need no cloud.",
+            "ground": "deep",
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "the-project-client"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "async-calls"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "errors-and-retries"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "test-without-azure"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "objectiveId": "agent-middleware"
+              },
+              {
+                "column": 1,
+                "row": 1,
+                "objectiveId": "your-own-mcp-server"
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "blueprintId": "python-apps",
+                "width": 2,
+                "title": "Code practice",
+                "summary": "20 questions on the SDK, FastAPI and Flask. Take it at any time."
+              }
+            ]
+          }
         },
         {
           "title": "Web apps",
@@ -222,7 +808,101 @@
                 "ship-the-app"
               ]
             }
-          ]
+          ],
+          "screen": {
+            "title": "Web apps",
+            "summary": "Put the desk behind an address. Build it in FastAPI, then in Flask, and see what changes.",
+            "ground": "ink",
+            "code": true,
+            "opening": {
+              "terminal": [
+                {
+                  "command": "curl -X POST localhost:8000/ask -d '{\"text\": \"Is the 18:20 on time?\"}'"
+                },
+                {
+                  "marked": "200",
+                  "text": "{\"answer\": \"Yes. It leaves from pier 2.\", \"source\": \"timetable\"}"
+                },
+                {
+                  "command": "pytest -q"
+                },
+                {
+                  "marked": "24 passed",
+                  "text": "in 0.31s, no cloud, no key, no bill"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "column": 0,
+                "row": 0,
+                "objectiveId": "a-fastapi-desk",
+                "code": "@app.post(\"/ask\")\nasync def ask(q: Question):\n    return await desk(q)"
+              },
+              {
+                "column": 1,
+                "row": 0,
+                "objectiveId": "stream-from-fastapi",
+                "code": "async for part in answer:\n    yield part.text"
+              },
+              {
+                "column": 2,
+                "row": 0,
+                "objectiveId": "test-without-azure",
+                "code": "def test_refund(fake):\n    ask(\"Refund A17\")\n    assert fake.calls == 1"
+              },
+              {
+                "column": 3,
+                "row": 0,
+                "objectiveId": "a-flask-desk",
+                "code": "@app.post(\"/ask\")\ndef ask():\n    return desk(request)"
+              },
+              {
+                "column": 0,
+                "row": 1,
+                "objectiveId": "who-is-asking",
+                "code": "async def chats(\n    user=Depends(signed_in)\n):"
+              },
+              {
+                "column": 1,
+                "row": 1,
+                "objectiveId": "guard-the-app",
+                "code": "if over_limit(user):\n    raise HTTPException(429)"
+              },
+              {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "remember-answers",
+                "code": "if hit := cache.get(key):\n    return hit"
+              },
+              {
+                "column": 3,
+                "row": 1,
+                "objectiveId": "package-the-desk",
+                "code": "[project]\nname = \"ferry-desk\"\nversion = \"1.0\""
+              },
+              {
+                "column": 0,
+                "row": 2,
+                "crossCheckId": "guard-the-app",
+                "width": 2,
+                "title": "A loud Friday",
+                "summary": "A script sends 200 questions as one person. Set the limit, the owner and the error."
+              },
+              {
+                "column": 2,
+                "row": 2,
+                "objectiveId": "uploads-and-jobs",
+                "code": "jobs.add(read, file.id)\nreturn accepted(202)"
+              },
+              {
+                "column": 3,
+                "row": 2,
+                "objectiveId": "ship-the-app",
+                "code": "FROM python:3.13-slim\nCOPY . /app\nCMD [\"uvicorn\", \"desk:app\"]"
+              }
+            ]
+          }
         }
       ]
     },
@@ -248,7 +928,83 @@
             "survive-an-outage"
           ]
         }
-      ]
+      ],
+      "screen": {
+        "title": "Costs, rules and data",
+        "summary": "Close the network, keep the data, share the models, and practise a bad day.",
+        "ground": "deep",
+        "opening": {
+          "network": {
+            "title": "Your network",
+            "teams": [
+              "Passenger desk",
+              "Freight desk",
+              "Office"
+            ],
+            "door": "One door",
+            "doorNote": "limits and bills for each team",
+            "resource": "Foundry resource",
+            "parts": [
+              "Models",
+              "Your data, your key"
+            ]
+          }
+        },
+        "cards": [
+          {
+            "column": 0,
+            "row": 0,
+            "objectiveId": "private-network"
+          },
+          {
+            "column": 1,
+            "row": 0,
+            "objectiveId": "own-your-data"
+          },
+          {
+            "column": 2,
+            "row": 0,
+            "objectiveId": "private-details"
+          },
+          {
+            "column": 3,
+            "row": 0,
+            "objectiveId": "one-gateway"
+          },
+          {
+            "column": 0,
+            "row": 1,
+            "objectiveId": "identity-of-an-agent"
+          },
+          {
+            "column": 1,
+            "row": 1,
+            "objectiveId": "rebuild-from-code"
+          },
+          {
+            "column": 2,
+            "row": 1,
+            "objectiveId": "rules-for-everyone"
+          },
+          {
+            "column": 3,
+            "row": 1,
+            "objectiveId": "what-it-costs"
+          },
+          {
+            "column": 2,
+            "row": 2,
+            "objectiveId": "survive-an-outage"
+          },
+          {
+            "column": 3,
+            "row": 2,
+            "crossCheckId": "what-it-costs",
+            "title": "Six teams, one bill",
+            "summary": "A test runs in a loop on Saturday. Set three parts so that passengers still get answers."
+          }
+        ]
+      }
     },
     {
       "title": "Final projects",
@@ -256,6 +1012,1016 @@
         "ship-the-desk",
         "open-the-harbour",
         "open-the-counter"
+      ],
+      "screen": {
+        "title": "Final projects",
+        "summary": "Three products that join what you learned. Show them to people who ask hard questions.",
+        "ground": "primary",
+        "cards": [
+          {
+            "column": 0,
+            "row": 0,
+            "objectiveId": "ship-the-desk",
+            "width": 2
+          },
+          {
+            "column": 2,
+            "row": 0,
+            "objectiveId": "open-the-harbour",
+            "width": 2
+          },
+          {
+            "column": 0,
+            "row": 1,
+            "objectiveId": "open-the-counter",
+            "width": 2
+          },
+          {
+            "column": 2,
+            "row": 1,
+            "blueprintId": "two-desks",
+            "width": 2,
+            "title": "Both desks",
+            "summary": "71 questions on the whole course."
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "foundations",
+      "short": "Foundations",
+      "title": "Foundations",
+      "rule": "One after another. Each block builds on the last.",
+      "ground": "paper",
+      "inOneRow": 8,
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "resource-and-projects",
+          "picture": {
+            "line": "M9 3h78a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6h-78a6 6 0 0 1 -6 -6v-30a6 6 0 0 1 6 -6z",
+            "fill": "M13.5 12h15a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-19a2.5 2.5 0 0 1 2.5 -2.5zM40.5 12h15a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-19a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M67.5 12h15a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-19a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 0,
+          "objectiveId": "two-kinds-of-access",
+          "picture": {
+            "line": "M4 13a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM16 13L61 13L61 20M52 13L52 19",
+            "accentLine": "M4 34a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM16 34L37 34L37 41M28 34L28 40"
+          }
+        },
+        {
+          "column": 2,
+          "row": 0,
+          "objectiveId": "a-first-call",
+          "picture": {
+            "line": "M10 3h30a7 7 0 0 1 7 7v6a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v-6a7 7 0 0 1 7 -7zM12 13L38 13",
+            "accentLine": "M56 24h30a7 7 0 0 1 7 7v7a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v-7a7 7 0 0 1 7 -7zM58 34L84 34"
+          }
+        },
+        {
+          "column": 3,
+          "row": 0,
+          "objectiveId": "choose-a-model",
+          "picture": {
+            "line": "M3 45L93 45",
+            "fill": "M10.5 24h11a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5zM54.5 30h11a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5zM76.5 18h11a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-19a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M32.5 6h11a2.5 2.5 0 0 1 2.5 2.5v31a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-31a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "objectiveId": "deployment-types",
+          "picture": {
+            "line": "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM4 24L44 24M24 4a10.0 20 0 0 0 0 40a10.0 20 0 0 0 0 -40M56 14L93 14M56 36L80 36",
+            "accentLine": "M56 25L93 25",
+            "accentFill": "M26 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "tokens-and-cost",
+          "picture": {
+            "fill": "M5.5 6h17a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM31.5 6h7a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM47.5 6h25a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-25a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM5.5 27h11a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM25.5 27h23a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-23a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M57.5 27h33a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-33a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "think-before-answering",
+          "picture": {
+            "fill": "M5 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM17 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM31 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z",
+            "accentLine": "M48 24L62 24M57 19L62 24L57 29",
+            "accentFill": "M73 10h15a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-15a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "busy-hours",
+          "picture": {
+            "line": "M62 4L62 16M62 32L62 44",
+            "fill": "M3 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM17 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM17 35a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM32 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM45 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM45 34a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z",
+            "accentFill": "M69 24a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "short": "Agents",
+      "title": "An agent that acts",
+      "rule": "Six blocks in order. Then the way splits: tools, memory, workflows.",
+      "ground": "surface",
+      "inOneRow": 6,
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "a-versioned-agent",
+          "picture": {
+            "line": "M7 3h38a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-38a4 4 0 0 1 -4 -4v-18a4 4 0 0 1 4 -4zM57 11v22h-38M65 19v22h-38",
+            "accentFill": "M13.5 11h13a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 0,
+          "objectiveId": "answers-code-can-read",
+          "picture": {
+            "line": "M20 4c-9 0-7 6-7 11s-1 8-8 9c7 1 8 4 8 9s-2 11 7 11M76 4c9 0 7 6 7 11s1 8 8 9c-7 1-8 4-8 9s2 11-7 11M32 14L46 14M32 24L46 24M32 34L46 34",
+            "accentLine": "M52 14L66 14M52 24L60 24M52 34L64 34"
+          }
+        },
+        {
+          "column": 2,
+          "row": 0,
+          "objectiveId": "function-tools",
+          "picture": {
+            "line": "M8 10h24a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5zM37 18L48 18M37 30L48 30",
+            "accentLine": "M62 10h12a14 14 0 0 1 0 28h-12zM88 24L94 24"
+          }
+        },
+        {
+          "column": 3,
+          "row": 0,
+          "objectiveId": "guardrails",
+          "picture": {
+            "line": "M36 3L36 45M60 3L60 45M3 14L28 14M23 9L28 14L23 19M3 34L93 34M88 29L93 34L88 39",
+            "accentLine": "M43 9L53 19M53 9L43 19"
+          }
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "objectiveId": "mcp-servers",
+          "picture": {
+            "line": "M48 24L16 9M48 24L16 39M48 24L80 9M48 24L80 39",
+            "fill": "M7.5 3h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5zM7.5 33h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5zM75.5 3h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5zM75.5 33h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M42 14h12a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5h-12a5 5 0 0 1 -5 -5v-10a5 5 0 0 1 5 -5z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "ask-before-acting",
+          "picture": {
+            "line": "M3 24L30 24M25 19L30 24L25 29M66 24L93 24M88 19L93 24L88 29",
+            "accentFill": "M42 13a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM37 34a11 11 0 0 1 22 0z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "one-toolbox",
+          "picture": {
+            "line": "M8 10h80a5 5 0 0 1 5 5v25a5 5 0 0 1 -5 5h-80a5 5 0 0 1 -5 -5v-25a5 5 0 0 1 5 -5zM36 10v-6h24v6",
+            "fill": "M13.5 19h13a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5zM41.5 19h13a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M69.5 19h13a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "use-an-api",
+          "picture": {
+            "line": "M8 5h28a5 5 0 0 1 5 5v28a5 5 0 0 1 -5 5h-28a5 5 0 0 1 -5 -5v-28a5 5 0 0 1 5 -5zM11 15L33 15M11 24L25 24M11 33L33 33",
+            "accentLine": "M48 15L92 15M87 10L92 15L87 20M92 33L48 33M53 28L48 33L53 38"
+          }
+        },
+        {
+          "column": 2,
+          "row": 1,
+          "objectiveId": "conversations-and-memory",
+          "picture": {
+            "line": "M9 3h28a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h-28a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6zM20 26h28a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h-28a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6z",
+            "accentLine": "M68 12a12.5 4 0 0 1 25 0v24a12.5 4 0 0 1 -25 0zM68 12a12.5 4 0 0 0 25 0"
+          }
+        },
+        {
+          "column": 3,
+          "row": 1,
+          "objectiveId": "a-long-chat",
+          "picture": {
+            "line": "M38 6L93 6M38 15L80 15M38 24L88 24M38 33L72 33M38 42L93 42",
+            "accentLine": "M24 6L29 24L24 42",
+            "accentFill": "M5.5 17h11a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 1,
+          "objectiveId": "host-your-code",
+          "picture": {
+            "line": "M9 3h78a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6h-78a6 6 0 0 1 -6 -6v-30a6 6 0 0 1 6 -6zM3 14L93 14",
+            "accentFill": "M40 20l18 10-18 10z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 1,
+          "objectiveId": "agents-in-order",
+          "picture": {
+            "line": "M26 24L34 24M29 19L34 24L29 29M61 24L69 24M64 19L69 24L64 29",
+            "fill": "M5.5 13h17a2.5 2.5 0 0 1 2.5 2.5v17a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-17a2.5 2.5 0 0 1 2.5 -2.5zM39.5 13h17a2.5 2.5 0 0 1 2.5 2.5v17a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-17a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M73.5 13h17a2.5 2.5 0 0 1 2.5 2.5v17a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-17a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 1,
+          "objectiveId": "pause-and-resume",
+          "picture": {
+            "line": "M3 24L30 24M64 24L93 24M88 19L93 24L88 29",
+            "accentFill": "M39.5 10h3a2.5 2.5 0 0 1 2.5 2.5v23a2.5 2.5 0 0 1 -2.5 2.5h-3a2.5 2.5 0 0 1 -2.5 -2.5v-23a2.5 2.5 0 0 1 2.5 -2.5zM52.5 10h3a2.5 2.5 0 0 1 2.5 2.5v23a2.5 2.5 0 0 1 -2.5 2.5h-3a2.5 2.5 0 0 1 -2.5 -2.5v-23a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 1,
+          "objectiveId": "agents-elsewhere",
+          "picture": {
+            "line": "M8 11h18a5 5 0 0 1 5 5v16a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v-16a5 5 0 0 1 5 -5zM48 3L48 10M48 17L48 24M48 31L48 38M48 43L48 45",
+            "accentLine": "M70 11h18a5 5 0 0 1 5 5v16a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v-16a5 5 0 0 1 5 -5zM36 24L60 24M55 19L60 24L55 29"
+          }
+        },
+        {
+          "column": 5,
+          "row": 2,
+          "objectiveId": "identity-of-an-agent",
+          "picture": {
+            "line": "M20 3h56a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6h-56a6 6 0 0 1 -6 -6v-30a6 6 0 0 1 6 -6zM48 17L72 17M48 28L64 28",
+            "accentFill": "M26 15a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM21 36a11 11 0 0 1 22 0z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 2,
+          "objectiveId": "rebuild-from-code",
+          "picture": {
+            "line": "M3 10L31 10M3 19L23 19M3 28L29 28M3 37L17 37M40 24L56 24M51 19L56 24L51 29",
+            "fill": "M68.5 31h22a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-22a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M68.5 4h22a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-22a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5zM68.5 17.5h22a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-22a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 2,
+          "blueprintId": "build",
+          "title": "Build practice",
+          "after": [
+            "rebuild-from-code",
+            "agents-elsewhere",
+            "use-an-api"
+          ],
+          "lines": [
+            "rebuild-from-code",
+            "agents-elsewhere"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "short": "Trust",
+      "title": "Make it trustworthy",
+      "rule": "Start with files, tests or traces. The three ways meet at the gate.",
+      "ground": "ink",
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "search-your-files",
+          "picture": {
+            "line": "M8 3h26l8 8v34h-34zM15 18L33 18M15 26L35 26M15 34L27 34",
+            "accentLine": "M54 20a12 12 0 1 0 24 0a12 12 0 1 0 -24 0zM75 29L88 42"
+          }
+        },
+        {
+          "column": 0,
+          "row": 1,
+          "objectiveId": "a-test-set",
+          "picture": {
+            "line": "M26 9L88 9M26 24L74 24M26 39L82 39",
+            "accentLine": "M4 9L8 13L16 3M4 24L8 28L16 18M4 39L8 43L16 33"
+          }
+        },
+        {
+          "column": 1,
+          "row": 1,
+          "objectiveId": "choose-evaluators",
+          "picture": {
+            "line": "M14 40a34 34 0 0 1 68 0",
+            "fill": "M44 40a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",
+            "accentLine": "M48 40L68 17"
+          }
+        },
+        {
+          "column": 2,
+          "row": 0,
+          "objectiveId": "measure-the-search",
+          "picture": {
+            "line": "M26 8L86 8M26 19L72 19M26 30L78 30M26 41L60 41",
+            "accentLine": "M16 8L16 30",
+            "accentFill": "M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 19a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 30a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"
+          }
+        },
+        {
+          "column": 3,
+          "row": 0,
+          "objectiveId": "score-the-sources",
+          "picture": {
+            "line": "M3 45L93 45",
+            "fill": "M10.5 14h9a2.5 2.5 0 0 1 2.5 2.5v23a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-23a2.5 2.5 0 0 1 2.5 -2.5zM32.5 24h9a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5zM76.5 10h9a2.5 2.5 0 0 1 2.5 2.5v27a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-27a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M54.5 34h9a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-3a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "objectiveId": "better-pieces",
+          "picture": {
+            "fill": "M7.5 3h29a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5zM7.5 17h29a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5zM7.5 35h29a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentLine": "M48 3L48 45",
+            "accentFill": "M60.5 3h29a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-10a2.5 2.5 0 0 1 2.5 -2.5zM60.5 29h29a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-11a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "foundry-iq",
+          "picture": {
+            "line": "M3 3h10l8 8v6h-18zM3 31h10l8 8v6h-18zM26 11L44 20M26 37L44 28",
+            "fill": "M4 20h16a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1z",
+            "accentLine": "M52 9a19.0 4 0 0 1 38 0v30a19.0 4 0 0 1 -38 0zM52 9a19.0 4 0 0 0 38 0"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "answers-with-rights",
+          "picture": {
+            "line": "M10 3h26l8 8v34h-34zM17 18L35 18M17 26L37 26M17 34L29 34",
+            "accentLine": "M64 22v-5a5 5 0 0 1 10 0v5",
+            "accentFill": "M60 22h18a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-18a4 4 0 0 1 -4 -4v-11a4 4 0 0 1 4 -4z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "attack-your-own-desk",
+          "picture": {
+            "line": "M42 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM51 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z",
+            "accentLine": "M3 24L58 24M3 24L9 17M3 24L9 31",
+            "accentFill": "M58 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 1,
+          "objectiveId": "judge-the-path",
+          "picture": {
+            "line": "M10 36L30 14L54 32L82 12",
+            "fill": "M4 36a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM24 14a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM78 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z",
+            "accentFill": "M47 32a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 2,
+          "objectiveId": "read-a-trace",
+          "picture": {
+            "fill": "M5.5 3h83a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1 -2.5 2.5h-83a2.5 2.5 0 0 1 -2.5 -2.5v-2a2.5 2.5 0 0 1 2.5 -2.5zM12.5 14h29a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1 -2.5 2.5h-29a2.5 2.5 0 0 1 -2.5 -2.5v-2a2.5 2.5 0 0 1 2.5 -2.5zM50.5 36h37a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1 -2.5 2.5h-37a2.5 2.5 0 0 1 -2.5 -2.5v-2a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M22.5 25h53a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1 -2.5 2.5h-53a2.5 2.5 0 0 1 -2.5 -2.5v-2a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 1,
+          "objectiveId": "is-it-better",
+          "picture": {
+            "line": "M3 45L93 45M31 8L31 24M26 8L36 8",
+            "fill": "M22.5 24h17a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-13a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentLine": "M65 3L65 18M60 3L70 3",
+            "accentFill": "M56.5 14h17a2.5 2.5 0 0 1 2.5 2.5v23a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-23a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 1,
+          "objectiveId": "tests-for-words",
+          "picture": {
+            "line": "M8 20c0-8 3-12 9-14M26 20c0-8 3-12 9-14",
+            "fill": "M7.5 18h8a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-8a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5zM25.5 18h8a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-8a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentLine": "M56 26L64 34L80 14"
+          }
+        },
+        {
+          "column": 6,
+          "row": 2,
+          "objectiveId": "three-tools",
+          "picture": {
+            "line": "M5 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM69 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z",
+            "accentLine": "M34 24a14 14 0 1 0 28 0a14 14 0 1 0 -28 0zM42 25L46 29L54 19"
+          }
+        },
+        {
+          "column": 7,
+          "row": 1,
+          "objectiveId": "a-gate-before-release",
+          "picture": {
+            "line": "M8 3L8 45M88 3L88 45M22 38L74 38M69 33L74 38L69 43",
+            "accentFill": "M10 12h76a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-76a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 3,
+          "objectiveId": "roll-out",
+          "picture": {
+            "line": "M3 45L93 45",
+            "fill": "M8.5 36h9a2.5 2.5 0 0 1 2.5 2.5v1a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-1a2.5 2.5 0 0 1 2.5 -2.5zM28.5 28h9a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM48.5 16h9a2.5 2.5 0 0 1 2.5 2.5v21a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-21a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentLine": "M93 8L70 8M75 3L70 8L75 13",
+            "accentFill": "M68.5 16h9a2.5 2.5 0 0 1 2.5 2.5v21a2.5 2.5 0 0 1 -2.5 2.5h-9a2.5 2.5 0 0 1 -2.5 -2.5v-21a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 2,
+          "row": 3,
+          "objectiveId": "watch-production",
+          "picture": {
+            "line": "M3 36L20 34L32 37L44 33M68 32L80 35L93 33",
+            "accentLine": "M44 33L52 6L60 40L68 32",
+            "accentFill": "M48 6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3,
+          "objectiveId": "when-it-goes-wrong",
+          "lines": [
+            "watch-production"
+          ],
+          "picture": {
+            "line": "M48 3l26 42h-52z",
+            "accentLine": "M48 18L48 31",
+            "accentFill": "M45.5 38a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "blueprintId": "trust",
+          "title": "Trust practice",
+          "after": [
+            "when-it-goes-wrong"
+          ]
+        },
+        {
+          "column": 5,
+          "row": 3,
+          "blueprintId": "whole-desk",
+          "after": [
+            "when-it-goes-wrong",
+            "rebuild-from-code",
+            "use-an-api",
+            "agents-elsewhere",
+            "busy-hours"
+          ],
+          "lines": [
+            "trust"
+          ]
+        },
+        {
+          "column": 0,
+          "row": 4,
+          "objectiveId": "ship-the-desk",
+          "width": 8,
+          "lines": [
+            "whole-desk"
+          ],
+          "picture": {
+            "line": "M8 27h80l-11 14h-58zM26 27v-12h38v12M40 15v-9h12v9M3 46q6-4 12 0t12 0t12 0t12 0t12 0t12 0t12 0",
+            "accentFill": "M32 19h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM43 19h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM54 19h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "short": "Papers and voice",
+      "title": "Papers, voice and long jobs",
+      "rule": "Two ways in. They join where a person checks what the machine read.",
+      "ground": "surface",
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "images-as-input",
+          "picture": {
+            "line": "M19 3h58a5 5 0 0 1 5 5v32a5 5 0 0 1 -5 5h-58a5 5 0 0 1 -5 -5v-32a5 5 0 0 1 5 -5zM16 40l18-19 13 13 9-8 24 16",
+            "accentFill": "M61 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 0,
+          "objectiveId": "read-documents",
+          "picture": {
+            "line": "M7 3h48a4 4 0 0 1 4 4v34a4 4 0 0 1 -4 4h-48a4 4 0 0 1 -4 -4v-34a4 4 0 0 1 4 -4zM10 12L24 12M10 23L24 23M10 34L24 34",
+            "accentLine": "M64 24L92 24M87 19L92 24L87 29",
+            "accentFill": "M32.5 8h17a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-3a2.5 2.5 0 0 1 2.5 -2.5zM32.5 19h17a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-3a2.5 2.5 0 0 1 2.5 -2.5zM32.5 30h17a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-3a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 0,
+          "row": 1,
+          "objectiveId": "run-python",
+          "picture": {
+            "line": "M9 3h78a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6h-78a6 6 0 0 1 -6 -6v-30a6 6 0 0 1 6 -6zM56 32L76 32",
+            "accentLine": "M14 14L25 24L14 34M33 14L44 24L33 34"
+          }
+        },
+        {
+          "column": 1,
+          "row": 1,
+          "objectiveId": "branches-in-parallel",
+          "picture": {
+            "line": "M16 24c10 0 8-16 20-16h20c12 0 10 16 20 16M16 24c10 0 8 16 20 16h20c12 0 10-16 20-16M16 24h60",
+            "fill": "M3 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z",
+            "accentFill": "M76 24a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z"
+          }
+        },
+        {
+          "column": 2,
+          "row": 1,
+          "objectiveId": "long-jobs",
+          "picture": {
+            "line": "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM24 12L24 24L33 30",
+            "accentLine": "M56 24L93 24",
+            "accentFill": "M58 18h14a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-14a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6z"
+          }
+        },
+        {
+          "column": 3,
+          "row": 1,
+          "objectiveId": "work-that-starts-itself",
+          "picture": {
+            "line": "M46 25a18 18 0 1 1 -12.6 -12.959999999999999M26.4 8.04L34.4 11.04L29.4 18.04",
+            "accentFill": "M74 3l-16 24h12l-4 18 18-26h-12z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 1,
+          "objectiveId": "fields-you-can-trust",
+          "picture": {
+            "line": "M7 4h50a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-50a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4zM7 28h50a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-50a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4zM11 12L40 12M11 36L30 36",
+            "accentLine": "M72 13L76 17L84 7",
+            "accentFill": "M74 27a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM69 48a11 11 0 0 1 22 0z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "speech-to-text",
+          "picture": {
+            "line": "M58 12L93 12M58 24L82 24M58 36L88 36",
+            "accentLine": "M5 19L5 29M11 12L11 36M17 5L17 43M23 14L23 34M29 9L29 39M35 3L35 45M41 16L41 32M47 20L47 28"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "a-voice-desk",
+          "picture": {
+            "line": "M10 6c-2 20 14 36 34 36l3-10-11-5-5 5c-6-3-9-7-11-13l5-5-5-10z",
+            "accentLine": "M60 15L60 25M66 7L66 33M72 3L72 37M78 12L78 28M84 8L84 32M90 16L90 24"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "more-languages",
+          "picture": {
+            "line": "M10 3h32a7 7 0 0 1 7 7v10a7 7 0 0 1 -7 7h-32a7 7 0 0 1 -7 -7v-10a7 7 0 0 1 7 -7zM12 12L40 12M12 19L28 19",
+            "accentLine": "M53 21h34a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-34a6 6 0 0 1-6-6v-6M57 30L83 30M57 37L73 37"
+          }
+        },
+        {
+          "column": 5,
+          "row": 1,
+          "objectiveId": "stream-to-a-page",
+          "picture": {
+            "line": "M9 3h78a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6h-78a6 6 0 0 1 -6 -6v-30a6 6 0 0 1 6 -6zM13 14L83 14M13 24L69 24",
+            "accentLine": "M13 34L34 34",
+            "accentFill": "M40 28h2a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 1,
+          "objectiveId": "fresh-from-the-web",
+          "picture": {
+            "line": "M6 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM6 24L46 24M26 4a10.0 20 0 0 0 0 40a10.0 20 0 0 0 0 -40",
+            "accentLine": "M57 20a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM76 28L89 42"
+          }
+        },
+        {
+          "column": 7,
+          "row": 1,
+          "objectiveId": "use-a-screen",
+          "picture": {
+            "line": "M8 3h64a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-64a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5zM3 13L77 13M12 23L42 23M12 32L32 32",
+            "accentFill": "M62 20l28 12-12 4-4 11z"
+          }
+        },
+        {
+          "column": 7,
+          "row": 2,
+          "blueprintId": "media-advanced",
+          "title": "New skills practice",
+          "after": [
+            "use-a-screen",
+            "more-languages"
+          ],
+          "lines": [
+            "use-a-screen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "short": "Tuning and company",
+      "title": "Tuning and a whole company",
+      "rule": "Train a model, or close the network. Both lead to one question: who pays?",
+      "ground": "deep",
+      "blocks": [
+        {
+          "column": 0,
+          "row": 1,
+          "objectiveId": "prompt-before-tuning",
+          "picture": {
+            "line": "M3 8L73 8M3 22L61 22M3 36L43 36",
+            "accentFill": "M51 17h26a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-26a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 1,
+          "objectiveId": "training-data",
+          "picture": {
+            "fill": "M5.5 5h47a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-47a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM5.5 19h47a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-47a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM5.5 33h47a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-47a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM64.5 5h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM64.5 19h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM64.5 33h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M83.5 5h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM83.5 19h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5zM83.5 33h7a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-4a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 2,
+          "row": 1,
+          "objectiveId": "tune-a-model",
+          "picture": {
+            "line": "M5 3L5 45L93 45",
+            "accentLine": "M11 6c10 26 24 31 80 32"
+          }
+        },
+        {
+          "column": 0,
+          "row": 2,
+          "objectiveId": "private-network",
+          "picture": {
+            "line": "M20 2h56a8 8 0 0 1 8 8v28a8 8 0 0 1 -8 8h-56a8 8 0 0 1 -8 -8v-28a8 8 0 0 1 8 -8zM3 24L12 24",
+            "fill": "M29 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM57 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z",
+            "accentLine": "M39 24L57 24"
+          }
+        },
+        {
+          "column": 1,
+          "row": 2,
+          "objectiveId": "own-your-data",
+          "picture": {
+            "line": "M6 9a18.0 4 0 0 1 36 0v30a18.0 4 0 0 1 -36 0zM6 9a18.0 4 0 0 0 36 0",
+            "accentLine": "M53 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM65 24L92 24L92 31M83 24L83 30"
+          }
+        },
+        {
+          "column": 2,
+          "row": 2,
+          "objectiveId": "private-details",
+          "picture": {
+            "line": "M3 8L25 8M3 24L43 24M3 40L17 40M68 8L93 8M86 24L93 24M58 40L80 40",
+            "accentFill": "M32 3h28a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-28a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM51 19h28a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-28a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM25 35h24a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z"
+          }
+        },
+        {
+          "column": 3,
+          "row": 2,
+          "objectiveId": "one-gateway",
+          "picture": {
+            "line": "M3 6L40 22M3 24L40 24M3 42L40 26M58 22L93 8M58 26L93 40",
+            "accentFill": "M45 8h8a4 4 0 0 1 4 4v24a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4v-24a4 4 0 0 1 4 -4z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 2,
+          "objectiveId": "what-it-costs",
+          "picture": {
+            "fill": "M5 16h36a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-36a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2zM49 16h20a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
+            "accentLine": "M3 42L93 42",
+            "accentFill": "M77 16h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "a-smaller-model",
+          "picture": {
+            "line": "M3 24a21 21 0 1 0 42 0a21 21 0 1 0 -42 0zM50 24L68 24M63 19L68 24L63 29",
+            "accentFill": "M73 24a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "a-model-on-board",
+          "picture": {
+            "line": "M22 4h52a4 4 0 0 1 4 4v24a4 4 0 0 1 -4 4h-52a4 4 0 0 1 -4 -4v-24a4 4 0 0 1 4 -4zM8 43L88 43",
+            "accentLine": "M45 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM37 14a14 14 0 0 1 22 0M36 29L60 9"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "preferences-and-rewards",
+          "picture": {
+            "line": "M10 8h26a5 5 0 0 1 5 5v24a5 5 0 0 1 -5 5h-26a5 5 0 0 1 -5 -5v-24a5 5 0 0 1 5 -5zM13 20L33 20M13 30L25 30",
+            "accentLine": "M58 4h28a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-28a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5zM64 26L69.2 31.2L79.6 18.2"
+          }
+        },
+        {
+          "column": 7,
+          "row": 1,
+          "objectiveId": "change-the-model",
+          "picture": {
+            "line": "M3 14L60 14M55 9L60 14L55 19M71 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z",
+            "accentLine": "M93 36L36 36M41 31L36 36L41 41",
+            "accentFill": "M7 36a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"
+          }
+        },
+        {
+          "column": 5,
+          "row": 2,
+          "objectiveId": "rules-for-everyone",
+          "picture": {
+            "line": "M8 18h18a3 3 0 0 1 3 3v21a3 3 0 0 1 -3 3h-18a3 3 0 0 1 -3 -3v-21a3 3 0 0 1 3 -3zM39 18h18a3 3 0 0 1 3 3v21a3 3 0 0 1 -3 3h-18a3 3 0 0 1 -3 -3v-21a3 3 0 0 1 3 -3zM70 18h18a3 3 0 0 1 3 3v21a3 3 0 0 1 -3 3h-18a3 3 0 0 1 -3 -3v-21a3 3 0 0 1 3 -3z",
+            "accentFill": "M6 4h84a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-84a3 3 0 0 1 -3 -3v-2a3 3 0 0 1 3 -3z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 2,
+          "objectiveId": "survive-an-outage",
+          "picture": {
+            "line": "M8 12h24a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5zM14 20L26 32M26 20L14 32",
+            "accentLine": "M64 12h24a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5zM42 26L55 26M50 21L55 26L50 31"
+          }
+        },
+        {
+          "column": 7,
+          "row": 2,
+          "blueprintId": "tuning-enterprise",
+          "title": "Scale practice",
+          "after": [
+            "survive-an-outage",
+            "change-the-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "short": "Python apps",
+      "title": "Python and web apps",
+      "rule": "You can start this one early, right after your first call.",
+      "ground": "ink",
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "the-project-client",
+          "picture": {
+            "line": "M8 12h20a5 5 0 0 1 5 5v14a5 5 0 0 1 -5 5h-20a5 5 0 0 1 -5 -5v-14a5 5 0 0 1 5 -5zM36 24L58 24",
+            "accentLine": "M66 3h23a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-23a4 4 0 0 1 -4 -4v-10a4 4 0 0 1 4 -4zM66 27h23a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-23a4 4 0 0 1 -4 -4v-10a4 4 0 0 1 4 -4z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 0,
+          "objectiveId": "async-calls",
+          "picture": {
+            "line": "M3 8L93 8M3 40L93 40M3 24L93 24",
+            "fill": "M18 4h22a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-22a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4zM54 36h22a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-22a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4z",
+            "accentFill": "M34 20h36a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-36a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4z"
+          }
+        },
+        {
+          "column": 2,
+          "row": 0,
+          "objectiveId": "errors-and-retries",
+          "picture": {
+            "line": "M3 24L34 24M29 19L34 24L29 29",
+            "accentLine": "M85 25a17 17 0 1 1 -11.899999999999999 -12.24M66.1 8.76L74.1 11.76L69.1 18.76M63 20L73 30M73 20L63 30"
+          }
+        },
+        {
+          "column": 2,
+          "row": 1,
+          "objectiveId": "a-fastapi-desk",
+          "picture": {
+            "line": "M30 4L18 44M4 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM4 34a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z",
+            "accentLine": "M42 14L93 14M88 9L93 14L88 19M93 34L42 34M47 29L42 34L47 39"
+          }
+        },
+        {
+          "column": 3,
+          "row": 1,
+          "objectiveId": "stream-from-fastapi",
+          "picture": {
+            "line": "M3 7L15 7M3 18L33 18M3 29L55 29M3 40L77 40",
+            "accentLine": "M3 45L93 45"
+          }
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "objectiveId": "test-without-azure",
+          "picture": {
+            "line": "M26 38h42a11 11 0 0 0 2-22a17 17 0 0 0-32-5a13 13 0 0 0-12 27z",
+            "accentLine": "M14 45L82 3"
+          }
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "objectiveId": "agent-middleware",
+          "picture": {
+            "line": "M11 2h74a8 8 0 0 1 8 8v28a8 8 0 0 1 -8 8h-74a8 8 0 0 1 -8 -8v-28a8 8 0 0 1 8 -8zM21 9h54a6 6 0 0 1 6 6v18a6 6 0 0 1 -6 6h-54a6 6 0 0 1 -6 -6v-18a6 6 0 0 1 6 -6z",
+            "accentFill": "M34 17h28a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-28a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "objectiveId": "your-own-mcp-server",
+          "picture": {
+            "line": "M24 24L70 8M24 24L70 24M24 24L70 40",
+            "fill": "M72.5 3h15a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5zM72.5 19h15a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5zM72.5 35h15a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M11 12h18a5 5 0 0 1 5 5v14a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v-14a5 5 0 0 1 5 -5z"
+          }
+        },
+        {
+          "column": 6,
+          "row": 1,
+          "objectiveId": "who-is-asking",
+          "picture": {
+            "fill": "M12 13a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM7 34a11 11 0 0 1 22 0z",
+            "accentLine": "M41 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM53 24L90 24L90 31M81 24L81 30"
+          }
+        },
+        {
+          "column": 5,
+          "row": 1,
+          "objectiveId": "a-flask-desk",
+          "picture": {
+            "line": "M14 3c14 8-14 14 0 21s-14 14 0 21M38 3c14 8-14 14 0 21s-14 14 0 21M62 3c14 8-14 14 0 21s-14 14 0 21",
+            "accentLine": "M84 3c10 8-10 14 0 21s-10 14 0 21"
+          }
+        },
+        {
+          "column": 7,
+          "row": 0,
+          "objectiveId": "guard-the-app",
+          "picture": {
+            "fill": "M8.5 28h7a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-12a2.5 2.5 0 0 1 2.5 -2.5zM26.5 20h7a2.5 2.5 0 0 1 2.5 2.5v20a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-20a2.5 2.5 0 0 1 2.5 -2.5zM44.5 14h7a2.5 2.5 0 0 1 2.5 2.5v26a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-26a2.5 2.5 0 0 1 2.5 -2.5zM62.5 14h7a2.5 2.5 0 0 1 2.5 2.5v26a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-26a2.5 2.5 0 0 1 2.5 -2.5zM80.5 22h7a2.5 2.5 0 0 1 2.5 2.5v18a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-18a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentLine": "M3 8L93 8"
+          }
+        },
+        {
+          "column": 0,
+          "row": 2,
+          "objectiveId": "remember-answers",
+          "picture": {
+            "line": "M4 10a17.0 4 0 0 1 34 0v28a17.0 4 0 0 1 -34 0zM4 10a17.0 4 0 0 0 34 0",
+            "accentLine": "M46 14h30a10 10 0 0 1 0 20h-28M54 28L48 34L54 40"
+          }
+        },
+        {
+          "column": 0,
+          "row": 3,
+          "objectiveId": "uploads-and-jobs",
+          "picture": {
+            "line": "M6 3h22l8 8v34h-30zM21 36L21 18M14 25L21 18L28 25M56 18h31a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-31a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6z",
+            "accentFill": "M56 18h15a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-15a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6z"
+          }
+        },
+        {
+          "column": 1,
+          "row": 2,
+          "objectiveId": "package-the-desk",
+          "picture": {
+            "line": "M48 3l34 11v22l-34 10-34-10v-22zM14 14l34 11 34-11M48 25v21",
+            "accentLine": "M31 8.5L65 19.5"
+          }
+        },
+        {
+          "column": 2,
+          "row": 2,
+          "objectiveId": "ship-the-app",
+          "picture": {
+            "line": "M6 16h44a3 3 0 0 1 3 3v20a3 3 0 0 1 -3 3h-44a3 3 0 0 1 -3 -3v-20a3 3 0 0 1 3 -3zM13 22L13 36M23 22L23 36M33 22L33 36M43 22L43 36",
+            "accentLine": "M76 44L76 8M65 19L76 8L87 19"
+          }
+        },
+        {
+          "column": 3,
+          "row": 2,
+          "blueprintId": "python-apps",
+          "title": "Code practice",
+          "after": [
+            "ship-the-app"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "short": "Final projects",
+      "title": "Finish with your own product",
+      "rule": "Take one project, or both. The last exam covers the two desks.",
+      "ground": "primary",
+      "blocks": [
+        {
+          "column": 0,
+          "row": 0,
+          "objectiveId": "open-the-harbour",
+          "width": 4,
+          "picture": {
+            "line": "M14 45L14 4L82 4M14 16L30 4M66 4L66 17",
+            "fill": "M30.5 34h15a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-6a2.5 2.5 0 0 1 2.5 -2.5zM53.5 34h15a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1 -2.5 2.5h-15a2.5 2.5 0 0 1 -2.5 -2.5v-6a2.5 2.5 0 0 1 2.5 -2.5z",
+            "accentFill": "M56.5 18h19a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-19a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5z"
+          }
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "objectiveId": "open-the-counter",
+          "width": 4,
+          "picture": {
+            "line": "M12 22v23h72v-23M6 20l8-16h68l8 16zM30 4l-4 16M48 4v16M66 4l4 16",
+            "fill": "M21 30h20a1 1 0 0 1 1 1v13a1 1 0 0 1 -1 1h-20a1 1 0 0 1 -1 -1v-13a1 1 0 0 1 1 -1z",
+            "accentFill": "M54 30h20a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2z"
+          }
+        },
+        {
+          "column": 0,
+          "row": 1,
+          "blueprintId": "two-desks",
+          "width": 8,
+          "after": [
+            "open-the-harbour",
+            "open-the-counter"
+          ]
+        }
       ]
     }
   ]

@@ -23,6 +23,10 @@ import { PackLooks } from './pack-look';
     '[style.--on-primary]': 'colors()?.onPrimary',
     // --orange is also a text colour, and a pack's accent only has to be readable behind its own text.
     '[style.--orange]': 'colors()?.primary',
+    '[style.--deep-fill]': 'colors()?.deep',
+    // Stays strong in the dark, where the primary colour turns pale.
+    '[style.--strong-fill]': 'look()?.strong?.primary',
+    '[style.--on-strong-fill]': 'look()?.strong?.onPrimary',
     '[style.--accent-fill]': 'colors()?.accent',
     '[style.--on-accent]': 'colors()?.onAccent',
   },

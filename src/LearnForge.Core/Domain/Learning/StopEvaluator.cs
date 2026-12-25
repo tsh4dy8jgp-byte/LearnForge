@@ -12,7 +12,7 @@ public static class StopEvaluator
         var proficient = mastery.Where(m => m.State == MasteryState.Proficient).Select(m => m.ObjectiveId).ToHashSet();
         var checks = pack.CrossCheckObjectives();
         var planned = pack.PlannedStops();
-        var byId = pack.Objectives.ToDictionary(o => o.Id);
+        var needs = pack.Needs();
         bool Done(string id)
         {
             if (planned.Contains(id)) return false;
@@ -26,19 +26,19 @@ public static class StopEvaluator
         var testedOut = new HashSet<string>();
         void Before(string id)
         {
-            foreach (var prerequisite in byId[id].Prerequisites)
+            foreach (var prerequisite in needs[id])
                 if (testedOut.Add(prerequisite)) Before(prerequisite);
         }
-        foreach (var id in passedChecks.Where(byId.ContainsKey)) Before(id);
+        foreach (var id in passedChecks.Where(needs.ContainsKey)) Before(id);
         testedOut.ExceptWith(done);
         bool Met(string id) => done.Contains(id) || testedOut.Contains(id);
-        var latest = byId.Keys.ToDictionary(id => id, id => evidence.Where(e => e.ObjectiveIds.Contains(id))
+        var latest = needs.Keys.ToDictionary(id => id, id => evidence.Where(e => e.ObjectiveIds.Contains(id))
             .OrderByDescending(e => e.At).ThenByDescending(e => e.Order).FirstOrDefault());
         return pack.Objectives.Select(o => new StopProgress(o.Id,
             planned.Contains(o.Id) ? StopState.Planned
                 : done.Contains(o.Id) ? StopState.Done
                 : testedOut.Contains(o.Id) ? StopState.TestedOut
-                : o.Prerequisites.All(Met) ? StopState.Open : StopState.Ahead,
+                : needs[o.Id].All(Met) ? StopState.Open : StopState.Ahead,
             latest[o.Id] is { FullyCorrect: false },
             Met(o.Id) ? 0 : RoutePlanner.Needed(pack, o.Id, Met).Count - 1)).ToArray();
     }

@@ -22,8 +22,10 @@ export class TopicTree {
   readonly courseId = input.required<string>();
   readonly entries = input.required<TopicEntry[]>();
   readonly states = input.required<ReadonlyMap<string, StopState>>();
-  /** The key of the group on the page. */
+  /** The key of the group on the page, or of the branch whose groups are on it together. */
   readonly selected = input<string>();
+  /** Whether every entry shows how much of it is done, not only the chosen group. */
+  readonly counted = input(false);
   readonly chosen = output();
 
   private readonly tree = viewChild.required<ElementRef<HTMLElement>>('tree');
@@ -32,7 +34,7 @@ export class TopicTree {
     source: this.selected,
     computation: (key, previous) => {
       const parts = key?.split('.') ?? [];
-      const way = parts.slice(1).map((_, i) => parts.slice(0, i + 1).join('.'));
+      const way = parts.map((_, i) => parts.slice(0, i + 1).join('.'));
       return new Set([...(previous?.value ?? []), ...way]);
     },
   });
@@ -59,10 +61,14 @@ export class TopicTree {
       return next;
     });
   }
-  /** Whether the entry is the chosen group or one of the branches above it. */
+  /** Whether the entry is on the page or is one of the branches above it. */
   protected onWay(entry: TopicEntry) {
     const key = this.selected();
-    return key === entry.key || !!key?.startsWith(entry.key + '.');
+    return this.current(entry) || !!key?.startsWith(entry.key + '.');
+  }
+  protected current(entry: TopicEntry) {
+    const key = this.selected();
+    return !!key && (key === entry.key || entry.key.startsWith(key + '.'));
   }
   /** Whether the line past this entry leads to the chosen group further down. */
   protected passes(entry: TopicEntry, siblings: TopicEntry[]) {

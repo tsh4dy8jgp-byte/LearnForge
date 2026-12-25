@@ -209,6 +209,7 @@ public static partial class ContentEngine
             if (features.Lessons && !p.Lessons.Any(l => l.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no teaching lesson.");
             if (questionsEnabled && !sessionless && !p.Questions.Any(q => q.ObjectiveIds.Contains(objective.Id))) Error(objective.Id, "Objective has no questions.");
         }
+        if (p.Objectives.Length > 0 && p.Objectives.All(o => o.Optional)) Error("objectives", "At least one objective must be required.");
         if (p.Network is { } network) ValidateNetwork(p, network, Error);
         foreach (var l in p.Lessons)
         {

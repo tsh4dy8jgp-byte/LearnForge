@@ -1,0 +1,111 @@
+@let c = course();
+@let s = screen();
+<div class="subject">
+  <div class="subject-side">
+    <a class="subject-course" [routerLink]="['/courses', c.id]"
+      >{{ c.title }}<span class="sr-only">: course map</span></a
+    >
+    <button
+      type="button"
+      class="subject-topics"
+      [attr.aria-expanded]="treeOpen()"
+      (click)="treeOpen.set(!treeOpen())"
+    >
+      All topics
+    </button>
+    <lf-topic-tree
+      [class.open]="treeOpen()"
+      [courseId]="c.id"
+      [entries]="entries()"
+      [states]="progress().states"
+      [selected]="entry().key"
+      [counted]="true"
+      (chosen)="treeOpen.set(false)"
+    />
+  </div>
+  <div class="subject-main">
+    <section class="subject-panel" [attr.data-ground]="s.ground" aria-labelledby="subject-title">
+      @if (entry().above.length) {
+        <p class="subject-above">{{ entry().above.join(' / ') }}</p>
+      } @else if (entry().title !== s.title) {
+        <p class="subject-above">{{ entry().title }}</p>
+      }
+      <h1 id="subject-title" [class.typed]="s.code">{{ s.title }}</h1>
+      <div class="subject-lead">
+        <p>{{ s.summary }}</p>
+        <p>{{ summary() }}</p>
+      </div>
+      @if (s.opening; as opening) {
+        <lf-opening-picture [picture]="opening" />
+      }
+      <div class="blocks-grid cards" [lfBlockGrid]="lines()" #grid="lfBlockGrid">
+        <svg class="blocks-ways" aria-hidden="true" focusable="false">
+          @for (w of grid.ways(); track w.key) {
+            <g [class.done]="w.done" [class.optional]="w.optional">
+              <path [attr.d]="w.line" />
+              <path class="tip" [attr.d]="w.tip" />
+            </g>
+          }
+        </svg>
+        <ol role="list">
+          @for (b of cards(); track b.key) {
+            <li
+              [attr.data-block]="b.key"
+              [attr.data-column]="b.column"
+              [attr.data-row]="b.row"
+              [style.--column]="b.column + 1"
+              [style.--row]="b.row + 1"
+              [style.--width]="b.width"
+              [style.--order]="cards().length - $index"
+              [class.joined]="b.joined"
+              [class.first]="b.first"
+              [class.last]="b.last"
+              [class.large]="b.width > 1"
+            >
+              <a
+                class="block"
+                [attr.data-state]="b.state"
+                [class.exam]="b.exam"
+                [class.optional]="b.optional"
+                [routerLink]="b.link.path"
+                [queryParams]="b.link.query"
+              >
+                @if (b.code) {
+                  <code aria-hidden="true">
+                    @for (part of b.code; track $index) {
+                      <i [class.word]="part.word">{{ part.text }}</i>
+                    }
+                  </code>
+                } @else {
+                  <lf-block-picture [picture]="b.picture" [exam]="b.exam" />
+                }
+                <strong>{{ b.title }}</strong>
+                <span>{{ b.about }}</span>
+                <small>{{ b.meta }}</small>
+              </a>
+              @if (b.joined && !b.last) {
+                <span class="blocks-nub" aria-hidden="true" [attr.data-state]="b.state"></span>
+              }
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+    @if (around().length) {
+      <div class="subject-around">
+        @for (side of around(); track side.title) {
+          <section>
+            <h2>{{ side.title }}</h2>
+            <ul role="list">
+              @for (t of side.topics; track t.id) {
+                <li>
+                  <a [routerLink]="t.link.path">{{ t.title }}</a>&ngsp;<span>{{ t.where }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</div>

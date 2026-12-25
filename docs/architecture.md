@@ -41,7 +41,7 @@ ExpiryWorker periodically finds overdue mock attempts and finalizes the server's
 - **Network**: lines over a pack's objectives, compiled and released with the pack. `StopEvaluator` and `RoutePlanner` are pure Core functions; stop states are never stored.
 - **Design**: a `PackDesign` row per pack and revision, compiled by `DesignEngine`. It is separate from releases so that a look can change without touching evidence. `DesignSeeder` loads `*.design.json` files after packs; one with errors is logged and skipped.
 - **Cross-check**: `CrossCheckRunner` looks up the author's outcome table. Nothing executes, and the browser receives outcomes only for combinations it has run.
-- **Web**: `pack-design/PackDesign` sets tokens on its own element. `network/` draws the map, route, list and stop pages. `topic-tree/` is the other way into such a course, chosen by a design with `"view": "tree"`. `cross-check/` renders runs inside the attempt page.
+- **Web**: `pack-design/PackDesign` sets tokens on its own element. `network/` draws the map, route, list and stop pages. `topic-tree/` is the other way into such a course, chosen by a design with `"view": "tree"`. `course-blocks/` is the third (`"view": "blocks"`): `BlockProgress` works out the state of every block from the stop states and the finished exams, `BlockGrid` measures the blocks and draws the lines, and `SubjectScreen` is the page of one subject. `cross-check/` renders runs inside the attempt page.
 
 ## Lesson activities, labs and writing
 

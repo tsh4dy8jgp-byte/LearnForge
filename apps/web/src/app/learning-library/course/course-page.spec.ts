@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { CourseCatalogDto } from '../../api-contracts';
 import { Session } from '../../authentication/session';
+import { blockCourse } from '../../course-blocks/testing/block-course';
 import { networkCourse } from '../../network/testing/network-course';
 import { treeCourse } from '../../topic-tree/testing/tree-course';
 import { CoursePage } from './course-page';
@@ -199,6 +200,31 @@ describe('course presentation boundaries', () => {
     expect(tabs[0]).toBe('Topics');
     expect(element.querySelector('lf-course-topics')).not.toBeNull();
     expect(element.querySelector('lf-course-network')).toBeNull();
+    http.verify();
+  });
+
+  it('opens a course with a block map on the map, and each subject on its own page', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { fixture, element, http } = await render(blockCourse);
+    const text = () => element.textContent!.replace(/\s+/g, ' ');
+    expect(element.querySelector('[role="tab"]')?.textContent?.trim()).toBe('Course map');
+    expect(text()).toContain('0 of 5 topics done');
+    element.querySelector<HTMLButtonElement>('.blocks-next')!.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.blocks-details strong')?.textContent).toBe('First of A');
+
+    fixture.componentRef.setInput('tab', 'map');
+    fixture.componentRef.setInput('to', 'meet');
+    await fixture.whenStable();
+    expect(element.querySelector('h1')?.textContent).toBe('The basics');
+    expect(element.querySelector('[role="tab"]')).toBeNull();
     http.verify();
   });
 });

@@ -1,0 +1,120 @@
+@let c = course();
+<div class="blocks-parts">
+  <nav aria-label="Parts of the course">
+    <ul role="list">
+      @for (s of stages(); track s.id) {
+        <li>
+          <button type="button" (click)="goTo(s.id)">
+            {{ s.short }}
+            <span aria-hidden="true">
+              @for (b of s.items; track b.id) {
+                <i [attr.data-state]="b.state"></i>
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+</div>
+<div class="blocks-hint">
+  <p>You can open every block at any time. Lines and “Best after” are only advice.</p>
+  @if (progress().hasOptional) {
+    <button
+      type="button"
+      role="switch"
+      class="blocks-switch"
+      [attr.aria-checked]="choices.showOptional()"
+      (click)="toggleOptional()"
+    >
+      <i aria-hidden="true"></i>Optional blocks
+    </button>
+  }
+</div>
+@for (s of stages(); track s.id) {
+  <section
+    class="blocks-part"
+    [attr.data-ground]="s.ground"
+    [attr.aria-labelledby]="'title-' + s.id"
+  >
+    <header>
+      <h2 [id]="'title-' + s.id" tabindex="-1">{{ s.title }}</h2>
+      <p>{{ s.rule }}</p>
+    </header>
+    <div class="blocks-grid" [lfBlockGrid]="s.lines" #grid="lfBlockGrid">
+      <svg class="blocks-ways" aria-hidden="true" focusable="false">
+        @for (w of grid.ways(); track w.key) {
+          <g [class.done]="w.done" [class.optional]="w.optional">
+            <path [attr.d]="w.line" />
+            <path class="tip" [attr.d]="w.tip" />
+          </g>
+        }
+      </svg>
+      <ol role="list">
+        @for (b of s.items; track b.id) {
+          <li
+            [attr.data-block]="b.id"
+            [attr.data-column]="b.column"
+            [attr.data-row]="b.row"
+            [style.--column]="b.column + 1"
+            [style.--row]="b.row + 1"
+            [style.--width]="b.width"
+            [style.--order]="s.items.length - $index"
+            [class.joined]="b.joined"
+            [class.first]="b.first"
+            [class.last]="b.last"
+            [class.large]="b.large"
+            [class.wide]="b.width > 4"
+            [class.opened]="open() === b.id"
+            (keydown.escape)="open() === b.id && close(b.id)"
+            (focusout)="leave($event, b.id)"
+          >
+            <button
+              type="button"
+              class="block"
+              [id]="'block-' + b.id"
+              [attr.data-state]="b.state"
+              [class.exam]="b.exam"
+              [class.project]="b.project"
+              [class.optional]="b.optional"
+              [attr.aria-expanded]="open() === b.id"
+              (click)="toggle(b.id)"
+            >
+              <strong>{{ b.title }}</strong>
+              <lf-block-picture [picture]="b.picture" [exam]="b.exam" />
+              @if (b.project) {
+                <small>{{ b.about }} {{ b.time }}</small>
+              } @else {
+                <small>{{ b.meta }}</small>
+              }
+              @if (b.crossCheck) {
+                <span class="sr-only">, with a cross-check</span>
+              }
+            </button>
+            @if (b.crossCheck) {
+              <span class="blocks-check" aria-hidden="true">Cross-check</span>
+            }
+            @if (b.joined && !b.last) {
+              <span class="blocks-nub" aria-hidden="true" [attr.data-state]="b.state"></span>
+            }
+            @if (open() === b.id) {
+              <div class="blocks-details" [class.right]="b.column > 4">
+                <strong>{{ b.title }}</strong>
+                <p>{{ b.about }}</p>
+                <p class="muted">{{ b.advice }}</p>
+                <a class="blocks-open" [routerLink]="b.link.path" [queryParams]="b.link.query">{{
+                  b.exam ? 'Set up the exam' : b.project ? 'Open the project' : 'Open the topic'
+                }}</a>
+                @if (b.screen) {
+                  <a [routerLink]="['/courses', c.id]" [queryParams]="{ tab: 'map', to: b.id }"
+                    >See all of “{{ b.screen }}”</a
+                  >
+                }
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+}

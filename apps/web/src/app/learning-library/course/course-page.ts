@@ -17,6 +17,10 @@ import { StudyTimeSummary } from './study-time-summary';
 import { CourseFlashcards } from '../../flashcards/course-flashcards';
 import { Icon } from '../../icons/icon';
 import { CourseNetworkView } from '../../network/course-network';
+import { BlockChoices } from '../../course-blocks/block-choices';
+import { BlockMap } from '../../course-blocks/block-map';
+import { BlockProgress } from '../../course-blocks/block-progress';
+import { SubjectScreen } from '../../course-blocks/subject-screen';
 import { CourseTopics } from '../../topic-tree/course-topics';
 import { PackDesign } from '../../pack-design/pack-design';
 import { PackLooks } from '../../pack-design/pack-look';
@@ -38,6 +42,8 @@ import { ProgressView, supportsView } from '../../pack-design/progress-view';
     CourseFlashcards,
     CourseNetworkView,
     CourseTopics,
+    BlockMap,
+    SubjectScreen,
     PackDesign,
     ProgressView,
     Icon,
@@ -67,13 +73,47 @@ export class CoursePage {
   protected readonly showTopics = computed(
     () => this.look()?.view === 'tree' && !!this.course()?.design?.tree,
   );
+  /** Where the learner stands on the block map; set only when the course opens on one. */
+  protected readonly blocks = computed(() => {
+    const course = this.course();
+    if (!course?.design?.blocks || !course.design.tree || this.look()?.view !== 'blocks')
+      return undefined;
+    const progress = this.progress.hasValue() ? this.progress.value() : undefined;
+    return new BlockProgress(course, progress?.stops, progress?.finishedExams ?? []);
+  });
+  private readonly choices = inject(BlockChoices);
+  protected readonly count = computed(() => this.blocks()?.count(this.choices.showOptional()));
+  /** The topic whose subject fills the page instead of the course map. */
+  protected readonly subject = computed(() => {
+    const to = this.to();
+    return to && this.selectedTab() === 'map' && this.course()?.objectives.some((o) => o.id === to)
+      ? this.blocks() && to
+      : undefined;
+  });
+  protected readonly shownBlock = signal<{ id: string } | undefined>(undefined);
   // A pack with a network shows it unless its design chooses another view.
   protected readonly showNetwork = computed(() => {
     const view = this.look()?.view ?? 'network';
-    return !!this.course()?.network && !this.showTopics() && ['network', 'tree'].includes(view);
+    return (
+      !!this.course()?.network &&
+      !this.showTopics() &&
+      !this.blocks() &&
+      ['network', 'tree', 'blocks'].includes(view)
+    );
   });
-  /** The network and the topic tree are ways into the course, so they come before the other tabs. */
-  private readonly mapFirst = computed(() => this.showNetwork() || this.showTopics());
+  /** The network, the topic tree and the block map are ways into the course, so they come before the other tabs. */
+  private readonly mapFirst = computed(
+    () => this.showNetwork() || this.showTopics() || !!this.blocks(),
+  );
+  /** The block map shows what comes next, so only reviews are suggested beside it. */
+  protected readonly nextSteps = computed(() => {
+    const steps = this.progress.hasValue() ? this.progress.value().nextSteps : [];
+    return this.blocks()
+      ? steps.filter(
+          (s) => s.kind === 'review' || (s.kind === 'reviewFlashcards' && s.reason === 'cardsDue'),
+        )
+      : steps;
+  });
   protected readonly progressView = computed(() => {
     const course = this.course();
     const view = this.look()?.view;
@@ -93,7 +133,13 @@ export class CoursePage {
     const features = this.course()?.capabilities;
     const map = {
       id: 'map',
-      title: this.showTopics() ? 'Topics' : this.showNetwork() ? 'Network' : 'Content map',
+      title: this.blocks()
+        ? 'Course map'
+        : this.showTopics()
+          ? 'Topics'
+          : this.showNetwork()
+            ? 'Network'
+            : 'Content map',
     };
     return [
       ...(this.mapFirst() ? [map] : []),
@@ -178,6 +224,10 @@ export class CoursePage {
 
   protected errorText(e: unknown) {
     return message(e);
+  }
+  protected goToBlock(id: string) {
+    this.selectedTab.set('map');
+    this.shownBlock.set({ id });
   }
   protected openLesson(id: string) {
     this.lessonId.set(id);

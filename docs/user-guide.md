@@ -40,6 +40,17 @@ Some courses open on an outline of their topics. Open a branch with its triangle
 - **Topics you need first** and **Dependent topics** list topics of other groups.
 - With the keyboard, the up and down arrows move through the outline, and the left and right arrows close and open a branch.
 
+### Courses with a block map
+
+Some courses open on one map of everything: a block for each topic, project and exam.
+
+- The yellow block is a good next step, and **Next** above the map goes to it. Filled blocks are done, outlined ones are ready, and pale ones are best done later.
+- Choose a block to see what it is about and what is best done first, then open it. This is only advice: you can open every block at any time.
+- Blocks with a dashed outline are optional. They never hold up another block. **Optional blocks** hides them, and the number of topics follows.
+- **See all of …** opens the page of a subject, with its topics as large cards and an outline of the course beside them. On a phone, the outline is behind **All topics**.
+- An exam block sets up a timed exam. It counts as done when you have finished the exam, whatever the score.
+- With the keyboard, Tab moves from block to block, Enter opens the details and Escape closes them.
+
 ### Courses with a map
 
 Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.

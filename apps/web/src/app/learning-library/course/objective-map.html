@@ -7,7 +7,7 @@
 <div class="map-grid">
   @for (o of course().objectives; track o.id; let i = $index) {
     <article class="panel objective-card">
-      <span class="eyebrow">OBJECTIVE {{ i + 1 }}</span>
+      <span class="eyebrow">OBJECTIVE {{ i + 1 }}{{ o.optional ? ', OPTIONAL' : '' }}</span>
       <h3>{{ o.title }}</h3>
       @if (
         (course().capabilities.practice || course().capabilities.assessments) &&

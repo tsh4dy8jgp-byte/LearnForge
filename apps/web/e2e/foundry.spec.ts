@@ -7,38 +7,74 @@ const tools = [
   'MCP servers',
   'Ask before acting',
   'One toolbox',
+  'Guardrails',
+  'Pay each refund once',
   'Use an API you have',
 ];
 
-test('the Foundry course opens on a topic tree that works with the keyboard and fits a phone', async ({
-  topics,
+test('the Foundry course opens on a map of blocks that works with the keyboard', async ({
+  courseMap,
+  pageErrors,
+}) => {
+  await courseMap.open(pack);
+  await courseMap.expectStudyTime('About 296 hours for the whole course');
+  await courseMap.expectCount('0 of 87 topics done');
+  await courseMap.expectParts([
+    'Foundations',
+    'An agent that acts',
+    'Make it trustworthy',
+    'Papers, voice and long jobs',
+    'Tuning and a whole company',
+    'Python and web apps',
+    'Finish with your own product',
+  ]);
+  await courseMap.followNext('Resource and projects');
+  await courseMap.expectBlock('Agents elsewhere', 'optional');
+  await courseMap.toggleOptionalWithKeyboard();
+  await courseMap.expectNoBlock('Agents elsewhere');
+  await courseMap.expectCount('0 of 83 topics done');
+  // A late block opens like any other. What comes before it is only advice.
+  await courseMap.openDetailsWithKeyboard(
+    'Ask before acting',
+    'Best after: MCP servers and Guardrails',
+  );
+  await courseMap.followFromDetails('See all of “Tools and approval”');
+  await courseMap.expectSubject('Tools and approval', tools);
+  await courseMap.openCardWithKeyboard('Ask before acting');
+  await courseMap.goBack();
+  await courseMap.expectSubject('Tools and approval', tools);
+  pageErrors.expectNone();
+});
+
+test('the course map and its subjects fit every width', async ({
+  courseMap,
   browserChecks,
   pageErrors,
 }) => {
-  await topics.open(pack);
-  await topics.expectStudyTime('About 296 hours for the whole course');
-  await topics.expectGroup(
-    'First steps',
-    ['Resource and projects', 'Two kinds of access', 'A first call'],
-    2,
-  );
-  // Down to Agents, open it, and on to its second group.
-  await topics.walkTree(
-    ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown'],
-    'Tools and approval',
-  );
-  await topics.press('Enter');
-  await topics.expectGroup('Tools and approval', tools, 4);
-  await topics.expectDependent('Answers with rights');
-  await topics.openCardWithKeyboard('Ask before acting');
-  await topics.goBack();
-  await topics.expectGroup('Tools and approval', tools, 4);
-  for (const width of [320, 768, 1024, 1440]) {
+  // Each page is loaded once and then resized, so the test stays below the request limit.
+  await courseMap.open(pack);
+  for (const width of [320, 390, 768, 1024, 1440]) {
     await browserChecks.setViewport(width, 900);
-    await topics.open(pack, 'better-pieces');
     await browserChecks.expectFitsViewport();
-    if (width === 320) await topics.chooseOnPhone('Agents', 'Tools and approval');
+    await courseMap.expectLines(width === 1440);
   }
+  for (const topic of [
+    'a-first-call',
+    'better-pieces',
+    'a-test-set',
+    'tune-a-model',
+    'a-voice-desk',
+    'what-it-costs',
+    'stream-to-a-page',
+    'open-the-counter',
+  ]) {
+    await courseMap.openSubject(pack, topic);
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await browserChecks.setViewport(width, 900);
+      await browserChecks.expectFitsViewport();
+    }
+  }
+  await courseMap.chooseOnPhone('Agents', 'Tools and approval');
   pageErrors.expectNone();
 });
 
@@ -46,7 +82,7 @@ test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,
   network,
-  topics,
+  courseMap,
   pageErrors,
 }) => {
   await signIn.open();
@@ -65,8 +101,8 @@ test('a learner repairs the Foundry cross-checks', async ({
   await network.run();
   await network.expectVerdict('Every part held');
   // Passing also counts for the topics before it.
-  await topics.open(pack, 'ask-before-acting');
-  await topics.expectDone('Tools and approval', '3 of 5');
+  await courseMap.openSubject(pack, 'ask-before-acting');
+  await courseMap.expectSubjectDone('4 of 6 done');
 
   await network.openStop(pack, 'a-gate-before-release');
   await network.startCrossCheck();

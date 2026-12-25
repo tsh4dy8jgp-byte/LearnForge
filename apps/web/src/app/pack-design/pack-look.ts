@@ -9,9 +9,15 @@ export interface PackLook {
   type?: DesignSummary['type'];
   corners?: DesignSummary['corners'];
   colors?: DesignColors;
+  /** The light palette, whose primary colour stays strong enough for large areas in the dark. */
+  strong?: DesignColors;
   lessons?: DesignSummary['lessons'];
   dark: boolean;
 }
+
+/** Views that show the course as topics in an outline, without lines and stops. */
+export const showsTopics = (look: PackLook | null | undefined) =>
+  look?.view === 'tree' || look?.view === 'blocks';
 
 /** Learner first, then the pack, then the site's defaults; a site setting can limit or switch off pack designs. */
 export function resolveLook(
@@ -20,13 +26,15 @@ export function resolveLook(
 ): PackLook | null {
   if (!design || !options.learner || options.site === 'off') return null;
   if (options.site === 'viewOnly') return { view: design.view, dark: options.dark };
+  // Without a dark palette, a learner on Midnight keeps Midnight's colours.
+  const colors = options.dark ? (design.palette.dark ?? undefined) : design.palette.light;
   return {
     view: design.view,
     type: design.type,
     corners: design.corners,
     lessons: design.lessons,
-    // Without a dark palette, a learner on Midnight keeps Midnight's colours.
-    colors: options.dark ? (design.palette.dark ?? undefined) : design.palette.light,
+    colors,
+    strong: colors && design.palette.light,
     dark: options.dark,
   };
 }

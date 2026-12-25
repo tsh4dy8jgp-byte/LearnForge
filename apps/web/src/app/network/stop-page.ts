@@ -8,7 +8,7 @@ import { message } from '../http/api-error';
 import { Icon } from '../icons/icon';
 import { LessonContent } from '../learning/lesson-content';
 import { PackDesign } from '../pack-design/pack-design';
-import { PackLooks } from '../pack-design/pack-look';
+import { PackLooks, showsTopics } from '../pack-design/pack-look';
 import { topicPlace } from '../topic-tree/topic-place';
 import { StepStop, StopLine } from '../step-lessons/step-stop';
 import { met, stopStates } from './course-progress-map';
@@ -72,12 +72,13 @@ export class StopPage {
     const map = this.looks.resolve(course.design) ? course.design?.map : null;
     const colors = lineColors(course.network, map);
     const title = (id: string) => course.objectives.find((o) => o.id === id)!.title;
+    const optional = new Set(course.objectives.filter((o) => o.optional).map((o) => o.id));
     return course.network.lines
       .filter((l) => l.objectiveIds.includes(this.objectiveId()))
       .map((line) => {
         const at = line.objectiveIds.indexOf(this.objectiveId());
         const before = line.objectiveIds.slice(0, at);
-        const waiting = before.filter((id) => !met(this.states().get(id)));
+        const waiting = before.filter((id) => !met(this.states().get(id)) && !optional.has(id));
         const next = line.objectiveIds[at + 1];
         return {
           ...line,
@@ -95,7 +96,7 @@ export class StopPage {
   /** Set when the course opens on a topic tree, where lines are not shown. */
   protected readonly topic = computed(() => {
     const course = this.course();
-    return course && this.looks.resolve(course.design)?.view === 'tree'
+    return course && showsTopics(this.looks.resolve(course.design))
       ? topicPlace(course, this.states(), this.objectiveId())
       : undefined;
   });

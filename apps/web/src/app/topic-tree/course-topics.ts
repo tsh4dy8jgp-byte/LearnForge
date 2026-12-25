@@ -46,7 +46,9 @@ export class CourseTopics {
   protected readonly entries = computed(() => topicEntries(this.course().design!.tree!));
   private readonly groups = computed(() => topicGroups(this.entries()));
   private readonly needs = computed(() => directNeeds(this.course().objectives));
-  protected readonly next = computed(() => nextTopic(this.groups(), this.states()));
+  protected readonly next = computed(() =>
+    nextTopic(this.groups(), this.states(), this.course().objectives),
+  );
   protected readonly group = computed(
     () =>
       groupOf(this.groups(), this.to()) ?? groupOf(this.groups(), this.next()) ?? this.groups()[0],

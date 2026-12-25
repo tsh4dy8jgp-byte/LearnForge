@@ -140,7 +140,7 @@ In a `writing` question the learner writes one character stroke by stroke. The b
 
 ## Networks
 
-A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its design replaces the map with a [topic tree](#topic-trees).
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its design replaces the map with a [block map](#block-maps).
 
 ```json
 "network": {
@@ -156,6 +156,7 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 - A line lists its objectives in order. Each one must depend, directly or not, on the one before it. The compiler reports what is missing; it never adds prerequisites.
 - A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none. When every lesson and cross-check has an estimate, the course page also shows the time for the whole course (`StudyTime`): lessons by `role`, cross-checks, and each practice question once at the average pace of the pack's blueprints. Flashcard reviews are not counted.
 - **Planned lines** (`"planned": true`) show what is coming. A stop that only planned lines reach has no lessons or questions, needs a `summary` on its objective, and cannot be a prerequisite of an available stop. It never counts toward the goal, next steps or routes.
+- **Optional objectives** (`"optional": true` on the objective, in any pack) are open to everyone and required of nobody. Goals, next steps and routes leave them out. An objective that names one as a prerequisite asks for the prerequisites of the optional one instead, so skipping it never holds anything up. At least one objective must be required. Leave optional objectives out of blueprints, or an exam asks about them.
 - To open a planned line, write its lessons and questions, remove `planned`, and publish a new version.
 - Adding a network to an existing pack needs a new version, so it restarts release-scoped readiness once. Mastery and lesson progress carry over.
 
@@ -175,14 +176,15 @@ A design is a separate file, `<pack>.design.json`, so a look can change without 
 
 | Field | Values |
 | --- | --- |
-| `view` | `path`, `network`, `workbook`, `cards`, `tree` |
+| `view` | `path`, `network`, `workbook`, `cards`, `tree`, `blocks` |
 | `type` | `system`, `serif`, `signage`, `condensed`, `rounded`, `grotesque` (bundled fonts) |
 | `corners` | `square`, `soft`, `round` |
-| `palette` | `light`, and optionally `dark`: nine six-digit hex colours each |
+| `palette` | `light`, and optionally `dark`: nine six-digit hex colours each, and optionally `deep`, a stronger background for some parts of a block map |
 | `cover` | a short `mark` and two palette colour names |
 | `lessons` | optional: `steps` shows stops and lessons step by step, with key sentences as bands across the page |
 | `map` | optional: size, one drawn path per line, label sides |
-| `tree` | for the `tree` view: the outline of the course, see [Topic trees](#topic-trees) |
+| `tree` | for the `tree` and `blocks` views: the outline of the course, see [Topic trees](#topic-trees) |
+| `blocks` | for the `blocks` view: the parts of the map, see [Block maps](#block-maps) |
 
 Text pairs need 4.5:1 contrast. Line colours need 4.5:1 against white, because line codes are white text. Designs hold no CSS, fonts, images or links. Every network line, planned ones included, needs a map line that visits its stops in order. Without a `map`, the app draws parallel lines.
 
@@ -205,6 +207,46 @@ With `"view": "tree"` a course opens on an outline instead of a map. The learner
 - Every objective of the pack is in the tree exactly once. If a later release no longer fits, the course falls back to its network until the design is updated.
 - The arrows come from the prerequisites. One that another prerequisite already brings is not drawn. Needs in other groups are listed under **Topics you need first** and **Dependent topics**. Put the objectives of a group in learning order, so arrows run from left to right.
 - The pack still needs a `network`: its lines decide which topics are planned and carry skills into cross-checks. The learner does not see them, and pages say topic where a network course says stop. Learners who turn pack designs off see the network.
+
+### Block maps
+
+With `"view": "blocks"` a course opens on one map of the whole course: coloured parts with a block for every topic and exam. Each subject also has a page of its own with large cards. The design needs `blocks`, a `tree` with screens, and a pack with a `network`. [`packs/microsoft-foundry.design.json`](../packs/microsoft-foundry.design.json) is a complete example.
+
+```json
+"blocks": [
+  { "id": "start", "short": "Foundations", "title": "Foundations", "rule": "One after another.",
+    "ground": "paper", "inOneRow": 2, "blocks": [
+      { "column": 0, "row": 0, "objectiveId": "a-first-call",
+        "picture": { "line": "M4 8h40", "accentFill": "M50 8h20v20h-20z" } },
+      { "column": 1, "row": 0, "objectiveId": "choose-a-model" },
+      { "column": 2, "row": 0, "blueprintId": "build", "title": "Build practice", "after": ["choose-a-model"] }
+    ] }
+]
+```
+
+- A part has a `ground`: `paper`, `surface`, `deep`, `ink` or `primary`. The colours come from the palette. The app works out how a done, next, ready, later or exam block looks on each ground.
+- Blocks stand on eight columns. `width` makes one wider; a wide topic is shown as a project. `inOneRow` joins the first blocks of the first row.
+- Every objective of the pack is on the map exactly once. Exams are blueprints, and only open as timed exams when the pack's `assessments` capability is on.
+- Lines come from the prerequisites and join blocks of the same part. `lines` replaces them for one block. An exam names what is best done first in `after`. Lines and "Best after" are advice: every block opens at any time.
+- A `picture` is SVG path data in a box of 96 by 48, as `line`, `fill`, `accentLine` and `accentFill`. Nothing else is accepted.
+- Optional objectives get a dashed outline and the word "optional". A switch above the map hides them, and the count and **Next** leave them out.
+- Below about 1060 pixels the lines disappear and the blocks stand in fewer columns, in the order of the file. Put them in learning order.
+
+Each way down the tree has exactly one `screen`, on a branch or on a group. It is the page for everything below that entry:
+
+```json
+"screen": { "title": "Tools and approval", "summary": "Let the agent act.", "ground": "surface",
+  "opening": { "requests": [
+    { "title": "Find booking A17", "text": "Reads only.", "tone": "soft" },
+    { "title": "Pay back 48 euros", "text": "A person decides first.", "tone": "accent" } ] },
+  "cards": [
+    { "column": 0, "row": 0, "objectiveId": "function-tools" },
+    { "column": 1, "row": 0, "width": 2, "crossCheckId": "ask-before-acting", "title": "Pay each refund once" } ] }
+```
+
+- Cards stand on four columns. A card names an objective, a cross-check (by its objective) or a blueprint. Every objective below the entry needs a card. `title` and `summary` replace the pack's words, and `code` shows a few lines of code instead of the picture.
+- `joined` joins the cards of a row. `code` on the screen sets its title in a typewriter face.
+- `opening` is optional and is one of eight pictures: `answer`, `requests`, `source`, `comparison`, `curves`, `terminal`, `form` or `network`. The app draws it and the design gives only the words, so do not put an answer to a question of the course there.
 
 ## Templates
 

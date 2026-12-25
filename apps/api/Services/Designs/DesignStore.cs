@@ -36,9 +36,9 @@ public sealed class DesignStore(AppDb db, ILogger<DesignStore> logger)
     // A later release can remove a stop the map names. The colours still apply; the web app then draws a simple map.
     private CourseDesign Fit(CourseDesign design, Pack pack)
     {
-        if (design.Map is null && design.Tree is null || DesignEngine.ValidateFor(design, pack) is not { Length: > 0 } problems) return design;
-        logger.LogWarning("Design {PackId} revision {Revision} no longer matches release {Version}, so its map and tree are not served: {Problem}",
+        if (design.Map is null && design.Tree is null && design.Blocks is null || DesignEngine.ValidateFor(design, pack) is not { Length: > 0 } problems) return design;
+        logger.LogWarning("Design {PackId} revision {Revision} no longer matches release {Version}, so its map, tree and blocks are not served: {Problem}",
             design.PackId, design.Revision, pack.Version, problems[0].Message);
-        return design with { Map = null, Tree = null };
+        return design with { Map = null, Tree = null, Blocks = null };
     }
 }

@@ -7,7 +7,7 @@ import { directNeeds, groupOf, topicEntries, topicGroups } from './topic-groups'
 export interface TopicPlace {
   /** The group, for example "Tools and approval". */
   group: string;
-  /** "Topic 14 of 87, in Tools and approval". */
+  /** "Topic 14 of 87, in Tools and approval", with ", optional" where it is. */
   text: string;
   /** What the topic builds on and how much of it is left; empty when nothing is. */
   waiting: string;
@@ -28,7 +28,7 @@ export function topicPlace(
   if (!group) return undefined;
   const order = groups.flatMap((g) => g.objectiveIds);
   const titles = new Map(course.objectives.map((o) => [o.id, o.title]));
-  const needs = directNeeds(course.objectives);
+  const needs = directNeeds(course.objectives, (o) => !!o.optional);
   const before = new Set<string>();
   const collect = (id: string) => {
     for (const need of needs.get(id) ?? [])
@@ -41,9 +41,10 @@ export function topicPlace(
   const left = order.filter((id) => before.has(id) && !met(states.get(id)));
   const begin = left.find((id) => states.get(id) === 'open') ?? left[0];
   const direct = (needs.get(objectiveId) ?? []).map((id) => titles.get(id)!);
+  const optional = course.objectives.find((o) => o.id === objectiveId)?.optional;
   return {
     group: group.title,
-    text: `Topic ${order.indexOf(objectiveId) + 1} of ${order.length}, in ${group.title}`,
+    text: `Topic ${order.indexOf(objectiveId) + 1} of ${order.length}, in ${group.title}${optional ? ', optional' : ''}`,
     waiting: left.length
       ? `This topic builds on ${list(direct)}, and you have ${plural(left.length, 'topic')} to go before it.`
       : '',

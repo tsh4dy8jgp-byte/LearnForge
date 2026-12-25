@@ -247,6 +247,7 @@ export type CourseDesign = {
     map?: null | DesignMap;
     lessons?: null | DesignLessons;
     tree?: null | Array<DesignTopic>;
+    blocks?: null | Array<DesignStage>;
 };
 
 export type CourseGoal = 'readiness' | 'mastery' | 'completion' | 'review';
@@ -280,6 +281,7 @@ export type CourseProgressDto = {
     capabilities: PackCapabilities;
     flashcards?: null | FlashcardSummaryDto;
     stops?: null | Array<StopProgress>;
+    finishedExams?: null | Array<string>;
 };
 
 export type CourseRoute = {
@@ -377,6 +379,30 @@ export type DeliveryQuestion = {
     order?: null | LineOrderView;
 };
 
+export type DesignBlock = {
+    column: number;
+    row: number;
+    objectiveId?: null | string;
+    blueprintId?: null | string;
+    title?: null | string;
+    width?: number;
+    after?: null | Array<string>;
+    lines?: null | Array<string>;
+    picture?: null | DesignPicture;
+};
+
+export type DesignCard = {
+    column: number;
+    row: number;
+    objectiveId?: null | string;
+    crossCheckId?: null | string;
+    blueprintId?: null | string;
+    title?: null | string;
+    summary?: null | string;
+    width?: number;
+    code?: null | string;
+};
+
 export type DesignColors = {
     paper: string;
     surface: string;
@@ -387,6 +413,7 @@ export type DesignColors = {
     onPrimary: string;
     accent: string;
     onAccent: string;
+    deep?: null | string;
 };
 
 export type DesignCorners = 'square' | 'soft' | 'round';
@@ -396,6 +423,8 @@ export type DesignCover = {
     background: PaletteColor;
     foreground: PaletteColor;
 };
+
+export type DesignGround = 'paper' | 'surface' | 'deep' | 'ink' | 'primary';
 
 export type DesignLessons = 'standard' | 'steps';
 
@@ -408,14 +437,52 @@ export type DesignMap = {
     };
 };
 
+export type DesignOpening = {
+    answer?: null | OpeningAnswer;
+    requests?: null | Array<OpeningRequest>;
+    source?: null | OpeningSource;
+    comparison?: null | OpeningComparison;
+    curves?: null | OpeningCurves;
+    terminal?: null | Array<OpeningTerminal>;
+    form?: null | OpeningForm;
+    network?: null | OpeningNetwork;
+};
+
 export type DesignPalette = {
     light: DesignColors;
     dark?: null | DesignColors;
 };
 
+export type DesignPicture = {
+    line?: null | string;
+    fill?: null | string;
+    accentLine?: null | string;
+    accentFill?: null | string;
+};
+
 export type DesignPublishedDto = {
     packId: string;
     revision: number;
+};
+
+export type DesignScreen = {
+    title: string;
+    summary: string;
+    ground: DesignGround;
+    cards: Array<DesignCard>;
+    joined?: boolean;
+    code?: boolean;
+    opening?: null | DesignOpening;
+};
+
+export type DesignStage = {
+    id: string;
+    short: string;
+    title: string;
+    rule: string;
+    ground: DesignGround;
+    blocks: Array<DesignBlock>;
+    inOneRow?: number;
 };
 
 export type DesignSummary = {
@@ -431,6 +498,7 @@ export type DesignTopic = {
     title: string;
     topics?: null | Array<DesignTopic>;
     objectiveIds?: null | Array<string>;
+    screen?: null | DesignScreen;
 };
 
 export type DesignType = 'system' | 'serif' | 'signage' | 'condensed' | 'rounded' | 'grotesque';
@@ -442,7 +510,7 @@ export type DesignValidationDto = {
     summary: null | DesignSummary;
 };
 
-export type DesignView = 'path' | 'network' | 'workbook' | 'cards' | 'tree';
+export type DesignView = 'path' | 'network' | 'workbook' | 'cards' | 'tree' | 'blocks';
 
 export type Diagnostic = {
     code: string;
@@ -875,6 +943,7 @@ export type Objective = {
     title: string;
     prerequisites: Array<string>;
     summary?: null | string;
+    optional?: boolean;
 };
 
 export type ObjectiveMasteryDto = {
@@ -889,6 +958,78 @@ export type ObjectiveMasteryDto = {
     reviewDue: boolean;
     lessonIds: Array<string>;
     standalonePractice: boolean;
+};
+
+export type OpeningAnswer = {
+    question: string;
+    outer: string;
+    inner: string;
+    reply: string;
+    note: string;
+};
+
+export type OpeningComparison = {
+    versions: Array<OpeningVersion>;
+    note: string;
+};
+
+export type OpeningCurves = {
+    stop: string;
+    rising: string;
+    falling: string;
+    description: string;
+};
+
+export type OpeningField = {
+    name: string;
+    value: string;
+    result: string;
+    doubtful?: boolean;
+};
+
+export type OpeningForm = {
+    before: string;
+    marked: string;
+    after: string;
+    fields: Array<OpeningField>;
+};
+
+export type OpeningNetwork = {
+    title: string;
+    teams: Array<string>;
+    door: string;
+    doorNote: string;
+    resource: string;
+    parts: Array<string>;
+};
+
+export type OpeningRequest = {
+    title: string;
+    text: string;
+    tone: OpeningTone;
+};
+
+export type OpeningSource = {
+    title: string;
+    before: string;
+    marked: string;
+    after: string;
+    question: string;
+    reply: string;
+    reference: string;
+};
+
+export type OpeningTerminal = {
+    command?: null | string;
+    marked?: null | string;
+    text?: null | string;
+};
+
+export type OpeningTone = 'soft' | 'accent' | 'ink';
+
+export type OpeningVersion = {
+    title: string;
+    results: string;
 };
 
 export type Option = {

@@ -24,7 +24,7 @@
             class="topic-name"
             [routerLink]="['/courses', courseId()]"
             [queryParams]="{ tab: 'map', to: e.objectiveIds[0] }"
-            [attr.aria-current]="e.key === selected() ? 'true' : null"
+            [attr.aria-current]="current(e) ? 'true' : null"
             (click)="chosen.emit()"
           >
             <ng-container *ngTemplateOutlet="label; context: { $implicit: e, count }" />
@@ -40,7 +40,7 @@
   <i class="topic-mark" aria-hidden="true" [style.--done.%]="(count.done * 100) / count.total"></i>
   <span class="topic-title"
     >{{ e.title }}
-    <span [class.sr-only]="e.key !== selected()"
+    <span [class.sr-only]="!counted() && !current(e)"
       >{{ count.done }}<span aria-hidden="true"> / </span><span class="sr-only"> of </span
       >{{ count.total }}<span class="sr-only"> done</span></span
     ></span

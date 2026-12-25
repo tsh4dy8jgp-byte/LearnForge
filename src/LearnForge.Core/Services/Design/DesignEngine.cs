@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace LearnForge.Core;
 
 // Compiles design/1 files. Problems are LF120 and concern only the design; they never block the pack it belongs to.
-public static class DesignEngine
+public static partial class DesignEngine
 {
     public const string Format = "design/1";
     public const int MaxSourceBytes = 200_000;
@@ -31,7 +31,7 @@ public static class DesignEngine
         if (design.Format != Format) Error("format", $"Unknown design format. Supported: {Format}.");
         if (string.IsNullOrWhiteSpace(design.PackId) || design.PackId.Length > 100) Error("packId", "Name the pack this design belongs to.");
         if (design.Revision < 1) Error("revision", "Revisions start at 1.");
-        if (!Enum.IsDefined(design.View)) Error("view", "Use path, network, workbook, cards or tree.");
+        if (!Enum.IsDefined(design.View)) Error("view", "Use path, network, workbook, cards, tree or blocks.");
         if (!Enum.IsDefined(design.Type)) Error("type", "Use system, serif, signage, condensed, rounded or grotesque.");
         if (!Enum.IsDefined(design.Corners)) Error("corners", "Use square, soft or round.");
         if (design.Lessons is { } lessons && !Enum.IsDefined(lessons)) Error("lessons", "Use standard or steps.");
@@ -46,6 +46,9 @@ public static class DesignEngine
             Topics(tree, "tree", 1, Error);
             if (Groups(tree).SelectMany(ids => ids).GroupBy(id => id).FirstOrDefault(g => g.Count() > 1) is { } twice) Error("tree", $"'{twice.Key}' is in the tree more than once.");
         }
+        if (design.View == DesignView.Blocks && (design.Blocks is null || design.Tree is null)) Error("blocks", "The blocks view needs blocks and a tree.");
+        if (design.Blocks is { } stages) Stages(stages, Error);
+        if (design.Tree is { } outline) Screens(outline, "tree", design.Blocks is not null, Error);
         return errors.ToArray();
     }
 
@@ -56,8 +59,9 @@ public static class DesignEngine
         void Error(string path, string message) => errors.Add(new(Code, path, message));
         if (design.PackId != pack.Id) Error("packId", $"This design is for '{design.PackId}', not '{pack.Id}'.");
         if (design.View == DesignView.Network && pack.Network is null) Error("view", "This pack has no network.");
-        if (design.View == DesignView.Tree && pack.Network is null) Error("view", "The tree view needs a pack with a network, because its lines decide which topics are open.");
+        if (design.View is DesignView.Tree or DesignView.Blocks && pack.Network is null) Error("view", "This view needs a pack with a network, because its lines decide which topics are open.");
         if (design.Tree is { } tree && !Groups(tree).SelectMany(ids => ids).ToHashSet().SetEquals(pack.Objectives.Select(o => o.Id))) Error("tree", "Put every objective of the pack in the tree, and no others.");
+        if (design.Blocks is { } stages) BlocksFor(stages, design.Tree ?? [], pack, Error);
         if (design.Map is { } map)
         {
             if (pack.Network is not { } network) Error("map", "This pack has no network to draw.");
@@ -95,7 +99,7 @@ public static class DesignEngine
     private static void Colors(DesignColors c, string path, Action<string, string> error)
     {
         var all = new[] { c.Paper, c.Surface, c.Ink, c.Muted, c.Line, c.Primary, c.OnPrimary, c.Accent, c.OnAccent };
-        if (!all.All(ColorContrast.IsHex)) { error(path, "Every colour is a six-digit hex value such as #1A2B3C."); return; }
+        if (!all.Append(c.Deep ?? c.Paper).All(ColorContrast.IsHex)) { error(path, "Every colour is a six-digit hex value such as #1A2B3C."); return; }
         void Need(string name, string first, string second, double minimum)
         {
             var ratio = ColorContrast.Ratio(first, second);
@@ -109,6 +113,7 @@ public static class DesignEngine
         Need("Text on primary", c.OnPrimary, c.Primary, 4.5);
         Need("Primary on paper", c.Primary, c.Paper, 3);
         Need("Text on accent", c.OnAccent, c.Accent, 4.5);
+        if (c.Deep is { } deep) { Need("Ink on deep", c.Ink, deep, 4.5); Need("Muted on deep", c.Muted, deep, 4.5); }
     }
 
     private static void Cover(CourseDesign design, Action<string, string> error)

@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.6.1. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.7.0. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -10,10 +10,10 @@ Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), ve
 | Starting point | Basic Python; no earlier Azure or AI knowledge |
 | Running example | The service desk of Nordhaven Ferries, an invented company |
 | Goal | Mastery: a stop is finished by answering practice questions, not by reading |
-| Look | A topic tree with 19 groups; the topics of a group are cards joined by arrows. A subway-like map was used until 1.6.0 and dropped, because the course should read as an outline |
+| Look | A block map of the whole course in seven coloured parts, and 15 subject pages with large cards, after a design by the course owner. A subway-like map (until 1.6.0) and a topic tree (1.6.1) came before it |
 | Lessons | Step by step: a yellow band joins each explanation to the line, message or sentence it is about. Only this course uses the look (`"lessons": "steps"` in its design) |
 
-No interview was held. These assumptions are unconfirmed: English; Python as the only language; flashcards included; no timed mock exams, because the goal is the job and not a certificate.
+No interview was held. These assumptions are unconfirmed: English; Python as the only language; flashcards included. The seven exams on the map are timed practice; the goal is the job and not a certificate, so they do not count toward finishing.
 
 ## Content
 
@@ -57,6 +57,19 @@ Flashcard reviews are not counted, because they repeat for as long as the learne
 | Python SDK | 9 | 27 |
 | Web apps (with Open the counter) | 7 | 26 |
 
+## Optional topics
+
+Four topics, about 11 hours, are optional. The other 83 finish the course.
+
+| Topic | Why it can wait |
+| --- | --- |
+| **Agents elsewhere** | Agents that other teams or companies run. The desk works with its own agents |
+| **An agent at the screen** | The last choice when a page has no API; a preview feature that needs access from Microsoft |
+| **A model on board** | A model without a network, for places that have none |
+| **Preferences and rewards** | Tuning beyond examples, which few teams need |
+
+No project and no required topic asks for them, and no exam has questions about them. Topics that a project uses stayed required, such as **Teach a smaller model**, **More than one language** and **A desk in Flask**.
+
 ## Study plan at 6 hours a week
 
 | Weeks | Stops |
@@ -99,6 +112,13 @@ The hours are estimates, so treat the weeks as a guide.
 - Foundry changes quickly, and several features were in preview in December 2026. Check the pages in the pack's sources before the next release.
 
 - The FastAPI, Flask, `openai`, `mcp` and middleware examples that show a result were executed with fastapi 0.162.7, flask 3.1.3, openai 3.76.1, mcp 2.4.1 and agent-framework 1.29.0. The Dockerfile, the sign-in with Microsoft Entra ID and the release to Azure were not.
+
+## Changes from 1.6.1
+
+- The course opens on a block map, and each subject has its own page (design revision 9).
+- Four topics are optional, and the exams no longer ask about them. The number of questions and the minutes of each exam are the same.
+- The practice sessions can now be taken as timed exams, because the map shows them as exams.
+- Lessons and IDs are unchanged, so progress is kept.
 
 ## Changes from 1.6.0
 
