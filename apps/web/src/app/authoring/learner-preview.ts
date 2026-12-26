@@ -2,6 +2,7 @@ import { Component, computed, input, linkedSignal, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Answer, AuthoringPreviewDto } from '../api-contracts';
 import { LessonContent } from '../learning/lesson-content';
+import { isLongText } from '../assessment/long-text';
 import { QuestionInput } from '../assessment/question-input';
 
 @Component({
@@ -11,6 +12,7 @@ import { QuestionInput } from '../assessment/question-input';
   templateUrl: './learner-preview.html',
 })
 export class LearnerPreview {
+  protected readonly isLong = isLongText;
   readonly report = input<AuthoringPreviewDto | null>(null);
   readonly questionId = model.required<string>();
   protected readonly lessonId = linkedSignal(() => this.report()?.catalog?.lessons[0]?.id ?? '');

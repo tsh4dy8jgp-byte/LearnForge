@@ -17,7 +17,7 @@ test('the Foundry course opens on a map of blocks that works with the keyboard',
   pageErrors,
 }) => {
   await courseMap.open(pack);
-  await courseMap.expectStudyTime('About 296 hours for the whole course');
+  await courseMap.expectStudyTime('About 306 hours for the whole course');
   await courseMap.expectCount('0 of 87 topics done');
   await courseMap.expectParts([
     'Foundations',

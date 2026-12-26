@@ -1016,6 +1016,32 @@ td {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A long prompt or case is read like a page, not like a heading. */
+.prompt-long,
+.case-text .scenario-background {
+  max-width: 68ch;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.question-card .prompt-long {
+  margin: 24px 0 28px;
+}
+.scenario-background {
+  white-space: pre-wrap;
+}
+.case-text summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review-item:not([open]) .prompt-long {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .choices {
   display: grid;
   gap: 11px;
@@ -1198,6 +1224,18 @@ td {
 .review-number {
   font-size: 0.8rem;
   color: var(--muted);
+}
+.review-item .prompt-long {
+  max-width: none;
+  margin: 0;
+}
+.review-item .case-text {
+  margin-bottom: 16px;
+}
+.review-item .case-text summary {
+  display: list-item;
+  padding: 6px 0;
+  list-style: revert;
 }
 .review-body {
   padding: 0 24px 24px;

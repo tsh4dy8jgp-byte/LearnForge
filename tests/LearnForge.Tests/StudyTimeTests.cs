@@ -19,9 +19,18 @@ public sealed class StudyTimeTests
     [Fact] public void Practice_counts_each_question_outside_the_lessons_once_at_the_pace_of_the_sessions()
     {
         var asked = Foundry.LessonQuestions();
-        // Every session of this pack plans two minutes for a question.
-        Assert.All(Foundry.Blueprints, b => Assert.Equal(b.Count * 2, b.Minutes));
-        Assert.Equal(2 * Foundry.Questions.Count(q => q.CrossCheck is null && !asked.Contains(q.Id)), StudyTime.From(Foundry)!.Practice);
+        var drawn = Foundry with { Blueprints = [.. Foundry.Blueprints.Select(b => b with { QuestionIds = null, Minutes = b.Count * 3 })] };
+        Assert.Equal(3 * Foundry.Questions.Count(q => q.CrossCheck is null && !asked.Contains(q.Id)), StudyTime.From(drawn)!.Practice);
+    }
+
+    [Fact] public void Questions_of_a_fixed_paper_take_the_pace_of_their_paper()
+    {
+        var asked = Foundry.LessonQuestions();
+        var papers = Foundry.Blueprints.Select(b => b with { Minutes = b.Count * 4 }).ToArray();
+        var inPapers = papers.SelectMany(b => b.QuestionIds!).ToHashSet();
+        var others = Foundry.Questions.Count(q => q.CrossCheck is null && !asked.Contains(q.Id) && !inPapers.Contains(q.Id));
+        // No blueprint of this pack draws from the whole bank, so the short questions count two minutes each.
+        Assert.Equal(4 * inPapers.Count + 2 * others, StudyTime.From(Foundry with { Blueprints = papers })!.Practice);
     }
 
     [Fact] public void One_missing_estimate_makes_the_total_unknown()

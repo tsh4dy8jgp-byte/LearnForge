@@ -6,6 +6,7 @@ namespace LearnForge.Core;
 // guess an answer without knowing it. Messages describe lengths, counts and prompt words, never a key's text.
 public static partial class ContentLinter
 {
+    private const int LongPrompt = 100;
     private static readonly HashSet<string> Absolutes =
     [
         "always", "never", "every", "everyone", "everything", "none", "nothing", "only", "guaranteed", "guarantees", "guarantee",
@@ -133,6 +134,16 @@ public static partial class ContentLinter
     private static void StemEcho(string path, string prompt, Option[] keys, Option[] distractors, Action<string, string, string> warn)
     {
         static string Root(string word) => word.Length > 6 ? word[..6] : word;
+        // In a long prompt every option repeats some of its words. There the key stands out only if it repeats clearly more of them.
+        if (Words(prompt).Count() >= LongPrompt)
+        {
+            var asked = Words(prompt).Where(w => w.Length >= 5 && !Stopwords.Contains(w)).Select(Root).ToHashSet();
+            int Echoes(Option option) => Words(option.Text).Where(w => w.Length >= 5).Select(Root).Distinct().Count(asked.Contains);
+            var (keyEchoes, others) = (keys.Average(Echoes), distractors.Select(Echoes).ToArray());
+            if (keyEchoes > others.Max() && keyEchoes >= 1.5 * others.Average() && keyEchoes - others.Average() >= 3)
+                warn("LF204", path, $"The key repeats {keyEchoes:0} words of the long prompt; the distractors repeat {others.Average():0}. Build the distractors from the same facts.");
+            return;
+        }
         HashSet<string> Roots(IEnumerable<Option> options) => options.SelectMany(o => Words(o.Text)).Where(w => w.Length >= 5).Select(Root).ToHashSet();
         var keyRoots = Roots(keys);
         var distractorRoots = Roots(distractors);

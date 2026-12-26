@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.7.0. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.8.0. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -17,7 +17,7 @@ No interview was held. These assumptions are unconfirmed: English; Python as the
 
 ## Content
 
-87 topics (called stops below) on 14 lines, which learners do not see, with 245 lessons, 417 questions and 266 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
+87 topics (called stops below) on 14 lines, which learners do not see, with 245 lessons, 499 questions, 12 case studies and 266 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
 
 - **The first part** (43 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**. 38 of its labs have a hint for people who get stuck, and 24 of its stops have an exercises lesson.
 - **The second part** (28 stops, 4 lines) goes further: photos, documents and voice; tuning and a model on your own computer; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: small Python programs with checks and solutions that run on the learner's computer without Azure.
@@ -27,25 +27,25 @@ Six interchanges have a cross-check: **Ask before acting**, **A gate before rele
 
 **Ask before acting** is worked out in full: sort the tools, who does what (a message flow), run the code (a walk in three cases) and build it yourself (lines to put in order). **Guardrails**, **Function tools** and **Read a trace** show the other layouts. Every other guide has key sentences and uses the reading layout.
 
-The course page shows the estimated time for everything: **about 296 hours**.
+The course page shows the estimated time for everything: **about 306 hours**.
 
 | Part | Hours |
 | --- | --- |
 | Reading the guides | 43 |
-| Labs, with three capstones | 188 |
+| Labs, with three capstones | 192 |
 | Exercises | 52 |
-| Lessons together | 283 |
+| Lessons together | 287 |
 | Six cross-checks | 2 |
-| Each practice question once, two minutes each | 11 |
+| Each practice question once: two minutes for a short one, about four for an exam question | 16 |
 
-Flashcard reviews are not counted, because they repeat for as long as the learner wants. The lessons take about 139 hours for the first part, 92 for the second and 52 for the third. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
+Flashcard reviews are not counted, because they repeat for as long as the learner wants. The lessons take about 143 hours for the first part, 92 for the second and 52 for the third. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
 
 | Line | Stops counted here | Hours |
 | --- | --- | --- |
-| Platform (with Ship the desk) | 6 | 23 |
-| Models | 5 | 14 |
-| Agents | 9 | 27 |
-| Tools | 4 | 12 |
+| Platform (with Ship the desk) | 6 | 24 |
+| Models | 5 | 15 |
+| Agents | 9 | 28 |
+| Tools | 4 | 13 |
 | Knowledge | 6 | 20 |
 | Quality | 7 | 25 |
 | Safety | 3 | 9 |
@@ -56,6 +56,24 @@ Flashcard reviews are not counted, because they repeat for as long as the learne
 | Advanced agents | 7 | 22 |
 | Python SDK | 9 | 27 |
 | Web apps (with Open the counter) | 7 | 26 |
+
+The labs of the first twelve topics end with a **challenge without steps**: only a goal and a test that shows whether it was reached. Each counts 20 minutes.
+
+## Exams
+
+Every exam is a fixed paper of long questions. A single question has 150 words or more. A case study has 500 words or more and four questions of 200 to 300 words each. The questions of the lessons and the practice after a topic stay short.
+
+| Exam | Questions | Of these on case studies | Minutes |
+| --- | --- | --- | --- |
+| Build practice | 18 | 8 (Lumen Insurance, Kestrel Libraries) | 75 |
+| Trust practice | 17 | 8 (Solvang Clinics, Linden Transit) | 70 |
+| New skills practice | 13 | 8 (Corrib Freight, Aurora Power) | 55 |
+| Scale practice | 13 | 8 (Brightwater Bank, Pellworm Post) | 55 |
+| Code practice | 13 | 8 (Tidemark Hotels, Aldergate Museums) | 55 |
+| The whole desk | 30 | 20 (Harbour Office and four from above) | 130 |
+| Both desks | 44 | 40 (Harbour Office, Nordkai Terminal and eight from above) | 190 |
+
+The two final exams mostly repeat questions of the smaller ones. New in them are 4 and 8 questions, among them the cases Harbour Office and Nordkai Terminal. All names are invented. Learners see the same questions when they repeat an exam.
 
 ## Optional topics
 
@@ -112,6 +130,16 @@ The hours are estimates, so treat the weeks as a guide.
 - Foundry changes quickly, and several features were in preview in December 2026. Check the pages in the pack's sources before the next release.
 
 - The FastAPI, Flask, `openai`, `mcp` and middleware examples that show a result were executed with fastapi 0.162.7, flask 3.1.3, openai 3.76.1, mcp 2.4.1 and agent-framework 1.29.0. The Dockerfile, the sign-in with Microsoft Entra ID and the release to Azure were not.
+
+## Changes from 1.7.0
+
+The course is harder from the first topics on. All IDs are kept, so progress is kept.
+
+- 332 of the 417 questions were rewritten, because the answer could be found without knowing the topic. Wrong options are now mistakes that people make, and are as long and as exact as the right one. The right option is the longest one in 68 of 296 single-choice questions, which is what chance gives.
+- 82 new exam questions: 34 of 150 words or more, and 48 on 12 case studies. The exams have more time for reading.
+- Twelve labs end with a challenge without steps.
+- `FoundryCourseTests` checks the lengths, the times and that the length of an option gives nothing away.
+- LearnForge shows long prompts and cases as text to read, a case can be folded, and the results show the case again. Short prompts look as before.
 
 ## Changes from 1.6.1
 

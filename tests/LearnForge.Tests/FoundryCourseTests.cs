@@ -48,6 +48,48 @@ public class FoundryCourseTests
         });
     }
 
+    private static int Words(string text) => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+
+    [Fact] public void Exams_use_long_questions_and_give_time_to_read_them()
+    {
+        Assert.All(Foundry.Blueprints, exam =>
+        {
+            var paper = Foundry.Questions.Where(q => exam.QuestionIds!.Contains(q.Id)).ToArray();
+            Assert.Equal(exam.Count, paper.Length);
+            Assert.All(paper, q => Assert.True(Words(q.Prompt) >= 150, q.Id));
+            // Two hundred words a minute for everything on the page, and at least as much time again to think.
+            var cases = Foundry.Scenarios.Where(s => paper.Any(q => q.ScenarioId == s.Id)).Sum(s => Words(s.Background));
+            var reading = (cases + paper.Sum(q => Words(q.Prompt) + q.Options.Sum(o => Words(o.Text)))) / 200.0;
+            Assert.True(exam.Minutes >= 1.6 * reading, $"{exam.Id}: {reading:0} minutes of reading in {exam.Minutes}");
+        });
+    }
+
+    [Fact] public void Case_studies_are_long_and_their_questions_too()
+    {
+        Assert.True(Foundry.Scenarios.Length >= 8);
+        Assert.All(Foundry.Scenarios, s =>
+        {
+            Assert.True(Words(s.Background) >= 500, s.Id);
+            var questions = Foundry.Questions.Where(q => q.ScenarioId == s.Id).ToArray();
+            Assert.True(questions.Length >= 4, s.Id);
+            Assert.All(questions, q => Assert.InRange(Words(q.Prompt), 200, 300));
+        });
+    }
+
+    [Theory, InlineData(true), InlineData(false)] public void The_length_of_an_option_does_not_give_the_answer_away(bool inExams)
+    {
+        var papers = Foundry.Blueprints.SelectMany(b => b.QuestionIds!).ToHashSet();
+        var singles = Foundry.Questions.Where(q => q.Kind == QuestionKind.Single && papers.Contains(q.Id) == inExams).ToArray();
+        double Share(Func<int, int[], bool> stands) => singles.Count(q =>
+        {
+            var key = q.Options.Single(o => q.Grading.Correct.Contains(o.Id)).Text.Length;
+            return stands(key, [.. q.Options.Where(o => !q.Grading.Correct.Contains(o.Id)).Select(o => o.Text.Length)]);
+        }) / (double)singles.Length;
+        // One in four is what chance gives with four options.
+        Assert.InRange(Share((key, others) => key > others.Max()), 0.15, 0.35);
+        Assert.InRange(Share((key, others) => key < others.Min()), 0.10, 0.35);
+    }
+
     // The rules below are written independently of the pack, so a wrong or guessed row in a table fails here.
     [Fact] public void The_refund_cross_check_matches_its_rules() => Check("refund-check", (situation, choice) =>
     {

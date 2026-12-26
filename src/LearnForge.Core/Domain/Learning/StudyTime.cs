@@ -14,13 +14,21 @@ public sealed record StudyTime(int Total, int Lessons, int Labs, int Exercises, 
         return time with { Total = time.Lessons + time.Labs + time.Exercises + time.CrossChecks + time.Practice };
     }
 
-    // Each practice question once, at the pace the pack plans for its own sessions.
+    private const double MinutesPerQuestion = 2;
+
+    // Each practice question once. A question of a fixed paper takes the pace of its paper, because papers can hold long case studies.
+    // The others take the average pace of the blueprints that draw from the whole bank.
     private static int PracticeMinutes(Pack pack)
     {
-        var planned = pack.Blueprints.Sum(b => b.Count);
-        if (planned == 0 || !pack.Features.Practice) return 0;
+        if (pack.Blueprints.Length == 0 || !pack.Features.Practice) return 0;
         var inLessons = pack.LessonQuestions();
-        var questions = pack.Questions.Count(q => q.Kind != QuestionKind.CrossCheck && !inLessons.Contains(q.Id));
-        return (int)Math.Round((double)questions * pack.Blueprints.Sum(b => b.Minutes) / planned, MidpointRounding.AwayFromZero);
+        var drawn = pack.Blueprints.Where(b => b.QuestionIds is null).ToArray();
+        var pace = drawn.Sum(b => b.Count) is > 0 and var count ? (double)drawn.Sum(b => b.Minutes) / count : MinutesPerQuestion;
+        var papers = pack.Blueprints.Where(b => b.QuestionIds is not null)
+            .SelectMany(b => b.QuestionIds!.Select(id => (Id: id, Pace: (double)b.Minutes / b.Count)))
+            .ToLookup(q => q.Id, q => q.Pace);
+        var minutes = pack.Questions.Where(q => q.Kind != QuestionKind.CrossCheck && !inLessons.Contains(q.Id))
+            .Sum(q => papers.Contains(q.Id) ? papers[q.Id].Average() : pace);
+        return (int)Math.Round(minutes, MidpointRounding.AwayFromZero);
     }
 }

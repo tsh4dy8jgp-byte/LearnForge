@@ -62,6 +62,10 @@ public class ContentLinterTests
     {
         Assert.Contains("LF204", Codes(Single("Which protocol encrypts web traffic?", "A protocol that encrypts traffic", "Plain HTTP", "FTP over port 21", "Telnet")));
         Assert.DoesNotContain("LF204", Codes(Single("Which protocol encrypts web traffic?", "HTTPS", "HTTP", "FTP", "Telnet")));
+        // Every option of a long prompt repeats some of its words, so only a key that repeats clearly more of them is a tell.
+        var prompt = string.Join(' ', Enumerable.Repeat("The harbour office stores contracts, invoices, photos, letters and tickets for boats.", 10)) + " What helps?";
+        Assert.DoesNotContain("LF204", Codes(Single(prompt, "Store contracts apart", "Print invoices twice", "Delete photos sooner", "Scan letters again")));
+        Assert.Contains("LF204", Codes(Single(prompt, "Office stores contracts, invoices, photos", "Print more pages daily", "Hire more staff soon", "Close earlier each day")));
     }
 
     [Fact]

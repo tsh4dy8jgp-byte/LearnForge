@@ -154,7 +154,7 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 ```
 
 - A line lists its objectives in order. Each one must depend, directly or not, on the one before it. The compiler reports what is missing; it never adds prerequisites.
-- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none. When every lesson and cross-check has an estimate, the course page also shows the time for the whole course (`StudyTime`): lessons by `role`, cross-checks, and each practice question once at the average pace of the pack's blueprints. Flashcard reviews are not counted.
+- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none. When every lesson and cross-check has an estimate, the course page also shows the time for the whole course (`StudyTime`): lessons by `role`, cross-checks, and each practice question once. A question of a fixed paper takes the pace of its paper, and the others take the average pace of the blueprints that draw from the bank, or two minutes when there are none. Flashcard reviews are not counted.
 - **Planned lines** (`"planned": true`) show what is coming. A stop that only planned lines reach has no lessons or questions, needs a `summary` on its objective, and cannot be a prerequisite of an available stop. It never counts toward the goal, next steps or routes.
 - **Optional objectives** (`"optional": true` on the objective, in any pack) are open to everyone and required of nobody. Goals, next steps and routes leave them out. An objective that names one as a prerequisite asks for the prerequisites of the optional one instead, so skipping it never holds anything up. At least one objective must be required. Leave optional objectives out of blueprints, or an exam asks about them.
 - To open a planned line, write its lessons and questions, remove `planned`, and publish a new version.
@@ -310,7 +310,7 @@ Authors never write option IDs. Each option ID is `o` plus eight hex digits of a
 | LF201 | A key that is the longest option and at least 1.3× (and 10 characters) longer than the mean distractor (single, multiple, each dropdown blank) |
 | LF202 | Across 20+ single-choice questions, the key is the longest (or the shortest) option in more than 40% of them |
 | LF203 | Absolutes (always, never, only, …) only in distractors, or hedges (usually, may, …) only in the key |
-| LF204 | A prompt word of five or more letters repeated in the key but in no distractor |
+| LF204 | A prompt word of five or more letters repeated in the key but in no distractor. In a prompt of 100 words or more, a key that repeats clearly more of its words than every distractor |
 | LF205 | The key's wording appears in the stem (or blank text) while no distractor's does |
 | LF206 | A stem ending in "a" or "an" that only some options fit |
 | LF207 | "All/none of the above", "both A and B" or references to option letters; options are shuffled for every attempt, so positions and letters change |
