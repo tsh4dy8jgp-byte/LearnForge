@@ -1,7 +1,7 @@
 {
   "format": "design/1",
   "packId": "microsoft-foundry",
-  "revision": 10,
+  "revision": 11,
   "view": "blocks",
   "type": "grotesque",
   "corners": "soft",
@@ -303,7 +303,7 @@
                 "blueprintId": "build",
                 "width": 2,
                 "title": "Build practice",
-                "summary": "24 questions on the platform, models, agents and tools. Take it at any time."
+                "summary": "18 long questions on the platform, models, agents and tools. Take it at any time."
               }
             ]
           }
@@ -340,7 +340,7 @@
                 "row": 0,
                 "blueprintId": "media-advanced",
                 "title": "New skills practice",
-                "summary": "22 questions on papers, voice, long jobs and the web."
+                "summary": "13 long questions on papers, voice, long jobs and the web."
               }
             ]
           }
@@ -511,7 +511,8 @@
             "judge-the-path",
             "is-it-better",
             "tests-for-words",
-            "three-tools"
+            "three-tools",
+            "same-for-everyone"
           ],
           "screen": {
             "title": "Evaluation",
@@ -556,20 +557,24 @@
               {
                 "column": 0,
                 "row": 1,
-                "blueprintId": "trust",
-                "width": 2,
-                "title": "Trust practice",
-                "summary": "25 questions from files, evaluation, safety and release. Take it at any time. An early try shows you the gaps."
+                "objectiveId": "tests-for-words"
               },
               {
-                "column": 2,
+                "column": 1,
                 "row": 1,
                 "objectiveId": "three-tools"
               },
               {
+                "column": 2,
+                "row": 1,
+                "objectiveId": "same-for-everyone"
+              },
+              {
                 "column": 3,
                 "row": 1,
-                "objectiveId": "tests-for-words"
+                "blueprintId": "trust",
+                "title": "Trust practice",
+                "summary": "21 long questions on files, evaluation, safety and release. Take it at any time. An early try shows you the gaps."
               }
             ]
           }
@@ -578,7 +583,9 @@
           "title": "Release and watch",
           "objectiveIds": [
             "read-a-trace",
+            "traces-in-langfuse",
             "a-gate-before-release",
+            "before-the-crowd",
             "roll-out",
             "watch-production"
           ],
@@ -595,20 +602,30 @@
               {
                 "column": 1,
                 "row": 0,
-                "objectiveId": "a-gate-before-release"
+                "objectiveId": "traces-in-langfuse"
               },
               {
                 "column": 2,
                 "row": 0,
-                "objectiveId": "roll-out"
+                "objectiveId": "a-gate-before-release"
               },
               {
                 "column": 3,
                 "row": 0,
-                "objectiveId": "watch-production"
+                "objectiveId": "before-the-crowd"
               },
               {
                 "column": 0,
+                "row": 1,
+                "objectiveId": "roll-out"
+              },
+              {
+                "column": 1,
+                "row": 1,
+                "objectiveId": "watch-production"
+              },
+              {
+                "column": 2,
                 "row": 1,
                 "crossCheckId": "a-gate-before-release",
                 "width": 2,
@@ -616,12 +633,12 @@
                 "summary": "Version 8 is ready, and it is weak in one place. Set three parts so that only a good version goes out."
               },
               {
-                "column": 2,
-                "row": 1,
+                "column": 0,
+                "row": 2,
                 "blueprintId": "whole-desk",
-                "width": 2,
+                "width": 4,
                 "title": "The whole desk",
-                "summary": "47 questions on everything up to your first project."
+                "summary": "33 long questions on everything up to your first project."
               }
             ]
           }
@@ -722,7 +739,7 @@
             "row": 1,
             "blueprintId": "tuning-enterprise",
             "title": "Scale practice",
-            "summary": "22 questions on tuning and on running Foundry in a company."
+            "summary": "13 long questions on tuning and on running Foundry in a company."
           }
         ]
       }
@@ -781,7 +798,7 @@
                 "blueprintId": "python-apps",
                 "width": 2,
                 "title": "Code practice",
-                "summary": "20 questions on the SDK, FastAPI and Flask. Take it at any time."
+                "summary": "13 long questions on the SDK, FastAPI and Flask. Take it at any time."
               }
             ]
           }
@@ -1042,7 +1059,7 @@
             "blueprintId": "two-desks",
             "width": 2,
             "title": "Both desks",
-            "summary": "71 questions on the whole course."
+            "summary": "47 long questions on the whole course."
           }
         ]
       }
@@ -1426,6 +1443,18 @@
         },
         {
           "column": 5,
+          "row": 2,
+          "objectiveId": "traces-in-langfuse",
+          "lines": [
+            "read-a-trace"
+          ],
+          "picture": {
+            "line": "M4 8L34 8M12 18L40 18M20 28L34 28M4 40L28 40M70 6h20v36h-34v-22z",
+            "accentLine": "M44 24L54 24M50 20L54 24L50 28"
+          }
+        },
+        {
+          "column": 5,
           "row": 1,
           "objectiveId": "is-it-better",
           "picture": {
@@ -1446,8 +1475,8 @@
           }
         },
         {
-          "column": 6,
-          "row": 2,
+          "column": 7,
+          "row": 1,
           "objectiveId": "three-tools",
           "picture": {
             "line": "M5 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM69 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z",
@@ -1456,7 +1485,18 @@
         },
         {
           "column": 7,
-          "row": 1,
+          "row": 2,
+          "objectiveId": "same-for-everyone",
+          "picture": {
+            "line": "M3 44L93 44",
+            "fill": "M8 18h12v23h-12zM30 18h12v23h-12zM74 18h12v23h-12z",
+            "accentLine": "M3 12L93 12",
+            "accentFill": "M52 27h12v14h-12z"
+          }
+        },
+        {
+          "column": 0,
+          "row": 3,
           "objectiveId": "a-gate-before-release",
           "picture": {
             "line": "M8 3L8 45M88 3L88 45M22 38L74 38M69 33L74 38L69 43",
@@ -1465,6 +1505,16 @@
         },
         {
           "column": 1,
+          "row": 3,
+          "objectiveId": "before-the-crowd",
+          "picture": {
+            "line": "M52 4L52 16M52 32L52 44M62 24L92 24M87 19L92 24L87 29",
+            "fill": "M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 40a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM18 16a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM18 32a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",
+            "accentFill": "M34 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z"
+          }
+        },
+        {
+          "column": 2,
           "row": 3,
           "objectiveId": "roll-out",
           "picture": {
@@ -1475,7 +1525,7 @@
           }
         },
         {
-          "column": 2,
+          "column": 3,
           "row": 3,
           "objectiveId": "watch-production",
           "picture": {
@@ -1485,7 +1535,7 @@
           }
         },
         {
-          "column": 3,
+          "column": 4,
           "row": 3,
           "objectiveId": "when-it-goes-wrong",
           "lines": [
@@ -1498,7 +1548,7 @@
           }
         },
         {
-          "column": 4,
+          "column": 5,
           "row": 3,
           "blueprintId": "trust",
           "title": "Trust practice",
@@ -1507,7 +1557,7 @@
           ]
         },
         {
-          "column": 5,
+          "column": 6,
           "row": 3,
           "blueprintId": "whole-desk",
           "after": [

@@ -1,6 +1,6 @@
 # Microsoft Foundry: subject brief
 
-Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.8.0. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
+Source: [`packs/microsoft-foundry.json`](../../packs/microsoft-foundry.json), version 1.9.0. Look: [`packs/microsoft-foundry.design.json`](../../packs/microsoft-foundry.design.json). Sources checked on 2026-12-23 and 2026-12-24. Microsoft Foundry was called Azure AI Foundry before.
 
 ## Brief
 
@@ -17,9 +17,9 @@ No interview was held. These assumptions are unconfirmed: English; Python as the
 
 ## Content
 
-87 topics (called stops below) on 14 lines, which learners do not see, with 245 lessons, 499 questions, 12 case studies and 266 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
+90 topics (called stops below) on 14 lines, which learners do not see, with 254 lessons, 524 questions, 13 case studies and 275 flashcard notes. Each stop has a guide with one question and one flashcard inside, a lab, and at least three practice question families.
 
-- **The first part** (43 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**. 38 of its labs have a hint for people who get stuck, and 24 of its stops have an exercises lesson.
+- **The first part** (46 stops, 8 lines) builds, proves and runs the desk. Its capstone is **Ship the desk**. 41 of its labs have a hint for people who get stuck, and 27 of its stops have an exercises lesson.
 - **The second part** (28 stops, 4 lines) goes further: photos, documents and voice; tuning and a model on your own computer; enterprise setups; advanced agents. Its capstone is **Open the harbour**. These stops also have an exercises lesson: small Python programs with checks and solutions that run on the learner's computer without Azure.
 - **The third part** (16 stops, 2 lines) is about code: the Python SDK with async, failures, tests, middleware, an MCP server of your own and packaging; and web apps with FastAPI and Flask. Its capstone is **Open the counter**. It needs only the first three Platform stops, so a learner who wants to write code can start it early. Its exercises use `fastapi`, `flask`, `openai`, `mcp` or `agent-framework` on the learner's computer, without Azure.
 
@@ -27,18 +27,18 @@ Six interchanges have a cross-check: **Ask before acting**, **A gate before rele
 
 **Ask before acting** is worked out in full: sort the tools, who does what (a message flow), run the code (a walk in three cases) and build it yourself (lines to put in order). **Guardrails**, **Function tools** and **Read a trace** show the other layouts. Every other guide has key sentences and uses the reading layout.
 
-The course page shows the estimated time for everything: **about 306 hours**.
+The course page shows the estimated time for everything: **about 316 hours**.
 
 | Part | Hours |
 | --- | --- |
-| Reading the guides | 43 |
-| Labs, with three capstones | 192 |
-| Exercises | 52 |
-| Lessons together | 287 |
+| Reading the guides | 44 |
+| Labs, with three capstones | 197 |
+| Exercises | 55 |
+| Lessons together | 297 |
 | Six cross-checks | 2 |
-| Each practice question once: two minutes for a short one, about four for an exam question | 16 |
+| Each practice question once: two minutes for a short one, about four for an exam question | 17 |
 
-Flashcard reviews are not counted, because they repeat for as long as the learner wants. The lessons take about 143 hours for the first part, 92 for the second and 52 for the third. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
+Flashcard reviews are not counted, because they repeat for as long as the learner wants. The lessons take about 153 hours for the first part, 92 for the second and 52 for the third. A stop on two lines is counted once, on the first line in this table, and a capstone on the line named here.
 
 | Line | Stops counted here | Hours |
 | --- | --- | --- |
@@ -47,9 +47,9 @@ Flashcard reviews are not counted, because they repeat for as long as the learne
 | Agents | 9 | 28 |
 | Tools | 4 | 13 |
 | Knowledge | 6 | 20 |
-| Quality | 7 | 25 |
+| Quality | 8 | 28 |
 | Safety | 3 | 9 |
-| Operations | 3 | 10 |
+| Operations | 5 | 16 |
 | Media (with Open the harbour) | 7 | 25 |
 | Tuning (with Who pays for what) | 8 | 25 |
 | Enterprise | 6 | 20 |
@@ -66,18 +66,18 @@ Every exam is a fixed paper of long questions. A single question has 150 words o
 | Exam | Questions | Of these on case studies | Minutes |
 | --- | --- | --- | --- |
 | Build practice | 18 | 8 (Lumen Insurance, Kestrel Libraries) | 75 |
-| Trust practice | 17 | 8 (Solvang Clinics, Linden Transit) | 70 |
+| Trust practice | 21 | 12 (Solvang Clinics, Linden Transit, Halden Rail) | 90 |
 | New skills practice | 13 | 8 (Corrib Freight, Aurora Power) | 55 |
 | Scale practice | 13 | 8 (Brightwater Bank, Pellworm Post) | 55 |
 | Code practice | 13 | 8 (Tidemark Hotels, Aldergate Museums) | 55 |
-| The whole desk | 30 | 20 (Harbour Office and four from above) | 130 |
-| Both desks | 44 | 40 (Harbour Office, Nordkai Terminal and eight from above) | 190 |
+| The whole desk | 33 | 20 (Harbour Office and four from above) | 145 |
+| Both desks | 47 | 40 (Harbour Office, Nordkai Terminal and eight from above) | 205 |
 
-The two final exams mostly repeat questions of the smaller ones. New in them are 4 and 8 questions, among them the cases Harbour Office and Nordkai Terminal. All names are invented. Learners see the same questions when they repeat an exam.
+The two final exams mostly repeat questions of the smaller ones. New in them are 7 and 11 questions, among them the cases Harbour Office and Nordkai Terminal. All names are invented. Learners see the same questions when they repeat an exam.
 
 ## Optional topics
 
-Four topics, about 11 hours, are optional. The other 83 finish the course.
+Four topics, about 11 hours, are optional. The other 86 finish the course.
 
 | Topic | Why it can wait |
 | --- | --- |
@@ -97,18 +97,18 @@ No project and no required topic asks for them, and no exam has questions about 
 | 6–7 | Guardrails, Ask before acting, One toolbox, Use an API you have |
 | 8–12 | Search your files, A test set, Choose evaluators, Measure the search, Score the sources, Better pieces, Foundry IQ, Answers with rights |
 | 13–16 | Conversations and memory, A very long chat, Host your own code, Agents in order, Pause and resume, Agents elsewhere, The agent's identity, Rebuild from code |
-| 17–21 | Judge the path, Read a trace, Is it really better?, Tests for words, One tool decides, A gate before release, Roll out and back, Watch production, Attack your own desk, When it goes wrong |
-| 22–23 | Ship the desk |
-| 24–25 | Calculate with code, Branches in parallel, Jobs that take hours, Work that starts itself |
-| 26–27 | Look at a photo, Read a document, Fields you can trust, From speech to text |
-| 28–29 | Better words first, Training data, Tune a model |
-| 30–33 | A private network, Own your data, Private details, One door for models, Who pays for what, Rules for every team, Survive an outage |
-| 34–35 | Teach a smaller model, A model on board, Preferences and rewards, Change the model |
-| 36–37 | Answers that appear at once, Fresh facts from the web, An agent at the screen, A desk you can call, More than one language |
-| 38–39 | Open the harbour |
-| 40–41 | The project client, Many calls at once, When a call fails, A desk in FastAPI, Answers that grow, Test without Azure |
-| 42–46 | Rules around an agent, Your own MCP server, A desk in Flask, Who is asking?, An app that holds, Do not ask twice, Files and long work, Code that lasts, Into the cloud |
-| 47 | Open the counter |
+| 17–23 | Judge the path, Read a trace, Traces in Langfuse, Is it really better?, Tests for words, One tool decides, The same for everyone, A gate before release, Before the crowd comes, Roll out and back, Watch production, Attack your own desk, When it goes wrong |
+| 24–25 | Ship the desk |
+| 26–27 | Calculate with code, Branches in parallel, Jobs that take hours, Work that starts itself |
+| 28–29 | Look at a photo, Read a document, Fields you can trust, From speech to text |
+| 30–31 | Better words first, Training data, Tune a model |
+| 32–35 | A private network, Own your data, Private details, One door for models, Who pays for what, Rules for every team, Survive an outage |
+| 36–37 | Teach a smaller model, A model on board, Preferences and rewards, Change the model |
+| 38–39 | Answers that appear at once, Fresh facts from the web, An agent at the screen, A desk you can call, More than one language |
+| 40–41 | Open the harbour |
+| 42–43 | The project client, Many calls at once, When a call fails, A desk in FastAPI, Answers that grow, Test without Azure |
+| 44–48 | Rules around an agent, Your own MCP server, A desk in Flask, Who is asking?, An app that holds, Do not ask twice, Files and long work, Code that lasts, Into the cloud |
+| 49 | Open the counter |
 
 The growth lines do not depend on Ship the desk. After their first interchange, learners can take them in any order that the prerequisites allow.
 
@@ -124,12 +124,30 @@ The hours are estimates, so treat the weeks as a guide.
 - Nothing was executed against Azure: no deployment, agent, search, evaluation, role, pipeline, tuning job, network, gateway, voice session or browser session. Those snippets were written from Microsoft's documentation.
 - `foundry-local-sdk` 2.5.0 was installed to compare names in **A model on board**. No model was downloaded or run.
 - The DeepEval and Ragas examples that show a result, and the exercises that need them, were executed with deepeval 4.3.7 and ragas 0.4.4 and a stand-in for the judge. The numbers of calls to the judge were counted in the same way. No judge model in Azure was called, and no test set was generated.
+- **Before the crowd comes**: the locustfile was run with Locust 2.48.0 against a small stand-in for the desk, with 10 and with 80 users, and the measured table comes from these runs. Nothing ran in Azure Load Testing, and that file was written from Microsoft's reference.
+- **Traces in Langfuse**: masks, the lost case and the exercises ran with langfuse 5.3.0 without a server, and the traces of Agent Framework were read in memory. No Langfuse project, dataset or pipeline was used.
 - No subject expert has reviewed the content.
 - Labs need an Azure subscription and cost money. Set a budget alert first and delete resources after each lab.
 - Some labs of the second part cost more than the first: tuning jobs, hosted tuned models, gateways and private networks. Computer use was in preview and needs access from Microsoft, and that lab and the preference-tuning lab name a way to work without it.
 - Foundry changes quickly, and several features were in preview in December 2026. Check the pages in the pack's sources before the next release.
 
 - The FastAPI, Flask, `openai`, `mcp` and middleware examples that show a result were executed with fastapi 0.162.7, flask 3.1.3, openai 3.76.1, mcp 2.4.1 and agent-framework 1.29.0. The Dockerfile, the sign-in with Microsoft Entra ID and the release to Azure were not.
+
+## Changes from 1.8.0
+
+Three new topics close the gap that hurt first: two projects ask for a load test that no topic taught. They add about 10 hours. All IDs are kept, so progress is kept.
+
+| Topic | What it teaches |
+| --- | --- |
+| **Before the crowd comes** | Calculate a crowd, test it with Locust, measure the first and the last word of a stream, find the bottleneck, run the same file in Azure Load Testing |
+| **Traces in Langfuse** | When a second tool is worth it, a mask that is tested, marks, test cases from complaints, experiments that do not lose cases, a gate in the pipeline |
+| **The same for everyone** | Quality for each group with its uncertainty, twins that differ in one detail, the judge for each group, a minimum and a largest difference in the gate |
+
+- The first exam that covers them has a new case study, Halden Rail. The two final exams have three more long questions.
+- The subject pages showed the old number of questions for each exam. A test now compares them.
+- The pack file is indented by one space, because it was close to the limit of 2 MB.
+
+Still left out: image generation, LangGraph on Foundry, release to Teams and Copilot in practice, Agent 365 with Defender and Purview, and a full treatment of the EU AI Act.
 
 ## Changes from 1.7.0
 

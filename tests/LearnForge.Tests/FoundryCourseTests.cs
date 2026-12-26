@@ -13,7 +13,7 @@ public class FoundryCourseTests
     {
         Assert.Empty(ContentEngine.Validate(Foundry));
         Assert.Empty(ContentLinter.Lint(Foundry));
-        Assert.Equal(87, Foundry.AvailableObjectives().Length);
+        Assert.Equal(90, Foundry.AvailableObjectives().Length);
         Assert.Empty(Foundry.PlannedStops());
     }
 
@@ -29,7 +29,7 @@ public class FoundryCourseTests
     {
         var optional = Foundry.Objectives.Where(o => o.Optional).Select(o => o.Id).ToArray();
         Assert.Equal(["a-model-on-board", "agents-elsewhere", "preferences-and-rewards", "use-a-screen"], optional.Order());
-        Assert.Equal(83, Foundry.RequiredObjectives().Length);
+        Assert.Equal(86, Foundry.RequiredObjectives().Length);
         // The map shows blueprints as exams, so the pack has to offer them as timed exams.
         Assert.True(Foundry.Features.Assessments);
         Assert.All(Foundry.Blueprints, b => Assert.Empty(b.ObjectiveIds.Intersect(optional)));
@@ -62,6 +62,14 @@ public class FoundryCourseTests
             var reading = (cases + paper.Sum(q => Words(q.Prompt) + q.Options.Sum(o => Words(o.Text)))) / 200.0;
             Assert.True(exam.Minutes >= 1.6 * reading, $"{exam.Id}: {reading:0} minutes of reading in {exam.Minutes}");
         });
+    }
+
+    [Fact] public void Exam_cards_name_the_real_number_of_questions()
+    {
+        var cards = Topics(Design.Tree!).SelectMany(t => t.Screen?.Cards ?? []).Where(c => c.BlueprintId is not null).ToArray();
+        Assert.Equal(Foundry.Blueprints.Select(b => b.Id).Order(), cards.Select(c => c.BlueprintId!).Order());
+        Assert.All(cards, c => Assert.StartsWith($"{Foundry.Blueprints.Single(b => b.Id == c.BlueprintId).Count} long questions", c.Summary, StringComparison.Ordinal));
+        static IEnumerable<DesignTopic> Topics(IEnumerable<DesignTopic> topics) => topics.SelectMany(t => Topics(t.Topics ?? []).Prepend(t));
     }
 
     [Fact] public void Case_studies_are_long_and_their_questions_too()
@@ -210,13 +218,13 @@ public class FoundryCourseTests
         Assert.All(growth, line => Assert.Equal("open-the-harbour", line.ObjectiveIds[^1]));
         Assert.All(growth.SelectMany(line => line.ObjectiveIds).Where(id => id.StartsWith("open-the-", StringComparison.Ordinal)),
             id => Assert.Contains(Foundry.Lessons, l => l.Id == id + "-exercises"));
-        Assert.Equal(68, Foundry.Lessons.Count(l => l.Role == LessonRole.Exercises));
+        Assert.Equal(71, Foundry.Lessons.Count(l => l.Role == LessonRole.Exercises));
     }
 
     [Fact] public void The_first_wheel_helps_in_each_lab_and_offers_exercises()
     {
         var first = Foundry.Lessons.Where(l => l.Role == LessonRole.Lab && l.Blocks.Any(b => b.Title == "If you get stuck")).ToArray();
-        Assert.Equal(38, first.Length);
+        Assert.Equal(41, first.Length);
         Assert.All(first, lab => Assert.Contains(lab.Blocks, b => b.Title == "Done when"));
         Assert.True(first.Count(lab => Foundry.Lessons.Any(l => l.Role == LessonRole.Exercises && l.ObjectiveIds.SequenceEqual(lab.ObjectiveIds))) >= 16);
     }

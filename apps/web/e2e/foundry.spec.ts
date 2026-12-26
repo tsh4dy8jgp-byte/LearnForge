@@ -17,8 +17,8 @@ test('the Foundry course opens on a map of blocks that works with the keyboard',
   pageErrors,
 }) => {
   await courseMap.open(pack);
-  await courseMap.expectStudyTime('About 306 hours for the whole course');
-  await courseMap.expectCount('0 of 87 topics done');
+  await courseMap.expectStudyTime('About 316 hours for the whole course');
+  await courseMap.expectCount('0 of 90 topics done');
   await courseMap.expectParts([
     'Foundations',
     'An agent that acts',
@@ -32,7 +32,7 @@ test('the Foundry course opens on a map of blocks that works with the keyboard',
   await courseMap.expectBlock('Agents elsewhere', 'optional');
   await courseMap.toggleOptionalWithKeyboard();
   await courseMap.expectNoBlock('Agents elsewhere');
-  await courseMap.expectCount('0 of 83 topics done');
+  await courseMap.expectCount('0 of 86 topics done');
   // A late block opens like any other. What comes before it is only advice.
   await courseMap.openDetailsWithKeyboard(
     'Ask before acting',
