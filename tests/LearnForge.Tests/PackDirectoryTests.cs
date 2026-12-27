@@ -111,6 +111,34 @@ public sealed class PackDirectoryTests : IDisposable
         Assert.DoesNotContain("Changed without a version bump", served);
     }
 
+    [Fact] public async Task An_unreadable_release_of_a_pack_with_a_design_does_not_stop_startup()
+    {
+        await using (var first = new PackDirectoryFactory(Database, Packs, new()))
+        {
+            first.CreateClient();
+            using var scope = first.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+            db.Packs.Add(new() { PackId = "data-engineering", Version = "999.0.0", ContentJson = "{ \"fromANewerBuild\": true }", Hash = "newer-build" });
+            await db.SaveChangesAsync();
+        }
+        var logs = new CapturedLogs();
+        await using var second = new PackDirectoryFactory(Database, Packs, logs);
+        Assert.Equal(HttpStatusCode.OK, (await second.CreateClient().GetAsync("/api/catalog/data-engineering")).StatusCode);
+        Assert.Contains(logs.Warnings, w => w.Contains("data-engineering") && w.Contains("999.0.0"));
+    }
+
+    [Fact] public async Task A_pack_file_whose_version_would_leave_no_room_is_skipped_with_a_warning()
+    {
+        var pack = CoreTests.Demo() with { Id = "far-version" };
+        await WritePack(pack with { Version = "2147483647.0.0" }, "a-far");
+        await WritePack(pack with { Version = "1.0.0" }, "b-near");
+        var logs = new CapturedLogs();
+        await using var factory = new PackDirectoryFactory(Database, Packs, logs);
+        var course = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/api/catalog/far-version");
+        Assert.Equal("1.0.0", course.GetProperty("version").GetString());
+        Assert.Contains(logs.Warnings, w => w.Contains("far-version") && w.Contains("2147483647.0.0"));
+    }
+
     [Fact] public async Task Exam_sources_in_configured_directories_are_seeded()
     {
         await File.WriteAllTextAsync(Path.Combine(Packs, "exam.json"), Exam("external-exam"));

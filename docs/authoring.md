@@ -13,7 +13,7 @@ dotnet run --project tools/cli -- init packs/my-subject.json
 dotnet run --project tools/cli -- check packs/my-subject.json
 ~~~
 
-Use lowercase IDs with letters, numbers, dots, underscores or hyphens. IDs are stable API and analytics identifiers. Increase the semantic version whenever published content changes.
+Use lowercase IDs with letters, numbers, dots, underscores or hyphens. IDs are stable API and analytics identifiers. Increase the semantic version whenever published content changes. The major version may be at most 10,000 above the live release (or above 0 for a new pack), so there is always room for the next one; year-based versions such as `2026.12.27` fit.
 
 Every objective needs at least one lesson and one question. Every lesson and question must link to existing objectives. Every question needs an explanation and a familyId. Use the same family ID for genuinely equivalent variants; use a new family for a new competency or prompt pattern.
 
@@ -172,7 +172,7 @@ To print literal double braces in a pack, for example in a code sample, write `\
 
 ## Designs
 
-A design is a separate file, `<pack>.design.json`, so a look can change without a new release or any effect on readiness. It has a `revision` that only goes up; publishing a different file under the same revision is refused.
+A design is a separate file, `<pack>.design.json`, so a look can change without a new release or any effect on readiness. It has a `revision` that only goes up, by at most 1000 at a time and starting at 1000 or below, so there is always room for the next one. Publishing a different file under the same revision is refused. If an older build finds a stored design it cannot read, that course keeps the site's look and the others are unaffected.
 
 | Field | Values |
 | --- | --- |
