@@ -66,3 +66,5 @@ The API accepts `X-Forwarded-For` from the single adjacent proxy when its IP add
 7. Keep the previous image and backup for rollback.
 
 Pack versions are immutable. Publish a new version to correct content.
+
+An older build can meet releases or designs that a newer build stored, for example after a rollback or when branches share a database. It logs a warning for each one it cannot read and serves the newest version of that pack it can read. A pack with no readable version is left out as if it were not installed. Nothing is deleted, so the newer build serves everything again.

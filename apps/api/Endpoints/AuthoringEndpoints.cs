@@ -65,6 +65,8 @@ public static class AuthoringEndpoints
                 if (!result.Success) return Results.BadRequest(new ApiErrorResponse("Content validation failed."));
                 var p = result.Pack!;
                 if (await db.Packs.AnyAsync(r => r.PackId == p.Id && r.Version == p.Version)) return Results.Conflict(new ApiErrorResponse("This release already exists. Publish a new version."));
+                var live = (await ReleaseCache.ActiveReleases(db, [p.Id])).SingleOrDefault()?.Version;
+                if (ReleaseVersion.Problem(live, p.Version) is { } problem) return Results.Conflict(new ApiErrorResponse(problem));
                 var release = new PackRelease { PackId = p.Id, Version = p.Version, ContentJson = Json.Write(p), Hash = result.Hash };
                 db.Packs.Add(release); db.Audit.Add(new() { ActorId = UserId(user), Action = "pack.published", ResourceId = release.Id }); await db.SaveChangesAsync();
                 return Results.Ok(new PublishResponseDto(p.Id, p.Version));
@@ -81,7 +83,10 @@ public static class AuthoringEndpoints
                 if (!result.Success) return TypedResults.BadRequest(new DesignValidationDto(false, result.Hash, result.Diagnostics, null));
                 var design = result.Design!;
                 if (await designs.Add(design, result.Hash) is not { } row)
-                    return TypedResults.Conflict(new ApiErrorResponse("Raise the revision above the one that is live."));
+                {
+                    long live = await designs.LiveRevision(design.PackId) ?? 0;
+                    return TypedResults.Conflict(new ApiErrorResponse($"Use a revision from {live + 1} to {live + DesignStore.MaxRevisionStep}."));
+                }
                 db.Audit.Add(new() { ActorId = UserId(user), Action = "design.published", ResourceId = row.Id });
                 await db.SaveChangesAsync();
                 return TypedResults.Ok(new DesignPublishedDto(design.PackId, design.Revision));

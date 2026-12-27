@@ -28,6 +28,7 @@ public static class MarketplaceEndpoints
                 var p = listing.Pack;
                 var installed = (await ReleaseCache.ActiveReleases(db, [p.Id])).SingleOrDefault()?.Version;
                 var newer = installed is null || Version.Parse(installed) < Version.Parse(p.Version);
+                if (ReleaseVersion.Problem(installed, p.Version) is { } problem) return TypedResults.Conflict(new ApiErrorResponse(problem));
                 // A listing older than the installed release must not restyle it.
                 var design = listing.Design is { } look && (newer || Version.Parse(installed!) == Version.Parse(p.Version)) ? await designs.Add(look, listing.DesignHash!) : null;
                 if (!newer && design is null)
@@ -71,8 +72,8 @@ public static class MarketplaceEndpoints
             var p = listing.Pack;
             var current = installed.GetValueOrDefault(p.Id);
             var state = current is null ? ListingInstallState.Available
-                : Version.Parse(current) < Version.Parse(p.Version)
-                    || (Version.Parse(current) == Version.Parse(p.Version) && listing.Design is { } look && look.Revision > revisions.GetValueOrDefault(p.Id))
+                : (Version.Parse(current) < Version.Parse(p.Version) && ReleaseVersion.Problem(current, p.Version) is null)
+                    || (Version.Parse(current) == Version.Parse(p.Version) && listing.Design is { } look && DesignStore.CanFollow(revisions.GetValueOrDefault(p.Id), look.Revision))
                     ? ListingInstallState.UpdateAvailable : ListingInstallState.Installed;
             var rated = ratings.GetValueOrDefault(p.Id) ?? [];
             var summary = new RatingSummaryDto(rated.Length == 0 ? 0 : Math.Round(rated.Average(r => r.Stars), 1), rated.Length);
