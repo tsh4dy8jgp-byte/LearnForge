@@ -1,0 +1,78 @@
+@let p = page();
+@let user = session.user();
+<header class="course-bar">
+  <a class="course-leave" routerLink="/courses"
+    ><lf-icon name="arrow-left" /><span>{{ site.settings().libraryLabel }}</span></a
+  >
+  <a class="course-home" [routerLink]="['/courses', p.course.id]" [queryParams]="{ tab: 'map' }">
+    @if (p.course.design?.cover?.mark; as mark) {
+      <b aria-hidden="true">{{ mark }}</b>
+    }
+    <span>{{ p.course.title }}</span></a
+  >
+  @if (sections().length) {
+    <nav class="course-sections" aria-label="Sections of the course">
+      @for (s of sections(); track s.id) {
+        <a
+          [routerLink]="['/courses', p.course.id]"
+          [queryParams]="{ tab: s.id }"
+          [attr.aria-current]="s.current"
+          >{{ s.title }}</a
+        >
+      }
+    </nav>
+  }
+  <div class="course-account">
+    @if (!p.quiet && p.count; as n) {
+      <p class="course-count">
+        <strong>{{ n.done }}</strong> of {{ n.total }}<span class="sr-only"> topics done</span>
+      </p>
+    }
+    <a routerLink="/appearance">Appearance</a>
+    @if (!user) {
+      <a routerLink="/sign-in">Sign in</a>
+    }
+    <button
+      type="button"
+      class="course-menu-button"
+      [class.visitor]="!user"
+      aria-haspopup="dialog"
+      (click)="menu.showModal()"
+    >
+      @if (user) {
+        <span class="course-name"><span class="sr-only">Menu of </span>{{ user.displayName }}</span>
+      }
+      <span class="course-menu-word">Menu</span>
+    </button>
+  </div>
+</header>
+<dialog #menu class="course-menu" aria-label="Menu" (click)="closeOutside($event, menu)">
+  <div>
+    <div class="course-menu-head">
+      <strong>{{ user?.displayName ?? p.course.title }}</strong>
+      <button type="button" aria-label="Close the menu" (click)="menu.close()">
+        <lf-icon name="close" />
+      </button>
+    </div>
+    @if (sections().length) {
+      <nav aria-label="Sections of the course">
+        @for (s of sections(); track s.id) {
+          <a
+            [routerLink]="['/courses', p.course.id]"
+            [queryParams]="{ tab: s.id }"
+            [attr.aria-current]="s.current"
+            (click)="menu.close()"
+            >{{ s.title }}</a
+          >
+        }
+      </nav>
+    }
+    <a routerLink="/appearance" class="course-menu-look" (click)="menu.close()">Appearance</a>
+    @if (user) {
+      <a routerLink="/settings" (click)="menu.close()">Account</a>
+      <button type="button" (click)="menu.close(); signOut.emit()">Sign out</button>
+    } @else {
+      <a routerLink="/sign-in" (click)="menu.close()">Sign in</a>
+    }
+  </div>
+</dialog>

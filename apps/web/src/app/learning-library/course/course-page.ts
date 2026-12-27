@@ -1,5 +1,6 @@
 import { Session } from '../../authentication/session';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
@@ -19,15 +20,18 @@ import { Icon } from '../../icons/icon';
 import { CourseNetworkView } from '../../network/course-network';
 import { BlockChoices } from '../../course-blocks/block-choices';
 import { BlockMap } from '../../course-blocks/block-map';
-import { BlockProgress } from '../../course-blocks/block-progress';
+import { blockProgress } from '../../course-blocks/block-progress';
 import { SubjectScreen } from '../../course-blocks/subject-screen';
 import { CourseTopics } from '../../topic-tree/course-topics';
 import { PackDesign } from '../../pack-design/pack-design';
-import { PackLooks } from '../../pack-design/pack-look';
+import { fillsWindow, PackLooks } from '../../pack-design/pack-look';
+import { CourseFrame } from '../../course-frame/course-frame';
+import { courseSections, hasSessions } from '../../course-frame/course-sections';
 import { ProgressView, supportsView } from '../../pack-design/progress-view';
 
 @Component({
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     Tabs,
     TabList,
@@ -74,13 +78,15 @@ export class CoursePage {
     () => this.look()?.view === 'tree' && !!this.course()?.design?.tree,
   );
   /** Where the learner stands on the block map; set only when the course opens on one. */
-  protected readonly blocks = computed(() => {
-    const course = this.course();
-    if (!course?.design?.blocks || !course.design.tree || this.look()?.view !== 'blocks')
-      return undefined;
-    const progress = this.progress.hasValue() ? this.progress.value() : undefined;
-    return new BlockProgress(course, progress?.stops, progress?.finishedExams ?? []);
-  });
+  protected readonly blocks = computed(() =>
+    blockProgress(
+      this.course(),
+      this.look(),
+      this.progress.hasValue() ? this.progress.value() : undefined,
+    ),
+  );
+  /** The course is drawn from edge to edge, and the bar around it leads to the sections in place of tabs. */
+  protected readonly fillsWindow = computed(() => !!this.blocks() && fillsWindow(this.look()));
   private readonly choices = inject(BlockChoices);
   protected readonly count = computed(() => this.blocks()?.count(this.choices.showOptional()));
   /** The topic whose subject fills the page instead of the course map. */
@@ -119,49 +125,26 @@ export class CoursePage {
     const view = this.look()?.view;
     return course && supportsView(course, view) ? view : undefined;
   });
-  // A pack whose only questions are cross-checks has nothing to set up here.
   protected readonly hasSessions = computed(() => {
     const course = this.course();
-    return (
-      !!course?.blueprints.length &&
-      (course.capabilities.practice || course.capabilities.assessments)
-    );
+    return !!course && hasSessions(course);
   });
   protected readonly error = signal('');
   protected readonly busy = signal(false);
   protected readonly tabs = computed(() => {
-    const features = this.course()?.capabilities;
-    const map = {
-      id: 'map',
-      title: this.blocks()
-        ? 'Course map'
-        : this.showTopics()
-          ? 'Topics'
-          : this.showNetwork()
-            ? 'Network'
-            : 'Content map',
-    };
-    return [
-      ...(this.mapFirst() ? [map] : []),
-      ...(features?.lessons ? [{ id: 'learn', title: 'Lessons' }] : []),
-      ...(this.mapFirst() ? [] : [map]),
-      ...(features?.flashcards ? [{ id: 'flashcards', title: 'Flashcards' }] : []),
-      ...(features && this.hasSessions()
-        ? [
-            {
-              id: 'practice',
-              title:
-                features.practice && features.assessments
-                  ? 'Practice & exams'
-                  : features.practice
-                    ? 'Practice'
-                    : 'Exams',
-            },
-          ]
-        : []),
-      { id: 'sources', title: 'References' },
-    ];
+    const course = this.course();
+    const title = this.blocks()
+      ? 'Course map'
+      : this.showTopics()
+        ? 'Topics'
+        : this.showNetwork()
+          ? 'Network'
+          : 'Content map';
+    return course ? courseSections(course, { title, first: this.mapFirst() }) : [];
   });
+  protected readonly sectionTitle = computed(
+    () => this.tabs().find((t) => t.id === this.selectedTab())?.title,
+  );
   // string | undefined matches the ngTabList selectedTab model for two-way binding.
   protected readonly selectedTab = linkedSignal<string | undefined>(() => {
     const requested = this.tab();
@@ -221,6 +204,20 @@ export class CoursePage {
     };
   });
   protected readonly startSession = (selection: PracticeSelection) => this.start(selection);
+
+  constructor() {
+    inject(CourseFrame).follow(() => {
+      const course = this.course();
+      if (!course) return this.catalog.error() ? null : undefined;
+      if (!this.fillsWindow()) return null;
+      return {
+        course,
+        section: this.selectedTab(),
+        within: !!this.subject(),
+        count: this.session.user() ? this.count() : undefined,
+      };
+    });
+  }
 
   protected errorText(e: unknown) {
     return message(e);

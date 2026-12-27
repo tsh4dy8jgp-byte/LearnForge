@@ -3,7 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Answer, Attempt } from '../api-contracts';
+import { Answer, Attempt, CourseCard } from '../api-contracts';
+import { blockCourse } from '../course-blocks/testing/block-course';
+import { CourseFrame } from '../course-frame/course-frame';
 import { AttemptPage } from './attempt-page';
 import { AttemptState } from './attempt-state';
 
@@ -53,7 +55,20 @@ const sample = (): Attempt => ({
   ],
 });
 
-async function render(attempt = sample()) {
+const listed: CourseCard = {
+  id: blockCourse.id,
+  title: blockCourse.title,
+  description: '',
+  version: '1.0.0',
+  lessonCount: 1,
+  questionCount: 1,
+  objectiveCount: 1,
+  profile: 'hybrid',
+  capabilities: { lessons: true, practice: true, assessments: true },
+  design: blockCourse.design,
+};
+
+async function render(attempt = sample(), courses: CourseCard[] = []) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
@@ -66,10 +81,15 @@ async function render(attempt = sample()) {
     expect(fixture.nativeElement.querySelector('[role="status"], h1, h2')).not.toBeNull();
   });
   TestBed.tick();
-  // Learning sessions load the course for its design; mocks must not.
+  // Learning sessions load the course for its design; a mock only looks it up in the list of courses.
   const course = http.match('/api/catalog/' + attempt.packId);
   expect(course).toHaveLength(attempt.mode === 'learn' ? 1 : 0);
   course.forEach((r) => r.flush(null, { status: 404, statusText: 'Not found' }));
+  const list = http.match('/api/catalog');
+  expect(list).toHaveLength(attempt.mode === 'learn' ? 0 : 1);
+  // The exam is on the page before its look is known.
+  if (attempt.mode === 'mock') expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
+  list.forEach((r) => r.flush(courses));
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, attempt, element: fixture.nativeElement as HTMLElement };
@@ -78,6 +98,33 @@ async function render(attempt = sample()) {
 afterEach(() => {
   localStorage.removeItem(draftKey);
   vi.restoreAllMocks();
+});
+
+describe('AttemptPage look', () => {
+  it('gives a timed mock the look of its course, with a quiet bar until it is finished', async () => {
+    const mock = { ...sample(), packId: blockCourse.id };
+    const { fixture, http, element } = await render(mock, [listed]);
+    const frame = TestBed.inject(CourseFrame);
+    expect(frame.page()).toMatchObject({ course: { title: blockCourse.title }, quiet: true });
+    // The bar already leads back to the course.
+    expect(element.querySelector('.breadcrumb')).toBeNull();
+
+    const submitting = fixture.debugElement.injector.get(AttemptState).submit();
+    http
+      .expectOne('/api/me/attempts/attempt-1/submit')
+      .flush({ ...mock, status: 'completed', completedAt: new Date().toISOString(), results: {} });
+    await submitting;
+    await fixture.whenStable();
+    expect(frame.page()).toMatchObject({ quiet: false });
+    http.verify();
+  });
+
+  it('keeps the look of the site for a mock of any other course', async () => {
+    const { http, element } = await render(sample(), [listed]);
+    expect(TestBed.inject(CourseFrame).around()).toBe('site');
+    expect(element.querySelector('.breadcrumb')).not.toBeNull();
+    http.verify();
+  });
 });
 
 describe('AttemptPage answer saving', () => {

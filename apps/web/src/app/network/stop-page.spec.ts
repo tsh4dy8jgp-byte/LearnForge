@@ -3,6 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
+import { blockCourse } from '../course-blocks/testing/block-course';
+import { CourseFrame } from '../course-frame/course-frame';
 import { Session } from '../authentication/session';
 import { treeCourse } from '../topic-tree/testing/tree-course';
 import { StopPage } from './stop-page';
@@ -41,6 +43,26 @@ const button = (element: HTMLElement, name: string) =>
   Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.trim() === name)!;
 
 describe('stop page', () => {
+  it('stands inside the map of a course that fills the window', async () => {
+    const { element } = await render('meet', blockCourse);
+    expect(TestBed.inject(CourseFrame).page()).toMatchObject({
+      course: { title: blockCourse.title },
+      section: 'map',
+      within: true,
+      count: { total: 5 },
+    });
+    // The way back to the subject is not the way back to the course, so it stays.
+    expect(element.querySelector('.breadcrumb')?.textContent).toContain('back to the topics');
+  });
+
+  it('keeps the site around a course whose map no longer fits the release', async () => {
+    await render('meet', {
+      ...blockCourse,
+      design: { ...blockCourse.design!, tree: null, blocks: null },
+    });
+    expect(TestBed.inject(CourseFrame).around()).toBe('site');
+  });
+
   it('says which lines have arrived and resumes an open cross-check', async () => {
     const { element, http, fixture } = await render('meet');
     expect(element.querySelector('.arrivals')?.textContent).toContain(

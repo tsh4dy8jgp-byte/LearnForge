@@ -93,6 +93,97 @@ test('drawings of a course design never cover the navigation or widen the page',
   await browserChecks.expectFitsViewport();
 });
 
+for (const style of ['modern', 'classic'] as const)
+  test(`the Foundry course keeps nothing of the look of the site (${style})`, async ({
+    signIn,
+    dashboard,
+    appearance,
+    course,
+    courseMap,
+    steps,
+    network,
+    assessment,
+    frame,
+    pageErrors,
+  }) => {
+    test.slow();
+    await signIn.open();
+    await signIn.register('Nora');
+    await dashboard.expectWelcome('Nora');
+    if (style === 'classic') {
+      await appearance.open();
+      await appearance.choose('Classic');
+    }
+    await courseMap.open(pack);
+    await frame.expectNoSiteLook('course map');
+    for (const section of ['Lessons', 'Flashcards', 'Practice & exams', 'References']) {
+      await frame.openSection(section);
+      await frame.expectNoSiteLook(section);
+    }
+    await courseMap.openSubject(pack, 'ask-before-acting');
+    await frame.expectNoSiteLook('subject');
+    await steps.open(pack, 'ask-before-acting');
+    await frame.expectNoSiteLook('topic');
+    await network.startCrossCheck();
+    await frame.expectNoSiteLook('cross-check');
+    for (const part of ['guide', 'walk', 'build', 'lab']) {
+      await steps.open(pack, 'ask-before-acting', `ask-before-acting-${part}`);
+      await frame.expectNoSiteLook(part);
+    }
+    for (const mode of ['learn', 'mock'] as const) {
+      await course.open(pack, { tab: 'practice', mode, blueprint: 'python-apps' });
+      await course.beginSession();
+      await assessment.expectReady();
+      if (mode === 'mock') await frame.expectQuiet();
+      await frame.expectNoSiteLook(mode);
+      await assessment.answerCurrentQuestion();
+      await frame.expectNoSiteLook(mode + ' with an answer');
+      await assessment.submit();
+      await assessment.openFirstExplanation();
+      await frame.expectNoSiteLook(mode + ' results');
+    }
+    pageErrors.expectNone();
+  });
+
+test('the bar of the Foundry course works with the keyboard, on a phone and for visitors', async ({
+  courseMap,
+  steps,
+  frame,
+  browserChecks,
+  pageErrors,
+}) => {
+  await courseMap.open(pack);
+  await frame.expectNoSiteLook('course map');
+  for (const section of ['Lessons', 'Flashcards', 'Practice & exams']) {
+    await frame.openSection(section);
+    await frame.expectNoSiteLook(section);
+  }
+  await browserChecks.setViewport(390, 844);
+  await frame.useMenuWithKeyboard(['Course map', 'References', 'Appearance', 'Sign in']);
+  await frame.chooseFromMenu('Flashcards');
+  for (const width of [320, 390, 640, 768, 1024, 1180, 1280, 1440]) {
+    await browserChecks.setViewport(width, 844);
+    await browserChecks.expectFitsViewport();
+  }
+  await steps.open(pack, 'ask-before-acting');
+  await frame.expectShown();
+  await frame.leave();
+  await frame.expectGone();
+  pageErrors.expectNone();
+});
+
+test('the site stays around the Foundry course when pack designs are off', async ({
+  appearance,
+  course,
+  frame,
+}) => {
+  await appearance.open();
+  await appearance.turnOffPackDesigns();
+  await course.open(pack, { tab: 'practice' });
+  await course.expectTabSelected('Practice & exams');
+  await frame.expectGone();
+});
+
 test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,

@@ -2,7 +2,8 @@
 // Every colour comes from the pack's palette, so the view also works in the site's own colours.
 @function px($n) { @return calc($n / 15) * 1rem; }
 
-.blocks-scope {
+// The frame around such a course uses the same names, see _frame.scss.
+.blocks-scope, .framed {
   --strong: var(--strong-fill, var(--green));
   --on-strong: var(--on-strong-fill, var(--on-primary));
   --mark: var(--accent-fill, var(--lime));
@@ -14,11 +15,13 @@
   --on-night: var(--white);
   --day: var(--white);
   --on-day: var(--ink);
+}
+.blocks-scope {
   container-type: inline-size;
   :is(button, a, summary, pre, h2):focus-visible { outline: 3px solid var(--on-ground, var(--ink)); outline-offset: 3px; }
   p { margin: 0; }
 }
-[data-color-scheme='midnight'].blocks-scope {
+[data-color-scheme='midnight']:is(.blocks-scope, .framed) {
   --night: color-mix(in srgb, var(--paper) 55%, #000);
   --on-night: var(--ink);
   --day: var(--ink);

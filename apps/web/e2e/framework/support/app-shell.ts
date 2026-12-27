@@ -32,13 +32,13 @@ export class AppShell {
 
   /** Whatever a page draws, a click anywhere in the navigation reaches the navigation. */
   async expectNavigationUncovered() {
-    const covered = await this.page.locator('.sidebar').evaluate((sidebar) => {
-      const box = sidebar.getBoundingClientRect();
+    const covered = await this.page.locator('.sidebar, .course-bar').evaluate((navigation) => {
+      const box = navigation.getBoundingClientRect();
       const found: string[] = [];
       for (let y = box.top + 4; y < Math.min(box.bottom, innerHeight); y += 8)
         for (let x = box.left + 4; x < box.right; x += 8) {
           const top = document.elementFromPoint(x, y);
-          if (top && !sidebar.contains(top)) found.push(`${top.tagName} at ${x},${y}`);
+          if (top && !navigation.contains(top)) found.push(`${top.tagName} at ${x},${y}`);
         }
       return found.slice(0, 5);
     });
