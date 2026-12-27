@@ -45,10 +45,6 @@ export class CourseMapPage {
 
   async open(packId: string) {
     await this.page.goto(`/courses/${packId}`);
-    await expect(this.page.getByRole('tab', { name: 'Course map', exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
     await expect(this.page.locator('.block').first()).toBeVisible();
   }
 

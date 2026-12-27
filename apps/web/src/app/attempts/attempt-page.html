@@ -4,9 +4,11 @@
     <button class="button secondary" (click)="state.load()">Reload saved attempt</button>
   }
   @if (state.attempt(); as attempt) {
-    <a [routerLink]="['/courses', attempt.packId]" class="breadcrumb"
-      ><lf-icon name="arrow-left" />{{ attempt.title }}</a
-    >
+    @if (!frame.page()) {
+      <a [routerLink]="['/courses', attempt.packId]" class="breadcrumb"
+        ><lf-icon name="arrow-left" />{{ attempt.title }}</a
+      >
+    }
     @if (crossCheck()) {
       <lf-cross-check-session [course]="course()" />
     } @else if (attempt.status === 'completed') {

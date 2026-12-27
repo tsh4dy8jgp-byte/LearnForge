@@ -19,6 +19,13 @@ export interface PackLook {
 export const showsTopics = (look: PackLook | null | undefined) =>
   look?.view === 'tree' || look?.view === 'blocks';
 
+/**
+ * A course that opens on a block map and brings its colours is drawn from edge to edge, with a bar of its own in place
+ * of the site's navigation.
+ */
+export const fillsWindow = (look: PackLook | null | undefined) =>
+  look?.view === 'blocks' && !!look.colors;
+
 /** Learner first, then the pack, then the site's defaults; a site setting can limit or switch off pack designs. */
 export function resolveLook(
   design: DesignSummary | null | undefined,

@@ -3,6 +3,9 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { CourseCatalogDto, CourseProgressDto, StopState } from '../api-contracts';
 import { Session } from '../authentication/session';
+import { BlockChoices } from '../course-blocks/block-choices';
+import { blockProgress } from '../course-blocks/block-progress';
+import { CourseFrame } from '../course-frame/course-frame';
 import { ApiClient } from '../http/api-client';
 import { message } from '../http/api-error';
 import { Icon } from '../icons/icon';
@@ -124,6 +127,24 @@ export class StopPage {
         .filter((l) => l.away)
         .sort((a, b) => a.away - b.away)[0],
   );
+
+  private readonly choices = inject(BlockChoices);
+  constructor() {
+    inject(CourseFrame).follow(() => {
+      const course = this.course();
+      if (!course) return this.catalog.error() ? null : undefined;
+      const learner = this.progress.hasValue() ? this.progress.value() : undefined;
+      const progress = blockProgress(course, this.looks.resolve(course.design), learner);
+      // A design whose map does not fit this release has no sections to lead to.
+      if (!progress) return null;
+      return {
+        course,
+        section: 'map',
+        within: true,
+        count: this.session.user() ? progress.count(this.choices.showOptional()) : undefined,
+      };
+    });
+  }
 
   protected complete(lessonId: string) {
     const contentHash = this.course()?.lessonHashes?.[lessonId];

@@ -1,5 +1,12 @@
-import type { CourseCatalogDto, DesignPicture, StopProgress, StopState } from '../api-contracts';
+import type {
+  CourseCatalogDto,
+  CourseProgressDto,
+  DesignPicture,
+  StopProgress,
+  StopState,
+} from '../api-contracts';
 import { met, stopStates } from '../network/course-progress-map';
+import type { PackLook } from '../pack-design/pack-look';
 import { directNeeds, topicMinutes } from '../topic-tree/topic-groups';
 
 /** How a block looks. Every block opens at any time; the state is only advice. */
@@ -134,6 +141,16 @@ export class BlockProgress {
     return { done: topics.filter((b) => b.state === 'done').length, total: topics.length };
   }
 }
+
+/** Where the learner stands, for a course that opens on a block map in this look. */
+export const blockProgress = (
+  course: CourseCatalogDto | undefined,
+  look: PackLook | null,
+  progress: CourseProgressDto | undefined,
+) =>
+  course?.design?.blocks && course.design.tree && look?.view === 'blocks'
+    ? new BlockProgress(course, progress?.stops, progress?.finishedExams ?? [])
+    : undefined;
 
 export const examLink = (courseId: string, blueprintId: string): BlockLink => ({
   path: ['/courses', courseId],

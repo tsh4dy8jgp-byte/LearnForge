@@ -1,5 +1,6 @@
 // Pack designs. PackDesign sets the colour tokens on its element; these rules apply its type, corners and accent.
-// Nothing here reaches the navigation, account pages, the Studio or timed mocks.
+// Nothing here reaches the navigation, account pages or the Studio. A course that fills the window has a frame of its
+// own, see _frame.scss; timed mocks of any other course keep the site's design.
 .pack-design.pack-colors {
   // Fills the page area around the content, whatever padding the layout uses.
   margin: calc(-1 * var(--main-y)) calc(-1 * var(--main-x));

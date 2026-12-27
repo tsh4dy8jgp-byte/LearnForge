@@ -14,6 +14,7 @@ import { CourseMapPage } from './pages/course-map-page';
 import { AppShell } from './support/app-shell';
 import { BrowserChecks } from './support/browser-checks';
 import { CourseApi } from './support/course-api';
+import { CourseFrame } from './support/course-frame';
 import { PageErrors } from './support/page-errors';
 
 type LearnForgeFixtures = {
@@ -29,6 +30,7 @@ type LearnForgeFixtures = {
   activities: ActivitiesPage;
   steps: StepLessonPage;
   courseMap: CourseMapPage;
+  frame: CourseFrame;
   shell: AppShell;
   browserChecks: BrowserChecks;
   courseApi: CourseApi;
@@ -48,6 +50,7 @@ export const test = base.extend<LearnForgeFixtures>({
   activities: async ({ page }, use) => use(new ActivitiesPage(page)),
   steps: async ({ page }, use) => use(new StepLessonPage(page)),
   courseMap: async ({ page }, use) => use(new CourseMapPage(page)),
+  frame: async ({ page }, use) => use(new CourseFrame(page)),
   shell: async ({ page }, use) => use(new AppShell(page)),
   browserChecks: async ({ page }, use) => use(new BrowserChecks(page)),
   courseApi: async ({ page }, use) => use(new CourseApi(page.request)),

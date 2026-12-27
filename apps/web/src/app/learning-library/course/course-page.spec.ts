@@ -2,10 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CourseCatalogDto } from '../../api-contracts';
+import { AppearancePreferences } from '../../appearance/appearance-preferences';
 import { Session } from '../../authentication/session';
 import { blockCourse } from '../../course-blocks/testing/block-course';
+import { CourseFrame } from '../../course-frame/course-frame';
 import { networkCourse } from '../../network/testing/network-course';
 import { treeCourse } from '../../topic-tree/testing/tree-course';
 import { CoursePage } from './course-page';
@@ -56,10 +58,12 @@ async function render(
   data: CourseCatalogDto,
   query: Record<string, string> = {},
   signedIn = false,
+  prepare = () => {},
 ) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
+  prepare();
   if (signedIn)
     TestBed.inject(Session).user.set({
       id: 'learner',
@@ -82,7 +86,7 @@ async function render(
       nextSteps: [],
       enrollment: 'none',
     });
-  if (data.network && !data.design) {
+  if (data.network && !data.design?.tree) {
     await Promise.resolve();
     fixture.detectChanges();
     TestBed.tick();
@@ -203,28 +207,123 @@ describe('course presentation boundaries', () => {
     http.verify();
   });
 
-  it('opens a course with a block map on the map, and each subject on its own page', async () => {
-    Element.prototype.scrollIntoView = vi.fn();
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    const { fixture, element, http } = await render(blockCourse);
-    const text = () => element.textContent!.replace(/\s+/g, ' ');
-    expect(element.querySelector('[role="tab"]')?.textContent?.trim()).toBe('Course map');
-    expect(text()).toContain('0 of 5 topics done');
-    element.querySelector<HTMLButtonElement>('.blocks-next')!.click();
-    await fixture.whenStable();
-    expect(element.querySelector('.blocks-details strong')?.textContent).toBe('First of A');
+  describe('with a block map', () => {
+    const course: CourseCatalogDto = {
+      ...blockCourse,
+      capabilities: { lessons: true, practice: true, assessments: true, flashcards: true },
+      flashcards: [],
+    };
+    const text = (element: HTMLElement) => element.textContent!.replace(/\s+/g, ' ');
 
-    fixture.componentRef.setInput('tab', 'map');
-    fixture.componentRef.setInput('to', 'meet');
-    await fixture.whenStable();
-    expect(element.querySelector('h1')?.textContent).toBe('The basics');
-    expect(element.querySelector('[role="tab"]')).toBeNull();
-    http.verify();
+    beforeEach(() => {
+      localStorage.clear();
+      Element.prototype.scrollIntoView = vi.fn();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+    });
+
+    it('opens on the map, and each subject on its own page', async () => {
+      const { fixture, element, http } = await render(course);
+      expect(element.querySelector('h1')?.textContent).toBe(course.title);
+      expect(element.querySelector('lf-block-map')).not.toBeNull();
+      expect(text(element)).toContain('0 of 5 topics done');
+      element.querySelector<HTMLButtonElement>('.blocks-next')!.click();
+      await fixture.whenStable();
+      expect(element.querySelector('.blocks-details strong')?.textContent).toBe('First of A');
+
+      fixture.componentRef.setInput('tab', 'map');
+      fixture.componentRef.setInput('to', 'meet');
+      await fixture.whenStable();
+      expect(element.querySelector('h1')?.textContent).toBe('The basics');
+      http.verify();
+    });
+
+    it('leaves its sections and the way out to the bar of the course', async () => {
+      const { fixture, element } = await render(course, { tab: 'practice' }, true);
+      const frame = TestBed.inject(CourseFrame);
+      expect(element.querySelector('[role="tab"]')).toBeNull();
+      expect(element.querySelector('.breadcrumb')).toBeNull();
+      expect(frame.around()).toBe('course');
+      expect(frame.page()).toMatchObject({
+        section: 'practice',
+        within: false,
+        count: { done: 0, total: 5 },
+      });
+      // Each section has a title of its own, and only the map introduces the course.
+      for (const [tab, title, content] of [
+        ['practice', 'Practice & exams', 'lf-practice-setup'],
+        ['learn', 'Lessons', 'lf-course-lessons'],
+        ['flashcards', 'Flashcards', 'lf-course-flashcards'],
+        ['sources', 'References', '.course-sources'],
+      ]) {
+        fixture.componentRef.setInput('tab', tab);
+        await Promise.resolve();
+        fixture.detectChanges();
+        expect(Array.from(element.querySelectorAll('h1'), (h) => h.textContent?.trim())).toEqual([
+          title,
+        ]);
+        expect(element.querySelector(content)).not.toBeNull();
+        expect(element.querySelector('.study-time, .blocks-next')).toBeNull();
+        expect(frame.page()?.section).toBe(tab);
+      }
+    });
+
+    it('says what the chosen session holds instead of a word about learning', async () => {
+      const { element, fixture } = await render(course, {
+        tab: 'practice',
+        mode: 'mock',
+        blueprint: 'test',
+      });
+      const exam = course.blueprints.find((b) => b.id === 'test')!;
+      const facts = () => text(element.querySelector<HTMLElement>('.session-facts')!);
+      expect(facts()).toContain(exam.title);
+      expect(facts()).toContain(`${exam.count} questions`);
+      expect(facts()).toContain(`${exam.minutes} minutes`);
+      expect(element.querySelector('.recommendation')).toBeNull();
+
+      const mode = Array.from(element.querySelectorAll('select')).find((s) =>
+        s.closest('label')?.textContent?.includes('Feedback mode'),
+      )!;
+      mode.value = 'learn';
+      mode.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(facts()).toContain('No time limit');
+    });
+
+    it('marks a subject as a page inside the map', async () => {
+      await render(course, { tab: 'map', to: 'meet' });
+      expect(TestBed.inject(CourseFrame).page()).toMatchObject({ section: 'map', within: true });
+    });
+
+    it('keeps the tabs of the site when its map no longer fits the release', async () => {
+      const { element } = await render({
+        ...course,
+        design: { ...course.design!, tree: null, blocks: null },
+      });
+      expect(element.querySelector('[role="tab"]')).not.toBeNull();
+      expect(TestBed.inject(CourseFrame).around()).toBe('site');
+    });
+
+    it('keeps the tabs of the site when only its view applies', async () => {
+      const { element } = await render(
+        // Without dark colours, a learner on Midnight sees the map in the colours of the site.
+        {
+          ...course,
+          design: { ...course.design!, palette: { light: course.design!.palette.light } },
+        },
+        {},
+        false,
+        () => TestBed.inject(AppearancePreferences).setColorScheme('midnight'),
+      );
+      expect(element.querySelector('lf-block-map')).not.toBeNull();
+      expect(element.querySelector('[role="tab"]')?.textContent?.trim()).toBe('Course map');
+      expect(element.querySelector('.breadcrumb')).not.toBeNull();
+      expect(TestBed.inject(CourseFrame).around()).toBe('site');
+    });
   });
 });

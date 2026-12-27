@@ -11,10 +11,91 @@
   <div [lfPackDesign]="c.design" [class.blocks-scope]="blocks()">
     @if (blocks() && subject(); as topic) {
       <lf-subject-screen [course]="c" [progress]="blocks()!" [to]="topic" />
+    } @else if (fillsWindow()) {
+      @if (selectedTab() === 'map') {
+        <ng-container [ngTemplateOutlet]="intro" />
+        <ng-container [ngTemplateOutlet]="steps" />
+      } @else {
+        <h1 class="section-title">{{ sectionTitle() }}</h1>
+      }
+      @switch (selectedTab()) {
+        @case ('learn') {
+          <ng-container [ngTemplateOutlet]="learnContent" />
+        }
+        @case ('flashcards') {
+          <ng-container [ngTemplateOutlet]="flashcardsContent" />
+        }
+        @case ('practice') {
+          <ng-container [ngTemplateOutlet]="practiceContent" />
+        }
+        @case ('sources') {
+          <ng-container [ngTemplateOutlet]="sourcesContent" />
+        }
+        @default {
+          <ng-container [ngTemplateOutlet]="mapContent" />
+        }
+      }
     } @else {
       <a routerLink="/courses" class="breadcrumb"
         ><lf-icon name="arrow-left" />{{ site.settings().libraryLabel }}</a
       >
+
+      <ng-container [ngTemplateOutlet]="intro" />
+      @if (progressView(); as view) {
+        <lf-progress-view
+          [course]="c"
+          [view]="view"
+          [progress]="progress.hasValue() ? progress.value() : undefined"
+          (openLesson)="openLesson($event)"
+          (openCards)="selectedTab.set('flashcards')"
+        />
+      }
+
+      <ng-container [ngTemplateOutlet]="steps" />
+      <div ngTabs>
+        <div
+          ngTabList
+          class="tabs"
+          selectionMode="follow"
+          [(selectedTab)]="selectedTab"
+          aria-label="Course views"
+        >
+          @for (t of tabs(); track t.id) {
+            <button type="button" ngTab [value]="t.id">{{ t.title }}</button>
+          }
+        </div>
+        @if (c.capabilities.lessons) {
+          <div ngTabPanel value="learn" class="tab-panel">
+            <ng-template ngTabContent
+              ><ng-container [ngTemplateOutlet]="learnContent"
+            /></ng-template>
+          </div>
+        }
+        <div ngTabPanel value="map" class="tab-panel">
+          <ng-template ngTabContent><ng-container [ngTemplateOutlet]="mapContent" /></ng-template>
+        </div>
+        @if (hasSessions()) {
+          <div ngTabPanel value="practice" class="tab-panel">
+            <ng-template ngTabContent
+              ><ng-container [ngTemplateOutlet]="practiceContent"
+            /></ng-template>
+          </div>
+        }
+        @if (c.capabilities.flashcards) {
+          <div ngTabPanel value="flashcards" class="tab-panel">
+            <ng-template ngTabContent
+              ><ng-container [ngTemplateOutlet]="flashcardsContent"
+            /></ng-template>
+          </div>
+        }
+        <div ngTabPanel value="sources" class="tab-panel">
+          <ng-template ngTabContent
+            ><ng-container [ngTemplateOutlet]="sourcesContent"
+          /></ng-template>
+        </div>
+      </div>
+    }
+    <ng-template #intro>
       <div class="page-heading">
         <div>
           <p class="eyebrow">
@@ -83,15 +164,8 @@
           }
         </div>
       </div>
-      @if (progressView(); as view) {
-        <lf-progress-view
-          [course]="c"
-          [view]="view"
-          [progress]="progress.hasValue() ? progress.value() : undefined"
-          (openLesson)="openLesson($event)"
-          (openCards)="selectedTab.set('flashcards')"
-        />
-      }
+    </ng-template>
+    <ng-template #steps>
       @if (nextSteps().length) {
         <section class="panel">
           <p class="eyebrow">A GOOD NEXT STEP</p>
@@ -102,102 +176,74 @@
           />
         </section>
       }
-      <div ngTabs>
-        <div
-          ngTabList
-          class="tabs"
-          selectionMode="follow"
-          [(selectedTab)]="selectedTab"
-          aria-label="Course views"
-        >
-          @for (t of tabs(); track t.id) {
-            <button type="button" ngTab [value]="t.id">{{ t.title }}</button>
-          }
-        </div>
-        @if (c.capabilities.lessons) {
-          <div ngTabPanel value="learn" class="tab-panel">
-            <ng-template ngTabContent>
-              <lf-course-lessons
-                [course]="c"
-                [lessonId]="lessonId()"
-                [completed]="completed()"
-                [revised]="revised()"
-                [signedIn]="!!session.user()"
-                [busy]="busy()"
-                (selectLesson)="lessonId.set($event)"
-                (completeLesson)="complete($event)"
-              />
-            </ng-template>
-          </div>
+    </ng-template>
+    <ng-template #learnContent>
+      <lf-course-lessons
+        [course]="c"
+        [lessonId]="lessonId()"
+        [completed]="completed()"
+        [revised]="revised()"
+        [signedIn]="!!session.user()"
+        [busy]="busy()"
+        (selectLesson)="lessonId.set($event)"
+        (completeLesson)="complete($event)"
+      />
+    </ng-template>
+    <ng-template #mapContent>
+      @if (blocks(); as progress) {
+        <lf-block-map [course]="c" [progress]="progress" [show]="shownBlock()" />
+      } @else if (showTopics()) {
+        <lf-course-topics
+          [course]="c"
+          [progress]="progress.hasValue() ? progress.value().stops : null"
+          [to]="to()"
+        />
+      } @else if (showNetwork()) {
+        <lf-course-network
+          [course]="c"
+          [progress]="progress.hasValue() ? progress.value().stops : null"
+          [signedIn]="!!session.user()"
+          [ready]="!session.user() || progress.hasValue()"
+          [to]="to()"
+        />
+      } @else {
+        <lf-objective-map
+          [course]="c"
+          [mastery]="mastery()"
+          [signedIn]="!!session.user()"
+          (openLesson)="openLesson($event)"
+          (practise)="practise($event)"
+        />
+      }
+    </ng-template>
+    <ng-template #practiceContent>
+      <lf-practice-setup
+        [course]="c"
+        [(setup)]="setup"
+        [signedIn]="!!session.user()"
+        [busy]="busy()"
+        [startSession]="startSession"
+        [facts]="fillsWindow()"
+      />
+    </ng-template>
+    <ng-template #flashcardsContent><lf-course-flashcards [course]="c" /></ng-template>
+    <ng-template #sourcesContent>
+      <div class="panel course-sources">
+        <h2>Sources & attribution</h2>
+        <p>Content license: {{ c.license }} · Release {{ c.version }}</p>
+        @for (s of c.sources; track s.url) {
+          <p>
+            <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="text-link"
+              >{{ s.title }} <lf-icon name="external" /><span class="sr-only"
+                >(opens in a new tab)</span
+              ></a
+            >
+          </p>
+        } @empty {
+          <p class="muted">This course contains original demonstration material.</p>
         }
-        <div ngTabPanel value="map" class="tab-panel">
-          <ng-template ngTabContent>
-            @if (blocks(); as progress) {
-              <lf-block-map [course]="c" [progress]="progress" [show]="shownBlock()" />
-            } @else if (showTopics()) {
-              <lf-course-topics
-                [course]="c"
-                [progress]="progress.hasValue() ? progress.value().stops : null"
-                [to]="to()"
-              />
-            } @else if (showNetwork()) {
-              <lf-course-network
-                [course]="c"
-                [progress]="progress.hasValue() ? progress.value().stops : null"
-                [signedIn]="!!session.user()"
-                [ready]="!session.user() || progress.hasValue()"
-                [to]="to()"
-              />
-            } @else {
-              <lf-objective-map
-                [course]="c"
-                [mastery]="mastery()"
-                [signedIn]="!!session.user()"
-                (openLesson)="openLesson($event)"
-                (practise)="practise($event)"
-              />
-            }
-          </ng-template>
-        </div>
-        @if (hasSessions()) {
-          <div ngTabPanel value="practice" class="tab-panel">
-            <ng-template ngTabContent>
-              <lf-practice-setup
-                [course]="c"
-                [(setup)]="setup"
-                [signedIn]="!!session.user()"
-                [busy]="busy()"
-                [startSession]="startSession"
-              />
-            </ng-template>
-          </div>
-        }
-        @if (c.capabilities.flashcards) {
-          <div ngTabPanel value="flashcards" class="tab-panel">
-            <ng-template ngTabContent><lf-course-flashcards [course]="c" /></ng-template>
-          </div>
-        }
-        <div ngTabPanel value="sources" class="tab-panel">
-          <ng-template ngTabContent>
-            <div class="panel">
-              <h2>Sources & attribution</h2>
-              <p>Content license: {{ c.license }} · Release {{ c.version }}</p>
-              @for (s of c.sources; track s.url) {
-                <p>
-                  <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="text-link"
-                    >{{ s.title }} <lf-icon name="external" /><span class="sr-only"
-                      >(opens in a new tab)</span
-                    ></a
-                  >
-                </p>
-              } @empty {
-                <p class="muted">This course contains original demonstration material.</p>
-              }
-            </div>
-          </ng-template>
-        </div>
       </div>
-    }
+    </ng-template>
   </div>
 } @else if (catalog.isLoading()) {
   <p class="empty">Loading the course…</p>

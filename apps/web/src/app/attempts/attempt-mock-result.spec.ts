@@ -70,6 +70,7 @@ async function render(attempt: Attempt) {
   const course = http.match('/api/catalog/' + attempt.packId);
   expect(course).toHaveLength(attempt.mode === 'learn' ? 1 : 0);
   course.forEach((r) => r.flush(null, { status: 404, statusText: 'Not found' }));
+  http.match('/api/catalog').forEach((r) => r.flush([]));
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
