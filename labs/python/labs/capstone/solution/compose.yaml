@@ -1,0 +1,83 @@
+# docker compose up -d --build --wait     http://localhost:8000, mails at http://localhost:8025
+x-booking: &booking
+  build:
+    context: .
+    args: {PYTHON: "${PYTHON_IMAGE:-python:3.14-slim}", VERSION: 1.1.0}
+  image: booking:1.1.0
+  environment:
+    SECRET_KEY: ${SECRET_KEY:?copy .env.example to .env and fill it}
+    DATABASE_URL: postgresql+psycopg://booking:${DB_PASSWORD:?copy .env.example to .env and fill it}@db/booking
+    SMTP_URL: smtp://mail:1025
+    METRICS_PORT: "9000"
+    HEARTBEAT: /tmp/worker
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  web:
+    <<: *booking
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 15s
+      start_interval: 1s
+    networks: [front, back]
+    restart: unless-stopped
+    stop_grace_period: 35s
+
+  worker:
+    <<: *booking
+    command: ["flask", "work"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      # The worker touches the file in each round. A mail takes 10 seconds at most.
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/worker) )) -lt 60"]
+      interval: 10s
+      start_period: 15s
+      start_interval: 1s
+    networks: [back]
+    restart: unless-stopped
+
+  migrate:
+    <<: *booking
+    command: ["flask", "init-db"]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [back]
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_DB: booking
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env and fill it}
+    volumes: ["data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [back]
+    restart: unless-stopped
+
+  # Shows all mails in the browser and sends none of them.
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+    networks: [front, back]
+    restart: unless-stopped
+
+networks:
+  front:
+  back:
+    internal: true
+
+volumes:
+  data:

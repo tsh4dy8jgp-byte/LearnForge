@@ -114,4 +114,21 @@ public class NextStepPlannerTests
 
     [Fact] public void Take_mock_still_prefers_short_when_the_route_is_on()
         => Assert.Equal("short", MockTarget(WithPapers(Demo), new HashSet<string>()));
+
+    [Fact] public void Optional_objectives_are_never_suggested_and_never_in_the_way()
+    {
+        // Sets, then logic (now optional), then ordering.
+        var pack = Demo with { Objectives = Demo.Objectives.Select(o => o.Id switch
+        {
+            "logic" => o with { Optional = true, Prerequisites = ["sets"] },
+            "ordering" => o with { Prerequisites = ["logic"] },
+            _ => o,
+        }).ToArray() };
+        Assert.Equal(["sets"], pack.Needs()["ordering"]);
+        Assert.DoesNotContain(pack.RequiredLessons(), l => l.ObjectiveIds.SequenceEqual(["logic"]));
+        var steps = NextStepPlanner.Plan(pack, States(Proficient, NotStarted, NotStarted), new HashSet<string> { "sets-intro" }, NotReady);
+        Assert.Equal(["ordering"], steps.Select(s => s.ObjectiveId));
+        Assert.Contains(NextStepPlanner.Plan(pack, States(Proficient, NotStarted, Proficient), Demo.Lessons.Select(l => l.Id).ToHashSet(), NotReady), s => s.Kind == NextStepKind.TakeMock);
+        Assert.Contains(ContentEngine.Validate(pack with { Objectives = pack.Objectives.Select(o => o with { Optional = true }).ToArray() }), d => d.Message.Contains("must be required"));
+    }
 }

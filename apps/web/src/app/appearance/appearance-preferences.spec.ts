@@ -107,6 +107,23 @@ describe('Appearance preferences', () => {
     expect(root.dataset['colorScheme']).toBe('midnight');
     expect(appearance.storageNotice()).toContain('could not save');
   });
+
+  it('keeps pack designs on until the learner turns them off', () => {
+    appearance.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(appearance.packDesigns()).toBe(true);
+    appearance.setPackDesigns(false);
+    appearance.setColorScheme('plum');
+    const nextVisit = TestBed.runInInjectionContext(() => new AppearancePreferences());
+    nextVisit.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(nextVisit.packDesigns()).toBe(false);
+    expect(nextVisit.colorScheme()).toBe('plum');
+
+    storage.setItem(appearanceStorageKey, JSON.stringify({ packDesigns: 'no', style: 'classic' }));
+    const repaired = TestBed.runInInjectionContext(() => new AppearancePreferences());
+    repaired.initialize({ layout: 'sidebar', colorScheme: 'brand' });
+    expect(repaired.packDesigns()).toBe(true);
+    expect(repaired.style()).toBe('classic');
+  });
 });
 
 it('applies saved appearance even when site settings cannot be fetched', async () => {

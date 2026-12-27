@@ -1,0 +1,8 @@
+# lab:begin resources and a configMapGenerator tea with GREETING=Hello
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [app.yaml]
+configMapGenerator:
+  - name: tea
+    literals: [GREETING=Hello]
+# lab:end

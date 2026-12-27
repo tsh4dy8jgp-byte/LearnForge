@@ -1,0 +1,180 @@
+// The topic tree view of a course: an outline on the left, and one group's topics as cards joined by arrows.
+.topics {
+  --topic-line: color-mix(in srgb, var(--ink) 26%, var(--white));
+  --topic-soft: color-mix(in srgb, var(--ink) 14%, var(--white));
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  :is(button, a, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  p { margin: 0; }
+}
+.topics-side, .topics-panel {
+  border: 1px solid var(--topic-soft);
+  border-radius: 12px;
+  background: var(--white);
+}
+.topics-side { padding: 18px 14px 18px 10px; }
+.topics-open { display: none; }
+
+.topic-tree {
+  ul { margin: 0; padding: 0; list-style: none; }
+  ul ul { margin-left: 13px; }
+  li { --lit: var(--ink); position: relative; }
+  // The line down the branch, dark as far as the chosen group, and the short line to the entry.
+  ul ul > li { padding-left: 21px; }
+  ul ul > li::before, ul ul > li::after { content: ''; position: absolute; left: 0; pointer-events: none; }
+  ul ul > li::before { top: 0; bottom: 0; width: 1px; background: linear-gradient(var(--above, var(--topic-line)) 21px, var(--below, var(--topic-line)) 21px); }
+  ul ul > li:last-child::before { bottom: auto; height: 21px; }
+  ul ul > li::after { top: 20px; width: 15px; height: 1px; background: var(--topic-line); }
+  ul ul > li.way { --above: var(--lit); --below: var(--topic-line); }
+  ul ul > li.passes { --above: var(--lit); --below: var(--lit); }
+  ul ul > li.way::after { background: var(--lit); }
+  ul ul > li:not(.way, .passes) { --above: var(--topic-line); --below: var(--topic-line); }
+  ul ul > li:is(.way, .passes)::before { width: 2px; margin-left: -0.5px; }
+}
+.topic-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+  > i { flex: none; margin-top: 7px; }
+  &:hover .topic-title { text-decoration: underline; text-underline-offset: 3px; }
+  &[aria-current] .topic-title {
+    background: color-mix(in srgb, var(--green) 13%, var(--white));
+    font-weight: 700;
+    text-decoration: none;
+    > span { margin-left: 8px; font-weight: 400; white-space: nowrap; }
+  }
+}
+.topic-title { min-width: 0; margin: -3px 0; padding: 3px 9px; border-radius: 8px; overflow-wrap: break-word; }
+.topic-sign {
+  width: 10px;
+  height: 10px;
+  &::before { content: ''; display: block; width: 6px; height: 6px; margin: 2px; border-radius: 50%; background: var(--muted); }
+  [aria-current] &::before { background: var(--ink); }
+  [aria-expanded] &::before { width: 8px; height: 10px; margin: 0 1px; border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  [aria-expanded='true'] &::before { width: 10px; height: 8px; margin: 1px 0; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+}
+.topic-mark {
+  width: 18px;
+  height: 11px;
+  border: 1.5px solid var(--muted);
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--green) var(--done, 0%), transparent var(--done, 0%));
+}
+
+.topics-main {
+  header { margin-bottom: 14px; padding-left: 28px; }
+  h2 { margin: 0 0 2px; font-size: 1.7rem; line-height: 1.2; }
+}
+.topics-above { color: var(--muted); }
+// The dashed line joins what comes before this group, the group, and what builds on it.
+.topics-links { padding-left: 28px; }
+.topics-more {
+  position: relative;
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    min-height: 44px;
+    padding: 6px 10px 6px 4px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &::before { content: ''; width: 9px; height: 14px; background: var(--muted); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  }
+  &[open] > summary::before { transform: rotate(90deg); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; }
+  li { display: flex; flex-direction: column; padding: 10px 16px; border: 1px solid var(--topic-line); border-radius: 10px; background: var(--white); }
+  a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+}
+.topics-panel { position: relative; padding: 28px; }
+.topics-panel + .topics-more { margin-top: 18px; }
+.topics-more:first-child { margin-bottom: 8px; }
+.topics-more::before, .topics-panel:not(:only-child)::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  border: 0 dashed var(--topic-line);
+  pointer-events: none;
+}
+.topics-more::before { width: 16px; }
+.topics-more:first-child::before { top: 22px; bottom: -8px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 9px; }
+.topics-panel + .topics-more::before { top: -18px; height: 40px; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 9px; }
+.topics-panel:not(:only-child)::before { top: 0; bottom: 0; left: -17px; border-left-width: 1.5px; }
+.topics-panel:first-child:not(:only-child)::before { top: 30px; width: 16px; border-top-width: 1.5px; border-top-left-radius: 9px; }
+.topics-panel:last-child:not(:only-child)::before { bottom: auto; width: 16px; height: 30px; border-bottom-width: 1.5px; border-bottom-left-radius: 9px; }
+
+.topics-grid {
+  position: relative;
+  container-type: inline-size;
+  ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 28px 40px; margin: 0; padding: 0; list-style: none; }
+  li { display: flex; min-width: 0; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .topic-way { fill: none; stroke: var(--topic-line); stroke-width: 1.5; }
+  marker path { fill: color-mix(in srgb, var(--ink) 48%, var(--white)); }
+}
+.topic-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 20px;
+  border: 1.5px solid var(--topic-line);
+  border-radius: 11px;
+  background: var(--white);
+  color: var(--ink);
+  line-height: 1.4;
+  strong { font-size: 1.1rem; font-weight: 650; overflow-wrap: break-word; }
+  b { color: var(--green); font-weight: 650; }
+  &:hover { border-color: var(--green); }
+  &.next { border-color: var(--green); }
+  li:is([data-state='done'], [data-state='testedOut']) & { background: color-mix(in srgb, var(--green) 9%, var(--white)); }
+}
+@container (max-width: 640px) { .topics-grid ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 380px) { .topics-grid ol { grid-template-columns: minmax(0, 1fr); margin-right: 20px; } }
+
+@media (max-width: 860px) {
+  // The tree folds away above the cards, so a chosen group is always in sight.
+  .topics { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .topics-side { padding: 0; }
+  .topics-open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 50px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 650;
+    &::after { content: ''; width: 12px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    &[aria-expanded='true']::after { transform: rotate(180deg); }
+  }
+  lf-topic-tree { display: none; padding: 0 12px 14px 8px; &.open { display: block; } }
+  .topics-main header { padding-left: 0; }
+  .topics-links { padding-left: 16px; }
+  .topics-panel { padding: 18px; }
+}
+@media (forced-colors: active) {
+  .topic-mark { background: linear-gradient(90deg, Highlight var(--done, 0%), Canvas var(--done, 0%)); forced-color-adjust: none; }
+  .topic-sign::before, .topics-more summary::before { background: CanvasText; forced-color-adjust: none; }
+  .topic-card.next { outline: 2px solid Highlight; }
+}

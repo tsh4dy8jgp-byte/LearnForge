@@ -118,6 +118,9 @@ When working in LearnForge:
 - Configure supported capabilities and an appropriate completion, mastery, or readiness goal. Supply enough independent evidence for the chosen policy.
 - Keep stable IDs, preserve existing learner records, and increase the version for published content changes.
 - Reuse the platform's existing content features. Application feature development and hosting are outside this subject-authoring task unless I request them.
+- When the subject has several skills that build on each other and meet in real tasks, propose a network: three or more lines, each one skill as an ordered list of objective IDs, with an objective shared by two lines where the learner must combine them. Aim for about one interchange for every four stops. Show me the lines and interchanges as a short list before writing lessons, and mark lines you will not write yet as planned. Do not force a network on a short or linear subject.
+- Put a question or a recall card inside a lesson right after the idea it checks. Refer to it by ID, never write its key into the lesson, and keep its family separate from exam questions.
+- Use caseLab for choosing test cases and writing for stroke order. Their tables and strokes must be worked out and checked, never guessed. Use crossCheck at an interchange only when you can give the true outcome of every combination.
 - Code examples are displayed, not executed. Describe external-tool labs accurately.
 
 If filesystem or execution tools are unavailable, provide complete content in labeled, copyable sections with suggested filenames. State which integration and validation steps remain; do not claim that files were saved or a pack was tested.

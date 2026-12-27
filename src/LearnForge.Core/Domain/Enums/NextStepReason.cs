@@ -10,5 +10,6 @@ public enum NextStepReason
     ReadyForMock,
     AssessmentAvailable,
     CardsDue,
-    NewCards
+    NewCards,
+    CrossCheckReady
 }

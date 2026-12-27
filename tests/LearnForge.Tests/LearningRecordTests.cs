@@ -151,6 +151,29 @@ public class LearningRecordTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.True((await Progress(publisher, completion.Id)).GetProperty("goal").GetProperty("met").GetBoolean());
     }
 
+    [Fact] public async Task Optional_objectives_do_not_count_for_a_goal()
+    {
+        var last = pack.Objectives[^1].Id;
+        var completion = pack with { Id = NewId("optional"), Goal = CourseGoal.Completion, Readiness = null,
+            Objectives = pack.Objectives.Select(o => o.Id == last ? o with { Optional = true } : o).ToArray() };
+        var publisher = await Publish(completion);
+        foreach (var lesson in completion.RequiredLessons()) await TestApi.CompleteLesson(publisher, completion.Id, lesson.Id);
+        var goal = (await Progress(publisher, completion.Id)).GetProperty("goal");
+        Assert.True(goal.GetProperty("met").GetBoolean());
+        Assert.Equal(2, goal.GetProperty("objectiveCount").GetInt32());
+        Assert.True((await publisher.GetFromJsonAsync<JsonElement>($"/api/catalog/{completion.Id}")).GetProperty("objectives")[2].GetProperty("optional").GetBoolean());
+    }
+
+    [Fact] public async Task Finished_exams_are_listed_whatever_the_score()
+    {
+        var client = await TestApi.Account(factory);
+        async Task<string?[]> Finished() => (await Progress(client, pack.Id)).GetProperty("finishedExams").EnumerateArray().Select(e => e.GetString()).ToArray();
+        var attempt = await TestApi.Start(client);
+        Assert.Empty(await Finished());
+        await TestApi.Complete(client, attempt, pack, correct: false);
+        Assert.Equal(pack.Blueprints[0].Id, Assert.Single(await Finished()));
+    }
+
     [Fact] public async Task The_public_catalog_contains_no_personal_progress()
     {
         var client = await TestApi.Account(factory);

@@ -1,0 +1,30 @@
+# A new environment, the same files. The container is not even created.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: customers}
+  template:
+    metadata:
+      labels: {app: customers}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          env:
+            - name: GREETING
+              valueFrom: {secretKeyRef: {name: customers, key: GREETING}}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: customers
+stringData:
+  greeting: Dear customers

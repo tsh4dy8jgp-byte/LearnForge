@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Write an entry{% endblock %}
+{% block content %}
+<h1>Write an entry</h1>
+{# lab:begin A form with method="post", the hidden field csrf_token, an input name and a textarea text. Each has a label and, if needed, an error message with the id name-error or text-error. #}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Name</label>
+  <input id="name" name="name" autocomplete="name" value="{{ values.name }}"{% if errors.name %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+  {% if errors.name %}<p id="name-error">{{ errors.name }}</p>{% endif %}
+  <label for="text">Text</label>
+  <textarea id="text" name="text" rows="6"{% if errors.text %} aria-invalid="true" aria-describedby="text-error"{% endif %}>
+{{ values.text }}</textarea>
+  {% if errors.text %}<p id="text-error">{{ errors.text }}</p>{% endif %}
+  <button>Save</button>
+</form>
+{# lab:end #}
+{% endblock %}

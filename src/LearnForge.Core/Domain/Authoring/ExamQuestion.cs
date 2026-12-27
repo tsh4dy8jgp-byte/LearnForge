@@ -24,4 +24,6 @@ public sealed record ExamQuestion(
     ExamBlank[]? Blanks = null,
     decimal? Tolerance = null,
     CodeSample? Code = null,
-    bool? IgnoreDiacritics = null);
+    bool? IgnoreDiacritics = null,
+    CaseLab? Lab = null,
+    WritingTask? Writing = null);

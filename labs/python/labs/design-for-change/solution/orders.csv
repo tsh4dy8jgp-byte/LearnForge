@@ -1,0 +1,6 @@
+id,customer,kind,items
+17,Ana,regular,tea:350:2;mug:800:1
+18,Ben,member,pot:4500:1;tea:350:10
+19,Cem,member,mug:800:1
+20,Dora,regular,pot:4500:3
+21,Emil,staff,tea:350:1

@@ -5,7 +5,8 @@ namespace LearnForge.Core;
 
 public static partial class Flashcards
 {
-    public static readonly string[] Languages = ["en", "ru", "kk", "uk", "de", "fr", "es", "it", "pt", "tr", "nl", "pl"];
+    public static readonly string[] Languages = ["en", "ru", "kk", "uk", "de", "fr", "es", "it", "pt", "tr", "nl", "pl", "zh"];
+    public static string LanguageList => string.Join(", ", Languages[..^1]) + " or " + Languages[^1];
     // Intentionally excludes nested deletions and braces in answers/hints.
     [GeneratedRegex(@"\{\{c([1-9][0-9]?)::([^{}]+?)\}\}", RegexOptions.Singleline)]
     private static partial Regex Deletion();
@@ -55,7 +56,8 @@ public static partial class Flashcards
             if (unit.Front.Contains(unit.Back, StringComparison.OrdinalIgnoreCase))
                 warnings.Add(new("LF232", unit.Id, "The recall prompt contains the complete answer."));
         }
-        foreach (var objective in pack.Objectives.Where(o => !units.Any(u => u.ObjectiveIds.Contains(o.Id))))
+        var planned = pack.PlannedStops();
+        foreach (var objective in pack.Objectives.Where(o => !planned.Contains(o.Id) && !units.Any(u => u.ObjectiveIds.Contains(o.Id))))
             warnings.Add(new("LF233", objective.Id, "This objective has no flashcard recall coverage."));
         return warnings.ToArray();
     }

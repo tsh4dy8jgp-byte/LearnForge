@@ -1,6 +1,7 @@
 namespace LearnForge.Core;
 
 // Numeric, CodeOutput and ShortAnswer take a typed text response (Answer.Text) instead of option IDs or slots.
+// CaseLab takes test cases (Answer.Cases) and Writing takes strokes (Answer.Strokes).
 public enum QuestionKind
 {
     Single,
@@ -10,5 +11,8 @@ public enum QuestionKind
     Sequence,
     Numeric,
     CodeOutput,
-    ShortAnswer
+    ShortAnswer,
+    CrossCheck,
+    CaseLab,
+    Writing
 }

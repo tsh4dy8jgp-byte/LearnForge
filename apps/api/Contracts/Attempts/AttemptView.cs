@@ -26,4 +26,6 @@ public sealed record AttemptView(
     Dictionary<string, Grade>? Results,
     AttemptResultSummary? Summary,
     CourseGoal Goal,
-    Dictionary<string, string>? QuestionSections = null);
+    Dictionary<string, string>? QuestionSections = null,
+    int Runs = 0,
+    string? FocusObjectiveId = null);

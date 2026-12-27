@@ -30,6 +30,10 @@ export class AppearancePage {
     await expect(option).toBeChecked();
   }
 
+  async turnOffPackDesigns() {
+    await this.page.getByLabel('Use pack designs').uncheck();
+  }
+
   async advanceChoiceWithKeyboard(from: string) {
     await this.option(from).press('ArrowRight');
   }

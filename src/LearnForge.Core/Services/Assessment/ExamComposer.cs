@@ -35,7 +35,8 @@ public static class ExamComposer
             return paper;
         }
         var hidden = PaperReservation.HiddenFamilies(pack, seenFamilies);
-        var groups = pack.Questions.GroupBy(q => q.ScenarioId is { } id ? "case:" + id : "item:" + q.Id)
+        var inLessons = pack.LessonQuestions();
+        var groups = pack.Questions.Where(q => q.Kind != QuestionKind.CrossCheck && !inLessons.Contains(q.Id)).GroupBy(q => q.ScenarioId is { } id ? "case:" + id : "item:" + q.Id)
             .Select(g => g.ToArray()).Where(g => g.All(q => q.ObjectiveIds.Any(blueprint.ObjectiveIds.Contains)))
             .Where(g => g.All(q => !hidden.Contains(q.FamilyId)))
             .Where(g => g.Select(q => q.FamilyId).Distinct().Count() == g.Length)
@@ -92,7 +93,7 @@ public static class ExamComposer
         var chosen = new List<Question>();
         var families = new HashSet<string>();
         var coverage = new int[objectives];
-        var kindCount = new int[8];
+        var kindCount = new int[Enum.GetValues<QuestionKind>().Length];
         var steps = 0;
         int Uncovered() => blueprint.ObjectiveIds.Count(id => coverage[index[id]] == 0);
         int Missing()

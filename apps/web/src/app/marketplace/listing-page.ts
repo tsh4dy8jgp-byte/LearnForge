@@ -7,9 +7,10 @@ import { ApiClient } from '../http/api-client';
 import { message } from '../http/api-error';
 import { Icon } from '../icons/icon';
 import { monogram, priceLabel, statusLabel } from './listing-labels';
+import { PackCover } from '../pack-design/pack-cover';
 
 @Component({
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, PackCover],
   templateUrl: './listing-page.html',
   styleUrl: './listing-page.scss',
 })

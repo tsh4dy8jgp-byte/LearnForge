@@ -1,0 +1,14 @@
+# lab:begin namespace tea-test, the base, tag 1.1.0, one copy, GREETING=Test
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tea-test
+resources: [../../base]
+images:
+  - {name: tea, newTag: 1.1.0}
+replicas:
+  - {name: tea, count: 1}
+configMapGenerator:
+  - name: tea
+    behavior: merge
+    literals: [GREETING=Test]
+# lab:end

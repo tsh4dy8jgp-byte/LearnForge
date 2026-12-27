@@ -27,7 +27,9 @@
         </select>
       </label>
       @if (previewLesson(); as lesson) {
-        <article class="reading"><lf-lesson-content [lesson]="lesson" /></article>
+        <article class="reading">
+          <lf-lesson-content [lesson]="lesson" [course]="catalog" [preview]="report()!.questions" />
+        </article>
       }
     }
     @if (catalog.capabilities.practice || catalog.capabilities.assessments) {
@@ -46,9 +48,13 @@
       @if (previewQuestion(); as question) {
         @if (previewScenario(); as scenario) {
           <h3>{{ scenario.title }}</h3>
-          <p>{{ scenario.background }}</p>
+          <p class="scenario-background">{{ scenario.background }}</p>
         }
-        <h3 class="prompt-text">{{ question.prompt }}</h3>
+        @if (isLong(question.prompt)) {
+          <p class="prompt-text prompt-long">{{ question.prompt }}</p>
+        } @else {
+          <h3 class="prompt-text">{{ question.prompt }}</h3>
+        }
         <lf-question-input
           [question]="question"
           [answer]="previewAnswer()"

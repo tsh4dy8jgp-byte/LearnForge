@@ -47,12 +47,17 @@
       @for (a of filtered(); track a.id) {
         <tr>
           <td>
-            <strong>{{ a.title }}</strong
-            ><small>{{ a.startedAt | date: 'medium' }} · v{{ a.version }}</small>
+            <strong>{{ a.title }}</strong><small
+              >{{ a.startedAt | date: 'medium' }} · v{{ a.version }}</small
+            >
           </td>
           <td>
-            {{ a.size }} / {{ a.mode
-            }}<small>{{ a.itemCount }} questions{{ a.focus ? ' · ' + a.focus : '' }}</small>
+            @if (a.focus === 'crossCheck') {
+              cross-check
+            } @else {
+              {{ a.size }} / {{ a.mode
+              }}<small>{{ a.itemCount }} questions{{ a.focus ? ' · ' + a.focus : '' }}</small>
+            }
           </td>
           <td>
             {{

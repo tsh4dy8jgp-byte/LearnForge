@@ -59,7 +59,17 @@ async function render(attempt: Attempt) {
   });
   vi.spyOn(TestBed.inject(ActivatedRoute).snapshot.paramMap, 'get').mockReturnValue('paper');
   const fixture = TestBed.createComponent(AttemptPage);
-  TestBed.inject(HttpTestingController).expectOne('/api/me/attempts/paper').flush(attempt);
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/me/attempts/paper').flush(attempt);
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="status"], h1, h2')).not.toBeNull();
+  });
+  TestBed.tick();
+  // Learning sessions load the course for its design; mocks must not.
+  const course = http.match('/api/catalog/' + attempt.packId);
+  expect(course).toHaveLength(attempt.mode === 'learn' ? 1 : 0);
+  course.forEach((r) => r.flush(null, { status: 404, statusText: 'Not found' }));
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
@@ -134,8 +144,79 @@ describe('attempt timer and mock result', () => {
     expect(text).not.toContain('Repeated question families');
   });
 
+  it('sets confidence against correctness and sends certain mistakes on a detour', async () => {
+    const attempt = view();
+    const grade = {
+      earned: 0,
+      possible: 1,
+      fullyCorrect: false,
+      correct: ['o2'],
+      matches: null,
+      explanation: '',
+    };
+    attempt.status = 'completed';
+    attempt.completedAt = attempt.serverTime;
+    attempt.questions[0].objectiveIds = ['limits'];
+    attempt.objectives = [{ id: 'limits', title: 'Limits' } as Attempt['objectives'][number]];
+    attempt.answers = { q1: { selected: ['o1'], slots: {}, confidence: 'certain' } };
+    attempt.results = { q1: grade };
+    attempt.summary = {
+      earned: 0,
+      possible: 1,
+      score: 0,
+      correctPercent: 0,
+      eligible: false,
+      freshPercent: 100,
+      confidence: [{ confidence: 'certain', answered: 1, correct: 0 }],
+    };
+    const report = (await render(attempt)).querySelector('.confidence-report')!;
+    const cells = [...report.querySelectorAll('tbody th, tbody td')];
+    expect(cells.map((c) => c.textContent)).toEqual(['Certain', '1', '0', '1']);
+    expect(report.querySelector('.detours a')?.getAttribute('href')).toBe(
+      '/courses/sample-exam?tab=map&to=limits',
+    );
+  });
+
   it('keeps line breaks in the prompt of an active question', async () => {
     const element = await render(view());
     expect(element.querySelector('.question-card h2')?.classList).toContain('prompt-text');
+  });
+
+  it('shows a long prompt and its case as text to read, and the case again in the results', async () => {
+    const attempt = view();
+    const prompt = 'One fact of many. '.repeat(40);
+    attempt.questions[0] = { ...attempt.questions[0], prompt, scenarioId: 'case' };
+    attempt.scenarios = [{ id: 'case', title: 'A harbour', background: 'It is busy. '.repeat(50) }];
+    const active = await render(attempt);
+    expect(active.querySelector('.question-card h2')?.textContent).toBe('Question 1');
+    expect(active.querySelector('.question-card .prompt-long')?.textContent).toBe(prompt);
+    expect(active.querySelector<HTMLDetailsElement>('.scenario .case-text')?.open).toBe(true);
+    TestBed.resetTestingModule();
+    const finished = await render({
+      ...attempt,
+      status: 'completed',
+      completedAt: attempt.serverTime,
+      results: {
+        q1: {
+          earned: 0,
+          possible: 1,
+          fullyCorrect: false,
+          correct: ['o2'],
+          matches: null,
+          explanation: '',
+        },
+      },
+      summary: {
+        earned: 0,
+        possible: 1,
+        score: 0,
+        correctPercent: 0,
+        eligible: false,
+        freshPercent: 100,
+        passPoints: null,
+        passed: null,
+      },
+    });
+    expect(finished.querySelector('.review-body .case-text')?.textContent).toContain('A harbour');
   });
 });

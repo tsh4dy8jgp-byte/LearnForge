@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: tea}
+  template:
+    metadata:
+      labels: {app: tea}
+    spec:
+      # lab:begin No token, runAsNonRoot, seccompProfile
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      # lab:end
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: tea-db, key: url}}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+          # lab:begin securityContext, and a writable /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+          # lab:end
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tea
+spec:
+  selector: {app: tea}
+  ports:
+    - {name: http, port: 80, targetPort: http}

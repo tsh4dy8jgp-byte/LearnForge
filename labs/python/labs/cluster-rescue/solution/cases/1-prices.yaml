@@ -1,0 +1,20 @@
+# A colleague has released the app again. The new pod never starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: prices}
+  template:
+    metadata:
+      labels: {app: prices}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2

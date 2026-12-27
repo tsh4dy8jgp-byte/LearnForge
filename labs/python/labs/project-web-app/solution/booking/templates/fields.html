@@ -1,0 +1,7 @@
+{% macro field(name, label, type="text", value="", error=None, autocomplete="off") %}
+<p>
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" autocomplete="{{ autocomplete }}" required{% if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if error %}<span class="error" id="{{ name }}-error">{{ error }}</span>{% endif %}
+</p>
+{% endmacro %}

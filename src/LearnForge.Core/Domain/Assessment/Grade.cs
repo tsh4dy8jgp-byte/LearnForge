@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace LearnForge.Core;
 
 public sealed record Grade(
@@ -6,4 +8,6 @@ public sealed record Grade(
     bool FullyCorrect,
     string[] Correct,
     Dictionary<string, string>? Matches,
-    string Explanation);
+    string Explanation,
+    // Labs and writing explain themselves line by line.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GradeDetail[]? Details = null);

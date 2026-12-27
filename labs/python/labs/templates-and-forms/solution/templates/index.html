@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Guest book</h1>
+<p><a href="{{ url_for('new') }}">Write an entry</a></p>
+{# lab:begin One <article> for each entry with an h2 for the name, the time with the filter ago, and the text in <p class="text">. Then a <nav> with rel="prev" (newer) and rel="next" (older) links. #}
+{% for entry in entries %}
+<article>
+  <h2>{{ entry.name }}</h2>
+  <time datetime="{{ entry.time.isoformat() }}">{{ entry.time | ago }}</time>
+  <p class="text">{{ entry.text }}</p>
+</article>
+{% else %}
+<p>Nobody has written yet.</p>
+{% endfor %}
+{% if pages > 1 %}
+<nav aria-label="Pages">
+  {% if page > 1 %}<a rel="prev" href="{{ url_for('index', page=page - 1) }}">Newer</a>{% endif %}
+  Page {{ page }} of {{ pages }}
+  {% if page < pages %}<a rel="next" href="{{ url_for('index', page=page + 1) }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{# lab:end #}
+{% endblock %}

@@ -61,6 +61,15 @@ async function render(attempt = sample()) {
   const fixture = TestBed.createComponent(AttemptPage);
   const http = TestBed.inject(HttpTestingController);
   http.expectOne('/api/me/attempts/attempt-1').flush(attempt);
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="status"], h1, h2')).not.toBeNull();
+  });
+  TestBed.tick();
+  // Learning sessions load the course for its design; mocks must not.
+  const course = http.match('/api/catalog/' + attempt.packId);
+  expect(course).toHaveLength(attempt.mode === 'learn' ? 1 : 0);
+  course.forEach((r) => r.flush(null, { status: 404, statusText: 'Not found' }));
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, attempt, element: fixture.nativeElement as HTMLElement };

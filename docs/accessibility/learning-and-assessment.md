@@ -30,6 +30,9 @@ Expose the question number, total, prompt, scenario context and response instruc
 | Dropdown blanks | Native select per blank with a unique label describing that blank, not only “Choose”; placeholder is not a valid answer; preserve reading order of surrounding text |
 | Matching | Both drag/drop and select-token-then-select-target use the same answer contract. Name destination and current assignment, e.g. “Cause: evaporation.” Provide “Clear Cause”; announce source, destination and any displaced assignment. State whether reuse is allowed |
 | Sequence | Up/down buttons work with keyboard and individual taps; expose item position and total. Keep focus with the moved item, including when its previous button becomes unavailable at an edge. Announce “Evaporation moved to 2 of 4.” Persist the same order for all input methods |
+| Test cases | Native selects whose labels name the case, e.g. “Age for case 2”; named remove buttons; the limit and the number of hidden faults are stated in text |
+| Character writing | One focusable, named square. Strokes can be drawn, tapped point by point, or steered with the arrow keys and Space. Position, pen state and finished strokes are announced; Undo and Clear are buttons. The task is visual by nature, so give the same objective a non-drawing question as well |
+| Confidence | Native radio group, optional, never required to check or submit |
 
 Drag alternatives must support a **single pointer without dragging** as well as keyboard. Keyboard-only drag emulation does not by itself satisfy 2.5.7. Activate destructive pointer actions on release or allow cancellation/undo; do not commit on pointer-down. Sources: [dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), [pointer cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html).
 

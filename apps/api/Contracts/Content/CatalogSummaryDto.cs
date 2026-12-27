@@ -9,4 +9,5 @@ public sealed record CatalogSummaryDto(
     int QuestionCount,
     int ObjectiveCount,
     ProductProfile Profile,
-    PackCapabilities Capabilities);
+    PackCapabilities Capabilities,
+    DesignSummary? Design = null);

@@ -29,4 +29,7 @@ public sealed class Attempt
     public bool TimedOut { get; set; }
     public PracticeFocus? Focus { get; set; }
     public string? FocusObjectiveId { get; set; }
+    public int Runs { get; set; }
+    // The question of an attempt made inside a lesson; null for every other attempt.
+    public string? InlineQuestionId { get; set; }
 }

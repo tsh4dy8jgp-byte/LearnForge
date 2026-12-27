@@ -1,0 +1,13 @@
+# The pipeline changes newTag. Look first: kubectl diff -k k8s/overlays/production
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: booking
+resources: [../../base, namespace.yaml, scaling.yaml, route.yaml, mail.yaml]
+images:
+  - name: booking
+    newName: ghcr.io/example/booking
+    newTag: 1.1.0
+configMapGenerator:
+  - name: booking
+    behavior: merge
+    literals: [HTTPS=1, MAIL_FROM=booking@example.org]

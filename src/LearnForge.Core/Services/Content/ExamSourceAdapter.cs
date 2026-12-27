@@ -20,7 +20,9 @@ internal static class ExamSourceAdapter
         [QuestionKind.Dropdown] = ["blanks", "code"],
         [QuestionKind.Numeric] = ["answer", "answers", "tolerance"],
         [QuestionKind.CodeOutput] = ["answer", "answers", "code"],
-        [QuestionKind.ShortAnswer] = ["answer", "answers", "ignoreDiacritics"]
+        [QuestionKind.ShortAnswer] = ["answer", "answers", "ignoreDiacritics"],
+        [QuestionKind.CaseLab] = ["lab"],
+        [QuestionKind.Writing] = ["writing"]
     };
 
     public static Pack? ToPack(ExamSource source, List<Diagnostic> errors)
@@ -64,7 +66,7 @@ internal static class ExamSourceAdapter
             ("answer", q.Answer is not null), ("answers", q.Answers is not null), ("distractors", q.Distractors is not null),
             ("steps", q.Steps is not null), ("pairs", q.Pairs is not null), ("extraMatches", q.ExtraMatches is not null),
             ("blanks", q.Blanks is not null), ("tolerance", q.Tolerance is not null), ("code", q.Code is not null),
-            ("ignoreDiacritics", q.IgnoreDiacritics is not null)
+            ("ignoreDiacritics", q.IgnoreDiacritics is not null), ("lab", q.Lab is not null), ("writing", q.Writing is not null)
         };
         foreach (var field in present.Where(f => f.Set && !allowed.Contains(f.Name))) error($"'{field.Name}' does not apply to {kind} questions.");
         string[] objectives = (q.Domain, q.Domains) switch
@@ -78,7 +80,7 @@ internal static class ExamSourceAdapter
 
         Question Make(Option[] options, Slot[] slots, int selectCount, bool reuse, ScoringPolicy policy, string[] correct,
             Dictionary<string, string>? matches = null) => new(id, q.Family ?? id, q.Kind, q.Prompt, objectives, options, slots, selectCount,
-            reuse, new(q.Scoring ?? policy, correct, matches, q.Tolerance, q.IgnoreDiacritics), q.Explanation, q.CaseStudy, q.Weight, q.Code);
+            reuse, new(q.Scoring ?? policy, correct, matches, q.Tolerance, q.IgnoreDiacritics), q.Explanation, q.CaseStudy, q.Weight, q.Code, Lab: q.Lab, Writing: q.Writing);
 
         switch (q.Kind)
         {
@@ -137,6 +139,9 @@ internal static class ExamSourceAdapter
                 }
                 return Make([], slots.ToArray(), 0, false, ScoringPolicy.Partial, [], matches);
             }
+            // Their contents hold the key, and ContentEngine checks them.
+            case QuestionKind.CaseLab or QuestionKind.Writing:
+                return Make([], [], 0, false, ScoringPolicy.Partial, []);
             default:
             {
                 if ((q.Answer is null) == (q.Answers is null)) { error("Give either 'answer' or 'answers'."); return null; }

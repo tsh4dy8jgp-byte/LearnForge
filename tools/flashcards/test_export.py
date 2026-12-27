@@ -133,7 +133,7 @@ class ExportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ID too long'):
             export.export_pdf(payload, self.directory / 'long-id.pdf')
         with self.assertRaisesRegex(ValueError, 'subject title'):
-            export.export_pdf({**self.payload, 'title': '漢字'}, self.directory / 'title.pdf')
+            export.export_pdf({**self.payload, 'title': '\ue000'}, self.directory / 'title.pdf')
 
     def test_cyrillic_text_and_literal_markup_are_preserved(self):
         payload = copy.deepcopy(self.payload)
@@ -146,6 +146,17 @@ class ExportTests(unittest.TestCase):
         self.assertIn('Қазақ тілі', text); self.assertIn('< 3 & 4', ' '.join(text.split()))
         self.assertIn('Жауап', text)
         self.assertEqual('&lt;script&gt;&amp;', export.escaped('<script>&'))
+
+
+    @unittest.skipUnless(Path('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc').is_file(), 'needs fonts-wqy-zenhei')
+    def test_chinese_cards_pick_a_covering_font_and_wrap(self):
+        payload = copy.deepcopy(self.payload)
+        unit = payload['units'][0]
+        unit.update(front='人', back='一个人在大树下看书。' * 6, explanation='rén', language='zh')
+        payload['units'] = [unit]
+        destination = self.directory / 'chinese.pdf'; export.export_pdf(payload, destination)
+        text = ''.join(page.extract_text() for page in PdfReader(destination).pages)
+        self.assertIn('人', text); self.assertEqual(6, ''.join(text.split()).count('大树下'))
 
 
 if __name__ == '__main__':

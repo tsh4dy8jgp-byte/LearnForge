@@ -99,18 +99,7 @@ public sealed class FlashcardService(AppDb db, ReleaseCache releases, LearningRe
             // including after the latest release removed every deck.
             var latest = await releases.Latest(db, packId);
             var current = latest is { Pack.Features.Flashcards: true } ? Cards.Expand(latest.Pack).FirstOrDefault(u => u.Id == unit.Id) : null;
-            if (current?.ContentHash == unit.ContentHash)
-            {
-                var state = await db.FlashcardStates.FindAsync(user, packId, unit.Id);
-                if (state is null)
-                {
-                    state = new() { UserId = user, PackId = packId, UnitId = unit.Id, ContentHash = unit.ContentHash };
-                    db.FlashcardStates.Add(state);
-                }
-                var schedule = FlashcardScheduler.Rate(state.ContentHash == unit.ContentHash && state.Introduced ? state.Stage : -1, rating, Now);
-                state.Stage = schedule.Stage; state.DueAt = schedule.DueAt; state.SchedulerVersion = schedule.SchedulerVersion;
-                state.ContentHash = unit.ContentHash; state.Introduced = true; state.Revision++;
-            }
+            if (current?.ContentHash == unit.ContentHash) await Schedule(user, packId, unit, rating);
             session.Position++; session.Revealed = false;
             if (session.Position == Json.Read<FlashcardUnit[]>(session.UnitsJson).Length) { session.CompletedAt = Now; session.ActiveKey = null; }
         }
@@ -120,6 +109,48 @@ public sealed class FlashcardService(AppDb db, ReleaseCache releases, LearningRe
         var view = View(session);
         db.FlashcardEvents.Add(new() { UserId = user, SessionId = id, RequestId = request.RequestId, Fingerprint = fingerprint,
             Operation = operation, UnitId = unit.Id, Rating = operation == FlashcardOperation.Rate ? request.Rating : null, At = Now, ViewJson = Json.Write(view) });
+        await learning.Touch(user, packId); await db.SaveChangesAsync();
+        return view;
+    }
+
+    private async Task<FlashcardState> Schedule(string user, string packId, FlashcardUnit unit, ReviewRating rating)
+    {
+        var state = await db.FlashcardStates.FindAsync(user, packId, unit.Id);
+        if (state is null)
+        {
+            state = new() { UserId = user, PackId = packId, UnitId = unit.Id, ContentHash = unit.ContentHash };
+            db.FlashcardStates.Add(state);
+        }
+        var schedule = FlashcardScheduler.Rate(state.ContentHash == unit.ContentHash && state.Introduced ? state.Stage : -1, rating, Now);
+        state.Stage = schedule.Stage; state.DueAt = schedule.DueAt; state.SchedulerVersion = schedule.SchedulerVersion;
+        state.ContentHash = unit.ContentHash; state.Introduced = true; state.Revision++;
+        return state;
+    }
+
+    // Rates one card from inside a lesson, on the ordinary schedule. It is stored as a finished one-card review, so it appears
+    // in the learner's history and never touches a review that is open.
+    public async Task<FlashcardStatusDto> Recall(string user, string packId, FlashcardRecallRequest request)
+    {
+        var fingerprint = ContentHash.Of(new[] { "recall", request.UnitId, request.Rating.ToString() });
+        var previous = await db.FlashcardSessions.AsNoTracking().SingleOrDefaultAsync(s => s.UserId == user && s.PackId == packId && s.StartKey == request.RequestId);
+        if (previous is not null)
+        {
+            if (previous.FilterHash != fingerprint) throw new DomainError(409, "This request ID was used for another action.");
+            return Json.Read<FlashcardStatusDto>((await db.FlashcardEvents.AsNoTracking().SingleAsync(e => e.SessionId == previous.Id)).ViewJson);
+        }
+        var release = await Release(packId);
+        var unit = Cards.Expand(release.Pack).FirstOrDefault(u => u.Id == request.UnitId) ?? throw new DomainError(404, "Card not found.");
+        var known = await db.FlashcardStates.FindAsync(user, packId, unit.Id);
+        if (known?.Suspended == true) throw new DomainError(409, "This card is suspended. Unsuspend it under Flashcards.");
+        // Rating a card again before it is due would push it further away without a real recall.
+        if (known is { Introduced: true } && known.ContentHash == unit.ContentHash && known.DueAt > Now) throw new DomainError(409, "This card is not due yet.");
+        var state = await Schedule(user, packId, unit, request.Rating);
+        var view = new FlashcardStatusDto(unit.Id, true, false, state.DueAt, state.Revision);
+        var session = new FlashcardSession { UserId = user, PackId = packId, ReleaseId = release.ReleaseId, StartKey = request.RequestId,
+            FilterHash = fingerprint, UnitsJson = Json.Write(new[] { unit }), Position = 1, Revision = 1, StartedAt = Now, CompletedAt = Now };
+        db.FlashcardSessions.Add(session);
+        db.FlashcardEvents.Add(new() { UserId = user, SessionId = session.Id, RequestId = request.RequestId, Fingerprint = fingerprint,
+            Operation = FlashcardOperation.Rate, UnitId = unit.Id, Rating = request.Rating, At = Now, ViewJson = Json.Write(view) });
         await learning.Touch(user, packId); await db.SaveChangesAsync();
         return view;
     }

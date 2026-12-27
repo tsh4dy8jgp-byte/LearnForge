@@ -1,0 +1,1 @@
+# TODO The Deployment tea (image tea without a tag, envFrom the ConfigMap tea) and the Service tea. No namespace, no number of copies.

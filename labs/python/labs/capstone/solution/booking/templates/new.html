@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "fields.html" import field %}
+{% block title %}New workshop{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% include "token.html" %}
+  {{ field("title", "Title", value=form.title or "", error=errors.title) }}
+  {{ field("starts", "Start (UTC)", "datetime-local", form.starts or "", errors.starts) }}
+  {{ field("places", "Places", "number", form.places or "", errors.places) }}
+  {{ field("price", "Price in euros (empty: free of charge)", value=form.price or "", error=errors.price, required=False) }}
+  <button>Create</button>
+</form>
+{% endblock %}

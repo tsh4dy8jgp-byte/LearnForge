@@ -61,14 +61,14 @@ Compose is configured for **local development**, bound to loopback. Its sample p
 
 | Area | Available now |
 | --- | --- |
-| Teaching | Course library, lesson reader, text/callout/example/code blocks, saved completion |
+| Teaching | Course library, lesson reader, text/callout/example/code/table blocks, questions and recall cards inside lessons, saved completion |
 | Curriculum | Objective map, prerequisite relationships, linked teaching and practice |
-| Questions | Single choice, select N of M, matching with drag/drop or click placement, dropdown blanks, sequences, numeric answers with tolerance, program-output answers, short typed answers with optional accent tolerance |
+| Questions | Single choice, select N of M, matching with drag/drop or click placement, dropdown blanks, sequences, numeric answers with tolerance, program-output answers, short typed answers with optional accent tolerance, test-case labs, character writing by stroke |
 | Scoring | Server-side exact or normalized partial credit, stable IDs, explanations, unanswered items scored zero |
 | Sessions | Timed short/full mocks, untimed learning with checked feedback, mistake and weak-objective practice |
 | Case studies | Shared backgrounds, atomic selection, optional forward-only mock sections |
 | Reliability | Server deadlines, automatic expiry, immutable snapshots, revisions, idempotent writes, resume |
-| Learner area | Dashboard, history, results review, objective analysis, lesson suggestions, readiness |
+| Learner area | Dashboard, history, results review, objective analysis, lesson suggestions, confidence against results, readiness |
 | Content workflow | Typed JSON templates, compact exam/1 sources, giveaway lint, compiler, watch mode, hot-reload pack folders, deterministic artifacts, question diffs, Content Studio |
 | Product profiles | Course, exam, and hybrid pack capabilities; runtime branding and date/number locales; saved publisher drafts and learner preview |
 | Appearance | Three responsive layouts, five colour schemes including dark mode, browser preferences and deployment defaults |
@@ -146,6 +146,7 @@ Read the [authoring guide](docs/authoring.md) for templates and question contrac
 | --- | --- |
 | [Reasoning foundations](packs/reasoning-foundations.json) | 3 objectives, 3 lessons, 40 template-generated questions across all five formats |
 | [Evidence lab](packs/evidence-lab.json) | A different subject: 2 shared cases, 10 questions and section-locking blueprints |
+| [Python](packs/python.json) | A full course of about 490 hours, from the first line to a Flask app on Kubernetes: 70 stops on a map and a [lab kit](labs/python/README.md) that tests your code on your own computer. [Subject brief](docs/subjects/python.md) |
 | [Web foundations sample](docs/examples/exam-sample.json) | The compact exam/1 format: 3 weighted domains, all eight question kinds and a case study (not seeded; copy it into `packs/` to try it) |
 
 These original demonstration materials use CC0-1.0. They are not official certification questions or validated exams. Small banks and superficial variants cannot substantiate real readiness; production authors must create enough independent families.
@@ -160,6 +161,7 @@ apps/web/                Angular application and Playwright journeys
 src/LearnForge.Core/      Contracts, compiler, grader, composer, readiness
 tools/cli/               Content authoring CLI
 packs/                   Versioned subject sources
+labs/python/             Labs of the Python course, run on the learner's computer
 tests/LearnForge.Tests/   Domain and HTTP integration tests
 deploy/                  nginx configuration
 scripts/                 Development helper

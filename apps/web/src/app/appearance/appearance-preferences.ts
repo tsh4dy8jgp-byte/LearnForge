@@ -38,7 +38,12 @@ export const colorSchemes = [
 ] as const satisfies ReadonlyArray<{ id: SiteColorScheme; name: string; description: string }>;
 
 export const appearanceStorageKey = 'learnforge.appearance.v1';
-type Preferences = { style?: SiteStyle; layout?: SiteLayout; colorScheme?: SiteColorScheme };
+type Preferences = {
+  style?: SiteStyle;
+  layout?: SiteLayout;
+  colorScheme?: SiteColorScheme;
+  packDesigns?: boolean;
+};
 type SiteDefaults = { layout: SiteLayout; colorScheme: SiteColorScheme };
 
 @Injectable({ providedIn: 'root' })
@@ -54,6 +59,8 @@ export class AppearancePreferences {
   readonly colorScheme = computed(
     () => this.preferences().colorScheme ?? this.defaults().colorScheme,
   );
+  // On by default; off keeps the site's look inside every course.
+  readonly packDesigns = computed(() => this.preferences().packDesigns ?? true);
   readonly customized = computed(() => Object.keys(this.preferences()).length > 0);
   readonly storageNotice = signal('');
 
@@ -72,6 +79,8 @@ export class AppearancePreferences {
           preferences.layout = value.layout as SiteLayout;
         if ('colorScheme' in value && colorSchemes.some((item) => item.id === value.colorScheme))
           preferences.colorScheme = value.colorScheme as SiteColorScheme;
+        if ('packDesigns' in value && typeof value.packDesigns === 'boolean')
+          preferences.packDesigns = value.packDesigns;
       }
       this.preferences.set(preferences);
     } catch {
@@ -88,6 +97,9 @@ export class AppearancePreferences {
   }
   setColorScheme(colorScheme: SiteColorScheme) {
     this.save({ ...this.preferences(), colorScheme });
+  }
+  setPackDesigns(packDesigns: boolean) {
+    this.save({ ...this.preferences(), packDesigns });
   }
   reset() {
     this.save({});

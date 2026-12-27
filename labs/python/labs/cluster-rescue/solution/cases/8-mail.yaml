@@ -1,0 +1,29 @@
+# The pod is ready, the endpoints are there, and still: connection refused.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mail
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mail}
+  template:
+    metadata:
+      labels: {app: mail}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail
+spec:
+  selector: {app: mail}
+  ports:
+    - {port: 80, targetPort: http}

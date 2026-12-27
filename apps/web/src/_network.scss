@@ -1,0 +1,190 @@
+// Network courses: the map, the route, the stop list, the interchange and the cross-check.
+.line-code {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  margin-right: 4px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--line-color, #5b5b5b);
+  color: #ffffff;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.network-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; }
+.network-head p { max-width: 620px; }
+.take-me { margin: 0; min-width: min(320px, 100%); }
+.take-me select { display: block; width: 100%; min-height: 44px; margin-top: 6px; }
+.route-banner {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border-left: 8px solid var(--accent-fill, var(--green));
+  background: var(--white);
+  color: var(--ink);
+  .text-button { text-decoration: underline; }
+}
+.network-body { display: flex; flex-direction: column; gap: 36px; }
+.network-picture { position: relative; min-width: 0; }
+.network-lists:focus { outline: none; }
+.network-lists > section { margin-bottom: 44px; }
+.skip-map {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  &:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+.network-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.network-scroll:focus-visible, .check-results .table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.network-map { position: relative; }
+.network-map svg { position: absolute; inset: 0; }
+.network-map polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.network-line { stroke: var(--line-color); stroke-width: 8; }
+.network-line.faded { opacity: 0.35; }
+.network-line.planned { opacity: 0.7; stroke-width: 5; stroke-dasharray: 2 12; }
+.route-halo { stroke: var(--accent-fill, var(--green)); stroke-width: 22; }
+// Line colours are only checked against white, so a dark page lightens them.
+[data-color-scheme='midnight'] .network-line { stroke: color-mix(in srgb, var(--line-color) 50%, #ffffff); }
+[data-color-scheme='midnight'] .route-halo { opacity: 0.4; }
+.line-badge {
+  position: absolute;
+  transform: translate(-14px, -14px);
+  b {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--line-color);
+    color: #ffffff;
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+  > span { position: absolute; bottom: 31px; left: 0; white-space: nowrap; font-size: 0.75rem; font-weight: 700; color: var(--ink); }
+}
+.map-stop {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  margin-left: -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.stop-mark {
+  position: absolute;
+  inset: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+.map-stop.interchange .stop-mark { inset: 10px; }
+.map-stop:is([data-state='done'], [data-state='testedOut']) .stop-mark { background: var(--ink); }
+.map-stop[data-state='ahead'] .stop-mark { border-color: var(--muted); }
+.map-stop[data-state='planned'] .stop-mark { border-color: var(--muted); border-style: dashed; }
+.map-stop.routed .stop-mark { border-color: var(--ink); }
+.map-stop[aria-pressed='true'] .stop-mark { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
+.map-stop:hover .stop-label { text-decoration: underline; }
+.stop-label {
+  position: absolute;
+  width: max-content;
+  max-width: 124px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.map-stop:is([data-state='ahead'], [data-state='planned']):not(.routed) .stop-label { color: var(--muted); }
+.map-stop:is(.interchange, .routed) .stop-label { font-weight: 700; }
+[data-side='above'] .stop-label { bottom: calc(100% - 9px); left: 50%; transform: translateX(-50%); }
+[data-side='below'] .stop-label { top: calc(100% - 9px); left: 50%; transform: translateX(-50%); }
+[data-side='right'] .stop-label { left: 38px; top: 50%; transform: translateY(-50%); text-align: left; }
+[data-side='left'] .stop-label { right: 38px; top: 50%; transform: translateY(-50%); text-align: right; }
+.map-key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--muted); }
+.map-key li { display: flex; align-items: center; gap: 8px; }
+.key-mark { width: 14px; height: 14px; border: 3px solid var(--muted); border-radius: 50%; }
+.key-mark[data-state='done'] { background: var(--ink); border-color: var(--ink); }
+.key-mark[data-state='route'] { width: 26px; height: 10px; border: 0; border-radius: 5px; background: var(--accent-fill, var(--green)); }
+.key-mark[data-state='planned'] { border-style: dashed; }
+
+.network-lists ol, .arrivals ul, .next-stops ul, .verdicts { list-style: none; margin: 0; padding: 0; }
+.network-lists a, .arrivals a, .next-stops a, .verdicts a { text-decoration: underline; text-underline-offset: 3px; }
+.itinerary .row { justify-content: flex-start; flex-wrap: wrap; gap: 12px 24px; }
+.itinerary .row h2 { margin: 0; }
+.itinerary .button, .stop-actions .button { text-decoration: none; white-space: normal; text-align: center; }
+.itinerary > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px 32px; margin-top: 20px; }
+.itinerary > ol > li { border-top: 6px solid var(--line-color); padding-top: 12px; }
+.itinerary > ol > li > p { margin-bottom: 6px; }
+.itinerary ul { margin: 0; padding-left: 20px; }
+.network-lists li li { padding: 3px 0; }
+.planned-lines, .line-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+.planned-lines .panel { border-top: 6px solid var(--line-color); }
+.planned-lines ul { margin: 0; padding-left: 18px; }
+.planned-lines li { margin-bottom: 8px; }
+.planned-lines li span { display: block; color: var(--muted); }
+.line-lists { gap: 32px; }
+.line-lists ol { border-left: 6px solid var(--line-color); }
+.line-lists li { padding: 7px 0 7px 16px; }
+.line-lists li a { display: block; font-weight: 600; }
+.line-lists li:is([data-state='done'], [data-state='testedOut']) a::before { content: '✓ ' / ''; }
+[data-color-scheme='midnight'] :is(.line-lists ol, .itinerary > ol > li, .planned-lines .panel) { border-color: color-mix(in srgb, var(--line-color) 50%, #ffffff); }
+
+.stop-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; flex-shrink: 0; }
+.arrivals { margin: 0 0 32px; }
+.arrivals > p { padding: 14px 18px; background: var(--white); border-left: 8px solid var(--accent-fill, var(--green)); }
+.arrivals li {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px 32px;
+  padding: 18px 0;
+  border-bottom: 2px solid var(--ink);
+  h2 { font-size: 1.3rem; margin-bottom: 6px; }
+  p { margin: 0; }
+}
+.stops-away { display: inline-block; margin-top: 8px; padding: 4px 12px; background: var(--accent-fill, var(--green)); color: var(--on-accent, var(--on-primary)); font-weight: 600; }
+.cross-check-intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px 48px; margin-bottom: 32px; }
+.next-stops { margin-top: 32px; }
+.next-stops li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0; }
+
+.check-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 20px; margin: 24px 0 36px; }
+.check-part { min-width: 0; padding: 18px; border: 1px solid var(--line); border-top: 6px solid var(--line-color, var(--green)); border-radius: var(--radius); background: var(--white); }
+.check-part h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
+.check-part pre { margin: 0; padding: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.82rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.check-part pre code { padding: 0; background: none; font: inherit; }
+.check-part .chosen { margin-top: 6px; padding: 8px 10px; background: var(--paper); border-left: 4px solid var(--accent-fill, var(--green)); }
+.check-part select { width: 100%; min-height: 44px; margin: 4px 0; text-overflow: ellipsis; }
+.check-results { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.check-results > :only-child { grid-column: 1 / -1; }
+.check-results small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.check-results tbody th { font-size: 0.9rem; text-transform: none; letter-spacing: 0; color: var(--ink); min-width: 130px; background: none; }
+.run-result { display: inline-block; padding: 3px 10px; border: 1px solid var(--danger-border); border-radius: 4px; background: var(--danger-bg); color: var(--danger-text); font-weight: 600; }
+.run-result[data-status='right'] { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.verdicts li { margin-bottom: 22px; }
+.verdicts h3, .verdicts p { margin-bottom: 4px; }
+.verdicts a { display: inline-block; padding: 4px 0; margin-right: 16px; }
+
+@media (max-width: 1000px) { .check-results { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  // Small screens read the list first; the map follows and scrolls sideways.
+  .network-body { flex-direction: column-reverse; }
+  .arrivals li { grid-template-columns: 1fr; }
+  .stop-actions { margin-top: 16px; }
+  .check-results :is(th, td) { padding-inline: 8px; }
+}
+@media (forced-colors: active) {
+  .stop-mark { border-color: ButtonText; }
+  .map-stop:is([data-state='done'], [data-state='testedOut']) .stop-mark { background: ButtonText; forced-color-adjust: none; }
+  .map-stop[aria-pressed='true'] .stop-mark { outline: 3px solid Highlight; }
+  .route-halo { stroke: Highlight; }
+  .line-code, .line-badge b { border: 1px solid ButtonText; }
+}
+// The page heading already says the title and summary of a stop's only lesson.
+.reading.titled lf-lesson-content > :is(h2, .lead) { display: none; }

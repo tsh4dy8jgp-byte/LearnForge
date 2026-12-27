@@ -1,0 +1,32 @@
+# lab:begin The Deployment tea (image tea without a tag, envFrom the ConfigMap tea) and the Service tea. No namespace, no number of copies.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+spec:
+  selector:
+    matchLabels: {app: tea}
+  template:
+    metadata:
+      labels: {app: tea}
+    spec:
+      containers:
+        - name: web
+          image: tea
+          ports: [{name: http, containerPort: 8000}]
+          envFrom: [{configMapRef: {name: tea}}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tea
+spec:
+  selector: {app: tea}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+# lab:end

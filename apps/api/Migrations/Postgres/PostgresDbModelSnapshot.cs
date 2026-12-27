@@ -17,7 +17,7 @@ namespace LearnForge.Api.Migrations.Postgres
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -62,6 +62,9 @@ namespace LearnForge.Api.Migrations.Postgres
                     b.Property<decimal>("FreshPercent")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("InlineQuestionId")
+                        .HasColumnType("text");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("text");
@@ -79,6 +82,9 @@ namespace LearnForge.Api.Migrations.Postgres
 
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Runs")
                         .HasColumnType("integer");
 
                     b.Property<int>("SectionIndex")
@@ -119,6 +125,8 @@ namespace LearnForge.Api.Migrations.Postgres
 
                     b.HasIndex("UserId", "StartKey")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "PackId", "InlineQuestionId");
 
                     b.HasIndex("UserId", "PackId", "StartedAt");
 
@@ -229,6 +237,9 @@ namespace LearnForge.Api.Migrations.Postgres
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Confidence")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Earned")
                         .HasColumnType("numeric");
 
@@ -247,6 +258,12 @@ namespace LearnForge.Api.Migrations.Postgres
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PartId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
+
                     b.Property<decimal>("Possible")
                         .HasColumnType("numeric");
 
@@ -258,6 +275,9 @@ namespace LearnForge.Api.Migrations.Postgres
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("Runs")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("text");
@@ -268,7 +288,7 @@ namespace LearnForge.Api.Migrations.Postgres
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttemptId", "QuestionId")
+                    b.HasIndex("AttemptId", "QuestionId", "PartId")
                         .IsUnique();
 
                     b.HasIndex("UserId", "PackId", "At");
@@ -443,11 +463,43 @@ namespace LearnForge.Api.Migrations.Postgres
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ContentHash")
+                        .IsConcurrencyToken()
                         .HasColumnType("text");
 
                     b.HasKey("UserId", "PackId", "LessonId");
 
                     b.ToTable("LessonProgress");
+                });
+
+            modelBuilder.Entity("LearnForge.Api.PackDesign", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DesignJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PackId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("Designs");
                 });
 
             modelBuilder.Entity("LearnForge.Api.PackRating", b =>

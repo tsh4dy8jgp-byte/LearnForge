@@ -1,0 +1,5 @@
+# Read automatically by `docker compose up`. In production: docker compose -f compose.yaml up -d
+services:
+  web:
+    command: ["flask", "--app", "tea", "run", "--host", "0.0.0.0", "--port", "8000", "--debug"]
+    volumes: ["./tea:/app/tea:ro"]

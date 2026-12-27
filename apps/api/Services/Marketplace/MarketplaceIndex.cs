@@ -1,3 +1,3 @@
 namespace LearnForge.Api.Services.Marketplace;
 
-public sealed record MarketplaceIndex(MarketplaceEntry[] Listings);
+public sealed record MarketplaceIndex(System.Text.Json.JsonElement[] Listings);

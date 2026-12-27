@@ -22,7 +22,7 @@
   @if (current(); as l) {
     <article class="panel reading">
       <p class="eyebrow">BUILD YOUR UNDERSTANDING</p>
-      <lf-lesson-content [lesson]="l" />
+      <lf-lesson-content [lesson]="l" [course]="course()" />
       <div class="row">
         @if (course().capabilities.practice || course().capabilities.assessments) {
           <span class="muted small"

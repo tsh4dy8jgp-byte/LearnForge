@@ -34,6 +34,43 @@ With the default policy, five short mocks at 95, 93, 91, 97 and 96 qualify. Repl
 
 Readiness is a transparent practice recommendation, not a prediction or claim about an external exam.
 
+## Confidence
+
+Learners can say how sure they are of an answer: guessing, fairly sure or certain. It is optional, is stored with the answer and never changes a score, mastery or readiness. Attempts from before it existed simply have none. Results set confidence against correctness and list the objectives where a certain answer was wrong. The first confidence given with an answer that writes evidence is kept in the ledger and the export.
+
+## Questions and cards inside lessons
+
+- An answer to a lesson question is a finished attempt with mode `inline`. It never appears in the attempt history, the session counts or readiness, and it does not block or resume a session.
+- The first try writes one evidence row and counts toward mastery, like an answer checked in learning mode. Later tries are graded but write no evidence.
+- The key and the explanation reach the browser only with the grade.
+- Questions used in lessons are left out of mocks and balanced sessions, so they cannot affect freshness.
+- A recall block rates a flashcard on the learner's ordinary schedule. The server decides whether the card is due and returns the next date. Ratings never create assessment evidence.
+
+## Labs and writing
+
+Test-case labs and character writing are graded from data in the pack. Learners submit cases or strokes, and the server compares them with the author's table or strokes. No learner code runs. Feedback lists each fault or stroke with its own verdict.
+
+## Cross-checks
+
+A cross-check starts from its stop in learning mode and has its own session, so it never blocks a mock. Learners can run it as often as they like, and a pass completes it.
+
+- The first run writes one evidence row for each part, with that part's objectives. Later runs write no more part rows.
+- The final row, for the whole question, is written once: on a pass, or when the learner submits. A pass always counts, because the options stay in place; the evidence row keeps the number of runs, and the export includes it.
+- Repeating a request ID returns the stored result and is not another run.
+- Cross-checks never appear in mocks, balanced sessions or readiness evidence.
+
+## Stops and routes
+
+In a network course each stop is `done`, `testedOut`, `open`, `ahead` or `planned`. The server works this out from evidence and completed lessons each time it is read, and stores nothing.
+
+- A stop with a cross-check is done only when that is passed. Other stops are done when their objective is proficient or, in completion packs, when their lessons are read.
+- Everything before a passed interchange is `testedOut`. This does not change mastery. If the first run showed a weak skill, its stop is also marked as worth another look.
+- A route lists the unfinished stops before a destination and stays on a line while it can. The same progress always gives the same route.
+
+## Optional objectives
+
+An objective with `"optional": true` does not count for a goal and is never suggested as a next step or put on a route. Where another objective asks for it, its own prerequisites count instead. Its lessons, practice and evidence work like any other.
+
 ## Mastery
 
 Each objective shows one of four states: not started, getting started (fewer than `minimumEvidence` question families), developing, or proficient. The rule looks at the learner's latest answer in each question family, keeps the latest `window` families (default 5), and requires at least `proficientPercent` (default 80%) fully correct: 4 of the last 5 qualifies.

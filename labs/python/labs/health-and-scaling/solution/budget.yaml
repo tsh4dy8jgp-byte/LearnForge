@@ -1,0 +1,10 @@
+# lab:begin A PodDisruptionBudget tea: at most one pod may be missing
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tea
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: tea}
+# lab:end

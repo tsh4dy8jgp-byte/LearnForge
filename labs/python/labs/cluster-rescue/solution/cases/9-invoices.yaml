@@ -1,0 +1,50 @@
+# The pod runs without a restart, but READY stays at 0/1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: invoices}
+  template:
+    metadata:
+      labels: {app: invoices}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          env:
+            - name: DATABASE_URL
+              value: postgresql+psycopg://postgres:only-for-this-lab@invoices-db/postgres
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices-db
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: invoices-db}
+  template:
+    metadata:
+      labels: {app: invoices-db}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18
+          env: [{name: POSTGRES_PASSWORD, value: only-for-this-lab}]
+          ports: [{name: sql, containerPort: 5432}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: invoices-db
+spec:
+  selector: {app: invoices-db}
+  ports:
+    - {port: 5432, targetPort: sql}

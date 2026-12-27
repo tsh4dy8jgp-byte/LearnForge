@@ -56,6 +56,8 @@ Listings live in `marketplace/` at the repository root, which the API copies to 
 
 - `file` is a path relative to the marketplace folder and must stay inside it. Pack files use any source format the compiler accepts, including `exam/1`.
 - `status` is `ga`, `preview` or `beta`. `billing` is `oneTime` or `monthly`; `currency` is a three-letter ISO code.
+- `design` (optional) is the path of the pack's design file. The listing previews it, and installing the pack stores it.
+- A faulty entry is skipped and logged; the other listings still load.
 - Publisher is 1 to 80 characters and category 1 to 40.
 
 Invalid entries (unknown fields, a missing or unsafe file path, a pack that fails to compile, a pack ID that is already listed) are logged and skipped, so one bad listing never hides the others. The API rereads the index when it or a listed file changes. `make check-content` compiles the bundled listings, and a test fails if any of them stops compiling.

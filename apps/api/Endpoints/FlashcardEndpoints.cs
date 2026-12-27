@@ -19,6 +19,7 @@ public static class FlashcardEndpoints
             cards.MapPost("/sessions/{sessionId}/reveal", (string id, string sessionId, FlashcardMutationRequest request, ClaimsPrincipal user, FlashcardService service) => service.Mutate(UserId(user), id, sessionId, FlashcardOperation.Reveal, request));
             cards.MapPost("/sessions/{sessionId}/rate", (string id, string sessionId, FlashcardMutationRequest request, ClaimsPrincipal user, FlashcardService service) => service.Mutate(UserId(user), id, sessionId, FlashcardOperation.Rate, request));
             cards.MapPost("/sessions/{sessionId}/finish", (string id, string sessionId, FlashcardMutationRequest request, ClaimsPrincipal user, FlashcardService service) => service.Mutate(UserId(user), id, sessionId, FlashcardOperation.Finish, request));
+            cards.MapPost("/recall", (string id, FlashcardRecallRequest request, ClaimsPrincipal user, FlashcardService service) => service.Recall(UserId(user), id, request));
             cards.MapPut("/suspension", (string id, FlashcardSuspendRequest request, ClaimsPrincipal user, FlashcardService service) => service.Suspend(UserId(user), id, request));
             app.MapGet("/api/catalog/{id}/flashcards/exports", async (string id, string? version, [AsParameters] FlashcardExportQuery query,
                 AppDb db, ReleaseCache releases, IConfiguration config, CancellationToken cancellation) =>

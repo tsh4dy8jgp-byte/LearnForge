@@ -5,6 +5,9 @@ import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { CourseCatalogDto } from '../../api-contracts';
 import { Session } from '../../authentication/session';
+import { blockCourse } from '../../course-blocks/testing/block-course';
+import { networkCourse } from '../../network/testing/network-course';
+import { treeCourse } from '../../topic-tree/testing/tree-course';
 import { CoursePage } from './course-page';
 
 const catalog: CourseCatalogDto = {
@@ -79,6 +82,14 @@ async function render(
       nextSteps: [],
       enrollment: 'none',
     });
+  if (data.network && !data.design) {
+    await Promise.resolve();
+    fixture.detectChanges();
+    TestBed.tick();
+    http
+      .expectOne((r) => r.url.startsWith(`/api/catalog/${data.id}/route`))
+      .flush({ to: 'meet', legs: [], stops: 0, changes: 0, minutes: null });
+  }
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, element: fixture.nativeElement as HTMLElement };
@@ -164,6 +175,56 @@ describe('course presentation boundaries', () => {
     fixture.detectChanges();
     expect(Array.from(blueprint.options, (option) => option.value)).toEqual(['short']);
     expect(blueprint.value).toBe('short');
+    http.verify();
+  });
+
+  it('opens a network course on its map and hides sessions when it has none to set up', async () => {
+    const { element } = await render(networkCourse);
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]'), (t) => t.textContent?.trim());
+    expect(tabs[0]).toBe('Network');
+    expect(tabs).not.toContain('Practice & exams');
+    expect(element.querySelector('lf-course-network')).not.toBeNull();
+    expect(element.textContent).not.toContain('1 questions');
+  });
+
+  it('opens a course with a topic tree on its topics, and never asks for a route', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { element, http } = await render(treeCourse);
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]'), (t) => t.textContent?.trim());
+    expect(tabs[0]).toBe('Topics');
+    expect(element.querySelector('lf-course-topics')).not.toBeNull();
+    expect(element.querySelector('lf-course-network')).toBeNull();
+    http.verify();
+  });
+
+  it('opens a course with a block map on the map, and each subject on its own page', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { fixture, element, http } = await render(blockCourse);
+    const text = () => element.textContent!.replace(/\s+/g, ' ');
+    expect(element.querySelector('[role="tab"]')?.textContent?.trim()).toBe('Course map');
+    expect(text()).toContain('0 of 5 topics done');
+    element.querySelector<HTMLButtonElement>('.blocks-next')!.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.blocks-details strong')?.textContent).toBe('First of A');
+
+    fixture.componentRef.setInput('tab', 'map');
+    fixture.componentRef.setInput('to', 'meet');
+    await fixture.whenStable();
+    expect(element.querySelector('h1')?.textContent).toBe('The basics');
+    expect(element.querySelector('[role="tab"]')).toBeNull();
     http.verify();
   });
 });

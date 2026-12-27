@@ -6,6 +6,7 @@ namespace LearnForge.Core;
 // guess an answer without knowing it. Messages describe lengths, counts and prompt words, never a key's text.
 public static partial class ContentLinter
 {
+    private const int LongPrompt = 100;
     private static readonly HashSet<string> Absolutes =
     [
         "always", "never", "every", "everyone", "everything", "none", "nothing", "only", "guaranteed", "guarantees", "guarantee",
@@ -25,13 +26,25 @@ public static partial class ContentLinter
     {
         var warnings = new List<Diagnostic>();
         void Warn(string code, string path, string message) => warnings.Add(new(code, path, message));
-        foreach (var q in pack.Questions) Question(q, Warn);
+        var predictions = pack.Predictions();
+        foreach (var q in pack.Questions) Question(q, predictions.Contains(q.Id), Warn);
         Bank(pack, Warn);
+        if (pack.Network is { } network) Network(network, Warn);
         if (pack.Features.Flashcards) warnings.AddRange(Flashcards.Lint(pack));
         return warnings.ToArray();
     }
 
-    private static void Question(Question q, Action<string, string, string> warn)
+    // The map earns its place when lines meet often. Below this, a single line or the course tabs read better.
+    private static void Network(CourseNetwork network, Action<string, string, string> warn)
+    {
+        var visits = network.Lines.Where(l => !l.Planned).SelectMany(l => l.ObjectiveIds).GroupBy(id => id).Select(g => g.Count()).ToArray();
+        var lines = network.Lines.Count(l => !l.Planned);
+        if (lines < 3) warn("LF214", "network", $"The map suits three or more available lines; this pack has {lines}.");
+        else if (visits.Count(n => n > 1) * 4 < visits.Length)
+            warn("LF214", "network", $"The map suits about one interchange for every four stops; this pack has {visits.Count(n => n > 1)} among {visits.Length}.");
+    }
+
+    private static void Question(Question q, bool prediction, Action<string, string, string> warn)
     {
         var keys = q.Options.Where(o => q.Grading.Correct.Contains(o.Id)).ToArray();
         var distractors = q.Options.Where(o => !q.Grading.Correct.Contains(o.Id)).ToArray();
@@ -65,7 +78,8 @@ public static partial class ContentLinter
 
         switch (q.Kind)
         {
-            case QuestionKind.Single when q.Options.Length < 4:
+            // A guess about the next step often has two honest answers, and it never counts.
+            case QuestionKind.Single when q.Options.Length < 4 && !prediction:
                 warn("LF209", q.Id, $"Offer at least four options; with {q.Options.Length}, a guess is right {100 / Math.Max(1, q.Options.Length)}% of the time.");
                 break;
             case QuestionKind.Multiple when q.Options.Length - q.SelectCount < 2:
@@ -120,6 +134,16 @@ public static partial class ContentLinter
     private static void StemEcho(string path, string prompt, Option[] keys, Option[] distractors, Action<string, string, string> warn)
     {
         static string Root(string word) => word.Length > 6 ? word[..6] : word;
+        // In a long prompt every option repeats some of its words. There the key stands out only if it repeats clearly more of them.
+        if (Words(prompt).Count() >= LongPrompt)
+        {
+            var asked = Words(prompt).Where(w => w.Length >= 5 && !Stopwords.Contains(w)).Select(Root).ToHashSet();
+            int Echoes(Option option) => Words(option.Text).Where(w => w.Length >= 5).Select(Root).Distinct().Count(asked.Contains);
+            var (keyEchoes, others) = (keys.Average(Echoes), distractors.Select(Echoes).ToArray());
+            if (keyEchoes > others.Max() && keyEchoes >= 1.5 * others.Average() && keyEchoes - others.Average() >= 3)
+                warn("LF204", path, $"The key repeats {keyEchoes:0} words of the long prompt; the distractors repeat {others.Average():0}. Build the distractors from the same facts.");
+            return;
+        }
         HashSet<string> Roots(IEnumerable<Option> options) => options.SelectMany(o => Words(o.Text)).Where(w => w.Length >= 5).Select(Root).ToHashSet();
         var keyRoots = Roots(keys);
         var distractorRoots = Roots(distractors);

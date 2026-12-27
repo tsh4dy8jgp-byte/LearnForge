@@ -1,0 +1,157 @@
+<div class="network-view">
+  <div class="network-head">
+    <div>
+      <h2>Your network</h2>
+      <p class="muted">
+        Where lines meet, you use those skills together. The order is advice: you can open any
+        available stop.
+      </p>
+    </div>
+    <label class="take-me"
+      >Take me to
+      <select [value]="destination()" (change)="chosen($event)">
+        @for (o of course().objectives; track o.id) {
+          @if (states().get(o.id) !== 'planned') {
+            <option [value]="o.id" [selected]="o.id === destination()">
+              {{ o.title }}{{ met(states().get(o.id)) ? ' (done)' : '' }}
+            </option>
+          }
+        }
+      </select>
+    </label>
+  </div>
+
+  <p class="route-banner" role="status">
+    @if (destinationState() === 'planned') {
+      <strong>{{ titles().get(destination()!) }}</strong> is coming later.
+      {{ destinationSummary() }}
+    } @else if (met(destinationState())) {
+      You have already reached {{ titles().get(destination()!) }}.
+      @if (suggested(); as next) {
+        The next interchange is
+        <button type="button" class="text-button" (click)="choose(next)">
+          {{ titles().get(next) }}
+        </button>
+      } @else {
+        Every interchange is behind you.
+      }
+    } @else if (route(); as r) {
+      To {{ titles().get(r.to) }}: {{ plural(r.stops, 'stop') }},
+      {{ r.changes ? plural(r.changes, 'change') : 'no changes'
+      }}{{ r.minutes ? ', about ' + minutesText(r.minutes) : '' }}.
+    } @else if (routeError()) {
+      The route could not be planned. {{ routeError() }}
+    } @else if (destination()) {
+      Planning your route…
+    } @else {
+      You have finished every available stop.
+    }
+  </p>
+
+  <div class="network-body">
+    <div class="network-picture">
+      <a class="skip-map" href="#" (click)="$event.preventDefault(); afterMap.focus()"
+        >Skip the map</a
+      >
+      <lf-network-map
+        [course]="course()"
+        [map]="map()"
+        [states]="states()"
+        [route]="route()"
+        [destination]="destination()"
+        (choose)="choose($event)"
+      />
+    </div>
+    <div class="network-lists" #afterMap tabindex="-1">
+      @if (route(); as r) {
+        <section class="itinerary" aria-labelledby="route-title">
+          <div class="row">
+            <h2 id="route-title">Your route</h2>
+            @if (first(); as id) {
+              <a class="button accent" [routerLink]="['/courses', course().id, 'stops', id]"
+                >Start with {{ titles().get(id) }}</a
+              >
+            }
+          </div>
+          <ol role="list">
+            @for (leg of r.legs; track $index) {
+              @let l = line(leg.lineId);
+              <li [style.--line-color]="l.color">
+                <p>
+                  <b class="line-code">{{ l.code }}</b>
+                  {{ $first ? 'Take' : 'Change to' }} <strong>{{ l.title }}</strong> for
+                  {{ plural(leg.objectiveIds.length, 'stop') }}
+                </p>
+                <ul>
+                  @for (id of leg.objectiveIds; track id) {
+                    <li>
+                      <a [routerLink]="['/courses', course().id, 'stops', id]">{{
+                        titles().get(id)
+                      }}</a>
+                      @if (details().get(id)?.detour) {
+                        <span class="pill">Worth another look</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+      @if (planned().length) {
+        <section aria-labelledby="planned-title">
+          <h2 id="planned-title">Coming later</h2>
+          <p class="muted">These lines are on the map, but they are not available yet.</p>
+          <div class="planned-lines">
+            @for (l of planned(); track l.id) {
+              <article class="panel" [style.--line-color]="l.color">
+                <h3>
+                  <b class="line-code">{{ l.code }}</b> {{ l.title }}
+                </h3>
+                <p>{{ l.summary }}</p>
+                @if (l.start; as start) {
+                  <p class="muted small">Leaves from {{ start.title }}</p>
+                }
+                <ul>
+                  @for (s of l.stops; track s.id) {
+                    <li>
+                      <strong>{{ s.title }}</strong> <span>{{ s.summary }}</span>
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        </section>
+      }
+      <section aria-labelledby="stops-title">
+        <h2 id="stops-title">All available stops</h2>
+        <div class="line-lists">
+          @for (l of available(); track l.id) {
+            <div [style.--line-color]="l.color">
+              <h3>
+                <b class="line-code">{{ l.code }}</b> {{ l.title }}
+              </h3>
+              @if (l.summary) {
+                <p class="muted small">{{ l.summary }}</p>
+              }
+              <ol role="list">
+                @for (s of l.stops; track s.id) {
+                  @let state = states().get(s.id) ?? 'ahead';
+                  <li [attr.data-state]="state">
+                    <a [routerLink]="['/courses', course().id, 'stops', s.id]">{{ s.title }}</a>
+                    <span class="muted small"
+                      >{{ words[state] }}{{ interchanges().has(s.id) ? ', interchange' : ''
+                      }}{{ details().get(s.id)?.detour ? ', worth another look' : '' }}</span
+                    >
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

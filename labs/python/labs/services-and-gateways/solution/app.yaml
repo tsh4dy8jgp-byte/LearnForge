@@ -1,0 +1,21 @@
+# The app from the stop before. Nothing to do here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tea
+  labels: {app: tea}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: tea}
+  template:
+    metadata:
+      labels: {app: tea}
+    spec:
+      containers:
+        - name: web
+          image: tea:1.0.0
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 2

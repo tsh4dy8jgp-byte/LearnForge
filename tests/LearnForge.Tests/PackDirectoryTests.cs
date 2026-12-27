@@ -6,16 +6,18 @@ using LearnForge.Api;
 using LearnForge.Core;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace LearnForge.Tests;
 
 // A host whose database and extra pack directory are chosen by the test, so a second host can reseed the same database.
-public sealed class PackDirectoryFactory(string database, string packDirectory, CapturedLogs logs, int watchSeconds = 0) : WebApplicationFactory<Program>
+public sealed class PackDirectoryFactory(string database, string packDirectory, CapturedLogs logs, int watchSeconds = 0, Func<Task>? afterSeeding = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -29,6 +31,15 @@ public sealed class PackDirectoryFactory(string database, string packDirectory, 
             ["Logging:LogLevel:Default"] = "Warning"
         }));
         builder.ConfigureLogging(logging => logging.AddProvider(logs));
+        // Hosted services start in order, after seeding. The first place is therefore between seeding and the watcher.
+        if (afterSeeding is not null)
+            builder.ConfigureTestServices(services => services.Insert(0, ServiceDescriptor.Singleton<IHostedService>(new BeforeOtherServices(afterSeeding))));
+    }
+
+    private sealed class BeforeOtherServices(Func<Task> action) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => action();
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
 
@@ -131,6 +142,23 @@ public sealed class PackDirectoryTests : IDisposable
         await Eventually(async () => (await client.GetAsync("/api/catalog/dropped-exam")).StatusCode == HttpStatusCode.OK, "a dropped file is published");
         await Eventually(async () => (await client.GetFromJsonAsync<JsonElement>("/api/catalog/watched-exam")).GetProperty("version").GetString() == "1.1.0",
             "a new version becomes the latest release");
+    }
+
+    [Fact] public async Task The_watcher_notices_files_saved_between_seeding_and_its_start()
+    {
+        await File.WriteAllTextAsync(Path.Combine(Packs, "watched.json"), Exam("watched-exam"));
+        var logs = new CapturedLogs();
+        await using var factory = new PackDirectoryFactory(Database, Packs, logs, watchSeconds: 1, afterSeeding: async () =>
+        {
+            await File.WriteAllTextAsync(Path.Combine(Packs, "new.json"), Exam("new-exam"));
+            await File.WriteAllTextAsync(Path.Combine(Packs, "watched.json"), Exam("watched-exam", "1.10.0"));
+            await File.WriteAllTextAsync(Path.Combine(Packs, "broken.json"), "{\"format\": \"exam/1\", \"id\": \"broken\"}");
+        });
+        var client = factory.CreateClient();
+        await Eventually(async () => (await client.GetAsync("/api/catalog/new-exam")).StatusCode == HttpStatusCode.OK, "the new file is published");
+        await Eventually(async () => (await client.GetFromJsonAsync<JsonElement>("/api/catalog/watched-exam")).GetProperty("version").GetString() == "1.10.0",
+            "the new version becomes the latest release");
+        await Eventually(() => Task.FromResult(logs.Warnings.Any(w => w.Contains("broken.json"))), "the invalid file is logged");
     }
 
     [Fact] public async Task The_watcher_logs_invalid_files_and_keeps_serving()

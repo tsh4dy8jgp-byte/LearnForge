@@ -17,8 +17,9 @@
       </p>
     </div>
     <div class="timer">
-      <span>{{ a.mode === 'mock' ? 'TIME REMAINING' : 'UNTIMED LEARNING' }}</span
-      ><strong>{{ a.mode === 'mock' ? state.timeLeft() : 'Take your time' }}</strong
+      <span>{{ a.mode === 'mock' ? 'TIME REMAINING' : 'UNTIMED LEARNING' }}</span><strong>{{
+        a.mode === 'mock' ? state.timeLeft() : 'Take your time'
+      }}</strong
       ><small aria-live="polite">{{
         state.busy() ? 'Saving…' : state.unsaved() ? 'Not yet saved' : 'All responses saved'
       }}</small>
@@ -42,11 +43,19 @@
   <div class="exam-layout">
     <section>
       @if (state.current(); as q) {
-        @if (state.scenario(); as s) {
+        @for (s of cases(); track s.id) {
           <aside class="scenario panel">
             <p class="eyebrow">CASE STUDY</p>
             <h2>{{ s.title }}</h2>
-            <p>{{ s.background }}</p>
+            @if (isLong(s.background)) {
+              <!-- Stays as the learner left it for all questions of the case. -->
+              <details class="case-text" open>
+                <summary>Text of the case</summary>
+                <p class="scenario-background">{{ s.background }}</p>
+              </details>
+            } @else {
+              <p class="scenario-background">{{ s.background }}</p>
+            }
           </aside>
         }
         <article class="panel question-card">
@@ -54,13 +63,24 @@
             <span class="eyebrow">QUESTION {{ state.index() + 1 }} / {{ a.questions.length }}</span
             ><span class="pill subtle">{{ kindLabels[q.kind] }}</span>
           </div>
-          <h2 class="prompt-text">{{ q.prompt }}</h2>
+          @if (isLong(q.prompt)) {
+            <h2 class="sr-only">Question {{ state.index() + 1 }}</h2>
+            <p class="prompt-text prompt-long">{{ q.prompt }}</p>
+          } @else {
+            <h2 class="prompt-text">{{ q.prompt }}</h2>
+          }
           <lf-question-input
             #questionInput
             [question]="q"
             [answer]="state.currentAnswer()"
             [disabled]="state.busy() || !!a.feedback[q.id] || !!state.unsaved()"
-            (changed)="state.save($event)"
+            (changed)="save($event)"
+          />
+          <lf-confidence-picker
+            [name]="q.id"
+            [value]="state.currentAnswer().confidence"
+            [disabled]="state.busy() || !!a.feedback[q.id] || !!state.unsaved()"
+            (changed)="save(questionInput.answerForCheck(), false, $event)"
           />
           @if (a.feedback[q.id]; as g) {
             <div class="feedback" [class.correct]="g.fullyCorrect">
@@ -68,6 +88,7 @@
                 >{{ g.fullyCorrect ? 'Correct' : 'Keep building' }} ·
                 {{ g.earned | number: '1.0-2' }} / {{ g.possible }}</strong
               >
+              <lf-grade-details [grade]="g" />
               <p>{{ g.explanation }}</p>
               <p class="small">Expected: {{ expected(q, g) }}</p>
             </div>
@@ -77,7 +98,7 @@
               <button
                 class="button"
                 [disabled]="state.busy() || !!state.unsaved()"
-                (click)="state.save(questionInput.answerForCheck(), true)"
+                (click)="save(questionInput.answerForCheck(), true)"
               >
                 Check answer
               </button>

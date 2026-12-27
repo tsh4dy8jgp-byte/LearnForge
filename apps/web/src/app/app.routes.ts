@@ -36,6 +36,11 @@ export const routes: Routes = [
     loadComponent: () => import('./learning-library/course/course-page').then((m) => m.CoursePage),
   },
   {
+    path: 'courses/:id/stops/:objectiveId',
+    title: 'Stop',
+    loadComponent: () => import('./network/stop-page').then((m) => m.StopPage),
+  },
+  {
     path: 'attempts',
     title: () => inject(SiteSettingsStore).settings().historyLabel ?? 'Attempts & results',
     canActivate: [authenticated],

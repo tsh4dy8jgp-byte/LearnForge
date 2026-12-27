@@ -1,0 +1,17 @@
+# lab:begin A Job tea-init with the image tea:1.0.0 and the command flask --app tea init-db
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tea-init
+spec:
+  # The first try and two more.
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: init
+          image: tea:1.0.0
+          command: ["flask", "--app", "tea", "init-db"]
+# lab:end

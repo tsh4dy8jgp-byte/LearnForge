@@ -1,0 +1,7 @@
+# Expects two Secrets, see ../secrets.example.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [web.yaml, worker.yaml, migrate.yaml, database.yaml, backup.yaml, network.yaml]
+configMapGenerator:
+  - name: booking
+    literals: [METRICS_PORT=9000, HEARTBEAT=/tmp/worker]
