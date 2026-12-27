@@ -78,6 +78,21 @@ test('the course map and its subjects fit every width', async ({
   pageErrors.expectNone();
 });
 
+test('drawings of a course design never cover the navigation or widen the page', async ({
+  courseMap,
+  shell,
+  browserChecks,
+}) => {
+  await courseMap.oversizeDrawings(pack);
+  await browserChecks.setViewport(1440, 900);
+  await courseMap.open(pack);
+  await shell.expectNavigationUncovered();
+  await browserChecks.expectFitsViewport();
+  await courseMap.openSubject(pack, 'tune-a-model');
+  await shell.expectNavigationUncovered();
+  await browserChecks.expectFitsViewport();
+});
+
 test('a learner repairs the Foundry cross-checks', async ({
   signIn,
   dashboard,

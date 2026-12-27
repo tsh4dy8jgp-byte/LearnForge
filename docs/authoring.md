@@ -229,6 +229,7 @@ With `"view": "blocks"` a course opens on one map of the whole course: coloured 
 - Every objective of the pack is on the map exactly once. Exams are blueprints, and only open as timed exams when the pack's `assessments` capability is on.
 - Lines come from the prerequisites and join blocks of the same part. `lines` replaces them for one block. An exam names what is best done first in `after`. Lines and "Best after" are advice: every block opens at any time.
 - A `picture` is SVG path data in a box of 96 by 48, as `line`, `fill`, `accentLine` and `accentFill`. Nothing else is accepted.
+- A picture stays in its box. Every point counts, also the control points of curves and the parts of an arc between its ends, and may be at most 2 units outside, for the width of a stroke. An arc has radii of at most 96 and turns by at most 360 degrees. Every command needs all its values. The app also cuts off what is drawn outside the box.
 - Optional objectives get a dashed outline and the word "optional". A switch above the map hides them, and the count and **Next** leave them out.
 - Below about 1060 pixels the lines disappear and the blocks stand in fewer columns, in the order of the file. Put them in learning order.
 

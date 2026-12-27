@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import type { CourseCatalogDto, DesignTopic } from '../../../src/app/api-contracts';
 
 /** A course that opens on a block map, and the pages of its subjects. */
 export class CourseMapPage {
@@ -8,6 +9,38 @@ export class CourseMapPage {
   constructor(private readonly page: Page) {
     this.tree = page.getByRole('navigation', { name: 'Topics of this course' });
     this.details = page.locator('.blocks-details');
+  }
+
+  /**
+   * Makes every block picture and the words of every opening far too large.
+   * The API refuses such pictures, so they are put in on the way to the page.
+   */
+  async oversizeDrawings(packId: string) {
+    const line = 'M-3000 -3000h9000v9000h-9000z';
+    const word = 'W'.repeat(200);
+    const curves = { stop: word, rising: word, falling: word, description: word };
+    const oversize = (topics: readonly DesignTopic[]): DesignTopic[] =>
+      topics.map((t) => ({
+        ...t,
+        topics: t.topics && oversize(t.topics),
+        screen: t.screen && { ...t.screen, opening: { curves } },
+      }));
+    await this.page.route(`**/api/catalog/${packId}`, async (route) => {
+      const response = await route.fetch();
+      const course: CourseCatalogDto = await response.json();
+      const design = course.design && {
+        ...course.design,
+        tree: oversize(course.design.tree ?? []),
+        blocks: course.design.blocks?.map((s) => ({
+          ...s,
+          blocks: s.blocks.map((b) => ({
+            ...b,
+            picture: { line, fill: line, accentLine: line, accentFill: line },
+          })),
+        })),
+      };
+      await route.fulfill({ response, json: { ...course, design } });
+    });
   }
 
   async open(packId: string) {

@@ -39,7 +39,11 @@ public static partial class DesignEngine
                 if (block.After?.FirstOrDefault(id => !all.Contains(id)) is { } unknown) error(at, $"'{unknown}' is not on the map.");
                 if (block.Lines?.FirstOrDefault(id => !here.Contains(id) || id == Key(block)) is { } far) error(at, $"A line cannot come from '{far}'. It joins two blocks of the same part.");
                 foreach (var data in new[] { block.Picture?.Line, block.Picture?.Fill, block.Picture?.AccentLine, block.Picture?.AccentFill })
-                    if (data is not null && !PathData().IsMatch(data)) error(at, "A picture holds SVG path data only.");
+                {
+                    if (data is null) continue;
+                    if (!PathData().IsMatch(data)) error(at, "A picture holds SVG path data only.");
+                    else if (PicturePath.Problem(data) is { } problem) error(at, problem);
+                }
             }
             Grid(path, stage.Blocks.Select(b => (b.Column, b.Row, b.Width)), MapColumns, error);
             if (stage.InOneRow != 0 && (stage.InOneRow is < 2 or > MapColumns || stage.InOneRow > stage.Blocks.Length
