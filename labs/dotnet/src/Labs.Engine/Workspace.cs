@@ -8,7 +8,7 @@ public sealed class Workspace(Kit kit)
     private const string Project = """
         <Project Sdk="Microsoft.NET.Sdk">
           <!-- For your editor. "lab check" compiles the .cs files itself and does not need this file. -->
-          <Import Project="../../src/LabPackages.props" />
+          <Import Project="PACKAGES" />
         </Project>
         """;
 
@@ -25,9 +25,16 @@ public sealed class Workspace(Kit kit)
             Directory.Move(target, old);
             foreach (var build in new[] { "bin", "obj" }.Select(name => Path.Combine(old, name)).Where(Directory.Exists)) Directory.Delete(build, recursive: true);
         }
+        return StartIn(lab, target);
+    }
+
+    public IReadOnlyList<string> StartIn(Lab lab, string target)
+    {
         var written = WriteStarter(lab, target);
         var project = Path.Combine(target, lab.Name + ".csproj");
-        if (!File.Exists(project)) File.WriteAllText(project, Project);
+        var packages = Path.GetRelativePath(target, Path.Combine(kit.Root, "src", "LabPackages.props")).Replace('\\', '/');
+        // A lab about project files brings its own.
+        if (!File.Exists(project) && !written.Any(f => f.EndsWith(".csproj"))) File.WriteAllText(project, Project.Replace("PACKAGES", packages));
         return written;
     }
 
@@ -55,7 +62,7 @@ public sealed class Workspace(Kit kit)
     public static IEnumerable<string> Files(string folder) =>
         Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Where(f => !Path.GetRelativePath(folder, f).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" || part.StartsWith('.')))
-            .Where(f => !f.EndsWith(".csproj") && !f.EndsWith('~'))
+            .Where(f => !f.EndsWith('~') && !(f.EndsWith(".csproj") && Path.GetDirectoryName(f) == Path.TrimEndingDirectorySeparator(folder)))
             .Order(StringComparer.Ordinal);
 
     /// <summary>Changes whenever a file is saved with other contents. Null while an editor is still writing.</summary>

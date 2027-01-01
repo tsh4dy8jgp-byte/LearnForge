@@ -1,0 +1,42 @@
+{
+  "title": "Async and await", "stop": "async-await", "minutes": 45,
+  "steps": [
+    { "title": "Wait without blocking", "file": "Loading.cs",
+      "instruction": "Describe loads an order and returns a text such as \"order 7: paid\". It must return its task at once, while the order is still on its way.",
+      "hints": ["Add async to the method, and await in front of the call.", "An async method returns the string itself. The compiler puts it into the Task."] },
+    { "title": "Load at the same time", "file": "Loading.cs",
+      "instruction": "Ten orders of 300 ms each should not take 3 seconds. All starts every load before it waits for the first, and returns the orders in the order of the ids.",
+      "hints": ["A task starts when you call the method, not when you await it.", "Task.WhenAll waits for all, and keeps the order of its input."] },
+    { "title": "But not too many", "file": "Loading.cs",
+      "instruction": "The test server breaks under 200 requests at once. Some keeps at most atMost loads running. A load that fails must not block the others.",
+      "hints": ["await permits.WaitAsync() before a load, and permits.Release() after it.", "Release in finally. Otherwise a failure keeps its permit for ever."] },
+    { "title": "See every failure", "file": "Loading.cs",
+      "instruction": "Cleanup runs all cleanups at the same time and returns the message of each one that failed.",
+      "hints": ["await on Task.WhenAll throws only one of the exceptions.", "Write a small async method that runs one cleanup in try, and returns its message or null.", "The call itself can throw too, so it belongs inside the try."] },
+    { "title": "Wait for a condition", "file": "Loading.cs",
+      "instruction": "Until asks a condition again and again, and gives up after the timeout. Use the clock for everything, so that the check of this method takes no real time.",
+      "hints": ["clock.GetTimestamp() and clock.GetElapsedTime(start) measure time. Task.Delay(pause, clock) waits.", "Decide whether the time is over before you ask. Then the last question comes at the end of the timeout."] },
+    { "title": "Page after page", "file": "Loading.cs",
+      "instruction": "Names returns all names of a service that has pages. It loads a page only when the caller needs it, and passes the token on.",
+      "hints": ["An async method that returns IAsyncEnumerable<string> can use await and yield return.", "End with yield break when a page is empty."] },
+    { "title": "Clean up with await", "file": "TempOrder.cs",
+      "instruction": "TempOrder creates an order and deletes it at the end of an await using block. Creating and deleting are asynchronous.",
+      "hints": ["A constructor cannot be async. Use a private one and a static method Create.", "Implement IAsyncDisposable: public async ValueTask DisposeAsync()"] },
+    { "title": "Share expensive test data", "file": "SharedData.cs", "challenge": true,
+      "instruction": "Twenty parallel tests need the same user, and each one creates it. Write SharedData, so that it is created once. The contract is at the top of the file.",
+      "hints": ["Keep the Task in a ConcurrentDictionary, not the finished value. Then later callers can wait for it.", "GetOrAdd may run its function more than once. Put a Lazy around the task.", "task.WaitAsync(cancel) ends one wait without touching the task."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Loading.cs", "find": "var order = await load();", "replace": "await Task.CompletedTask; var order = load().Result;", "says": "it blocks the thread" },
+    { "step": 2, "file": "Loading.cs", "find": "    public static Task<Order[]> All(int[] ids, Func<int, Task<Order>> load)\n    {", "replace": "    public static async Task<Order[]> All(int[] ids, Func<int, Task<Order>> load)\n    {\n        var one = new List<Order>();\n        foreach (var id in ids) one.Add(await load(id));\n        if (one.Count >= 0) return one.ToArray();\n        return await Rest(ids, load);\n    }\n    private static Task<Order[]> Rest(int[] ids, Func<int, Task<Order>> load)\n    {", "says": "only 1 started before the first one ended" },
+    { "step": 3, "file": "Loading.cs", "find": "            try { return await load(id); }\n            finally { permits.Release(); }", "replace": "            var order = await load(id);\n            permits.Release();\n            return order;", "says": "release the permit in finally" },
+    { "step": 4, "file": "Loading.cs", "find": "return (await Task.WhenAll(cleanups.Select(Message))).OfType<string>().ToArray();", "replace": "try { await Task.WhenAll(cleanups.Select(c => c())); return []; } catch (Exception error) { return [error.Message]; }", "says": "all of them, in the order of the list" },
+    { "step": 5, "file": "Loading.cs", "find": "await Task.Delay(pause, clock);", "replace": "await Task.Delay(pause);", "says": "the milliseconds at which" },
+    { "step": 5, "file": "Loading.cs", "find": "            if (await condition()) return true;\n            if (last) return false;", "replace": "            if (last) return false;\n            if (await condition()) return true;", "says": "one last question" },
+    { "step": 6, "file": "Loading.cs", "find": "await page(number, cancel)", "replace": "await page(number, default)", "says": "pass the token to page" },
+    { "step": 7, "file": "TempOrder.cs", "find": "public async ValueTask DisposeAsync() => await orders.Delete(Id);", "replace": "public ValueTask DisposeAsync() { _ = orders.Delete(Id); return default; }", "says": "wait until the order is deleted" },
+    { "step": 8, "file": "SharedData.cs", "find": "                values.TryRemove(new(key, mine!));\n", "replace": "", "says": "do not remember a failure" },
+    { "step": 8, "file": "SharedData.cs", "find": ".Value.WaitAsync(cancel)", "replace": ".Value", "says": "a cancelled caller stops waiting" },
+    { "step": 8, "file": "SharedData.cs", "find": "return values.GetOrAdd(key, mine).Value", "replace": "return (values.TryGetValue(key, out var known) && known.IsValueCreated && known.Value.IsCompleted ? known : values[key] = mine).Value", "says": "50 callers get the same value" }
+  ]
+}

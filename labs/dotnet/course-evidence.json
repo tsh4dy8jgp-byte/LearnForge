@@ -5,6 +5,64 @@
  "api-testing-basics-shared-token": {
   "compiles": true
  },
+ "async-await-inline-sequential": {
+  "compiles": true
+ },
+ "async-await-semaphore": {
+  "compiles": true
+ },
+ "async-await-share-task": {
+  "compiles": true
+ },
+ "async-faults-inline-assert-throws": {
+  "prints": "True"
+ },
+ "async-faults-timeout-kind": {
+  "compiles": true
+ },
+ "checkpoint-1-async-lambda": {
+  "compiles": true
+ },
+ "checkpoint-1-captured-loop": {
+  "prints": "delete 3 delete 3 delete 3"
+ },
+ "checkpoint-1-discovery": {
+  "prints": "Adds"
+ },
+ "checkpoint-1-event-leak": {
+  "compiles": true
+ },
+ "checkpoint-1-finally-order": {
+  "prints": "A C B"
+ },
+ "checkpoint-1-group-flaky": {
+  "prints": "login pay"
+ },
+ "checkpoint-1-hash-stream": {
+  "compiles": true
+ },
+ "checkpoint-1-mongo-race": {
+  "before": "using MongoDB.Driver; class Product { public string Sku = \"\"; public int Stock; } class X { async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-1-null-chain": {
+  "prints": "nobody"
+ },
+ "checkpoint-1-readonly-view": {
+  "compiles": true
+ },
+ "checkpoint-1-ref-list": {
+  "prints": "1"
+ },
+ "checkpoint-1-rethrow": {
+  "compiles": true
+ },
+ "checkpoint-1-tracking-check": {
+  "before": "using Microsoft.EntityFrameworkCore; using NUnit.Framework; class Order { public int Id { get; set; } public string State { get; set; } = \"\"; } class Shop : DbContext { public DbSet<Order> Orders => Set<Order>(); } class X { void ClickPay() { } void Run(Shop test, int id) {",
+  "after": "}}",
+  "compiles": true
+ },
  "csharp-language-as-or-cast": {
   "compiles": true
  },
@@ -17,6 +75,15 @@
  "csharp-language-null-chain": {
   "prints": "True"
  },
+ "cultures-inline-strict": {
+  "prints": "150"
+ },
+ "cultures-midnight": {
+  "compiles": true
+ },
+ "custom-attributes-inline-two-bugs": {
+  "prints": "AmbiguousMatchException: Multiple custom attributes of the same type 'BugAttribute' found."
+ },
  "delegates-inline-multicast-throw": {
   "prints": "A"
  },
@@ -27,6 +94,11 @@
   "prints": "1"
  },
  "delegates-shared-closure": {
+  "compiles": true
+ },
+ "ef-core-n-plus-one": {
+  "before": "using Microsoft.EntityFrameworkCore; class Customer { public int Id { get; set; } public string Name { get; set; } = \"\"; } class Order { public int Id { get; set; } public int CustomerId { get; set; } } class Shop : DbContext { public DbSet<Customer> Customers => Set<Customer>(); public DbSet<Order> Orders => Set<Order>(); } class X { void Run(Shop shop, List<string> report) {",
+  "after": "}}",
   "compiles": true
  },
  "errors-files-config-finally-replaces": {
@@ -71,6 +143,16 @@
  "generics-and-linq-multiple-read": {
   "prints": "1\nFAIL pay\n3"
  },
+ "mongodb-elem-match": {
+  "after": "class Order { }",
+  "before": "using MongoDB.Driver;",
+  "compiles": true
+ },
+ "mongodb-inline-atomic": {
+  "before": "using MongoDB.Driver; class Product { public string Sku = \"\"; public int Stock; } class X { async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
+  "after": "}}",
+  "compiles": true
+ },
  "objects-and-collections-access": {
   "compiles": true
  },
@@ -99,6 +181,23 @@
   "prints": "2"
  },
  "read-only-collections-snapshot-lock": {
+  "compiles": true
+ },
+ "reflection-async-invoke": {
+  "prints": "passed"
+ },
+ "reflection-inline-wrapped": {
+  "before": "using NUnit.Framework; class X { void Report(string s) { } void Run(System.Reflection.MethodInfo method, object test) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "streams-broken-zip": {
+  "compiles": true
+ },
+ "streams-inline-read-once": {
+  "compiles": true
+ },
+ "streams-leave-open": {
   "compiles": true
  },
  "test-runner-basics-shared-field": {

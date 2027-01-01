@@ -1,8 +1,8 @@
 # .NET test automation: subject brief
 
-Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.0.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
+Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.1.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
 
-This is the first of three parts. Weeks 1 and 2 and all refreshers are ready. Weeks 3 to 6 and the checkpoint exams are in preparation, and the map shows them as planned.
+Two of three parts are ready: weeks 1 to 4, all refreshers and checkpoint 1. Weeks 5 and 6 with checkpoint 2 are in preparation, and the map shows them as planned.
 
 ## Brief
 
@@ -32,8 +32,18 @@ This is the first of three parts. Weeks 1 and 2 and all refreshers are ready. We
 | Tuples and records | 15 | 15 | 35 | 65 min |
 | Read-only collections | 15 | 15 | 35 | 65 min |
 | Project: test logger | 15 | 15 | 75 | 105 min |
+| Reflection | 20 | 18 | 40 | 78 min |
+| Custom attributes | 18 | 15 | 35 | 68 min |
+| Streams | 20 | 18 | 40 | 78 min |
+| Async and await | 22 | 18 | 45 | 85 min |
+| Async faults | 20 | 20 | 45 | 85 min |
+| Test data with EF Core | 22 | 20 | 45 | 87 min |
+| A document database | 20 | 18 | 45 | 83 min |
+| Class libraries and NuGet | 18 | 18 | 35 | 71 min |
+| Cultures and formatting | 17 | 17 | 30 | 64 min |
+| Checkpoint 1: written 50, practical 45, spoken 15 | | | | 110 min |
 
-Each refresher leaves 15 minutes for practice. Week 1 takes 385 minutes and leaves 35 for practice and flashcards. Week 2 takes 380 and leaves 40. These are estimates from the size of the tasks. No learner has measured them.
+Each refresher leaves 15 minutes for practice. Week 1 takes 385 minutes and leaves 35 for practice and flashcards. Week 2 takes 380 and leaves 40. Week 3 takes 394 and leaves 26. Week 4 takes 415 with the checkpoint, which replaces its practice. These are estimates from the size of the tasks. No learner has measured them.
 
 ## Assumptions
 
@@ -45,6 +55,14 @@ Nobody confirmed these:
 - **Refreshers depend on each other** on the map, because a line needs an order. No senior stop depends on a refresher. The lessons name them in a list "You should already know".
 - **Levels stay apart.** A question for a refresher never counts for a senior stop. A test of the repository checks this.
 - "Defend it" flashcards have the tag `defend-it`, so they can be exported or searched as a group.
+
+- **Checkpoint 1 hangs on the last stop of week 4**, Cultures and formatting. Its questions count for the stop that each one tests.
+- **The checkpoint has 30 fixed questions and passes with 23**, because 75% of 30 is 22.5. Its six easier questions count for refreshers only.
+- **"Unseen" tasks are a matter of trust.** The practical tasks are in the public repository.
+
+## Three results, no total
+
+A checkpoint has a written part, scored by LearnForge, a practical part, scored by the lab kit, and a spoken part, scored by a person with a guide from 0 to 3. They measure different things. The course never adds them up.
 
 ## Why the labs are outside the app
 
@@ -60,6 +78,11 @@ The kit compiles the learner's files in memory and runs each step in a process w
 | NUnit3TestAdapter | 6.4.0 | Projects in the learner's folder |
 | Microsoft.NET.Test.Sdk | 18.13.0 | Projects in the learner's folder |
 | Shouldly | 4.3.0 | Available in the labs |
+| Microsoft.EntityFrameworkCore.Sqlite | 10.0.16 | Labs and lessons |
+| MongoDB.Driver | 3.14.2 | Labs and lessons |
+| Testcontainers.MongoDb | 4.17.0 | One lesson sample, which is compiled and not run |
+| Microsoft.Extensions.TimeProvider.Testing | 11.1.0 | Checks that need no real time |
+| MongoDB image | 8.0 | MongoDB lab |
 | Microsoft.CodeAnalysis.CSharp | 5.13.0 | The lab kit |
 
 All were the latest stable versions on nuget.org on 2027-01-02. They are pinned only in `labs/dotnet/Directory.Packages.props`. FluentAssertions 8 and later needs a paid licence for commercial use, so the course names Shouldly and AwesomeAssertions instead.

@@ -94,6 +94,9 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+      - name: Get MongoDB for its lab. Elsewhere the lab reports skip.
+        if: runner.os == 'Linux'
+        run: docker pull docker.io/library/mongo:8.0
       - run: dotnet test Labs.slnx -c Release
       - run: ./lab verify
       - run: ./lab verify-course

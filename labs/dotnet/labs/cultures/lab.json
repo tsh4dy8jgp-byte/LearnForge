@@ -1,0 +1,37 @@
+{
+  "title": "Cultures and formatting", "stop": "cultures", "minutes": 30,
+  "steps": [
+    { "title": "Say which culture a text has", "file": "Texts.cs",
+      "instruction": "FromGermanFile reads \"1.234,50\" as 1234.50, on a German and on an English computer.",
+      "hints": ["decimal.Parse takes a culture as its last argument.", "CultureInfo.GetCultureInfo(\"de-DE\")"] },
+    { "title": "Write for a machine", "file": "Texts.cs",
+      "instruction": "ForMachine writes price=12,5 on a German computer, and the program that reads it fails. Make the text the same everywhere.",
+      "hints": ["CultureInfo.InvariantCulture is the culture for programs.", "string.Create(CultureInfo.InvariantCulture, $\"...\") formats a whole interpolated string with it."] },
+    { "title": "A date that survives", "file": "Texts.cs",
+      "instruction": "Write and Read exchange a moment as text. Nothing may be lost, and a text such as 01/02/2027 must be refused.",
+      "hints": ["Format \"O\" is ISO 8601 with every digit and the offset.", "ParseExact accepts only the format that you name."] },
+    { "title": "Names are not language", "file": "Texts.cs",
+      "instruction": "IsLogOrIni works here, but not on a Turkish computer: there, the small form of I is ı. Repair it.",
+      "hints": ["ToLower uses the culture of the computer.", "EndsWith takes a StringComparison. OrdinalIgnoreCase compares characters and knows no language."] },
+    { "title": "Run a test in another culture", "file": "Texts.cs",
+      "instruction": "InCulture runs a test in a given culture and puts both cultures back afterwards, also when the test fails.",
+      "hints": ["CurrentCulture is for numbers and dates, CurrentUICulture is for translated texts.", "Remember both, set both in try, restore both in finally."] },
+    { "title": "Equal to the eye", "file": "Texts.cs",
+      "instruction": "A test compares \"1 234,50 €\" with the text of a page and fails, although both look the same. LookSame treats every kind of space as a normal one.",
+      "hints": ["French uses a narrow space that does not break, \\u202F, and \\u00A0 before the symbol. char.IsWhiteSpace is true for both.", "text.Normalize(NormalizationForm.FormC) joins a letter and its accent."] },
+    { "title": "Read a price strictly", "file": "PriceReader.cs", "challenge": true,
+      "instruction": "A German shop showed \"1.50 €\", and the test read 150 and passed. Write PriceReader, which refuses such a text. The contract is at the top of the file.",
+      "hints": ["Separate the symbol, the sign, the groups and the decimals before you convert anything.", "CultureInfo.GetCultureInfo(culture).NumberFormat has NumberGroupSeparator and NumberDecimalSeparator.", "Split by the group separator. With more than one group, every one after the first has three digits."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Texts.cs", "find": "decimal.Parse(text, NumberStyles.Number, CultureInfo.GetCultureInfo(\"de-DE\"))", "replace": "decimal.Parse(text, NumberStyles.Number)", "says": "on a computer with en-US" },
+    { "step": 2, "file": "Texts.cs", "find": "string.Create(CultureInfo.InvariantCulture, $\"price={price};weight={weight}\")", "replace": "$\"price={price.ToString(CultureInfo.InvariantCulture)};weight={weight}\"", "says": "on a computer with de-DE" },
+    { "step": 3, "file": "Texts.cs", "find": "moment.ToString(\"O\", CultureInfo.InvariantCulture)", "replace": "moment.ToString(\"yyyy-MM-ddTHH:mm:ss.fffffffzzz\")", "says": "some cultures count other years" },
+    { "step": 3, "file": "Texts.cs", "find": "DateTimeOffset.ParseExact(text, \"O\", CultureInfo.InvariantCulture)", "replace": "DateTimeOffset.Parse(text, CultureInfo.InvariantCulture)", "says": "which is January or February" },
+    { "step": 4, "file": "Texts.cs", "find": "file.EndsWith(\".ini\", StringComparison.OrdinalIgnoreCase)", "replace": "file.ToLower().EndsWith(\".ini\")", "says": "on a computer with tr-TR" },
+    { "step": 5, "file": "Texts.cs", "find": "CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo", "replace": "CultureInfo.CurrentCulture = CultureInfo", "says": "set both cultures" },
+    { "step": 6, "file": "Texts.cs", "find": ".Select(c => char.IsWhiteSpace(c) ? ' ' : c)", "replace": ".Where(c => !char.IsWhiteSpace(c))", "says": "do not remove spaces" },
+    { "step": 7, "file": "PriceReader.cs", "find": "if (groups.Length > 1 && (groups[0].Length > 3 || groups[1..].Any(g => g.Length != 3))) throw Wrong();", "replace": "", "says": "groups have three digits" },
+    { "step": 7, "file": "PriceReader.cs", "find": "var group = Space(format.NumberGroupSeparator);", "replace": "var group = format.NumberGroupSeparator;", "says": "in fr-FR" }
+  ]
+}

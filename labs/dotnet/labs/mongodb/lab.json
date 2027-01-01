@@ -1,0 +1,43 @@
+{
+  "title": "A document database: MongoDB", "stop": "mongodb", "minutes": 45,
+  "steps": [
+    { "title": "A database for one test", "file": "TestDatabase.cs", "seconds": 60,
+      "instruction": "TestDatabase gives each test its own database with a name that you recognise, and drops it at the end.",
+      "hints": ["MongoDB creates a database with the first document. GetDatabase only needs a name.", "Replace every character that is not a letter or digit, cut the name, and add a part of a Guid.", "client.DropDatabaseAsync(name)"] },
+    { "title": "Let the server search", "file": "Queries.cs", "seconds": 60,
+      "instruction": "Paid returns the numbers of the paid orders from a given total, the highest first.",
+      "hints": ["orders.Find(o => ...) takes a condition and sends it to the server.", "SortByDescending, Project and ToListAsync follow after it."] },
+    { "title": "Documents of all ages", "file": "ShopOrder.cs",
+      "instruction": "Reading an order fails when it has a field that our class does not know. And old orders have no currency: they are in EUR. Change the class. This step needs no server.",
+      "hints": ["[BsonIgnoreExtraElements] on the class accepts unknown fields.", "A missing field leaves the property as the class has set it."] },
+    { "title": "The time that came back different", "file": "Queries.cs",
+      "instruction": "A test saves an order with DateTime.Now, loads it, and the times differ. AsStored returns a time as MongoDB gives it back. This step needs no server.",
+      "hints": ["A BSON date counts whole milliseconds in UTC.", "ToUniversalTime, and then take away Ticks % TimeSpan.TicksPerMillisecond."] },
+    { "title": "Both in one line", "file": "Queries.cs", "seconds": 60,
+      "instruction": "WithLine finds too many orders: one line has the article, and another line has the quantity. Ask for one line that has both.",
+      "hints": ["Two conditions on an array may be met by two different elements.", "Builders<ShopOrder>.Filter.ElemMatch(o => o.Lines, line => ...)"] },
+    { "title": "Forty callers, ten pieces", "file": "Queries.cs", "seconds": 60,
+      "instruction": "Reserve sells more than there is when many callers come at the same time. Repair it.",
+      "hints": ["A single update of one document is atomic. Reading first and writing later is not.", "Put the condition on the stock into the filter of the update, and use Inc with a negative number.", "ModifiedCount tells you whether a document matched."] },
+    { "title": "Only once", "file": "Queries.cs", "seconds": 60,
+      "instruction": "SaveOnce saves an order, and returns false when the number exists. Other failures reach the caller.",
+      "hints": ["The number is the _id, which is always unique.", "MongoWriteException has WriteError.Category. Compare it with ServerErrorCategory.DuplicateKey in an exception filter."] },
+    { "title": "Test data that disappears", "file": "TestOrders.cs", "challenge": true, "seconds": 90,
+      "instruction": "Test runs crash and leave orders behind, in a database that others use. Write TestOrders, which marks its data and removes only that. The contract is at the top of the file.",
+      "hints": ["GetCollection<BsonDocument> with the same name shows the same documents without a class.", "order.ToBsonDocument() gives a document to which you can add fields.", "An index with ExpireAfter deletes documents by itself. It looks about once a minute, so Sweep is still useful."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "TestDatabase.cs", "find": "_{Guid.NewGuid().ToString(\"N\")[..12]}", "replace": "", "says": "a part that is always new" },
+    { "step": 1, "file": "TestDatabase.cs", "find": "        await client.DropDatabaseAsync(Database.DatabaseNamespace.DatabaseName);", "replace": "        await Task.CompletedTask;", "says": "it still exists" },
+    { "step": 2, "file": "Queries.cs", "find": "o.Total >= least", "replace": "o.Total > least", "says": "the paid orders from 20" },
+    { "step": 3, "file": "ShopOrder.cs", "find": "[BsonIgnoreExtraElements]\n", "replace": "", "says": "Channel" },
+    { "step": 3, "file": "ShopOrder.cs", "find": "public string Currency { get; set; } = \"EUR\";", "replace": "public string Currency { get; set; } = \"\";", "says": "an old order without this field" },
+    { "step": 4, "file": "Queries.cs", "find": "return utc.AddTicks(-(utc.Ticks % TimeSpan.TicksPerMillisecond));", "replace": "return utc;", "says": "whole milliseconds" },
+    { "step": 5, "file": "Queries.cs", "find": "Builders<ShopOrder>.Filter.ElemMatch(o => o.Lines, line => line.Sku == sku && line.Quantity >= least)", "replace": "Builders<ShopOrder>.Filter.Eq(\"Lines.Sku\", sku) & Builders<ShopOrder>.Filter.Gte(\"Lines.Quantity\", least)", "says": "ElemMatch asks one line for both" },
+    { "step": 6, "file": "Queries.cs", "find": "        var result = await products.UpdateOneAsync(p => p.Sku == sku && p.Stock >= pieces,", "replace": "        if ((await products.Find(p => p.Sku == sku).SingleAsync()).Stock < pieces) return false;\n        var result = await products.UpdateOneAsync(p => p.Sku == sku,", "says": "put the condition into the update" },
+    { "step": 7, "file": "Queries.cs", "find": " when (error.WriteError.Category == ServerErrorCategory.DuplicateKey)", "replace": " when (error.WriteError is not null)", "says": "false only for a duplicate" },
+    { "step": 8, "file": "TestOrders.cs", "find": "Filter.Lte(\"ExpiresAt\", Now)", "replace": "Filter.Lt(\"ExpiresAt\", Now)", "says": "at this time, not after it" },
+    { "step": 8, "file": "TestOrders.cs", "find": "Filter.Eq(\"TestRun\", runId)", "replace": "Filter.Exists(\"TestRun\")", "says": "those of this run" },
+    { "step": 8, "file": "TestOrders.cs", "find": "document[\"ExpiresAt\"] = Now + keep;", "replace": "document[\"ExpiresAt\"] = (Now + keep).ToString(\"O\");", "says": "real dates" }
+  ]
+}

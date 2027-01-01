@@ -24,6 +24,7 @@ public sealed class Kit
     public string Root { get; }
     public string LabsFolder { get; }
     public string WorkFolder { get; }
+    public string ExamsFolder => Path.Combine(Path.GetDirectoryName(LabsFolder)!, "exams");
 
     /// <summary>The kit that the running program belongs to.</summary>
     public static Kit Locate()
@@ -49,9 +50,20 @@ public sealed class Kit
         throw new LabException($"There is no lab called \"{name}\". " + (close is null ? "Run: lab list" : $"Did you mean {close}?"));
     }
 
-    private Lab Load(string name)
+    public IReadOnlyList<Exam> Exams() =>
+        !Directory.Exists(ExamsFolder) ? [] : Directory.GetDirectories(ExamsFolder).Order(StringComparer.Ordinal).Select(folder =>
+        {
+            var definition = JsonSerializer.Deserialize<ExamDefinition>(File.ReadAllText(Path.Combine(folder, "exam.json")), Json)!;
+            return new Exam(Path.GetFileName(folder), definition, definition.Tasks.Select(task => Load(task, folder)).ToArray());
+        }).ToArray();
+
+    public Exam FindExam(string name) => Exams().FirstOrDefault(e => e.Name == name) ?? throw new LabException($"There is no exam called \"{name}\". Run: lab exam");
+
+    private Lab Load(string name) => Load(name, LabsFolder);
+
+    private static Lab Load(string name, string parent)
     {
-        var folder = Path.Combine(LabsFolder, name);
+        var folder = Path.Combine(parent, name);
         try
         {
             var definition = JsonSerializer.Deserialize<LabDefinition>(File.ReadAllText(Path.Combine(folder, "lab.json")), Json)!;

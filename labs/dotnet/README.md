@@ -14,8 +14,9 @@ You need the .NET SDK 10 or newer. Run everything in this folder.
 | Start a lab | `./lab start csharp-refresher` | `.\lab start csharp-refresher` |
 | See the current step | `./lab next` | `.\lab next` |
 | Check on every save | `./lab watch` | `.\lab watch` |
+| Or work with a page in the browser | `./lab serve` | `.\lab serve` |
 
-`setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline.
+`setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline. Only the MongoDB lab needs more, see below.
 
 Then open the folder `work/csharp-refresher` in your editor. It contains a project file, so completion and debugging work.
 
@@ -32,12 +33,35 @@ Then open the folder `work/csharp-refresher` in your editor. It contains a proje
 | `lab watch [NAME]` | Checks again each time you save |
 | `lab hint [NAME]` | One more hint for the current step |
 | `lab solution NAME` | Prints a model solution |
+| `lab serve [PORT]` | The same labs on a page in your browser |
+| `lab exam` | Shows the practical exams, or the one that is running |
+| `lab exam NAME --start` | Starts the clock, and writes the tasks to `work/exams/NAME` |
+| `lab exam check` | Checks every task. Only a check before the end counts |
+| `lab exam finish` | Ends the exam and writes the report |
 
 Without a name, a command uses the lab you started last.
 
 `check` prints one line for each step: `ok`, `miss` with what was expected and what happened, `TODO` for a part you have not written, `skip` with the reason when something is missing on your computer, or `wait` for steps after the current one. A skipped step is never counted as passed.
 
 Git ignores the folder `work/`. Delete it to forget everything, including your progress.
+
+## In the browser
+
+`lab serve` prints an address. Open it on the same computer. The instruction is on the left, the results are on the right, and the page checks your code each time you save a file in your editor. The command line and the page use the same engine and the same progress, so you can change between them at any time.
+
+The page listens on `127.0.0.1` only. It refuses requests from other pages and other host names, needs a token that is new at each start, and shows only the texts of the labs, never files. The address contains the token, so do not pass it on. Ctrl+C in the terminal stops the page.
+
+## Practical exams
+
+An exam has a time limit of 45 minutes, which goes on when you close the terminal. Hints and all solutions are locked until the end. The report lists each step with a link to the stop to review. If LearnForge runs at another address, set `LEARNFORGE_URL`.
+
+The tasks are in the folder `exams/` of this public repository. Nobody stops you from reading them before, so the result is worth as much as you let it.
+
+## The MongoDB lab
+
+It needs Docker or Podman, and one download: `docker pull docker.io/library/mongo:8.0`. The kit starts the container by itself on a free port of this computer. It ends after half an hour. Without it, six steps report `skip` with the reason, and the lab does not count as done.
+
+Set `LAB_CONTAINERS` to the full path when the program is not on your `PATH`, or `LAB_MONGO` to the address of a server that you run yourself.
 
 ## Install the .NET SDK
 
@@ -72,9 +96,11 @@ A lab is a folder in `labs/` with three parts:
 
 ```sh
 ./lab verify              # solutions pass, starters fail, each planted mistake gives its message
-./lab verify NAME
+./lab verify NAME         # a lab, or a practical exam
 ./lab verify-course       # runs every code sample of the course and compares it with the text
 dotnet test Labs.slnx     # tests of the kit itself
 ```
+
+An exam is a folder in `exams/` with an `exam.json` and one folder for each task, built like a lab. Its steps have no hints, and `review` names the stop to go back to.
 
 Package versions are in `Directory.Packages.props` only. Code samples in questions that are not "What does this print?" have their expected result in `course-evidence.json`.

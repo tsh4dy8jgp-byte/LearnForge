@@ -1,0 +1,20 @@
+{
+  "title": "Task 1: summarise a test run", "stop": "generics-and-linq", "minutes": 14,
+  "steps": [
+    { "title": "Read a line", "file": "RunSummary.cs", "hints": [], "review": "errors-files-config",
+      "instruction": "Write Parse. Its contract is above the method." },
+    { "title": "The slowest tests", "file": "RunSummary.cs", "hints": [], "review": "generics-and-linq",
+      "instruction": "Write Slowest." },
+    { "title": "Flaky tests", "file": "RunSummary.cs", "hints": [], "review": "generics-and-linq",
+      "instruction": "Write Flaky. It gets the results of several runs." },
+    { "title": "One line for the build", "file": "RunSummary.cs", "hints": [], "review": "cultures",
+      "instruction": "Write Line." }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "RunSummary.cs", "find": "double.Parse(time, System.Globalization.CultureInfo.InvariantCulture)", "replace": "double.Parse(time)", "says": "on a German computer" },
+    { "step": 1, "file": "RunSummary.cs", "find": "{line}\", error);", "replace": "{line}\");", "says": "InnerException" },
+    { "step": 2, "file": "RunSummary.cs", "find": "results.Where(r => r.Outcome != Outcome.Skipped).GroupBy(r => r.Suite)", "replace": "results.GroupBy(r => r.Suite)", "says": "the slowest test of each suite" },
+    { "step": 3, "file": "RunSummary.cs", "find": "GroupBy(r => (r.Suite, r.Name))", "replace": "GroupBy(r => (Suite: \"cart\", r.Name))", "says": "the tests with both results" },
+    { "step": 4, "file": "RunSummary.cs", "find": "string.Create(System.Globalization.CultureInfo.InvariantCulture, $\"", "replace": "string.Create(System.Globalization.CultureInfo.CurrentCulture, $\"", "says": "2.5 s" }
+  ]
+}

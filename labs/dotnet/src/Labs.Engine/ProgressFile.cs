@@ -15,7 +15,8 @@ public sealed class ProgressFile(Kit kit)
     public void Begin(string lab, bool again)
     {
         var all = Read();
-        if (again) all.Labs.Remove(lab);
+        // The sentences are the learner's own words, so they outlive a fresh start.
+        if (again) all.Labs[lab] = LabProgress.None with { Reasons = all.Labs.GetValueOrDefault(lab)?.Reasons };
         Write(all with { Current = lab });
     }
 
@@ -40,6 +41,14 @@ public sealed class ProgressFile(Kit kit)
         all.Labs[lab.Name] = before with { Hints = used };
         Write(all);
         return (hints[number - 1], number, hints.Length);
+    }
+
+    public void SaveReason(string lab, int step, string text)
+    {
+        var all = Read();
+        var before = all.Labs.GetValueOrDefault(lab) ?? LabProgress.None;
+        all.Labs[lab] = before with { Reasons = new(before.Reasons ?? []) { [step] = text } };
+        Write(all);
     }
 
     /// <summary>The first step that the last check did not pass.</summary>

@@ -1,0 +1,42 @@
+{
+  "title": "Reflection", "stop": "reflection", "minutes": 40,
+  "steps": [
+    { "title": "Find the tests of a class", "file": "Discovery.cs",
+      "instruction": "Specs returns the names of the public instance methods that have [Spec], including inherited ones, in alphabetical order.",
+      "hints": ["GetMethods takes BindingFlags. Public and Instance leave out the private and the static ones.", "method.IsDefined(typeof(SpecAttribute)) says whether the attribute is there."] },
+    { "title": "Find the classes", "file": "Discovery.cs",
+      "instruction": "Classes returns the classes of an assembly that have a spec and that can be created without arguments, sorted by their full name.",
+      "hints": ["A Type has IsAbstract and ContainsGenericParameters.", "type.GetConstructor(Type.EmptyTypes) is null when there is no public constructor without parameters."] },
+    { "title": "Call a method, and keep the real error", "file": "Discovery.cs",
+      "instruction": "Invoke creates an object and calls the method. When the method throws, the caller must see that exception with its stack trace, and not a TargetInvocationException.",
+      "hints": ["Activator.CreateInstance(type) creates the object.", "One overload of Invoke takes BindingFlags. Pass BindingFlags.DoNotWrapExceptions."] },
+    { "title": "Clean up after the call", "file": "Discovery.cs",
+      "instruction": "Invoke disposes the object when it can be disposed, also after a failure.",
+      "hints": ["(target as IDisposable)?.Dispose()", "Put it into a finally block."] },
+    { "title": "Read a private field", "file": "Discovery.cs",
+      "instruction": "Private reads a private field by its name, also one that a base class declares. An unknown name is a MissingFieldException that names it.",
+      "hints": ["GetField needs BindingFlags.NonPublic | BindingFlags.Instance.", "Private fields of a base class are not visible on the derived type. Loop over type.BaseType."] },
+    { "title": "Fill an object from texts", "file": "Discovery.cs",
+      "instruction": "Fill sets properties from a dictionary of texts. It handles numbers, bool, enums and nullable types, and refuses names that cannot be set. The culture of the computer must not matter.",
+      "hints": ["Convert.ChangeType(text, type, CultureInfo.InvariantCulture) converts numbers and bool.", "Enums need Enum.Parse(type, text).", "Nullable.GetUnderlyingType(typeof(int?)) gives int, and null for a type that is not nullable."] },
+    { "title": "Look up once, call often", "file": "Discovery.cs",
+      "instruction": "Getter returns a delegate for a property. The name is looked up once, and after that no reflection is needed.",
+      "hints": ["GetProperty(name)!.GetMethod is the method behind the property.", "CreateDelegate<Func<T, TValue>>() turns a method into a delegate. Its first argument is the object."] },
+    { "title": "A small test runner", "file": "MiniRunner.cs", "challenge": true,
+      "instruction": "Write MiniRunner.Run. It is what NUnit does at its core. The contract is at the top of the file.",
+      "hints": ["Search with Public and NonPublic, so that you can report the methods that cannot run.", "For the order of [Before], put the type and its base types on a stack, and read only the methods each one declares.", "method.Invoke returns the Task of an async method. Await it inside the try block."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Discovery.cs", "find": "type.GetMethods(BindingFlags.Public | BindingFlags.Instance)\n            .Where", "replace": "type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)\n            .Where", "says": "public methods of an object" },
+    { "step": 2, "file": "Discovery.cs", "find": " && t.GetConstructor(Type.EmptyTypes) is not null", "replace": "", "says": "NeedsArgument" },
+    { "step": 3, "file": "Discovery.cs", "find": "BindingFlags.DoNotWrapExceptions", "replace": "BindingFlags.Default", "says": "TargetInvocationException" },
+    { "step": 4, "file": "Discovery.cs", "find": "        finally { (target as IDisposable)?.Dispose(); }", "replace": "        finally { }", "says": "dispose the object" },
+    { "step": 5, "file": "Discovery.cs", "find": "type is not null; type = type.BaseType", "replace": "type == target.GetType(); type = type.BaseType!", "says": "MissingFieldException" },
+    { "step": 6, "file": "Discovery.cs", "find": "Convert.ChangeType(text, type, CultureInfo.InvariantCulture)", "replace": "Convert.ChangeType(text, type)", "says": "on a German computer" },
+    { "step": 6, "file": "Discovery.cs", "find": "if (property?.SetMethod is not { IsPublic: true })", "replace": "if (property is null)", "says": "a message that contains Id" },
+    { "step": 7, "file": "Discovery.cs", "find": "return typeof(T).GetProperty(property)!.GetMethod!.CreateDelegate<Func<T, TValue>>();", "replace": "return item => (TValue)typeof(T).GetProperty(property)!.GetValue(item)!;", "says": "without reflection in each call" },
+    { "step": 8, "file": "MiniRunner.cs", "find": "is Task task) await task;", "replace": "is Task) { }", "says": "await the task" },
+    { "step": 8, "file": "MiniRunner.cs", "find": "message ??= error.Message", "replace": "message = error.Message", "says": "never hides an earlier message" },
+    { "step": 8, "file": "MiniRunner.cs", "find": "type.GetMethods(All).Where(m => m.IsDefined(typeof(SpecAttribute)))", "replace": "type.GetMethods().Where(m => m.IsDefined(typeof(SpecAttribute)))", "says": "also those that cannot run" }
+  ]
+}

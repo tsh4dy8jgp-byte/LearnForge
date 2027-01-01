@@ -1,7 +1,7 @@
 {
  "format": "design/1",
  "packId": "dotnet-test-automation",
- "revision": 1,
+ "revision": 2,
  "view": "network",
  "type": "signage",
  "corners": "square",
@@ -24,8 +24,8 @@
   "foreground": "accent"
  },
  "map": {
-  "width": 3780,
-  "height": 1100,
+  "width": 3930,
+  "height": 880,
   "lines": [
    {
     "lineId": "refreshers",
@@ -41,22 +41,22 @@
       "objectiveId": "diagnostic"
      },
      {
-      "x": 320,
+      "x": 314,
       "y": 90,
       "objectiveId": "csharp-language"
      },
      {
-      "x": 470,
+      "x": 458,
       "y": 90,
       "objectiveId": "objects-and-collections"
      },
      {
-      "x": 620,
+      "x": 602,
       "y": 90,
       "objectiveId": "test-runner-basics"
      },
      {
-      "x": 770,
+      "x": 746,
       "y": 90,
       "objectiveId": "api-testing-basics"
      }
@@ -68,32 +68,52 @@
     "path": [
      {
       "x": 60,
-      "y": 310
+      "y": 200
      },
      {
       "x": 170,
-      "y": 310,
+      "y": 200,
       "objectiveId": "types-and-memory"
      },
      {
-      "x": 320,
-      "y": 310,
+      "x": 314,
+      "y": 200,
       "objectiveId": "generics-and-linq"
      },
      {
-      "x": 470,
-      "y": 310,
+      "x": 458,
+      "y": 200,
       "objectiveId": "delegates"
      },
      {
-      "x": 620,
-      "y": 310,
+      "x": 602,
+      "y": 200,
       "objectiveId": "events"
      },
      {
-      "x": 770,
-      "y": 310,
+      "x": 746,
+      "y": 200,
       "objectiveId": "project-test-logger"
+     },
+     {
+      "x": 890,
+      "y": 200,
+      "objectiveId": "reflection"
+     },
+     {
+      "x": 1178,
+      "y": 200,
+      "objectiveId": "custom-attributes"
+     },
+     {
+      "x": 1466,
+      "y": 200,
+      "objectiveId": "async-await"
+     },
+     {
+      "x": 1610,
+      "y": 200,
+      "objectiveId": "async-faults"
      }
     ]
    },
@@ -103,32 +123,52 @@
     "path": [
      {
       "x": 60,
-      "y": 420
+      "y": 310
      },
      {
       "x": 170,
-      "y": 420,
+      "y": 310,
       "objectiveId": "types-and-memory"
      },
      {
-      "x": 320,
-      "y": 420,
+      "x": 314,
+      "y": 310,
       "objectiveId": "generics-and-linq"
      },
      {
-      "x": 470,
-      "y": 420,
+      "x": 458,
+      "y": 310,
       "objectiveId": "errors-files-config"
      },
      {
-      "x": 620,
-      "y": 420,
+      "x": 602,
+      "y": 310,
       "objectiveId": "tuples-and-records"
      },
      {
-      "x": 920,
-      "y": 420,
+      "x": 890,
+      "y": 310,
       "objectiveId": "read-only-collections"
+     },
+     {
+      "x": 1034,
+      "y": 310,
+      "objectiveId": "streams"
+     },
+     {
+      "x": 1322,
+      "y": 310,
+      "objectiveId": "ef-core"
+     },
+     {
+      "x": 1610,
+      "y": 310,
+      "objectiveId": "mongodb"
+     },
+     {
+      "x": 1754,
+      "y": 310,
+      "objectiveId": "cultures"
      }
     ]
    },
@@ -137,87 +177,32 @@
     "color": "#B42318",
     "path": [
      {
-      "x": 360,
-      "y": 530
+      "x": 348,
+      "y": 420
      },
      {
-      "x": 470,
-      "y": 530,
+      "x": 458,
+      "y": 420,
       "objectiveId": "errors-files-config"
      },
      {
-      "x": 770,
-      "y": 530,
-      "objectiveId": "project-test-logger"
-     }
-    ]
-   },
-   {
-    "lineId": "language-next",
-    "color": "#0A5FB4",
-    "path": [
-     {
-      "x": 660,
-      "y": 200
-     },
-     {
-      "x": 770,
-      "y": 200,
+      "x": 746,
+      "y": 420,
       "objectiveId": "project-test-logger"
      },
      {
-      "x": 920,
-      "y": 200,
-      "objectiveId": "reflection"
-     },
-     {
-      "x": 1220,
-      "y": 200,
+      "x": 1178,
+      "y": 420,
       "objectiveId": "custom-attributes"
      },
      {
-      "x": 1520,
-      "y": 200,
-      "objectiveId": "async-await"
+      "x": 1322,
+      "y": 420,
+      "objectiveId": "libraries-nuget"
      },
      {
-      "x": 1670,
-      "y": 200,
-      "objectiveId": "async-faults"
-     }
-    ]
-   },
-   {
-    "lineId": "data-next",
-    "color": "#0B7A55",
-    "path": [
-     {
-      "x": 810,
-      "y": 640
-     },
-     {
-      "x": 920,
-      "y": 640,
-      "objectiveId": "read-only-collections"
-     },
-     {
-      "x": 1070,
-      "y": 640,
-      "objectiveId": "streams"
-     },
-     {
-      "x": 1370,
-      "y": 640,
-      "objectiveId": "ef-core"
-     },
-     {
-      "x": 1670,
-      "y": 640,
-      "objectiveId": "mongodb"
-     },
-     {
-      "x": 1820,
-      "y": 640,
+      "x": 1754,
+      "y": 420,
       "objectiveId": "cultures"
      }
     ]
@@ -227,42 +212,37 @@
     "color": "#B42318",
     "path": [
      {
-      "x": 1110,
-      "y": 860
+      "x": 1644,
+      "y": 640
      },
      {
-      "x": 1220,
-      "y": 860,
-      "objectiveId": "custom-attributes"
+      "x": 1754,
+      "y": 640,
+      "objectiveId": "cultures"
      },
      {
-      "x": 1370,
-      "y": 860,
-      "objectiveId": "libraries-nuget"
-     },
-     {
-      "x": 1520,
-      "y": 860,
+      "x": 1898,
+      "y": 640,
       "objectiveId": "nunit-in-depth"
      },
      {
-      "x": 1670,
-      "y": 860,
+      "x": 2042,
+      "y": 640,
       "objectiveId": "extending-nunit"
      },
      {
-      "x": 1820,
-      "y": 860,
+      "x": 2186,
+      "y": 640,
       "objectiveId": "custom-assertions"
      },
      {
-      "x": 1970,
-      "y": 860,
+      "x": 2330,
+      "y": 640,
       "objectiveId": "xunit-migration"
      },
      {
-      "x": 2120,
-      "y": 860,
+      "x": 2474,
+      "y": 640,
       "objectiveId": "parallel-runs"
      }
     ]
@@ -272,47 +252,47 @@
     "color": "#8A4B00",
     "path": [
      {
-      "x": 960,
-      "y": 750
+      "x": 924,
+      "y": 530
      },
      {
-      "x": 1070,
-      "y": 750,
+      "x": 1034,
+      "y": 530,
       "objectiveId": "streams"
      },
      {
-      "x": 1520,
-      "y": 750,
+      "x": 1466,
+      "y": 530,
       "objectiveId": "async-await"
      },
      {
-      "x": 1670,
-      "y": 750,
+      "x": 1610,
+      "y": 530,
       "objectiveId": "rest-files"
      },
      {
-      "x": 1820,
-      "y": 750,
+      "x": 1898,
+      "y": 530,
       "objectiveId": "graphql"
      },
      {
-      "x": 1970,
-      "y": 750,
+      "x": 2042,
+      "y": 530,
       "objectiveId": "resilience"
      },
      {
-      "x": 2120,
-      "y": 750,
+      "x": 2186,
+      "y": 530,
       "objectiveId": "wiremock"
      },
      {
-      "x": 2270,
-      "y": 750,
+      "x": 2330,
+      "y": 530,
       "objectiveId": "pact"
      },
      {
-      "x": 2420,
-      "y": 750,
+      "x": 2618,
+      "y": 530,
       "objectiveId": "safe-retry"
      }
     ]
@@ -322,52 +302,52 @@
     "color": "#52606F",
     "path": [
      {
-      "x": 2310,
-      "y": 970
+      "x": 2508,
+      "y": 750
      },
      {
-      "x": 2420,
-      "y": 970,
+      "x": 2618,
+      "y": 750,
       "objectiveId": "safe-retry"
      },
      {
-      "x": 2570,
-      "y": 970,
+      "x": 2762,
+      "y": 750,
       "objectiveId": "web-ui"
      },
      {
-      "x": 2720,
-      "y": 970,
+      "x": 2906,
+      "y": 750,
       "objectiveId": "framework-architecture"
      },
      {
-      "x": 2870,
-      "y": 970,
+      "x": 3050,
+      "y": 750,
       "objectiveId": "traffic-capture"
      },
      {
-      "x": 3020,
-      "y": 970,
+      "x": 3194,
+      "y": 750,
       "objectiveId": "pipelines"
      },
      {
-      "x": 3170,
-      "y": 970,
+      "x": 3338,
+      "y": 750,
       "objectiveId": "code-review"
      },
      {
-      "x": 3320,
-      "y": 970,
+      "x": 3482,
+      "y": 750,
       "objectiveId": "test-strategy"
      },
      {
-      "x": 3470,
-      "y": 970,
+      "x": 3626,
+      "y": 750,
       "objectiveId": "reporting"
      },
      {
-      "x": 3620,
-      "y": 970,
+      "x": 3770,
+      "y": 750,
       "objectiveId": "ai-in-testing"
      }
     ]

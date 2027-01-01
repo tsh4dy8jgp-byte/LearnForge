@@ -5,5 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Labs.Engine/Labs.Engine.csproj" />
+    <ProjectReference Include="../Labs.Page/Labs.Page.csproj" />
   </ItemGroup>
 </Project>

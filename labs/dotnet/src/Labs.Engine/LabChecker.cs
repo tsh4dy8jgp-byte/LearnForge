@@ -76,7 +76,7 @@ public sealed class LabChecker(Kit kit)
                 step.File, built.Errors.Take(3).Select(e => $"{e.Id}: {e.Message}").ToArray());
 
         var room = scratch.Sub($"room{number}");
-        foreach (var file in Workspace.Files(folder).Where(f => !f.EndsWith(".cs")))
+        foreach (var file in Workspace.Files(folder))
         {
             var copy = Path.Combine(room, Path.GetRelativePath(folder, file));
             Directory.CreateDirectory(Path.GetDirectoryName(copy)!);

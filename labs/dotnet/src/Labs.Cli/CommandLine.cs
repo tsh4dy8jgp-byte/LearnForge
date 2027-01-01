@@ -1,4 +1,5 @@
 using Labs.Engine;
+using Labs.Page;
 
 namespace Labs.Cli;
 
@@ -14,7 +15,14 @@ public sealed class CommandLine(Kit kit, TextWriter output)
           lab check [NAME]        test your files, step by step
           lab watch [NAME]        check again every time you save
           lab hint [NAME]         one more hint for the current step
+          lab why [NAME] "TEXT"   say in one sentence why a step works, and compare it with a model
           lab solution NAME       print a model solution
+          lab serve               the same labs on a page in your browser
+
+          lab exam                     show the practical exams, or the one that is running
+          lab exam NAME --start        start the clock
+          lab exam check               check every task; only a check before the end counts
+          lab exam finish              end the exam and write the report
 
           lab start NAME --again        keep your files as work/NAME.old and start fresh
           lab check NAME --skip-ahead   refreshers only: run just the final steps
@@ -26,9 +34,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
           lab verify-course       every code sample of the course still does what it says
         """;
 
-    private readonly LabChecker checker = new(kit);
-    private readonly ProgressFile progress = new(kit);
-    private readonly Workspace workspace = new(kit);
+    private readonly LabDesk desk = new(kit);
 
     public async Task<int> Run(string[] args, CancellationToken cancel = default)
     {
@@ -37,7 +43,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
             var flags = args.Where(a => a.StartsWith("--")).ToArray();
             var names = args.Where(a => !a.StartsWith("--")).Skip(1).ToArray();
             var command = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "help";
-            string[] allowed = command switch { "start" => ["--again"], "check" => ["--skip-ahead"], _ => [] };
+            string[] allowed = command switch { "start" => ["--again"], "check" => ["--skip-ahead"], "exam" => ["--start"], _ => [] };
             if (flags.Except([.. allowed, "--help"]).FirstOrDefault() is { } unknown) throw new LabException($"lab {command} does not know {unknown}. Run: lab help");
             if (flags.Contains("--help")) command = "help";
             switch (command)
@@ -50,6 +56,9 @@ public sealed class CommandLine(Kit kit, TextWriter output)
                 case "check": return await Check(Current(names), flags.Contains("--skip-ahead"), cancel);
                 case "watch": return await Watch(Current(names), cancel);
                 case "hint": return Hint(Current(names));
+                case "why": return Why(names);
+                case "serve": return await Serve(names, cancel);
+                case "exam": return await RunExam(names, flags.Contains("--start"), cancel);
                 case "solution": return Solution(Named(names));
                 case "verify": return await Verify(names, cancel);
                 case "verify-course": return await VerifyCourse();
@@ -63,7 +72,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
     private Lab Named(string[] names) => names is [var name] ? kit.Find(name) : throw new LabException("Name one lab. Run: lab list");
 
     private Lab Current(string[] names) =>
-        names.Length > 0 ? Named(names) : progress.Current is { } current ? kit.Find(current) : throw new LabException("Start a lab first. Run: lab list");
+        names.Length > 0 ? Named(names) : desk.Current is { } current ? kit.Find(current) : throw new LabException("Start a lab first. Run: lab list");
 
     private int List()
     {
@@ -71,8 +80,8 @@ public sealed class CommandLine(Kit kit, TextWriter output)
         var width = all.Max(l => l.Name.Length);
         foreach (var lab in all)
         {
-            var done = progress.Of(lab.Name);
-            var state = done.Done ? "done" : workspace.Started(lab) ? $"{done.Passed.Length}/{lab.Definition.Steps.Length}" : "";
+            var done = desk.Progress(lab);
+            var state = done.Done ? "done" : desk.Started(lab) ? $"{done.Passed.Length}/{lab.Definition.Steps.Length}" : "";
             output.WriteLine($"{state,5}  {lab.Name.PadRight(width)}  {lab.Definition.Title}{(lab.Definition.Refresher ? " (refresher)" : "")}, {lab.Definition.Minutes} min");
         }
         return 0;
@@ -80,8 +89,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
 
     private int Start(Lab lab, bool again)
     {
-        var written = workspace.Start(lab, again);
-        progress.Begin(lab.Name, again);
+        var written = desk.Start(lab, again);
         output.WriteLine(written.Count > 0 ? $"work/{lab.Name}: {string.Join(", ", written)}" : $"work/{lab.Name} was already started. Nothing was changed.");
         if (again) output.WriteLine($"Your earlier files are kept next to it, in a folder that starts with {lab.Name}.old.");
         output.WriteLine();
@@ -90,8 +98,8 @@ public sealed class CommandLine(Kit kit, TextWriter output)
 
     private int Next(Lab lab)
     {
-        RequireStarted(lab);
-        if (progress.NextStep(lab) is not { } number) { output.WriteLine($"{lab.Definition.Title}: every step is done."); return 0; }
+        desk.RequireStarted(lab);
+        if (desk.NextStep(lab) is not { } number) { output.WriteLine($"{lab.Definition.Title}: every step is done."); return 0; }
         var step = lab.Definition.Steps[number - 1];
         output.WriteLine($"{lab.Definition.Title}, {(step.Challenge ? "challenge" : $"step {number} of {lab.Definition.Steps.Length}")}: {step.Title}");
         output.WriteLine();
@@ -104,19 +112,36 @@ public sealed class CommandLine(Kit kit, TextWriter output)
 
     private async Task<int> Check(Lab lab, bool skipAhead, CancellationToken cancel)
     {
-        RequireStarted(lab);
-        int[]? only = null;
-        if (skipAhead)
-        {
-            if (!lab.Definition.Refresher) throw new LabException("Only refreshers can be skipped ahead.");
-            only = lab.Definition.Steps.Select((s, i) => (s, i)).Where(p => p.s.Final).Select(p => p.i + 1).ToArray();
-        }
-        var result = await checker.Check(lab, kit.WorkOf(lab), only, cancel);
-        progress.Record(lab, result, skipAhead);
+        var result = await desk.Check(lab, skipAhead, cancel);
         Print(result);
         if (result.Done) output.WriteLine(skipAhead ? "The final steps pass, so this refresher is done." : "Lab done.");
         else if (result.Current is not null) output.WriteLine("lab next shows the instruction, lab hint gives a hint.");
+        if (!skipAhead && desk.Reasons(lab).FirstOrDefault(r => r.Answer is null) is { } open) Ask(open);
         return result.Failed ? 1 : 0;
+    }
+
+    private void Ask(ReasonState open)
+    {
+        output.WriteLine($"\nStep {open.Step} passes. {open.Question}");
+        output.WriteLine("Answer in one sentence: lab why \"...\"");
+    }
+
+    private int Why(string[] words)
+    {
+        var named = words.Length > 0 && kit.All().Any(l => l.Name == words[0]);
+        var lab = Current(named ? words[..1] : []);
+        var text = string.Join(' ', named ? words[1..] : words);
+        if (text.Length > 0)
+        {
+            var answer = desk.Explain(lab, text);
+            output.WriteLine($"{answer.Question}\n\n  You:    {answer.Answer}\n  Model:  {answer.Model}\n\nCompare them yourself. Your sentence is saved in work/progress.json and is not graded.");
+            return 0;
+        }
+        desk.RequireStarted(lab);
+        var all = desk.Reasons(lab);
+        foreach (var given in all.Where(r => r.Answer is not null)) output.WriteLine($"{given.Question}\n  You:    {given.Answer}\n  Model:  {given.Model}\n");
+        if (all.FirstOrDefault(r => r.Answer is null) is { } open) Ask(open); else output.WriteLine("There is no open question.");
+        return 0;
     }
 
     private void Print(LabResult result)
@@ -143,7 +168,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
 
     private async Task<int> Watch(Lab lab, CancellationToken cancel)
     {
-        RequireStarted(lab);
+        desk.RequireStarted(lab);
         output.WriteLine($"Watching work/{lab.Name}. Save a file to check it. Ctrl+C stops.");
         string? seen = null;
         while (!cancel.IsCancellationRequested)
@@ -161,37 +186,98 @@ public sealed class CommandLine(Kit kit, TextWriter output)
 
     private int Hint(Lab lab)
     {
-        RequireStarted(lab);
-        if (progress.NextStep(lab) is not { } step) { output.WriteLine("Every step is done."); return 0; }
-        var (hint, number, total) = progress.NextHint(lab, step);
-        output.WriteLine($"Step {step}, hint {number} of {total}: {hint}");
+        output.WriteLine(desk.Hint(lab) is { } hint ? $"Step {hint.Step}, hint {hint.Number} of {hint.Total}: {hint.Hint}" : "Every step is done.");
         return 0;
     }
 
     private int Solution(Lab lab)
     {
-        foreach (var file in Directory.EnumerateFiles(lab.SolutionFolder, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (var (file, text) in desk.Solution(lab))
         {
-            output.WriteLine($"// ----- {Path.GetRelativePath(lab.SolutionFolder, file).Replace('\\', '/')} -----");
-            output.WriteLine(Markers.Solution(File.ReadAllText(file)));
+            output.WriteLine($"// ----- {file} -----");
+            output.WriteLine(text);
         }
+        return 0;
+    }
+
+    private async Task<int> Serve(string[] names, CancellationToken cancel)
+    {
+        if (names is not ([] or [_]) || !int.TryParse(names.FirstOrDefault("0"), out var port) || port is < 0 or > 65535) throw new LabException("lab serve takes at most a port number, such as: lab serve 5090");
+        try
+        {
+            await using var page = await PageServer.Start(kit, port);
+            output.WriteLine("Open this address in a browser on this computer. Ctrl+C stops the page.");
+            output.WriteLine();
+            output.WriteLine("  " + page.Link);
+            try { await Task.Delay(Timeout.Infinite, cancel); }
+            catch (OperationCanceledException) { }
+            return 0;
+        }
+        catch (IOException) { throw new LabException($"Port {port} is in use. Run lab serve without a number."); }
+    }
+
+    private async Task<int> RunExam(string[] names, bool start, CancellationToken cancel)
+    {
+        var exams = desk.Exams;
+        switch (names)
+        {
+            case []:
+                if (exams.State is { Finished: false } open) return Clock(open);
+                foreach (var exam in kit.Exams()) output.WriteLine($"  {exam.Name}  {exam.Definition.Title}, {exam.Definition.Minutes} min, {exam.Tasks.Count} tasks");
+                output.WriteLine("\nThe tasks are in this repository. Do not open the folder exams before you start.\nStart the clock with: lab exam NAME --start");
+                return 0;
+            case ["check"]:
+                var state = await exams.Check(cancel);
+                foreach (var result in state.Results) { output.WriteLine(result.Title); Print(result); }
+                return Clock(state);
+            case ["finish"]:
+                var (_, report, file) = await exams.Finish(cancel);
+                output.WriteLine(report);
+                output.WriteLine($"Saved as {file}");
+                return 0;
+            case [var name]:
+                var chosen = kit.FindExam(name);
+                if (!start)
+                {
+                    output.WriteLine($"{chosen.Definition.Title}: {chosen.Tasks.Count} tasks in {chosen.Definition.Minutes} minutes. Hints and solutions are locked.\nStart the clock with: lab exam {name} --start");
+                    return 0;
+                }
+                var started = exams.Start(chosen);
+                foreach (var task in chosen.Tasks)
+                {
+                    output.WriteLine($"\n{task.Definition.Title}\n{exams.FolderOf(chosen, task)}");
+                    foreach (var (step, i) in task.Definition.Steps.Select((s, i) => (s, i + 1))) output.WriteLine($"  {i}. {step.Title}. {step.Instruction}");
+                }
+                output.WriteLine();
+                return Clock(started);
+            default: throw new LabException("Name one exam. Run: lab exam");
+        }
+    }
+
+    private int Clock(ExamState state)
+    {
+        var left = state.Deadline - desk.Exams.Now;
+        output.WriteLine(left > TimeSpan.Zero
+            ? $"{Math.Ceiling(left.TotalMinutes)} minutes left, until {state.Deadline.ToLocalTime():HH:mm}. Run lab exam check as often as you like, and lab exam finish at the end."
+            : "The time is over. The last check in time counts. Run: lab exam finish");
         return 0;
     }
 
     private async Task<int> Verify(string[] names, CancellationToken cancel)
     {
-        var labs = names.Length > 0 ? names.Select(kit.Find).ToArray() : kit.All();
-        var verifier = new LabVerifier(checker);
+        var exams = kit.Exams();
+        var labs = names.Length > 0 ? names.SelectMany(n => exams.FirstOrDefault(e => e.Name == n)?.Tasks ?? [kit.Find(n)]).ToArray() : [.. kit.All(), .. exams.SelectMany(e => e.Tasks)];
+        var verifier = new LabVerifier(desk.Checker);
         var failed = 0;
         foreach (var lab in labs)
         {
-            var (problems, skipped) = await verifier.Verify(lab, cancel);
+            var (problems, skipped) = await verifier.Verify(lab, cancel, exam: lab.Folder.StartsWith(kit.ExamsFolder));
             output.WriteLine($"{(problems.Count == 0 ? "ok  " : "FAIL")} {lab.Name}: {lab.Definition.Steps.Length} steps, {lab.Definition.Mistakes.Length} planted mistakes" + (skipped.Count > 0 ? $", {skipped.Count} steps skipped" : ""));
             foreach (var reason in skipped) output.WriteLine($"     skip {reason}");
             foreach (var problem in problems) output.WriteLine($"     {problem}");
             failed += problems.Count > 0 ? 1 : 0;
         }
-        output.WriteLine($"{labs.Count - failed} of {labs.Count} labs verified");
+        output.WriteLine($"{labs.Length - failed} of {labs.Length} labs verified");
         return failed == 0 ? 0 : 1;
     }
 
@@ -202,10 +288,5 @@ public sealed class CommandLine(Kit kit, TextWriter output)
         foreach (var problem in problems) output.WriteLine(problem + "\n");
         output.WriteLine($"{count} samples and keys run, {problems.Count} problems, {fragments} fragments not run");
         return problems.Count == 0 ? 0 : 1;
-    }
-
-    private void RequireStarted(Lab lab)
-    {
-        if (!workspace.Started(lab)) throw new LabException($"Start it first. Run: lab start {lab.Name}");
     }
 }

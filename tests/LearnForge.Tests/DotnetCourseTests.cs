@@ -31,12 +31,37 @@ public class DotnetCourseTests
         Assert.All(Course.Objectives.Where(o => !Refreshers.Contains(o.Id)), o => Assert.Empty(o.Prerequisites.Intersect(Refreshers)));
     }
 
+    public static TheoryData<string> Checkpoints => new(Course.Blueprints.Select(b => b.Id).Where(id => id.StartsWith("checkpoint-", StringComparison.Ordinal)));
+
+    [Theory]
+    [MemberData(nameof(Checkpoints))]
+    public void A_checkpoint_is_a_fixed_paper_mostly_about_code_with_a_fifth_of_easier_questions(string id)
+    {
+        var paper = Course.Blueprints.Single(b => b.Id == id);
+        var questions = paper.QuestionIds!.Select(q => Course.Questions.Single(c => c.Id == q)).ToArray();
+
+        Assert.Equal((30, 30, 50, 23), (paper.Count, questions.Length, paper.Minutes, paper.PassPoints));
+        Assert.Equal(6, questions.Count(q => Refreshers.Contains(q.ObjectiveIds[0])));
+        Assert.InRange(questions.Count(q => q.Code is not null), 15, 30);
+        Assert.InRange(questions.Select(q => q.Kind).Distinct().Count(), 5, 99);
+        Assert.Empty(Course.LessonQuestions().Intersect(paper.QuestionIds!));
+    }
+
+    [Fact]
+    public void Practice_never_shows_a_question_of_a_checkpoint()
+    {
+        var reserved = Course.Blueprints.Where(b => b.QuestionIds is { Length: > 0 }).SelectMany(b => b.QuestionIds!).ToHashSet();
+        Assert.NotEmpty(reserved);
+        foreach (var practice in Course.Blueprints.Where(b => b.QuestionIds is not { Length: > 0 }))
+            Assert.DoesNotContain(ExamComposer.Compose(Course, practice, [], "any"), q => reserved.Contains(q.Id));
+    }
+
     [Fact]
     public void Every_stop_has_enough_practice_and_cards()
     {
         Assert.All(Course.AvailableObjectives().Where(o => o.Id != "diagnostic"), stop =>
         {
-            Assert.InRange(SessionQuestions.Where(q => q.ObjectiveIds[0] == stop.Id).Select(q => q.FamilyId).Distinct().Count(), 4, 99);
+            Assert.InRange(SessionQuestions.Where(q => q.ObjectiveIds[0] == stop.Id && !q.Id.StartsWith("checkpoint-", StringComparison.Ordinal)).Select(q => q.FamilyId).Distinct().Count(), 4, 99);
             var cards = Course.Decks.SelectMany(d => d.Notes).Where(n => n.ObjectiveIds.Contains(stop.Id)).ToArray();
             if (Refreshers.Contains(stop.Id)) Assert.InRange(cards.Length, 8, 12);
             else Assert.InRange(cards.Count(n => n.Tags?.Contains("defend-it") == true), 2, 3);

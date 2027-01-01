@@ -1,0 +1,41 @@
+{
+  "title": "Streams", "stop": "streams", "minutes": 40,
+  "steps": [
+    { "title": "Read a log that does not fit into memory", "file": "Logs.cs",
+      "instruction": "CountErrors counts the lines with ERROR. Keep only one line in memory, and leave the stream open for the caller.",
+      "hints": ["new StreamReader(log, leaveOpen: true) does not close the stream.", "while (reader.ReadLine() is { } line) ends at the end of the stream."] },
+    { "title": "The last lines", "file": "Logs.cs",
+      "instruction": "LastLines returns the last lines of a log for the message of a failed test. Keep no more lines than needed.",
+      "hints": ["Queue<string> gives back the oldest entry first.", "Enqueue every line, and Dequeue when there are too many."] },
+    { "title": "A download arrives in pieces", "file": "Logs.cs",
+      "instruction": "IsPng looks at the first 8 bytes: 89 50 4E 47 0D 0A 1A 0A. The network delivers them in pieces. Read no more than these 8.",
+      "hints": ["One Read may return 3 bytes although you asked for 8. It is not an error.", "ReadAtLeast(buffer, 8, throwOnEndOfStream: false) reads until there are enough, and returns fewer at the end."] },
+    { "title": "Save and hash at the same time", "file": "Logs.cs",
+      "instruction": "SaveWithHash writes a download to a file and returns its SHA-256. The download can be read only once and is too large for the memory.",
+      "hints": ["CryptoStream passes the bytes on and feeds the hash.", "SHA256 has its result in Hash, but only after the CryptoStream is closed.", "Or loop: Read into a buffer, IncrementalHash.AppendData, and Write."] },
+    { "title": "Write text that arrives", "file": "Logs.cs",
+      "instruction": "WriteLines writes UTF-8 without a byte order mark, with \\n after each line. The stream stays open, and nothing may be left in the writer.",
+      "hints": ["new UTF8Encoding(false) leaves out the mark.", "Dispose the writer with leaveOpen: true. That flushes it and keeps the stream.", "Set NewLine to \"\\n\"."] },
+    { "title": "Close the archive", "file": "Logs.cs",
+      "instruction": "Compress returns a text as gzip. Unpacking must give the whole text.",
+      "hints": ["The GZipStream writes its last part when it is disposed.", "Dispose it before you call ToArray on the MemoryStream."] },
+    { "title": "Back to the start", "file": "Logs.cs",
+      "instruction": "Upload returns a stream with the given lines. The receiver must be able to read it from the beginning.",
+      "hints": ["Use WriteLines from step 5.", "After writing, Position is at the end. Set it to 0."] },
+    { "title": "A bad network for your tests", "file": "UnreliableStream.cs", "challenge": true,
+      "instruction": "Write a stream that delivers small pieces and breaks off after some bytes. With it you can test step 3 and any download. The contract is at the top of the file.",
+      "hints": ["Write one method that says how many bytes the next read may return, or throws.", "Override the versions with Span and Memory, and let the ones with an array call them.", "Before the failure only the rest may arrive: 4, 4 and then 2 of 10 bytes."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Logs.cs", "find": "new StreamReader(log, leaveOpen: true)", "replace": "new StreamReader(log)", "says": "unless you say leaveOpen" },
+    { "step": 2, "file": "Logs.cs", "find": "if (last.Count > count)", "replace": "if (last.Count >= count)", "says": "the last two of four lines" },
+    { "step": 3, "file": "Logs.cs", "find": "download.ReadAtLeast(start, 8, throwOnEndOfStream: false) == 8", "replace": "download.Read(start) == 8", "says": "not what you ask for" },
+    { "step": 4, "file": "Logs.cs", "find": "        using (var through = new CryptoStream(file, hash, CryptoStreamMode.Write))\n            download.CopyTo(through);\n        return Convert.ToHexStringLower(hash.Hash!);", "replace": "        {\n            var all = new MemoryStream();\n            download.CopyTo(all);\n            file.Write(all.ToArray());\n            return Convert.ToHexStringLower(hash.ComputeHash(all.ToArray()));\n        }", "says": "do not collect the download" },
+    { "step": 5, "file": "Logs.cs", "find": "new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)", "replace": "Encoding.UTF8", "says": "no byte order mark" },
+    { "step": 5, "file": "Logs.cs", "find": "        using var writer = new StreamWriter(target", "replace": "        var writer = new StreamWriter(target", "says": "flush or dispose the writer" },
+    { "step": 6, "file": "Logs.cs", "find": "        using (var zip = new GZipStream(result, CompressionLevel.Fastest))\n            zip.Write(Encoding.UTF8.GetBytes(text));", "replace": "        var zip = new GZipStream(result, CompressionLevel.Fastest);\n        zip.Write(Encoding.UTF8.GetBytes(text));", "says": "after the GZipStream is closed" },
+    { "step": 7, "file": "Logs.cs", "find": "        stream.Position = 0;\n", "replace": "", "says": "Upload: Position" },
+    { "step": 8, "file": "UnreliableStream.cs", "find": "Math.Min(Math.Min(wanted, chunk), left)", "replace": "Math.Min(wanted, chunk)", "says": "and then only 2" },
+    { "step": 8, "file": "UnreliableStream.cs", "find": "wanted == 0 ? 0 : left", "replace": "left", "says": "zero bytes never fail" }
+  ]
+}

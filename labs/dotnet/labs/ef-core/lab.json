@@ -1,0 +1,42 @@
+{
+  "title": "Test data with EF Core", "stop": "ef-core", "minutes": 45,
+  "steps": [
+    { "title": "A database for one test", "file": "TestDb.cs",
+      "instruction": "TestDb gives each test an empty SQLite database in memory. Finish its constructor.",
+      "hints": ["An in-memory database disappears when its last connection closes. Open the connection once, and keep it.", "shop.Database.EnsureCreated() creates the tables from the model."] },
+    { "title": "Save an object with its children", "file": "Queries.cs",
+      "instruction": "AddCustomer saves a customer and its orders with one SaveChanges, and returns the new id. The email is NAME@shop.test.",
+      "hints": ["Add the orders to customer.Orders, and only the customer to the context.", "After SaveChanges, customer.Id has the value from the database."] },
+    { "title": "An assertion that looks at old data", "file": "Queries.cs",
+      "instruction": "The shop has changed an order, but StateInDatabase still returns the old state. Repair it.",
+      "hints": ["The context keeps one object per row. When a query finds the row again, you get the object you already have, with its old values.", "AsNoTracking() leaves the memory of the context out. A new context for each assertion does the same."] },
+    { "title": "One question instead of a hundred", "file": "Queries.cs",
+      "instruction": "OrderCounts sends one SQL command for each customer. Return the same lines with a single command.",
+      "hints": ["Inside a query you can use c.Orders.Count. EF Core turns it into SQL.", "Select the name and the number, call ToList, and then build the texts."] },
+    { "title": "Let the database count", "file": "Queries.cs",
+      "instruction": "OpenTotals returns number and sum of the open orders for each customer, the highest sum first. Grouping happens in SQL.",
+      "hints": ["GroupBy(o => o.Customer!.Name), and then Select with g.Key, g.Count() and g.Sum(...).", "Sort by the anonymous type before AsEnumerable, and create the records after it."] },
+    { "title": "Only this one failure", "file": "Queries.cs",
+      "instruction": "TryRegister returns false when the email is taken. Other failures reach the caller, and the context stays usable.",
+      "hints": ["Do not ask first whether the email exists: another test could take it in between.", "The InnerException is a SqliteException. Its SqliteExtendedErrorCode is 2067 for a unique index.", "The refused customer is still in the context and would be saved again. Set its state to Detached."] },
+    { "title": "Undo everything", "file": "Queries.cs",
+      "instruction": "WithRollback runs a test and takes back what it saved, also after a failure. The context must forget the objects too.",
+      "hints": ["shop.Database.BeginTransaction(), and never Commit.", "ChangeTracker.Clear() belongs into the finally block."] },
+    { "title": "Clean up beside other tests", "file": "DataScope.cs", "challenge": true,
+      "instruction": "Tests run in parallel against one database, and some leave customers behind. Write DataScope, which removes exactly its own data. The contract is at the top of the file.",
+      "hints": ["Remember the ids, not the objects.", "ExecuteDeleteAsync deletes with a condition. It loads nothing, and a missing row is no error.", "Delete by CustomerId: then the orders that the shop has added are included."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "TestDb.cs", "find": "        connection.Open();\n", "replace": "", "says": "no such table" },
+    { "step": 2, "file": "Queries.cs", "find": "        shop.SaveChanges();\n        return customer.Id;", "replace": "        var id = customer.Id;\n        shop.SaveChanges();\n        return id;", "says": "the id is known after SaveChanges" },
+    { "step": 3, "file": "Queries.cs", "find": ".AsNoTracking()", "replace": "", "says": "the object it already has" },
+    { "step": 4, "file": "Queries.cs", "find": "return shop.Customers.OrderBy(c => c.Name).Select(c => new { c.Name, c.Orders.Count }).ToList()", "replace": "return shop.Customers.OrderBy(c => c.Name).ToList().Select(c => new { c.Name, Count = shop.Orders.Count(o => o.CustomerId == c.Id) })", "says": "the number of SQL commands for three customers: 1; actual 4" },
+    { "step": 5, "file": "Queries.cs", "find": "return shop.Orders.Where(o => o.State == \"open\")", "replace": "return shop.Orders.Include(o => o.Customer).Where(o => o.State == \"open\").AsEnumerable()", "says": "SQL that groups in the database" },
+    { "step": 6, "file": "Queries.cs", "find": " when (error.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })", "replace": "", "says": "false only for the unique index" },
+    { "step": 6, "file": "Queries.cs", "find": "            shop.Entry(customer).State = EntityState.Detached;\n", "replace": "", "says": "still holds the refused customer" },
+    { "step": 7, "file": "Queries.cs", "find": "            shop.ChangeTracker.Clear();\n", "replace": "", "says": "ChangeTracker.Clear" },
+    { "step": 8, "file": "DataScope.cs", "find": "        await shop.Orders.Where(o => customers.Contains(o.CustomerId)).ExecuteDeleteAsync();\n", "replace": "", "says": "Orders go first" },
+    { "step": 8, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "await shop.Customers.ExecuteDeleteAsync();", "says": "Orders go first" },
+    { "step": 8, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "foreach (var id in customers) shop.Remove(new Customer { Id = id, Name = \"\", Email = \"\" }); await shop.SaveChangesAsync();", "says": "a row that is already gone" }
+  ]
+}

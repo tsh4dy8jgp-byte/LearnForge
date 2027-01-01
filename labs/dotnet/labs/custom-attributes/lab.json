@@ -1,0 +1,37 @@
+{
+  "title": "Custom attributes", "stop": "custom-attributes", "minutes": 35,
+  "steps": [
+    { "title": "Say where an attribute may stand", "file": "Attributes.cs",
+      "instruction": "[Owner] is allowed on classes and methods only, and only once at each place. Make the compiler refuse everything else.",
+      "hints": ["An attribute on the attribute class controls this.", "[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]"] },
+    { "title": "Required and optional values", "file": "Attributes.cs",
+      "instruction": "Write BugAttribute with a required number and an optional Fixed. A test may have several: [Bug(17)] [Bug(23, Fixed = true)].",
+      "hints": ["AllowMultiple = true in AttributeUsage allows several.", "A property with set or init can be given by name: public bool Fixed { get; init; }"] },
+    { "title": "Method before class", "file": "Metadata.cs",
+      "instruction": "Team returns the owner of a test. One on the method wins over one on its class.",
+      "hints": ["test.GetCustomAttribute<OwnerAttribute>() gives the attribute or null.", "test.ReflectedType is the class through which you found the method. Combine both with ??"] },
+    { "title": "Read several attributes", "file": "Metadata.cs",
+      "instruction": "OpenBugs returns the numbers of all bugs that are not fixed, from the method and its class, sorted and without repetition.",
+      "hints": ["GetCustomAttribute throws when there are two. GetCustomAttributes<BugAttribute>() gives them all.", "Concat, Where, Select, Distinct, Order"] },
+    { "title": "Read without running code", "file": "Metadata.cs",
+      "instruction": "NeedsServerAttribute does work in its constructor. Read its address without creating the attribute.",
+      "hints": ["GetCustomAttributesData returns descriptions of the attributes.", "Each description has an AttributeType and ConstructorArguments with a Value."] },
+    { "title": "A rule for the whole suite", "file": "Metadata.cs",
+      "instruction": "WithoutOwner returns the public methods of a class for which nobody is responsible. A build can then refuse them.",
+      "hints": ["Team already knows both places.", "The get and set methods of properties have IsSpecialName. Methods such as ToString have the DeclaringType object."] },
+    { "title": "Conditions for a run", "file": "Conditions.cs", "challenge": true,
+      "instruction": "Write [OnlyOn], [Quarantine] and the class Selection, which decides whether a test runs and why not. The contract is in the file.",
+      "hints": ["Let the attributes implement IRunCondition. Then Selection does not need to know them.", "GetCustomAttributes().OfType<IRunCondition>() finds all of them, also unknown ones.", "Group by GetType(): within a group one must fit, and all groups must fit."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Attributes.cs", "find": "[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]\n", "replace": "", "says": "where [Owner] may stand" },
+    { "step": 2, "file": "Attributes.cs", "find": ", AllowMultiple = true)]\npublic sealed class BugAttribute", "replace": ")]\npublic sealed class BugAttribute", "says": "Duplicate 'Bug' attribute" },
+    { "step": 3, "file": "Metadata.cs", "find": "test.GetCustomAttribute<OwnerAttribute>() ?? test.ReflectedType?.GetCustomAttribute<OwnerAttribute>()", "replace": "test.ReflectedType?.GetCustomAttribute<OwnerAttribute>() ?? test.GetCustomAttribute<OwnerAttribute>()", "says": "the method wins" },
+    { "step": 4, "file": "Metadata.cs", "find": ".Distinct().Order().ToArray()", "replace": ".Order().ToArray()", "says": "without repetition" },
+    { "step": 5, "file": "Metadata.cs", "find": "return test.GetCustomAttributesData().FirstOrDefault(d => d.AttributeType == typeof(NeedsServerAttribute))?.ConstructorArguments[0].Value as string;", "replace": "return test.GetCustomAttribute<NeedsServerAttribute>()?.Address;", "says": "runs the constructor" },
+    { "step": 6, "file": "Metadata.cs", "find": " && !m.IsSpecialName", "replace": "", "says": "leave out properties" },
+    { "step": 7, "file": "Conditions.cs", "find": "environment.Today < DateOnly", "replace": "environment.Today <= DateOnly", "says": "runs from this day on" },
+    { "step": 7, "file": "Conditions.cs", "find": "if (!reasons.Contains(null)) return reasons[0];", "replace": "if (reasons.Any(r => r is not null)) return reasons.First(r => r is not null);", "says": "one of several [OnlyOn] is enough" },
+    { "step": 7, "file": "Conditions.cs", "find": "At(test, environment) ?? At(test.ReflectedType!, environment)", "replace": "At(test.ReflectedType!, environment) ?? At(test, environment)", "says": "the method first" }
+  ]
+}

@@ -3,9 +3,9 @@ namespace Labs.Engine;
 /// <summary>For authors: solutions pass, starters fail, and every planted mistake produces its message.</summary>
 public sealed class LabVerifier(LabChecker checker)
 {
-    public async Task<(IReadOnlyList<string> Problems, IReadOnlyList<string> Skipped)> Verify(Lab lab, CancellationToken cancel = default)
+    public async Task<(IReadOnlyList<string> Problems, IReadOnlyList<string> Skipped)> Verify(Lab lab, CancellationToken cancel = default, bool exam = false)
     {
-        var problems = Structure(lab).ToList();
+        var problems = Structure(lab, exam).ToList();
         using var scratch = new ScratchFolder();
 
         var solution = scratch.Sub("solution");
@@ -41,11 +41,16 @@ public sealed class LabVerifier(LabChecker checker)
 
     private static string Describe(StepResult step) => $"expected {step.Expected}; actual {step.Actual}; look {step.Look}" + (step.Compiler is { } compiler ? "; " + string.Join(" | ", compiler) : "");
 
-    private static IEnumerable<string> Structure(Lab lab)
+    private static IEnumerable<string> Structure(Lab lab, bool exam)
     {
         var steps = lab.Definition.Steps;
-        var small = steps.Count(s => !s.Challenge);
-        if (lab.Definition.Refresher)
+        var small = steps.Count(s => s is { Challenge: false, Memory: false });
+        if (exam)
+        {
+            if (small is < 3 or > 6 || steps.Any(s => s.Challenge)) yield return $"an exam task has 3 to 6 steps and no challenge, this one has {small}";
+            if (steps.Any(s => s.Hints.Length > 0)) yield return "an exam task has no hints";
+        }
+        else if (lab.Definition.Refresher)
         {
             if (small is < 6 or > 10) yield return $"a refresher has 6 to 10 steps, this one has {small}";
             if (steps.Any(s => s.Challenge)) yield return "a refresher has no challenge";
@@ -54,11 +59,14 @@ public sealed class LabVerifier(LabChecker checker)
         else
         {
             if (small is < 5 or > 10) yield return $"a lab has 5 to 10 small steps, this one has {small}";
-            if (steps.Count(s => s.Challenge) != 1 || !steps[^1].Challenge) yield return "a lab ends with exactly one challenge";
+            // A step from memory may follow the challenge.
+            if (steps.Count(s => s.Challenge) != 1 || !steps[^(steps[^1].Memory ? 2 : 1)].Challenge) yield return "a lab ends with exactly one challenge, or with a challenge and a step from memory";
         }
         foreach (var (step, number) in steps.Select((s, i) => (s, i + 1)))
         {
-            if (step.Hints.Length < 2) yield return $"step {number} needs at least two hints";
+            if (!exam && step.Hints.Length < 2) yield return $"step {number} needs at least two hints";
+            if (step.Memory && File.Exists(Path.Combine(lab.SolutionFolder, step.File)) && Markers.Starter(File.ReadAllText(Path.Combine(lab.SolutionFolder, step.File)), step.File).Split('\n').Any(l => l.Trim() is { Length: > 0 } t && !t.StartsWith("//")))
+                yield return $"step {number} is from memory, so {step.File} must start with comments only";
             if (!File.Exists(Path.Combine(lab.SolutionFolder, step.File))) yield return $"step {number} names {step.File}, which does not exist";
         }
         if (lab.Definition.Mistakes.Length < 2) yield return "plant at least two mistakes";

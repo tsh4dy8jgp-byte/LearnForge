@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- lab:begin Step 1: PackageId Shop.TestKit, VersionPrefix 1.2.0, and a Description. -->
+    <PackageId>Shop.TestKit</PackageId>
+    <VersionPrefix>1.2.0</VersionPrefix>
+    <Description>Retry and unique names for tests of the shop.</Description>
+    <!-- lab:end -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenAssertions" />
+    <!-- lab:begin Step 4: this tool checks our own code. Projects that use our package must not get it. -->
+    <!-- lab:give <PackageReference Include="OpenAnalyzers" /> -->
+    <PackageReference Include="OpenAnalyzers" PrivateAssets="all" />
+    <!-- lab:end -->
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- lab:begin Step 5: write a lock file, and on a build server (CI is true) accept only what it says. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+    <!-- lab:end -->
+  </PropertyGroup>
+
+  <!--
+    Challenge: a package that a colleague can use without asking you. "dotnet pack" makes a package that
+    - has the version 1.2.0-preview.57 when it is called with -p:BuildNumber=57, and 1.2.0-preview.0 without a number;
+    - has the version 1.2.0 when it is called with -p:PublicRelease=true;
+    - contains README.md and shows it on its page (PackageReadmeFile), and names the licence MIT;
+    - contains the XML file with the comments of the code, so that an editor can show them;
+    - comes with a symbol package (.snupkg), so that a colleague can step into the code.
+  -->
+  <PropertyGroup>
+    <!-- lab:begin Challenge: the properties. -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <VersionSuffix Condition="'$(PublicRelease)' != 'true'">preview.$(BuildNumber)</VersionSuffix>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- lab:end -->
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- lab:begin Challenge: the file README.md. -->
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <!-- lab:end -->
+  </ItemGroup>
+
+</Project>

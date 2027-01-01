@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Labs: .NET test automation</title>
+  <link rel="stylesheet" href="/page.css">
+  <script src="/page.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#instruction">Skip to the current step</a>
+  <header>
+    <p class="name">.NET test automation: labs</p>
+    <p id="course-progress"></p>
+    <label for="course-bar" class="hidden">Labs done</label>
+    <progress id="course-bar" max="1" value="0"></progress>
+  </header>
+  <p id="problem" role="alert"></p>
+  <div class="columns">
+    <nav aria-label="Labs"><ol id="labs"></ol></nav>
+    <main hidden>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="lab-progress"></p>
+      <div class="work">
+        <section aria-labelledby="instruction">
+          <h2 id="instruction" tabindex="-1"></h2>
+          <p id="text"></p>
+          <p id="file" hidden>Edit this file in your own editor. The page checks it each time you save.<br><code></code></p>
+          <div class="buttons">
+            <button id="start" class="main">Start this lab</button>
+            <button id="check" class="main">Check my code</button>
+            <button id="skip">Check only the final steps</button>
+            <button id="hint">Show a hint</button>
+            <button id="reset">Reset the lab</button>
+          </div>
+          <ol id="hints" aria-label="Hints"></ol>
+          <div id="why" hidden>
+            <h3 id="why-title">Say why</h3>
+            <label for="why-text" id="why-question"></label>
+            <textarea id="why-text" rows="3" maxlength="500" aria-describedby="why-note"></textarea>
+            <p id="why-note">One sentence. It is saved on this computer and not graded.</p>
+            <button id="why-save">Save, and show a model sentence</button>
+          </div>
+          <div id="reasons"></div>
+        </section>
+        <section aria-labelledby="results-title">
+          <h2 id="results-title">Results</h2>
+          <p id="status" role="status" tabindex="-1"></p>
+          <ol id="steps"></ol>
+        </section>
+      </div>
+      <p class="note">Your code runs on this computer only. LearnForge does not see the result, and it does not change your mastery there.</p>
+    </main>
+  </div>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Reset this lab?</h2>
+    <p>You get fresh starter files. Your present files are kept next to them, in a folder whose name ends with .old.</p>
+    <div class="buttons">
+      <button id="cancel" autofocus>Keep working</button>
+      <button id="reset-now" class="main">Reset the lab</button>
+    </div>
+  </dialog>
+  <noscript>This page needs JavaScript. You can use lab next and lab check in the terminal instead.</noscript>
+</body>
+</html>
