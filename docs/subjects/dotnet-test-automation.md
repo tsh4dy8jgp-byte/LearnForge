@@ -124,14 +124,14 @@ What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 - `lab verify-course`: all 346 code samples, "What does this print?" keys and results in questions.
 - The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
 - One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.
-- Checkpoint 1 in the app with a fresh database: no key reaches the browser, and no practice session contains one of its questions.
+- Both checkpoints in the app with a fresh database: no key reaches the browser, and no practice session contains one of their questions.
 - The tests of the lab kit: time limits, processes that are left behind, compiler errors, skipped steps, and files that must not be overwritten.
 - The statements about the life cycle of NUnit, and about runs without tests, in a separate project with the packages above.
 - `learnforge lint --strict` for the pack and `learnforge check` for its map.
 
 What was not:
 
-- CI runs the labs on Linux, macOS and Windows. Nothing was tried by hand on Linux or macOS.
+- CI is set up to run the labs on Linux, macOS and Windows, but it had not run on this date. Nothing was tried on Linux or macOS.
 - The life cycle of xUnit and NUnit, the faults of WireMock.Net and the errors of PactNet come from runs with the versions above. Other versions may differ.
 - A Pact broker and GraphQL servers of real products were not used. The labs have small servers of their own.
 - Selenium, Playwright and Stryker.NET are described from their documentation. The course has no code that uses them.
