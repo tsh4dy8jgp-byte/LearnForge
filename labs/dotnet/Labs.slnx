@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Labs.Checks/Labs.Checks.csproj" />
+  <Project Path="src/Labs.Runner/Labs.Runner.csproj" />
+  <Project Path="src/Labs.Engine/Labs.Engine.csproj" />
+  <Project Path="src/Labs.Cli/Labs.Cli.csproj" />
+  <Project Path="tests/Labs.Tests/Labs.Tests.csproj" />
+</Solution>

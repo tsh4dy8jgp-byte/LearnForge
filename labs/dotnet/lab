@@ -1,0 +1,21 @@
+#!/bin/sh
+# Starts the lab kit. Builds it first when it is missing or older than its source.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+kit="$here/src/Labs.Cli/bin/Release/net10.0/Labs.Cli.dll"
+build() {
+  echo "Building the lab kit. This happens once, and again after an update." >&2
+  log=$(cd "$here" && dotnet build src/Labs.Cli -c Release --nologo 2>&1) || {
+    echo "$log" >&2
+    echo "The lab kit could not be built. You need the .NET SDK 10 or newer, and the internet for the first build." >&2
+    exit 1
+  }
+}
+[ -f "$kit" ] || build
+dotnet "$kit" "$@"
+code=$?
+if [ "$code" -eq 75 ]; then
+  build
+  dotnet "$kit" "$@"
+  code=$?
+fi
+exit "$code"

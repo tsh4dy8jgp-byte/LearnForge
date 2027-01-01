@@ -50,4 +50,10 @@ make check-content
 docker compose build
 ~~~
 
+The labs of the .NET course have a solution of their own, `labs/dotnet/Labs.slnx`, which is not part of `LearnForge.slnx`. This runs the tests of the lab engine, every code sample of the course, and every lab with its planted mistakes:
+
+~~~sh
+make check-dotnet-labs
+~~~
+
 The suite does not include load, fuzz, visual-regression, email, MFA/SSO, offline guarantees or formal accessibility audits. Add those before institutional certification.

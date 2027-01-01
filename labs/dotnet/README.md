@@ -1,0 +1,80 @@
+# Labs for the .NET test automation course
+
+Every stop of the [course](../../packs/dotnet-test-automation.json) has a lab here. You write C# in your own editor, and the kit checks it step by step on your own computer.
+
+**LearnForge never runs your code.** The result of a lab stays on your computer and does not change your mastery in the app. The questions in the app do that.
+
+## Start
+
+You need the .NET SDK 10 or newer. Run everything in this folder.
+
+| | Linux and macOS | Windows |
+| --- | --- | --- |
+| Prepare once | `./lab setup` | `.\lab setup` |
+| Start a lab | `./lab start csharp-refresher` | `.\lab start csharp-refresher` |
+| See the current step | `./lab next` | `.\lab next` |
+| Check on every save | `./lab watch` | `.\lab watch` |
+
+`setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline.
+
+Then open the folder `work/csharp-refresher` in your editor. It contains a project file, so completion and debugging work.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `lab list` | Shows every lab and what you have done |
+| `lab start NAME` | Copies the starter files to `work/NAME`. It never overwrites your files |
+| `lab start NAME --again` | Moves your files to `work/NAME.old` and gives you fresh ones |
+| `lab next` | Shows only the current step |
+| `lab check [NAME]` | Checks every step |
+| `lab check NAME --skip-ahead` | Refreshers only: runs just the final steps. Passing them marks the lab as done |
+| `lab watch [NAME]` | Checks again each time you save |
+| `lab hint [NAME]` | One more hint for the current step |
+| `lab solution NAME` | Prints a model solution |
+
+Without a name, a command uses the lab you started last.
+
+`check` prints one line for each step: `ok`, `miss` with what was expected and what happened, `TODO` for a part you have not written, `skip` with the reason when something is missing on your computer, or `wait` for steps after the current one. A skipped step is never counted as passed.
+
+Git ignores the folder `work/`. Delete it to forget everything, including your progress.
+
+## Install the .NET SDK
+
+| System | How |
+| --- | --- |
+| Windows | `winget install Microsoft.DotNet.SDK.10` |
+| macOS | The installer from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0), or `brew install dotnet` |
+| Linux | The package of your distribution, for example `sudo apt-get install dotnet-sdk-10.0` on Ubuntu 24.04, or the [install script](https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script) |
+
+`dotnet --version` must print 10 or higher. A newer SDK also works: the labs are always compiled for .NET 10, and run on a newer runtime when .NET 10 itself is missing.
+
+## When something does not work
+
+| You see | Do this |
+| --- | --- |
+| `Permission denied` for `./lab` | `sh lab list`, or once `chmod +x lab` |
+| The kit could not be built | Read the message above it. The first build needs access to nuget.org |
+| `lab` is not recognized (Windows) | Write `.\lab` in PowerShell, and run it in this folder |
+| A check says that it stopped after some seconds | Your code waits for something or never ends. Each step has a time limit |
+
+## Is this a sandbox?
+
+No. Each check runs in a process of its own with a time limit, and everything it started is stopped with it. This protects you from an endless loop, not from harmful code. Run only code that you would also run without the kit.
+
+## For authors
+
+A lab is a folder in `labs/` with three parts:
+
+- `lab.json`: the steps with their hints, and planted mistakes with the message each must produce
+- `check.cs`: one class for each step, `Step1`, `Step2` and so on. Each is compiled by itself, so a part that is missing later does not hide the present step
+- `solution/`: the model solution. Lines between `lab:begin` and `lab:end` become a TODO in the starter files
+
+```sh
+./lab verify              # solutions pass, starters fail, each planted mistake gives its message
+./lab verify NAME
+./lab verify-course       # runs every code sample of the course and compares it with the text
+dotnet test Labs.slnx     # tests of the kit itself
+```
+
+Package versions are in `Directory.Packages.props` only. Code samples in questions that are not "What does this print?" have their expected result in `course-evidence.json`.

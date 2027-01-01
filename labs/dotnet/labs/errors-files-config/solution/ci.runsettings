@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <!-- lab:begin Step 9: see the instruction. -->
+  <RunConfiguration>
+    <TestSessionTimeout>600000</TestSessionTimeout>
+  </RunConfiguration>
+  <NUnit>
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+  </NUnit>
+  <TestRunParameters>
+    <Parameter name="environment" value="staging" />
+  </TestRunParameters>
+  <!-- lab:end -->
+</RunSettings>

@@ -1,0 +1,8 @@
+<Project>
+  <!-- The packages a lab may use. The runner and every project in work/ share this list. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+</Project>

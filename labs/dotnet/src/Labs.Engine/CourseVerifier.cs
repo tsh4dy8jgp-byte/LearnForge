@@ -1,0 +1,85 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Labs.Engine;
+
+/// <summary>
+/// For authors: runs the code of the pack again and compares it with what the pack claims.
+/// A C# block that ends with "// Output" must print exactly that. A block that starts with "// Does not compile: CS0000" must
+/// give that error. One that starts with "// Fragment" is not checked, and is counted. Every other C# block must compile.
+/// Keys of "What does this print?" come from the program. What other questions claim about their code is in course-evidence.json.
+/// </summary>
+public sealed class CourseVerifier(Kit kit)
+{
+    private const string Output = "\n\n// Output\n";
+    private const string Fails = "// Does not compile: ";
+    private readonly RunnerLocation runner = new(kit);
+
+    public async Task<(int Checked, int Fragments, IReadOnlyList<string> Problems)> Verify(string packFile, string evidenceFile)
+    {
+        var pack = JsonNode.Parse(await File.ReadAllTextAsync(packFile))!;
+        var evidence = JsonSerializer.Deserialize<Dictionary<string, CodeEvidence>>(await File.ReadAllTextAsync(evidenceFile), Kit.Json)!;
+        var problems = new ConcurrentBag<string>();
+        var jobs = new List<(string Name, string Code, CodeEvidence Claim)>();
+        var fragments = 0;
+
+        foreach (var lesson in pack["lessons"]!.AsArray())
+            foreach (var block in lesson!["blocks"]!.AsArray().Where(b => (string)b!["kind"]! == "code"))
+            {
+                var text = Literal((string)block!["text"]!);
+                var name = $"{lesson["id"]}: {block["title"] ?? text[..Math.Min(40, text.Length)]}";
+                if (!LooksLikeCSharp(text)) { if (text.Contains("// Output")) problems.Add($"{name}: has an output but does not look like C#"); continue; }
+                if (text.StartsWith("// Fragment")) { fragments++; continue; }
+                if (text.StartsWith(Fails)) { jobs.Add((name, text, new(Error: text[Fails.Length..].Split('\n')[0].Split(' ')[0]))); continue; }
+                var parts = text.Split(Output);
+                jobs.Add((name, parts[0], parts.Length == 2 ? new(Prints: parts[1]) : new(Compiles: true)));
+            }
+
+        var used = new HashSet<string>();
+        foreach (var question in pack["questions"]!.AsArray().Where(q => (string?)q!["code"]?["language"] == "csharp"))
+        {
+            var id = (string)question!["id"]!;
+            var code = Literal((string)question["code"]!["source"]!);
+            if ((string)question["kind"]! == "codeOutput") { jobs.Add((id, code, new(Prints: (string)question["grading"]!["correct"]![0]!))); continue; }
+            if (!evidence.TryGetValue(id, out var claim)) { problems.Add($"{id}: shows code without an entry in {Path.GetFileName(evidenceFile)}"); continue; }
+            used.Add(id);
+            if (claim.Fragment is not null) { fragments++; continue; }
+            jobs.Add((id, claim.Before + code + claim.After, claim));
+        }
+        foreach (var id in evidence.Keys.Except(used)) problems.Add($"{id}: has evidence but no such question with code");
+
+        var compiler = new LabCompiler(runner);
+        using var scratch = new ScratchFolder();
+        await Parallel.ForEachAsync(jobs.Select((job, index) => (job, index)), new ParallelOptions { MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount / 2) }, async (item, cancel) =>
+        {
+            var ((name, code, claim), index) = item;
+            if (await Check(compiler, scratch, index, code, claim) is { } problem) problems.Add($"{name}: {problem}");
+        });
+        return (jobs.Count, fragments, problems.Order().ToArray());
+    }
+
+    private async Task<string?> Check(LabCompiler compiler, ScratchFolder scratch, int index, string code, CodeEvidence claim)
+    {
+        // A block with only types is a library; one with statements is a program.
+        var tree = LabCompiler.Tree(new("example.cs", code));
+        var root = (Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax)tree.GetRoot();
+        var program = root.Members.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.GlobalStatementSyntax>().Any();
+        var built = compiler.Compile([tree], Path.Combine(scratch.Path, $"example{index}.dll"), program);
+        if (claim.Error is { } error)
+            return built.Errors.Any(e => e.Id == error) ? null : $"should not compile with {error}, but {(built.Assembly is null ? "gives " + built.Errors[0] : "compiles")}";
+        if (built.Assembly is null) return $"does not compile: {string.Join(" | ", built.Errors.Take(3).Select(e => e.ToString()))}";
+        if (claim.Prints is null) return null;
+        var run = await new IsolatedProcess(runner).Run(["main", built.Assembly], scratch.Sub($"room{index}"), TimeSpan.FromSeconds(30));
+        if (run.TimedOut) return "does not end within 30 seconds";
+        var printed = string.Join("\n", new[] { run.Output, run.ExitCode == 0 ? "" : run.Errors.Split("\n   at ")[0] }.Where(s => s.Length > 0));
+        return Same(printed, claim.Prints) ? null : $"prints\n{printed}\ninstead of\n{claim.Prints}";
+    }
+
+    private static bool Same(string a, string b) => Lines(a).SequenceEqual(Lines(b));
+    private static IEnumerable<string> Lines(string text) => text.ReplaceLineEndings("\n").Trim().Split('\n').Select(l => l.TrimEnd());
+    private static string Literal(string text) => text.Replace(@"\{{", "{{");
+
+    private static bool LooksLikeCSharp(string text) =>
+        text.StartsWith("// ") || text.Contains("\n}") || text.Contains(";\n") || text.EndsWith(';') && !text.StartsWith('<');
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Tuples and records", "stop": "tuples-and-records", "minutes": 35,
+  "steps": [
+    { "title": "Return two values", "file": "Matrix.cs",
+      "instruction": "Count returns how many tests passed and how many failed. The caller wants to write count.Passed and count.Failed. Change the return type too.",
+      "hints": ["A tuple type can name its parts: (int Passed, int Failed)", "Inside the method the names do not matter: return (passed, failed);"] },
+    { "title": "A key with two parts", "file": "Matrix.cs",
+      "instruction": "Return the slowest time for each pair of browser and operating system.",
+      "hints": ["Tuples compare by value, so (\"chrome\", \"linux\") finds the same entry every time.", "foreach (var (browser, os, ms) in runs) takes the tuple apart.", "GetValueOrDefault gives 0 for a pair that is not there yet."] },
+    { "title": "A user that compares by value", "file": "Users.cs",
+      "instruction": "Turn TestUser into a type whose objects are equal when their values are equal and cannot change afterwards. Add Country, which is \"NL\" unless a test says otherwise.",
+      "hints": ["A record class gives you Equals, GetHashCode, ToString and with.", "public sealed record TestUser(string Name, string Role, string Country = \"NL\");"] },
+    { "title": "A changed copy", "file": "Users.cs",
+      "instruction": "Admin(name) returns the default user with another name and the role admin. Users.Default is shared by all tests and must stay as it is.",
+      "hints": ["with copies a record and changes some of its values.", "Default with { Name = name, Role = \"admin\" }"] },
+    { "title": "Keep the password out of the log", "file": "Users.cs",
+      "instruction": "A failed test prints the whole record, including the password. Make the text Credentials { User = ana, Password = *** } without changing what makes two credentials equal.",
+      "hints": ["The generated ToString calls a method PrintMembers with a StringBuilder.", "In a sealed record it is private bool PrintMembers(StringBuilder text). Return true when you wrote something."] },
+    { "title": "A record with a list inside", "file": "Users.cs",
+      "instruction": "Two orders with equal lines are not equal, because a list compares by reference. Write the equality of Order so that number and lines count, in the same order.",
+      "hints": ["You may write Equals(Order? other) yourself. Then == and Equals(object) use it.", "Lines.SequenceEqual(other.Lines) compares the items.", "Write GetHashCode as well: new HashCode(), Add for the number and every line, ToHashCode()."] },
+    { "title": "Explain the difference", "file": "Comparison.cs", "challenge": true,
+      "instruction": "\"Expected equal, but was not\" helps nobody. Write Differences, which lists every field that differs, with a tolerance and a list of fields to ignore. The contract is at the top of the method.",
+      "hints": ["Build a table of tuples first: name, expected, actual, and whether they count as the same.", "With the table, ignoring fields and finding typos are two short LINQ queries.", "nameof(Expectation.Status) keeps the names right when somebody renames a property."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Matrix.cs", "find": "public static (int Passed, int Failed) Count", "replace": "public static (int, int) Count", "says": "a name, type or parameter is different" },
+    { "step": 2, "file": "Matrix.cs", "find": "Math.Max(ms, slowest.GetValueOrDefault((browser, os)))", "replace": "ms", "says": "5, then 7, then 6" },
+    { "step": 3, "file": "Users.cs", "find": "public sealed record TestUser(string Name, string Role, string Country = \"NL\");", "replace": "public sealed record TestUser(string Name, string Role) { public string Country { get; set; } = \"NL\"; public TestUser(string name, string role, string country) : this(name, role) => Country = country; }", "says": "Country has a public set" },
+    { "step": 4, "file": "Users.cs", "find": "Name = name, Role", "replace": "Role", "says": "change two values" },
+    { "step": 5, "file": "Users.cs", "find": "Password = ***\"", "replace": "Password = {Password[..1]}***\"", "says": "what stands between the braces" },
+    { "step": 6, "file": "Users.cs", "find": "Lines.SequenceEqual(other.Lines)", "replace": "Lines == other.Lines", "says": "a list compares by reference" },
+    { "step": 6, "file": "Users.cs", "find": "foreach (var line in Lines) hash.Add(line);", "replace": "hash.Add(Lines);", "says": "change it together with Equals" },
+    { "step": 7, "file": "Comparison.cs", "find": "Math.Abs(expected.Total - actual.Total) <= tolerance", "replace": "actual.Total - expected.Total <= tolerance", "says": "the differences of a bad answer" },
+    { "step": 7, "file": "Comparison.cs", "find": "        if (ignore.FirstOrDefault(name => !fields.Any(f => f.Field == name)) is { } unknown)\n            throw new ArgumentException($\"Expectation has no field \\\"{unknown}\\\".\", nameof(ignore));\n", "replace": "", "says": "a typo in ignore" }
+  ]
+}

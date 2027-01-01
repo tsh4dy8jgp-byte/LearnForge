@@ -1,0 +1,53 @@
+{
+  "title": "Test runner basics", "stop": "test-runner-basics", "minutes": 35, "refresher": true,
+  "steps": [
+    { "title": "A first test", "file": "VoucherTests.cs",
+      "instruction": "Write a test that proves that SAVE10 takes 10 % off. Your tests run against the correct Shop.cs, where they must pass, and against a broken copy, where one must fail.",
+      "hints": ["A test is a public method with [Test] above it.", "Assert.That(Voucher.Discount(100, \"SAVE10\"), Is.EqualTo(10));"],
+      "tests": { "files": ["VoucherTests.cs"], "subject": "Shop.cs", "broken": [
+        { "find": "total * 0.10m", "replace": "total * 0.01m", "clue": "This version gives a much smaller discount." }] } },
+    { "title": "Many cases, one test", "file": "VoucherTests.cs",
+      "instruction": "Add one test with several [TestCase] lines. Cover both sides of each limit, and a code that does not exist.",
+      "hints": ["The rule has two limits: the lowest total and the highest discount.", "[TestCase(49.99, \"SAVE10\", 0)] above a method with the parameters decimal total, string code, decimal expected. NUnit converts the numbers to decimal."],
+      "tests": { "files": ["VoucherTests.cs"], "subject": "Shop.cs", "broken": [
+        { "find": "total < 50)", "replace": "total <= 50)", "clue": "This version treats one exact total differently." },
+        { "find": "total < 50)", "replace": "total < 49)", "clue": "This version starts the discount a little too early." },
+        { "find": "Math.Min(total * 0.10m, 20)", "replace": "total * 0.10m", "clue": "This version knows no highest discount." },
+        { "find": "code != \"SAVE10\"", "replace": "code == \"\"", "clue": "This version accepts codes that it should not." }] } },
+    { "title": "Expect an exception", "file": "VoucherTests.cs",
+      "instruction": "Add a test that proves that a negative total is refused, whatever the code is.",
+      "hints": ["Assert.Throws takes the type of the exception and a lambda.", "Use a code other than SAVE10 as well: one broken version checks the code first."],
+      "tests": { "files": ["VoucherTests.cs"], "subject": "Shop.cs", "broken": [
+        { "find": "        if (total < 0) throw new ArgumentOutOfRangeException(nameof(total));\n", "replace": "", "clue": "This version accepts a negative total." },
+        { "find": "if (total < 0) throw new ArgumentOutOfRangeException(nameof(total));\n        if (code != \"SAVE10\") return 0;", "replace": "if (code != \"SAVE10\") return 0;\n        if (total < 0) throw new ArgumentOutOfRangeException(nameof(total));", "clue": "This version refuses a negative total only sometimes. Which other argument could matter?" }] } },
+    { "title": "A fresh object for every test", "file": "BasketTests.cs", "final": true,
+      "instruction": "Create a Basket in a [SetUp] method and test Total, including quantities and adding the same name twice.",
+      "hints": ["Keep the basket in a field. SetUp runs before each test, so each test gets a new one.", "Use a quantity above 1, or a version that ignores it escapes."],
+      "tests": { "files": ["BasketTests.cs"], "subject": "Shop.cs", "broken": [
+        { "find": "i.Price * i.Quantity", "replace": "i.Price", "clue": "This version forgets something when it adds up." },
+        { "find": "items[index].Quantity + quantity", "replace": "quantity", "clue": "This version is wrong when the same name is added again." }] } },
+    { "title": "Compare a whole list", "file": "BasketTests.cs", "final": true,
+      "instruction": "Test Remove and Names. Names keeps the order in which the items were added.",
+      "hints": ["Is.EqualTo on a list compares the items and their order. Is.EquivalentTo ignores the order.", "Add the names in an order that is not alphabetical, and add one of them twice."],
+      "tests": { "files": ["BasketTests.cs"], "subject": "Shop.cs", "broken": [
+        { "find": "items.Select(i => i.Name).ToArray()", "replace": "items.Select(i => i.Name).Order().ToArray()", "clue": "This version returns the right names in another order." },
+        { "find": "items.RemoveAll(i => i.Name == name)", "replace": "items.Clear()", "clue": "This version removes too much." },
+        { "find": "items.RemoveAll(i => i.Name == name)", "replace": "_ = name", "clue": "This version removes nothing." }] } },
+    { "title": "Predict the life cycle", "file": "Lifecycle.cs", "final": true,
+      "instruction": "Read the fixture and list what Log contains after NUnit has run it. Test B fails.",
+      "hints": ["NUnit creates one object for all tests of a fixture, unless you ask for another life cycle.", "Setup and teardown surround every test, also one that fails. The one-time methods surround all of them."] },
+    { "title": "Leave slow tests out", "file": "Suite.cs", "final": true,
+      "instruction": "The pull request pipeline runs \"dotnet test --filter TestCategory!=Slow\". Mark the two slow tests so that it skips them.",
+      "hints": ["NUnit's attribute is called Category and takes a text.", "[Test, Category(\"Slow\")]"] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "VoucherTests.cs", "find": "Assert.That(Voucher.Discount(100, \"SAVE10\"), Is.EqualTo(10));", "replace": "Assert.That(Voucher.Discount(100, \"SAVE10\"), Is.EqualTo(11));", "says": "your tests pass against the correct Shop.cs" },
+    { "step": 2, "file": "VoucherTests.cs", "find": "    [TestCase(50.00, \"SAVE10\", 5)]\n", "replace": "", "says": "one exact total" },
+    { "step": 2, "file": "VoucherTests.cs", "find": "    [TestCase(300.00, \"SAVE10\", 20)]\n", "replace": "", "says": "no highest discount" },
+    { "step": 3, "file": "VoucherTests.cs", "find": "Discount(-0.01m, \"OTHER\")", "replace": "Discount(-0.01m, \"SAVE10\")", "says": "Which other argument could matter?" },
+    { "step": 4, "file": "BasketTests.cs", "find": "        basket = new Basket();\n", "replace": "        basket ??= new Basket();\n", "says": "your tests pass against the correct Shop.cs" },
+    { "step": 5, "file": "BasketTests.cs", "find": "Is.EqualTo(new[] { \"tea\", \"cup\", \"bag\" })", "replace": "Is.EquivalentTo(new[] { \"tea\", \"cup\", \"bag\" })", "says": "in another order" },
+    { "step": 6, "file": "Lifecycle.cs", "find": "\"setup\", \"teardown\",\n", "replace": "\"setup\",\n", "says": "the first 6 are right" },
+    { "step": 7, "file": "Suite.cs", "find": "[Test, Category(\"Slow\")] public void Mail_arrives", "replace": "[Test, Category(\"slow\")] public void Mail_arrives", "says": "the tests that run without the category Slow" }
+  ]
+}
