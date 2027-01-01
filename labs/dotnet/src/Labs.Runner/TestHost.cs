@@ -6,11 +6,17 @@ using NUnit.Framework.Internal;
 
 namespace Labs.Runner;
 
-/// <summary>Runs the learner's NUnit tests inside this process, without a test adapter.</summary>
+/// <summary>Runs the learner's tests inside this process, without a test adapter. Both NUnit and xUnit tests work.</summary>
 internal static class TestHost
 {
-    public static StepReport Run(Assembly assembly)
+    public static async Task<StepReport> Run(Assembly assembly)
     {
+        var xunit = await XunitSuite.Run(assembly);
+        if (xunit.Any(r => r.Outcome != TestOutcome.Skipped))
+            return xunit.FirstOrDefault(r => r.Outcome == TestOutcome.Failed) is { } broken
+                ? new(StepOutcome.Missed, "every test passes", $"{broken.Name} failed: {broken.Message?.Trim()}", broken.Name)
+                : new(StepOutcome.Passed, Actual: $"{xunit.Count(r => r.Outcome == TestOutcome.Passed)} tests passed");
+
         var runner = new NUnitTestAssemblyRunner(new DefaultTestAssemblyBuilder());
         runner.Load(assembly, new Dictionary<string, object> { ["NumberOfTestWorkers"] = 0 });
         var result = runner.Run(TestListener.NULL, TestFilter.Empty);

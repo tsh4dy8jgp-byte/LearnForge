@@ -1,0 +1,42 @@
+{
+  "title": "xUnit, and migration", "stop": "xunit-migration", "minutes": 55,
+  "steps": [
+    { "title": "Setup and teardown", "file": "UserTests.cs",
+      "instruction": "This suite comes from NUnit. xUnit has no [SetUp] and no [TearDown], so nobody creates the user or removes it. Move both to the places where xUnit calls them.",
+      "hints": ["xUnit creates a new object of the class for each test.", "What runs before the test belongs into the constructor. For the end, implement IDisposable."],
+      "reason": {"question": "Why does xUnit need no [SetUp]?", "model": "Each test gets a new object of its class, so the constructor already runs before each test, and Dispose after it."} },
+    { "title": "A field is not shared", "file": "OrderTests.cs",
+      "instruction": "In NUnit, Pays used the order number that Creates had left in a field. In xUnit the field is empty again. Repair Pays, without a static field.",
+      "hints": ["Each test should create what it needs.", "Let Pays call shop.Create itself."],
+      "reason": {"question": "Would a static field repair this too?", "model": "It would make the test green, but the tests would still depend on their order, and on each other when one fails."} },
+    { "title": "Cases", "file": "PriceTests.cs",
+      "instruction": "[TestCase] does not exist here. Turn the first test into a theory with its three cases in attributes, and the second into a theory that reads Limits.",
+      "hints": ["[Theory] with one [InlineData(\"4.50\", 450)] per case.", "[MemberData(nameof(Limits))] reads a static member. TheoryData<int, bool> is a typed list: { 99, false }"] },
+    { "title": "One server for a class", "file": "CatalogTests.cs",
+      "instruction": "The NUnit version started the server in [OneTimeSetUp]. Now each test would start one. Share one server between the tests of this class, and stop it at the end.",
+      "hints": ["A class CatalogTests(Server server) : IClassFixture<Server> gets the same server for all its tests.", "Server has to start in InitializeAsync and stop in DisposeAsync: IAsyncLifetime."] },
+    { "title": "Two classes, one file", "file": "ReportTests.cs",
+      "instruction": "Both classes write the same file. In NUnit they ran one after the other. xUnit runs classes at the same time. Make sure that these two never do.",
+      "hints": ["Classes in the same collection do not run at the same time.", "[Collection(\"report file\")] on both classes."] },
+    { "title": "The same words, another meaning", "file": "WordTests.cs",
+      "instruction": "Three assertions were translated word by word, and fail. Repair them so that they check what the NUnit version did. Its lines are in the comments.",
+      "hints": ["Assert.Throws<IOException> in xUnit accepts exactly this type. ThrowsAny also accepts types that derive from it.", "Assert.Equal compares lists in their order. Assert.Equivalent does not look at the order.", "Assert.Equal(expected, actual, tolerance: 0.01) compares with a tolerance."] },
+    { "title": "Have we lost a test?", "file": "Migration.cs", "challenge": true,
+      "instruction": "After a migration the run is green, but is it complete? Write Migration.Compare. The contract is in the file.",
+      "hints": ["Turn each name into a common form first. Then work with sets and dictionaries.", "Regular expressions are not needed: cut at the first bracket, and count the cases per method."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "UserTests.cs", "find": "public void Dispose() => Users.Remove(user);", "replace": "public void Dispose() { }", "says": "left behind" },
+    { "step": 2, "file": "OrderTests.cs", "find": "var id = shop.Create(\"cup\");\n        shop.Pay(id);", "replace": "var id = 1; shop.Pay(id);", "says": "Pays" },
+    { "step": 3, "file": "PriceTests.cs", "find": "    [InlineData(\"0.99\", 99)]\n", "replace": "", "says": "3 cases" },
+    { "step": 3, "file": "PriceTests.cs", "find": "{ 100, true }", "replace": "{ 100, false }", "says": "Limits" },
+    { "step": 4, "file": "CatalogTests.cs", "find": "public class CatalogTests(Server server) : IClassFixture<Server>\n{", "replace": "public class CatalogTests\n{\n    private readonly Server server = new();", "says": "not started" },
+    { "step": 4, "file": "CatalogTests.cs", "find": "Stopped++;", "replace": "", "says": "stopped" },
+    { "step": 5, "file": "ReportTests.cs", "find": "[Collection(\"report file\")]\npublic class MonthReportTests", "replace": "public class MonthReportTests", "says": "at the same time" },
+    { "step": 6, "file": "WordTests.cs", "find": "Assert.ThrowsAny<IOException>", "replace": "Assert.Throws<IOException>", "says": "Reads_a_missing_file" },
+    { "step": 6, "file": "WordTests.cs", "find": "tolerance: 0.01", "replace": "tolerance: 0.5", "says": "still finds" },
+    { "step": 7, "file": "Migration.cs", "find": "before[name] > now", "replace": "before[name] > now && now == 0", "says": "fewer cases" },
+    { "step": 7, "file": "Migration.cs", "find": ".OrderBy(m => m, StringComparer.Ordinal)", "replace": ".OrderByDescending(m => m, StringComparer.Ordinal)", "says": "sorted" },
+    { "step": 7, "file": "Migration.cs", "find": "Replace('+', '.')", "replace": "Trim()", "says": "nested" }
+  ]
+}

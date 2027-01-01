@@ -19,5 +19,15 @@
   "ef-core",
   "mongodb",
   "libraries",
-  "cultures"
+  "cultures",
+  "nunit",
+  "nunit-extensions",
+  "assertions",
+  "xunit-migration",
+  "parallel-runs",
+  "rest-and-files",
+  "graphql",
+  "resilience",
+  "stubs",
+  "contracts"
 ]

@@ -1,0 +1,40 @@
+{
+  "title": "Contract tests with Pact", "stop": "pact", "minutes": 75,
+  "steps": [
+    { "title": "The consumer says what it needs", "file": "PriceContract.cs", "seconds": 60,
+      "instruction": "The shop (consumer \"shop\") asks the service \"price-api\" for a price: GET /prices/tea gives 200 and {\"cents\":450}. Describe this interaction. Pact plays the service, runs your client against it, and writes the contract file.",
+      "hints": ["interaction.UponReceiving(\"a price for tea\").WithRequest(HttpMethod.Get, \"/prices/tea\")", ".WillRespond().WithStatus(HttpStatusCode.OK).WithJsonBody(new { cents = 450 })"],
+      "reason": {"question": "Who writes the contract, and why this side?", "model": "The consumer writes it, because only the consumer knows which parts of the answer it really uses."} },
+    { "title": "A type, and not this very number", "file": "PriceContract.cs", "seconds": 60,
+      "instruction": "Tomorrow tea costs 480, and the contract would be broken. Say that cents is some whole number, with 450 as an example.",
+      "hints": ["PactNet.Matchers has a class Match.", "Match.Integer(450)"],
+      "reason": {"question": "What would an exact value in the contract test by mistake?", "model": "It would test the data of the provider instead of the form of its answer, and so it would fail whenever a price changes."} },
+    { "title": "When there is no such product", "file": "PriceContract.cs", "seconds": 60,
+      "instruction": "The client turns a 404 into null. This is part of the agreement too. Add a second interaction: GET /prices/milk gives 404.",
+      "hints": ["Use another description. Each interaction has its own.", "A 404 needs no body: WithStatus(HttpStatusCode.NotFound) is enough."] },
+    { "title": "The state of the provider", "file": "PriceContract.cs", "seconds": 60,
+      "instruction": "When the provider checks the contract, it needs the right data. Name the states: \"tea costs 450\" for the first interaction, and \"there is no milk\" for the second.",
+      "hints": ["Given(\"...\") stands between UponReceiving and WithRequest.", "The provider searches for exactly this text, so agree on the words."] },
+    { "title": "The provider checks the contract", "file": "PriceApiChecks.cs", "seconds": 90,
+      "instruction": "Now you are in the team of price-api. Verify runs all interactions from the file against the running service. Before each one, Pact posts its state to /provider-states.",
+      "hints": ["new PactVerifier(\"price-api\", config) with WithHttpEndpoint, WithFileSource and WithProviderStateUrl, then Verify().", "Verify throws a PactVerificationFailedException when the service does not fit."],
+      "reason": {"question": "What does the provider need the state for?", "model": "The same request gives 200 or 404 depending on the data, so the provider must know which data to prepare."} },
+    { "title": "A change that its own tests miss", "file": "PriceApiChecks.cs", "seconds": 120,
+      "instruction": "price-api renames a field or changes a type, adapts its own tests, and all of them are green. Three versions of the service wait in PriceApi. SafeToRelease says for each one whether it keeps the contract. A contract file that is missing is an exception, and not an answer.",
+      "hints": ["Call Verify, and catch PactVerificationFailedException.", "Pact reports a missing file as a failed verification too. Look at contract.Exists first."] },
+    { "title": "May I release this version?", "file": "Release.cs", "challenge": true,
+      "instruction": "Each team releases on its own. Write Release.MayDeploy, the question before each release. The contract is in the file.",
+      "hints": ["Look at both roles: the version can be the consumer in some contracts and the provider in others.", "Only what runs in the target environment counts, and not the newest version.", "A missing result is not a good result."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "PriceContract.cs", "find": "\"/prices/tea\")", "replace": "\"/price/tea\")", "says": "GET /prices/tea" },
+    { "step": 2, "file": "PriceContract.cs", "find": "Match.Integer(450)", "replace": "450", "says": "any whole number" },
+    { "step": 3, "file": "PriceContract.cs", "find": "WithStatus(HttpStatusCode.NotFound)", "replace": "WithStatus(HttpStatusCode.OK)", "says": "GET /prices/milk" },
+    { "step": 4, "file": "PriceContract.cs", "find": ".Given(\"there is no milk\")", "replace": "", "says": "there is no milk" },
+    { "step": 5, "file": "PriceApiChecks.cs", "find": ".WithProviderStateUrl(new Uri(service, \"/provider-states\"))\n", "replace": "\n", "says": "a service that keeps the contract" },
+    { "step": 6, "file": "PriceApiChecks.cs", "find": "if (!contract.Exists) throw new FileNotFoundException(\"There is no contract to check.\", contract.FullName);\n", "replace": "\n", "says": "a contract file that is missing" },
+    { "step": 7, "file": "Release.cs", "find": "if (result is null)", "replace": "if (result is null && version.Length == 0) { } else if (result is null) reasons.Add(\"\"); else if (version.Length == 0)", "says": "not verified" },
+    { "step": 7, "file": "Release.cs", "find": "running.TryGetValue(contract.Provider, out var provider)", "replace": "contracts.Max(c => c.ProviderVersion) is { } provider", "says": "the version that runs already" },
+    { "step": 7, "file": "Release.cs", "find": "foreach (var contract in contracts.Where(c => c.Provider == name", "replace": "foreach (var contract in contracts.Where(c => c.Provider == name && name.Length == 0", "says": "the role of the provider" }
+  ]
+}

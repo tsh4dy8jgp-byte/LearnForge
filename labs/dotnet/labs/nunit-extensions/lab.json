@@ -1,0 +1,41 @@
+{
+  "title": "Extending NUnit", "stop": "extending-nunit", "minutes": 55,
+  "steps": [
+    { "title": "Before and after a test", "file": "Trace.cs",
+      "instruction": "[Trace] on a class writes \"> NAME\" before each test and \"< NAME STATUS\" after it into TraceAttribute.Lines. It does so for each test and not for the class as a whole.",
+      "hints": ["TestActionAttribute has the methods BeforeTest and AfterTest, and the property Targets.", "Targets => ActionTargets.Test puts the action around each test, even when the attribute stands on the class.", "In AfterTest, TestContext.CurrentContext.Result.Outcome.Status is the status."] },
+    { "title": "A constraint of your own", "file": "Cents.cs",
+      "instruction": "Assert.That(449, new CentsConstraint(450, 2)) is green, because 449 is at most 2 away from 450. Write ApplyTo, and a Description that names the amount and the tolerance: \"450 cents, give or take 2\".",
+      "hints": ["ApplyTo returns new ConstraintResult(this, actual, isSuccess).", "A value that is not an int does not fit. It should not throw."],
+      "reason": {"question": "Why a constraint and not a helper that returns a bool?", "model": "A constraint brings a message with the expected and the actual value, and it can be combined with Not, And and Or."} },
+    { "title": "Use it like the built-in ones", "file": "Cents.cs",
+      "instruction": "Assert.That(total, Is.Cents(450)) and Assert.That(total, Is.Not.Cents(450)) should both work.",
+      "hints": ["Is is a class of NUnit. A C# 14 extension block can add a static member to it: extension(Is) { public static ... }", "After Is.Not there is a ConstraintExpression. Its Append(constraint) keeps the Not."] },
+    { "title": "Mark a test with a bug", "file": "Bug.cs",
+      "instruction": "[Bug(17)] gives its test the property \"Bug\" with the value 17, and the category \"known-bug\", so that a report and a filter can use them.",
+      "hints": ["The interface is IApplyToTest. NUnit calls ApplyToTest when it builds the test.", "test.Properties.Add(key, value). The key for a category is PropertyNames.Category."],
+      "reason": {"question": "When does NUnit call ApplyToTest, and why does that matter?", "model": "It runs when the tests are collected, so the mark is there for filters, but the result of the test is not known yet."} },
+    { "title": "Run in another culture", "file": "InCulture.cs",
+      "instruction": "[InCulture(\"de-DE\")] runs a test with this culture. Afterwards the old culture is back, also when the test fails.",
+      "hints": ["An IWrapTestMethod gets the command that runs the test, and returns one that does more.", "Derive from DelegatingTestCommand. Execute(context) calls innerCommand.Execute(context) between your two lines, with try and finally."] },
+    { "title": "Values for a parameter", "file": "Roles.cs",
+      "instruction": "[Roles] on a parameter delivers each role that Shop.Roles knows. A new role is then tested without a change to the tests.",
+      "hints": ["The interface is IParameterDataSource. It has one method: GetData(IParameterInfo parameter).", "It returns an IEnumerable. An array of strings is one."] },
+    { "title": "A test that needs a service", "file": "NeedsService.cs", "challenge": true,
+      "instruction": "Write [NeedsService], which skips tests when a service is missing, or fails them where it must be there. The contract is in the file.",
+      "hints": ["IWrapTestMethod again. Without calling the inner command, set the result: context.CurrentResult.SetResult(ResultState.Ignored, \"reason\") and return it.", "A Dictionary<string, Lazy<bool>> or a ConcurrentDictionary with Lazy asks each service once.", "An exception in the probe means that the service is not there. Put its message into the reason."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Trace.cs", "find": "ActionTargets.Test;", "replace": "ActionTargets.Suite;", "says": "each test" },
+    { "step": 1, "file": "Trace.cs", "find": " {TestContext.CurrentContext.Result.Outcome.Status}", "replace": "", "says": "each test" },
+    { "step": 2, "file": "Cents.cs", "find": "actual is int cents && Math", "replace": "actual is int cents && cents <= expected && Math", "says": "452" },
+    { "step": 2, "file": "Cents.cs", "find": "$\"{expected} cents, give or take {tolerance}\"", "replace": "$\"{expected} cents\"", "says": "give or take" },
+    { "step": 3, "file": "Cents.cs", "find": "expression.Append(new CentsConstraint(expected, tolerance))", "replace": "new CentsConstraint(expected, tolerance)", "says": "Is.Not.Cents" },
+    { "step": 4, "file": "Bug.cs", "find": "test.Properties.Add(PropertyNames.Category, \"known-bug\");", "replace": "", "says": "category" },
+    { "step": 5, "file": "InCulture.cs", "find": "try { return innerCommand.Execute(context); }\n            finally { CultureInfo.CurrentCulture = before; }", "replace": "var result = innerCommand.Execute(context); CultureInfo.CurrentCulture = before; return result;", "says": "after a test that fails" },
+    { "step": 6, "file": "Roles.cs", "find": "Shop.Roles", "replace": "new[] { \"guest\", \"admin\" }", "says": "a new role" },
+    { "step": 7, "file": "NeedsService.cs", "find": "Answers.GetOrAdd(Name, name => new(() => Ask(name))).Value", "replace": "Ask(Name)", "says": "asked once" },
+    { "step": 7, "file": "NeedsService.cs", "find": "Required ? ResultState.Failure : ResultState.Ignored", "replace": "ResultState.Ignored", "says": "where the service is required" },
+    { "step": 7, "file": "NeedsService.cs", "find": "catch (Exception error) { return error.Message; }", "replace": "catch (TimeoutException error) { return error.Message; }", "says": "a probe that throws" }
+  ]
+}

@@ -31,7 +31,7 @@ if (args[0] == "main")
         return 1;
     }
 }
-var report = args[0] == "step" ? await StepHost.Run(assembly, args[2]) : TestHost.Run(assembly);
+var report = args[0] == "step" ? await StepHost.Run(assembly, args[2]) : await TestHost.Run(assembly);
 Console.Out.Flush();
 File.WriteAllText(args[^1], JsonSerializer.Serialize(report));
 // Threads that the learner's code left behind must not keep this process alive.

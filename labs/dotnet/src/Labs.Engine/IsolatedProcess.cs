@@ -25,6 +25,7 @@ public sealed class IsolatedProcess(RunnerLocation runner)
         foreach (var argument in arguments.Prepend(runner.Program)) start.ArgumentList.Add(argument);
         start.Environment["DOTNET_ROLL_FORWARD"] = "Major";
         start.Environment["DOTNET_gcServer"] = "0";
+        start.Environment["PACT_DO_NOT_TRACK"] = "true"; // Pact would report its use to its makers.
         foreach (var (name, value) in environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
 
         using var process = Process.Start(start)!;

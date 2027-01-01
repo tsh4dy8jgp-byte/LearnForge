@@ -1,0 +1,43 @@
+{
+  "title": "Custom assertions", "stop": "custom-assertions", "minutes": 50,
+  "steps": [
+    { "title": "A message that saves a debug session", "file": "OrderAssert.cs",
+      "instruction": "OrderAssert.IsPaid(order) passes for a paid order. Otherwise its message names the order, the state that it has, and the last event in its history: \"order 7 should be paid, but is open. Last event: card declined\".",
+      "hints": ["Assert.Fail(message) ends the test with this message.", "order.History.LastOrDefault() ?? \"none\""] },
+    { "title": "The expression as text", "file": "Expect.cs",
+      "instruction": "Expect.True(basket.Count == 2) fails with the message \"basket.Count == 2 is false\", and the caller does not have to write this text.",
+      "hints": ["The compiler can fill an optional parameter with the source text of an argument.", "[CallerArgumentExpression(nameof(condition))] string? text = null"],
+      "reason": {"question": "Who puts the text of the expression into the call, and when?", "model": "The compiler writes it into the call as a constant, so it costs nothing at run time and needs no reflection."} },
+    { "title": "Point at the test, not at the helper", "file": "Expect.cs",
+      "instruction": "The first line of the stack trace should be the test that called Expect.True, and not the helper itself.",
+      "hints": [".NET can leave methods out of the text of a stack trace.", "[StackTraceHidden] on the class or the method, from System.Diagnostics."] },
+    { "title": "Every difference", "file": "Differences.cs",
+      "instruction": "Differences.Between lists all properties in which two objects differ, also in nested records: \"Address.City: expected Almaty, was Astana\".",
+      "hints": ["typeof(...).GetProperties() and property.GetValue(object)", "A type from the namespace System is compared with Equals. For others, call the method again with the path and a point.", "Look for null before you go deeper."] },
+    { "title": "Collect, then fail once", "file": "Soft.cs",
+      "instruction": "Inside using (var all = new Soft()), all.Check(...) collects failures. Dispose throws one AssertionException with all of them, numbered from 1.",
+      "hints": ["Catch what the action throws, and keep its message.", "A Dispose that throws nothing when the list is empty."],
+      "reason": {"question": "When is it wrong to go on after a failed check?", "model": "When the later checks depend on the first one, such as reading a page that never opened, they only add noise."} },
+    { "title": "Wait, and explain", "file": "Eventually.cs",
+      "instruction": "Eventually.Passes repeats an assertion until it passes or the time is over. Then the last failure reaches the test, together with the number of attempts.",
+      "hints": ["Catch AssertionException only. Another exception is a fault in the test, and waiting does not repair it.", "Time comes from the TimeProvider: GetTimestamp, GetElapsedTime and Task.Delay(pause, time).", "new AssertionException($\"{attempts} attempts in ...: {last.Message}\", last)"] },
+    { "title": "Compare only what matters", "file": "JsonMatch.cs", "challenge": true,
+      "instruction": "An API answer has 40 fields, and your test cares about five. Write JsonMatch.Differences. The contract is at the top of the file.",
+      "hints": ["JsonElement has ValueKind, EnumerateObject, EnumerateArray and TryGetProperty.", "Write a local method Walk(expected, actual, path) that adds to a list, and call it for each level.", "Compare numbers as decimal: 4.50 and 4.5 are the same amount."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "OrderAssert.cs", "find": "{order.History.LastOrDefault() ?? \"none\"}", "replace": "{order.History.FirstOrDefault() ?? \"none\"}", "says": "Last event" },
+    { "step": 1, "file": "OrderAssert.cs", "find": "but is {order.State}", "replace": "but is not", "says": "the state that it has" },
+    { "step": 2, "file": "Expect.cs", "find": "[CallerArgumentExpression(nameof(condition))] string? text = null", "replace": "string? text = \"the condition\"", "says": "the text of the expression" },
+    { "step": 3, "file": "Expect.cs", "find": "[StackTraceHidden]\n", "replace": "", "says": "the top of the stack trace" },
+    { "step": 4, "file": "Differences.cs", "find": "path + property.Name + \".\"", "replace": "property.Name + \".\"", "says": "the whole path" },
+    { "step": 4, "file": "Differences.cs", "find": "if (expected is null || actual is null || ", "replace": "if (", "says": "null" },
+    { "step": 5, "file": "Soft.cs", "find": "if (failures.Count > 0) ", "replace": "", "says": "nothing has failed" },
+    { "step": 5, "file": "Soft.cs", "find": "catch (AssertionException error) { failures.Add(error.Message.Trim()); }", "replace": "catch (AssertionException error) { if (failures.Count == 0) failures.Add(error.Message.Trim()); }", "says": "both failures" },
+    { "step": 6, "file": "Eventually.cs", "find": "catch (AssertionException error)", "replace": "catch (Exception error)", "says": "a fault in the test" },
+    { "step": 6, "file": "Eventually.cs", "find": "{last.Message}", "replace": "not in time", "says": "the last failure" },
+    { "step": 7, "file": "JsonMatch.cs", "find": "GetDecimal() == actual.GetDecimal()", "replace": "GetRawText() == actual.GetRawText()", "says": "4.50 and 4.5" },
+    { "step": 7, "file": "JsonMatch.cs", "find": "if (!actual.TryGetProperty(property.Name, out var value)) differences.Add($\"{at}: missing\");", "replace": "if (!actual.TryGetProperty(property.Name, out var value)) return;", "says": "missing" },
+    { "step": 7, "file": "JsonMatch.cs", "find": "expected.GetArrayLength() != actual.GetArrayLength()", "replace": "expected.GetArrayLength() > actual.GetArrayLength()", "says": "number of elements" }
+  ]
+}

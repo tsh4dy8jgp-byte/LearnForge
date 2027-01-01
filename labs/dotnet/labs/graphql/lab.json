@@ -1,0 +1,36 @@
+{
+  "title": "GraphQL", "stop": "graphql", "minutes": 35,
+  "steps": [
+    { "title": "A question with a variable", "file": "Graph.cs",
+      "instruction": "Body builds the JSON for POST /graphql. The name of the product goes into variables, and never into the text of the query.",
+      "hints": ["JsonSerializer.Serialize(new { query = ..., variables = new { name } })", "query Product($name: String!) { product(name: $name) { name cents } }"],
+      "reason": {"question": "Why not put the name into the text of the query?", "model": "A quote in the name would change the query itself, and the server could not reuse the query it has already checked."} },
+    { "title": "An error with status 200", "file": "Graph.cs",
+      "instruction": "Data returns the data of an answer. When the answer has errors, it throws a GraphException with every message and its path: \"price service is down (product.cents)\".",
+      "hints": ["EnsureSuccessStatusCode is not enough: look for the property \"errors\".", "path is an array of names and numbers. string.Join(\".\", ...) makes one text of it."],
+      "reason": {"question": "Why is a check of the status code not enough here?", "model": "The transport worked, so the status is 200, and the failure of a field stands only in the errors of the body."} },
+    { "title": "Half an answer", "file": "Graph.cs",
+      "instruction": "For a page that may miss its prices, Partial returns the data and the list of errors side by side. It throws only when there is no data at all.",
+      "hints": ["data can be missing, null, or an object in which single fields are null.", "Clone() keeps a JsonElement alive after its document is disposed."] },
+    { "title": "Two questions in one request", "file": "Graph.cs",
+      "instruction": "ComparePrices asks for tea and coffee in one request. Both ask for the field product, so give each one a name of its own: first and second.",
+      "hints": ["An alias stands before the field: first: product(name: $a) { cents }", "Declare both variables: query Compare($a: String!, $b: String!)"] },
+    { "title": "All pages", "file": "Graph.cs",
+      "instruction": "AllOrders follows the cursor: orders(after: $after) returns nodes and pageInfo { hasNextPage endCursor }. Collect the numbers of all orders. A cursor that does not move is an InvalidOperationException, and no endless loop.",
+      "hints": ["Start with after = null, and go on with endCursor while hasNextPage is true.", "Keep the last cursor, and compare the new one with it."] },
+    { "title": "Does this change break a client?", "file": "SchemaDiff.cs", "challenge": true,
+      "instruction": "A new version of the schema is ready. Write SchemaDiff.Breaking. The contract is in the file.",
+      "hints": ["Compare type by type, then field by field, then argument by argument.", "For a result, String to String! is safe and the other way is not. For an argument it is the opposite.", "A new argument breaks old queries only when it is required: it ends with ! and has no default."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Graph.cs", "find": "query Product($name: String!) { product(name: $name) { name cents } }\",\n            variables = new { name }", "replace": "query { product(name: \\\"\" + name + \"\\\") { name cents } }\",\n            variables = new { }", "says": "variables" },
+    { "step": 2, "file": "Graph.cs", "find": "if (Errors(answer) is { Length: > 0 } errors) throw new GraphException(string.Join(\"; \", errors));", "replace": "", "says": "GraphException" },
+    { "step": 2, "file": "Graph.cs", "find": "({string.Join(\".\", path.EnumerateArray())})", "replace": "", "says": "path" },
+    { "step": 3, "file": "Graph.cs", "find": "throw new GraphException(errors.Length > 0 ? string.Join(\"; \", errors) : \"no data\");", "replace": "return (default, errors);", "says": "no data at all" },
+    { "step": 4, "file": "Graph.cs", "find": "second: product(name: $b)", "replace": "second: product(name: $a)", "says": "coffee" },
+    { "step": 5, "file": "Graph.cs", "find": "if (next == after) throw new InvalidOperationException($\"The cursor {next} does not move.\");", "replace": "", "says": "an answer within" },
+    { "step": 6, "file": "SchemaDiff.cs", "find": "if (argument.Type.EndsWith('!') && !argument.HasDefault)", "replace": "if (argument.Type.EndsWith('!'))", "says": "has a default" },
+    { "step": 6, "file": "SchemaDiff.cs", "find": "var safer = now == was + \"!\";", "replace": "var safer = now == was + \"!\" || was == now + \"!\";", "says": "can now be null" },
+    { "step": 6, "file": "SchemaDiff.cs", "find": "was == now + \"!\"", "replace": "was + \"!\" == now", "says": "argument" }
+  ]
+}

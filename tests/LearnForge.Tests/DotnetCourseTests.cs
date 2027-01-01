@@ -8,6 +8,7 @@ public class DotnetCourseTests
 {
     private static readonly Pack Course = TestApi.LoadPack("dotnet-test-automation");
     private static readonly string[] Refreshers = ["csharp-language", "objects-and-collections", "test-runner-basics", "api-testing-basics"];
+    private const string CrossCheck = "safe-retry";
     private static readonly string[] WeekOne = ["types-and-memory", "generics-and-linq", "errors-files-config"];
     private static IEnumerable<Question> SessionQuestions => Course.Questions.Where(q => !Course.LessonQuestions().Contains(q.Id));
 
@@ -59,7 +60,7 @@ public class DotnetCourseTests
     [Fact]
     public void Every_senior_stop_asks_for_a_result_together_with_its_reason()
     {
-        Assert.All(Course.AvailableObjectives().Where(o => o.Id != "diagnostic" && !Refreshers.Contains(o.Id)), stop =>
+        Assert.All(Course.AvailableObjectives().Where(o => o.Id is not ("diagnostic" or CrossCheck) && !Refreshers.Contains(o.Id)), stop =>
         {
             var question = SessionQuestions.Single(q => q.Id == stop.Id + "-result-and-reason");
             Assert.Equal((QuestionKind.Dropdown, 2), (question.Kind, question.Slots.Length));
@@ -71,7 +72,7 @@ public class DotnetCourseTests
     [Fact]
     public void Every_stop_has_enough_practice_and_cards()
     {
-        Assert.All(Course.AvailableObjectives().Where(o => o.Id != "diagnostic"), stop =>
+        Assert.All(Course.AvailableObjectives().Where(o => o.Id is not ("diagnostic" or CrossCheck)), stop =>
         {
             Assert.InRange(SessionQuestions.Where(q => q.ObjectiveIds[0] == stop.Id && !q.Id.StartsWith("checkpoint-", StringComparison.Ordinal)).Select(q => q.FamilyId).Distinct().Count(), 4, 99);
             var cards = Course.Decks.SelectMany(d => d.Notes).Where(n => n.ObjectiveIds.Contains(stop.Id)).ToArray();

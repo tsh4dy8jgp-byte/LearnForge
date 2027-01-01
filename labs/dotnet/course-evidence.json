@@ -75,6 +75,57 @@
   "after": "}}",
   "compiles": true
  },
+ "checkpoint-2-async-local": {
+  "compiles": true
+ },
+ "checkpoint-2-download-part": {
+  "before": "class X { async Task R(HttpClient http) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-2-exact-value": {
+  "before": "using System.Net; using PactNet; using PactNet.Matchers; class X { void R(IPactBuilderV4 pact) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-2-flush": {
+  "before": "class X { Task Upload(Stream s) => Task.CompletedTask; async Task R() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-2-interface-field": {
+  "before": "public class SmtpMailServer(string h) { public string H => h; public void Send(string c) { } } ",
+  "compiles": true
+ },
+ "checkpoint-2-leaking-field": {
+  "compiles": true
+ },
+ "checkpoint-2-soft-lost": {
+  "before": "class Soft : IDisposable { List<string> f = []; public void Check(bool c, string t) { if (!c) f.Add(t); } public void Dispose() { if (f.Count > 0) throw new Exception(string.Join(\",\", f)); } } class X { void R((int Total, string Currency) order) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-2-struct-loop": {
+  "prints": "0"
+ },
+ "checkpoint-2-swallowed": {
+  "compiles": true
+ },
+ "checkpoint-2-teardown-after-red": {
+  "before": "using NUnit.Framework; static class Users { public static string Create() => \"\"; public static void Delete(string u) { } } static class Page { public static bool SignIn(string u) => false; } public class T { string user = \"\"; ",
+  "after": "}",
+  "compiles": true
+ },
+ "checkpoint-2-which-first": {
+  "before": "using Polly; using Polly.Timeout; class X { void R() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "checkpoint-2-wrong-number": {
+  "before": "class X { void R(double seconds) {",
+  "after": "}}",
+  "compiles": true
+ },
  "csharp-language-as-or-cast": {
   "compiles": true
  },
@@ -95,6 +146,12 @@
  },
  "cultures-result-and-reason": {
   "prints": "15"
+ },
+ "custom-assertions-eventually-catch": {
+  "compiles": true
+ },
+ "custom-assertions-result-and-reason": {
+  "prints": "total + 1 = 4"
  },
  "custom-attributes-inline-two-bugs": {
   "prints": "AmbiguousMatchException: Multiple custom attributes of the same type 'BugAttribute' found."
@@ -158,6 +215,14 @@
  "events-result-and-reason": {
   "prints": "login"
  },
+ "extending-nunit-inline-finally": {
+  "before": "using System.Globalization; using NUnit.Framework.Internal; using NUnit.Framework.Internal.Commands; class X(TestCommand c) : DelegatingTestCommand(c) { public override TestResult Execute(TestExecutionContext context) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "extending-nunit-result-and-reason": {
+  "prints": "True"
+ },
  "generics-and-linq-constraint": {
   "error": "CS7036"
  },
@@ -179,6 +244,19 @@
  "generics-and-linq-result-and-reason": {
   "prints": "1"
  },
+ "graphql-cursor": {
+  "before": "class X { record P(string EndCursor, bool HasNextPage); Task<P> Load(string? a) => null!; async Task Run() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "graphql-injection": {
+  "before": "using System.Text.Json; class X { ",
+  "after": "}",
+  "compiles": true
+ },
+ "graphql-result-and-reason": {
+  "prints": "good"
+ },
  "mongodb-elem-match": {
   "after": "class Order { }",
   "before": "using MongoDB.Driver;",
@@ -192,6 +270,17 @@
  "mongodb-result-and-reason": {
   "prints": "False"
  },
+ "nunit-in-depth-evidence": {
+  "before": "using NUnit.Framework; public class X { string TakeScreenshot() => \"x.png\"; ",
+  "after": "}",
+  "compiles": true
+ },
+ "nunit-in-depth-inline-field": {
+  "compiles": true
+ },
+ "nunit-in-depth-result-and-reason": {
+  "prints": "read, test 99, test 100"
+ },
  "objects-and-collections-access": {
   "compiles": true
  },
@@ -200,6 +289,13 @@
  },
  "objects-and-collections-overload-static": {
   "prints": "object"
+ },
+ "parallel-runs-driver": {
+  "before": "public interface IDriver; public static class Browsers { public static IDriver Start() => null!; } ",
+  "compiles": true
+ },
+ "parallel-runs-result-and-reason": {
+  "prints": "ana"
  },
  "project-test-logger-crash-log": {
   "compiles": true
@@ -241,6 +337,27 @@
  },
  "reflection-result-and-reason": {
   "prints": "TargetInvocationException"
+ },
+ "resilience-inner": {
+  "before": "using Polly; using Polly.Retry; class X { void R() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "resilience-key-place": {
+  "before": "using Polly; class X { async Task R(ResiliencePipeline pipeline, HttpClient http) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "resilience-result-and-reason": {
+  "prints": "2"
+ },
+ "rest-files-file-name": {
+  "before": "class X { async Task U(HttpClient http, Stream file) {",
+  "after": "}}",
+  "compiles": true
+ },
+ "rest-files-result-and-reason": {
+  "prints": "http://shop.test/files"
  },
  "streams-broken-zip": {
   "compiles": true
@@ -298,5 +415,16 @@
  },
  "types-and-memory-unbox": {
   "prints": "InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Int64'."
+ },
+ "wiremock-result-and-reason": {
+  "prints": "201"
+ },
+ "xunit-migration-inline-new-object": {
+  "before": "using Xunit; public interface IShop { int Create(string s); void Pay(int id); string State(int id); } public class T { private IShop shop = null!; ",
+  "after": "}",
+  "compiles": true
+ },
+ "xunit-migration-result-and-reason": {
+  "prints": "0"
  }
 }

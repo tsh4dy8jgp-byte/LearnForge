@@ -1,8 +1,8 @@
 # .NET test automation: subject brief
 
-Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.2.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
+Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.3.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
 
-Two of three parts are ready: weeks 1 to 4, all refreshers and checkpoint 1. Weeks 5 and 6 with checkpoint 2 are in preparation, and the map shows them as planned.
+The first half is ready: six weeks, all refreshers, the diagnostic and two checkpoints. The map shows the second half as planned.
 
 ## Brief
 
@@ -41,9 +41,21 @@ Two of three parts are ready: weeks 1 to 4, all refreshers and checkpoint 1. Wee
 | A document database | 20 | 18 | 45 | 83 min |
 | Class libraries and NuGet | 18 | 18 | 35 | 71 min |
 | Cultures and formatting | 19 | 17 | 30 | 66 min |
+| NUnit in depth | 20 | 20 | 50 | 90 min |
+| Extending NUnit | 20 | 20 | 55 | 95 min |
+| Custom assertions | 18 | 20 | 50 | 88 min |
+| xUnit, and migration | 20 | 20 | 55 | 95 min |
+| Parallel runs | 15 | 15 | 40 | 70 min |
+| REST and files over HTTP | 18 | 17 | 50 | 85 min |
+| GraphQL | 15 | 12 | 35 | 62 min |
+| Resilience | 20 | 20 | 60 | 100 min |
+| Stubs with WireMock.Net | 15 | 15 | 45 | 75 min |
+| Contract tests with Pact | 25 | 25 | 75 | 125 min |
+| A safe retry | 30 |  |  | 30 min |
 | Checkpoint 1: written 50, practical 45, spoken 15 | | | | 110 min |
+| Checkpoint 2: written 50, practical 45, spoken 15 | | | | 110 min |
 
-Each refresher leaves 15 minutes for practice. Week 1 takes 6 h 55 min. Week 2 takes 7 h 13 min. Week 3 takes 8 h 18 min. Week 4 takes 7 h 11 min. Exams are included, practice questions and flashcards are not. Weeks 1 to 3 have about four hours more than the seven a week, mainly for delegates, async code, attributes and streams. These are estimates from the size of the tasks. No learner has measured them.
+Each refresher leaves 15 minutes for practice. Week 1 takes 6 h 55 min. Week 2 takes 7 h 13 min. Week 3 takes 8 h 18 min. Week 4 takes 7 h 11 min. Week 5 takes 7 h 18 min. Week 6 takes 9 h 47 min. Exams are included, practice questions and flashcards are not. The six weeks have about 47 hours: seven a week, and about five more, mainly for delegates, async code, attributes, streams and contract tests. Week 6 is the longest. Leave its checkpoint for the weekend after it, if you need to. These are estimates from the size of the tasks. No learner has measured them.
 
 ## Assumptions
 
@@ -57,8 +69,11 @@ Nobody confirmed these:
 - "Defend it" flashcards have the tag `defend-it`, so they can be exported or searched as a group. Each back has an answer, a reason and a trade-off.
 - **A right result needs a reason.** Each senior stop has one question that asks for both. The labs ask why a step works, and the language labs end with a method from an empty file. The sentences stay on the learner's computer, and nobody grades them.
 - **Common mistakes are in the material on purpose**: as tempting options, and as planted faults in the labs.
-- **Checkpoint 1 hangs on the last stop of week 4**, Cultures and formatting. Its questions count for the stop that each one tests.
-- **The checkpoint has 30 fixed questions and passes with 23**, because 75% of 30 is 22.5. Its six easier questions count for refreshers only.
+- **Each checkpoint hangs on a stop**: checkpoint 1 on Cultures and formatting, and checkpoint 2 on Contract tests with Pact. Their questions count for the stop that each one tests.
+- **A checkpoint has 30 fixed questions and passes with 23**, because 75% of 30 is 22.5. Its six easier questions count for refreshers only.
+- **Checkpoint 2 has 20 questions from weeks 5 and 6**, easier ones included, and 10 from weeks 1 to 4. More than a third ask for a cause or a trade-off.
+- **The cross-check is a stop of its own** without practice questions, because its one question covers three skills.
+- **Polly 8 is taught with its own words**, pipelines and strategies. The course says once that older code calls them policies.
 - **"Unseen" tasks are a matter of trust.** The practical tasks are in the public repository.
 
 ## Three results, no total
@@ -82,6 +97,11 @@ The kit compiles the learner's files in memory and runs each step in a process w
 | Microsoft.EntityFrameworkCore.Sqlite and .InMemory | 10.0.16 | Labs and lessons. InMemory only to show what it cannot find |
 | MongoDB.Driver | 3.14.2 | Labs and lessons |
 | Testcontainers.MongoDb | 4.17.0 | One lesson sample, which is compiled and not run |
+| xunit.v3.assert, .extensibility.core and .runner.inproc.console | 4.0.4 | Labs and lessons. The kit runs xUnit tests in its own process |
+| Polly | 8.9.1 | Labs, lessons and the cross-check |
+| WireMock.Net | 2.39.0 | Labs and lessons |
+| PactNet | 5.1.0 | Labs and lessons, with files and without a broker |
+| RestSharp | 114.1.0 | One lesson sample, which is compiled and not run |
 | Microsoft.Extensions.TimeProvider.Testing | 11.1.0 | Checks that need no real time |
 | MongoDB image | 8.0 | MongoDB lab |
 | Microsoft.CodeAnalysis.CSharp | 5.13.0 | The lab kit |
@@ -92,8 +112,9 @@ All were the latest stable versions on nuget.org on 2027-01-02. They are pinned 
 
 What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 
-- `lab verify`: all 21 labs and 3 exam tasks. Each model solution passes, each starter fails, and each of the 271 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
-- `lab verify-course`: all 240 code samples, "What does this print?" keys and results in questions.
+- `lab verify`: all 31 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 398 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
+- `lab verify-course`: all 333 code samples, "What does this print?" keys and results in questions.
+- The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
 - One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.
 - Checkpoint 1 in the app with a fresh database: no key reaches the browser, and no practice session contains one of its questions.
 - The tests of the lab kit: time limits, processes that are left behind, compiler errors, skipped steps, and files that must not be overwritten.
@@ -103,6 +124,8 @@ What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 What was not:
 
 - CI runs the labs on Linux, macOS and Windows. Nothing was tried by hand on Linux or macOS.
+- The life cycle of xUnit and NUnit, the faults of WireMock.Net and the errors of PactNet come from runs with the versions above. Other versions may differ.
+- A Pact broker and GraphQL servers of real products were not used. The labs have small servers of their own.
 - No person has used the page with a screen reader.
 - No subject expert has reviewed the content.
 
@@ -142,4 +165,15 @@ Official documentation first. Each page was opened on the date shown.
 | [NuGet central package management](https://learn.microsoft.com/nuget/consume-packages/central-package-management) | 2027-01-02 |
 | [Semantic Versioning 2.0.0](https://semver.org/) | 2027-01-02 |
 | [Globalization in .NET](https://learn.microsoft.com/dotnet/core/extensions/globalization) | 2027-01-02 |
+| [NUnit: extending NUnit](https://docs.nunit.org/articles/nunit/extending-nunit/Framework-Extensibility.html) | 2027-01-02 |
+| [xUnit.net documentation](https://xunit.net/docs/getting-started/v3/getting-started) | 2027-01-02 |
+| [xUnit.net: running tests in parallel](https://xunit.net/docs/running-tests-in-parallel) | 2027-01-02 |
+| [Polly documentation](https://www.pollydocs.org/) | 2027-01-02 |
+| [Build resilient HTTP apps](https://learn.microsoft.com/dotnet/core/resilience/http-resilience) | 2027-01-02 |
+| [GraphQL: serving over HTTP](https://graphql.org/learn/serving-over-http/) | 2027-01-02 |
+| [WireMock.Net documentation](https://wiremock.org/dotnet/) | 2027-01-02 |
+| [Pact documentation](https://docs.pact.io/) | 2027-01-02 |
+| [PactNet](https://github.com/pact-foundation/pact-net) | 2027-01-02 |
+| [RestSharp documentation](https://restsharp.dev/) | 2027-01-02 |
+| [Shouldly documentation](https://docs.shouldly.org/) | 2027-01-02 |
 | [HTTP Semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | 2027-01-02 |

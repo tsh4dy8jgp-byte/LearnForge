@@ -1,0 +1,32 @@
+{
+  "title": "Task 3: repair the order client", "stop": "resilience", "minutes": 16,
+  "steps": [
+    { "title": "Two orders after one click", "file": "OrderClient.cs",
+      "instruction": "When the answer of the shop is lost, the customer gets two orders. Repair Send.",
+      "hints": [],
+      "review": "resilience" },
+    { "title": "A card that is declined four times", "file": "OrderClient.cs",
+      "instruction": "A 400 must come back at once. Lost connections, slow attempts, 429 and 5xx are still repeated.",
+      "hints": [],
+      "review": "resilience" },
+    { "title": "The retry that has no time left", "file": "OrderClient.cs",
+      "instruction": "Each attempt may take 2 seconds, and a slow one is repeated. At the moment, 2 seconds are the limit for everything.",
+      "hints": [],
+      "review": "resilience" },
+    { "title": "The failure that looks like success", "file": "OrderClient.cs",
+      "instruction": "Discount asks a GraphQL service. When the service reports an error, Discount must throw an InvalidOperationException with its message, and not return 0.",
+      "hints": [],
+      "review": "graphql" },
+    { "title": "Half a receipt", "file": "OrderClient.cs",
+      "instruction": "SaveReceipt must never leave half a file under the final name.",
+      "hints": [],
+      "review": "rest-files" }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "OrderClient.cs", "find": "        var key = Guid.NewGuid().ToString();\n        return await pipeline.ExecuteAsync(async cancel =>\n        {", "replace": "        return await pipeline.ExecuteAsync(async cancel =>\n        {\n            var key = Guid.NewGuid().ToString();", "says": "number of orders" },
+    { "step": 2, "file": "OrderClient.cs", "find": ">= 500", "replace": ">= 400", "says": "declined" },
+    { "step": 3, "file": "OrderClient.cs", "find": "        .AddRetry(retry)\n        .AddTimeout(TimeSpan.FromSeconds(2))", "replace": "        .AddTimeout(TimeSpan.FromSeconds(2))\n        .AddRetry(retry)", "says": "slow attempts" },
+    { "step": 4, "file": "OrderClient.cs", "find": "if (answer.TryGetProperty(\"errors\", out var errors) && errors.GetArrayLength() > 0) throw new InvalidOperationException(errors[0].GetProperty(\"message\").GetString());", "replace": "", "says": "an error in the body" },
+    { "step": 5, "file": "OrderClient.cs", "find": "var part = path + \".part\";", "replace": "var part = path;", "says": "half a receipt" }
+  ]
+}

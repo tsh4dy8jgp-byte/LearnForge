@@ -9,6 +9,7 @@ namespace Labs.Engine;
 /// A C# block that ends with "// Output" must print exactly that. A block that starts with "// Does not compile: CS0000" must
 /// give that error. One that starts with "// Fragment" is not checked, and is counted. Every other C# block must compile.
 /// Keys of "What does this print?" come from the program. What other questions claim about their code is in course-evidence.json.
+/// A cross-check runs every combination of its choices in experiments/ID.cs, and compares the result with its table of outcomes.
 /// </summary>
 public sealed class CourseVerifier(Kit kit)
 {
@@ -47,6 +48,8 @@ public sealed class CourseVerifier(Kit kit)
             if (claim.Fragment is not null) { fragments++; continue; }
             jobs.Add((id, claim.Before + code + claim.After, claim));
         }
+        foreach (var question in pack["questions"]!.AsArray().Where(q => (string)q!["kind"]! == "crossCheck"))
+            await foreach (var job in Combinations(question!)) jobs.Add(job);
         foreach (var id in evidence.Keys.Except(used)) problems.Add($"{id}: has evidence but no such question with code");
 
         var compiler = new LabCompiler(runner);
@@ -57,6 +60,24 @@ public sealed class CourseVerifier(Kit kit)
             if (await Check(compiler, scratch, index, code, claim) is { } problem) problems.Add($"{name}: {problem}");
         });
         return (jobs.Count, fragments, problems.Order().ToArray());
+    }
+
+    private async IAsyncEnumerable<(string Name, string Code, CodeEvidence Claim)> Combinations(JsonNode question)
+    {
+        var experiment = await File.ReadAllTextAsync(Path.Combine(kit.Root, "experiments", question["id"] + ".cs"));
+        var check = question["crossCheck"]!;
+        foreach (var outcome in check["outcomes"]!.AsArray())
+        {
+            var code = experiment;
+            foreach (var part in check["parts"]!.AsArray())
+            {
+                var slot = (string)part!["slotId"]!;
+                var choice = question["slots"]!.AsArray().Single(s => (string)s!["id"]! == slot)!["options"]!.AsArray().Single(o => (string)o!["id"]! == (string)outcome!["choice"]![slot]!)!;
+                code = code.Replace($"/* slot:{slot} */", $"{part["before"]}\n{choice["text"]}\n{part["after"]}");
+            }
+            var prints = outcome!["results"]!.AsArray().Select(r => $"{r!["situationId"]}|{string.Join("|", check["columns"]!.AsArray().Select(c => $"{c}={r["cells"]![(string)c!]}"))}");
+            yield return ($"{question["id"]} {string.Join("+", outcome["choice"]!.AsObject().Select(c => c.Value))}", code, new(Prints: string.Join("\n", prints)));
+        }
     }
 
     private async Task<string?> Check(LabCompiler compiler, ScratchFolder scratch, int index, string code, CodeEvidence claim)

@@ -37,7 +37,7 @@ public static class CompileHelp
         ["CS1513"] = "A closing brace is missing. Count the braces from the start of the method.",
         ["CS1612"] = "You are changing a copy of a struct. Read the whole value, change it and write it back.",
         ["CS1620"] = "This argument must be passed with ref, out or in, like the parameter.",
-        ["CS1656"] = "A foreach or using variable cannot be assigned.",
+        ["CS1656"] = "This cannot be assigned: it is a foreach or using variable, or a method that you have to call.",
         ["CS1729"] = "No constructor takes these arguments.",
         ["CS1983"] = "An async method returns Task, Task<T> or void. Wrap the result type in Task<...>.",
         ["CS1988"] = "An async method cannot have ref, in or out parameters. Return a tuple instead.",

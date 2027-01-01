@@ -16,7 +16,7 @@ You need the .NET SDK 10 or newer. Run everything in this folder.
 | Check on every save | `./lab watch` | `.\lab watch` |
 | Or work with a page in the browser | `./lab serve` | `.\lab serve` |
 
-`setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline. Only the MongoDB lab needs more, see below.
+`setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline. Only the MongoDB lab needs more, see below. Pact would report anonymous numbers about its use to its makers. The kit turns this off with `PACT_DO_NOT_TRACK`.
 
 Then open the folder `work/csharp-refresher` in your editor. It contains a project file, so completion and debugging work.
 

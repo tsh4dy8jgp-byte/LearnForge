@@ -1,0 +1,42 @@
+{
+  "title": "REST and files over HTTP", "stop": "rest-files", "minutes": 50,
+  "steps": [
+    { "title": "A token for every request", "file": "TokenHandler.cs",
+      "instruction": "TokenHandler puts the token into each request. When the answer is 401, it asks once for a new token and sends the request again. After a second 401, the caller gets this answer.",
+      "hints": ["request.Headers.Authorization = new AuthenticationHeaderValue(\"Bearer\", token);", "Keep the token in a field, and ask for one only when there is none or the server has refused it."],
+      "reason": {"question": "Why only one more attempt after a 401?", "model": "If a fresh token is refused too, the rights are the problem, and repeating would only hide this or lock the account."} },
+    { "title": "An address from parts", "file": "Files.cs",
+      "instruction": "SearchUri builds /files?owner=NAME&tag=TAG for names with spaces, & and +. Without a tag, the parameter is left out.",
+      "hints": ["Uri.EscapeDataString turns \"R&D\" into \"R%26D\".", "Escape each value on its own, and never the whole address."] },
+    { "title": "Upload a file", "file": "Files.cs",
+      "instruction": "Upload sends a stream as multipart/form-data to /files, in the field \"file\", with its name and the type text/csv. It returns the id from the answer.",
+      "hints": ["MultipartFormDataContent with a StreamContent in it.", "content.Headers.ContentType = new(\"text/csv\"); form.Add(content, \"file\", name);"] },
+    { "title": "Download without half files", "file": "Files.cs",
+      "instruction": "Download writes an answer of any size into a file. When the connection breaks, no file with the final name may exist, and an older one stays as it was.",
+      "hints": ["HttpCompletionOption.ResponseHeadersRead returns before the body has arrived, so that it does not fill the memory.", "Write to path + \".part\" first, and then File.Move(part, path, overwrite: true)."],
+      "reason": {"question": "What could a later test do with half a file?", "model": "It could read it as if it were complete and fail far from the cause, or even pass."} },
+    { "title": "A name from the server", "file": "Files.cs",
+      "instruction": "SafeName takes the file name from Content-Disposition. A server could send \"../../start.cmd\", so return only the last part. Without a name, or with an empty one, it is \"download\".",
+      "hints": ["response.Content.Headers.ContentDisposition has FileNameStar and FileName. Ask for the first one first: it keeps special letters.", "Path.GetFileName does not see a backslash as a separator on Linux. Cut at both signs yourself."] },
+    { "title": "An error that explains itself", "file": "Files.cs",
+      "instruction": "Check lets a good answer pass. Otherwise it throws an HttpRequestException with the method, the address, the status and the first 200 characters of the body, but never the token.",
+      "hints": ["response.RequestMessage knows the method and the address.", "new HttpRequestException(message, null, response.StatusCode) keeps the status for a filter."] },
+    { "title": "Go on where it broke off", "file": "Resume.cs", "challenge": true,
+      "instruction": "A download of 2 GB breaks off after 1.9 GB. Write Resume.Download. The contract is in the file.",
+      "hints": ["request.Headers.Range = new RangeHeaderValue(have, null) asks for the rest.", "If-Range with the ETag: the server sends the rest only when the file is still the same, and otherwise everything with 200.", "206 means append, 200 means start again at 0. Reading can throw an IOException or an HttpRequestException in the middle."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "TokenHandler.cs", "find": "if (response.StatusCode != HttpStatusCode.Unauthorized) return response;", "replace": "if (response.StatusCode != HttpStatusCode.Forbidden) return response;", "says": "new token" },
+    { "step": 1, "file": "TokenHandler.cs", "find": "token ??= await getToken(cancel);", "replace": "token = await getToken(cancel);", "says": "the next answer" },
+    { "step": 2, "file": "Files.cs", "find": "Uri.EscapeDataString(owner)", "replace": "owner", "says": "R&D" },
+    { "step": 3, "file": "Files.cs", "find": "form.Add(content, \"file\", name);", "replace": "form.Add(content, \"file\");", "says": "the name of the file" },
+    { "step": 4, "file": "Files.cs", "find": "var part = path + \".part\";", "replace": "var part = path;", "says": "half" },
+    { "step": 4, "file": "Files.cs", "find": "HttpCompletionOption.ResponseHeadersRead", "replace": "HttpCompletionOption.ResponseContentRead", "says": "before the whole body" },
+    { "step": 5, "file": "Files.cs", "find": "name.Split('/', '\\\\')[^1]", "replace": "name", "says": "../" },
+    { "step": 6, "file": "Files.cs", "find": "body[..Math.Min(200, body.Length)]", "replace": "body", "says": "200 characters" },
+    { "step": 6, "file": "Files.cs", "find": "null, response.StatusCode)", "replace": "null, null)", "says": "StatusCode" },
+    { "step": 7, "file": "Resume.cs", "find": "if (response.StatusCode != HttpStatusCode.PartialContent) have = 0;", "replace": "", "says": "a file that has changed" },
+    { "step": 7, "file": "Resume.cs", "find": "++failures > 3", "replace": "++failures > 5", "says": "gives up" },
+    { "step": 7, "file": "Resume.cs", "find": "if (have > before) failures = 0;\n                    else if", "replace": "if", "says": "Resume" }
+  ]
+}

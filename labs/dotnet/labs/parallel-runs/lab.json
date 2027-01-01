@@ -1,0 +1,37 @@
+{
+  "title": "Parallel runs", "stop": "parallel-runs", "minutes": 40,
+  "steps": [
+    { "title": "The static field", "file": "Session.cs",
+      "instruction": "Two tests run at the same time, and one of them suddenly has the user of the other. Give each running test its own value, without changing the callers.",
+      "hints": ["There is a type whose value belongs to the running method and what it awaits.", "private static readonly AsyncLocal<string?> user = new();"],
+      "reason": {"question": "Why is [ThreadStatic] not enough here?", "model": "After an await, a test may go on with another thread, and the value of a thread does not travel with it, but an AsyncLocal does."} },
+    { "title": "One browser for everybody", "file": "Browsers.cs",
+      "instruction": "All tests use one static browser, and one of them closes it while another still clicks. Give each test its own browser, and close every one of them at the end of its test.",
+      "hints": ["A field of the class is created for each test with LifeCycle.InstancePerTestCase.", "Start the browser in [SetUp] and close it in [TearDown]."],
+      "reason": {"question": "Would a lock around the shared browser help?", "model": "It would stop the clash, but the tests would wait for each other and still find the pages that another one has left open."} },
+    { "title": "Data that nobody else has", "file": "Unique.cs",
+      "instruction": "Unique.Email(\"ana\") returns a new address on each call, also in another process or on another computer: ana+SOMETHING@shop.test, at most 40 characters long.",
+      "hints": ["A counter starts at 1 again in each process. A time can be the same twice.", "Guid.NewGuid().ToString(\"N\")[..12] is short, and unique enough for test data."] },
+    { "title": "Not at the same time, for now", "file": "Clock.cs",
+      "instruction": "Two tests change the clock of the whole program. Until the clock is no longer global, keep these two away from all other tests. Leave the others parallel.",
+      "hints": ["[NonParallelizable] on a test or a class.", "Put it only on the two tests that change the clock."] },
+    { "title": "A few accounts for many tests", "file": "Accounts.cs",
+      "instruction": "The bank gives you two test accounts, and ten tests want one. Lease waits until an account is free. Disposing the lease gives it back.",
+      "hints": ["A Channel<string> or a SemaphoreSlim with a ConcurrentQueue holds what is free.", "DisposeAsync writes the account back. A second Dispose must not put it there twice: Interlocked.Exchange."] },
+    { "title": "Who disturbs this test?", "file": "Polluter.cs", "challenge": true,
+      "instruction": "A test fails only in the full run. Write Polluter.Find, which finds the guilty test with few runs. The contract is in the file.",
+      "hints": ["First run the victim alone. Then run everything that comes before it, with the victim.", "Halve the candidates: if the victim fails after the first half, go on with this half, and otherwise with the second one."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Session.cs", "find": "private static readonly AsyncLocal<string?> user = new();\n    public static string? User { get => user.Value; set => user.Value = value; }", "replace": "[ThreadStatic] private static string? user;\n    public static string? User { get => user; set => user = value; }", "says": "the user of each test" },
+    { "step": 2, "file": "Browsers.cs", "find": "[TearDown] public void Stop() => browser.Close();", "replace": "[TearDown] public void Stop() { }", "says": "still open" },
+    { "step": 2, "file": "Browsers.cs", "find": "private Browser browser = null!;", "replace": "private static Browser browser = null!;", "says": "every test is green" },
+    { "step": 3, "file": "Unique.cs", "find": "Guid.NewGuid().ToString(\"N\")[..12]", "replace": "Environment.TickCount64.ToString()", "says": "different addresses" },
+    { "step": 4, "file": "Clock.cs", "find": "    [Test, NonParallelizable]\n    public void New_year", "replace": "    [Test]\n    public void New_year", "says": "New_year" },
+    { "step": 5, "file": "Accounts.cs", "find": "if (Interlocked.Exchange(ref given, 1) == 0) ", "replace": "", "says": "given back twice" },
+    { "step": 5, "file": "Accounts.cs", "find": "await free.Reader.ReadAsync(cancel)", "replace": "await free.Reader.ReadAsync()", "says": "cancelled" },
+    { "step": 6, "file": "Polluter.cs", "find": "if (!run([victim])) return \"fails alone\";", "replace": "", "says": "fails alone" },
+    { "step": 6, "file": "Polluter.cs", "find": "var half = suspects[..(suspects.Length / 2)];", "replace": "var half = suspects[..1];", "says": "runs" },
+    { "step": 6, "file": "Polluter.cs", "find": "if (run([.. suspects, victim])) return \"not found\";", "replace": "", "says": "not found" }
+  ]
+}

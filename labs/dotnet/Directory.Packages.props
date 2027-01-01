@@ -6,8 +6,15 @@
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />
     <PackageVersion Include="NUnit" Version="5.1.0" />
+    <PackageVersion Include="PactNet" Version="5.1.0" />
+    <PackageVersion Include="Polly" Version="8.9.1" />
+    <PackageVersion Include="RestSharp" Version="114.1.0" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="Testcontainers.MongoDb" Version="4.17.0" />
+    <PackageVersion Include="WireMock.Net" Version="2.39.0" />
+    <PackageVersion Include="xunit.v3.assert" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.runner.inproc.console" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup Label="What the kit itself uses">
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />

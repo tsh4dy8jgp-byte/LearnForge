@@ -7,7 +7,14 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="NUnit" />
+    <PackageReference Include="PactNet" />
+    <PackageReference Include="Polly" />
+    <PackageReference Include="RestSharp" />
     <PackageReference Include="Shouldly" />
     <PackageReference Include="Testcontainers.MongoDb" />
+    <PackageReference Include="WireMock.Net" />
+    <PackageReference Include="xunit.v3.assert" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.runner.inproc.console" />
   </ItemGroup>
 </Project>

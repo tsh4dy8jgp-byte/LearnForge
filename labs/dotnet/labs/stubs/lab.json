@@ -1,0 +1,42 @@
+{
+  "title": "Stubs with WireMock.Net", "stop": "wiremock", "minutes": 45,
+  "steps": [
+    { "title": "A first stub", "file": "Stubs.cs",
+      "instruction": "Tea answers GET /products/tea with status 200 and the JSON {\"name\":\"tea\",\"cents\":450}.",
+      "hints": ["server.Given(Request.Create().WithPath(...).UsingGet()).RespondWith(Response.Create()...)", "WithBodyAsJson(new { name = \"tea\", cents = 450 }) writes the body, and WithHeader(\"Content-Type\", \"application/json\") its type."] },
+    { "title": "Only the right request", "file": "Stubs.cs",
+      "instruction": "Payments accepts POST /payments only with the header Authorization: Bearer test, and with a JSON body in which currency is EUR. Everything else gets no stub, so it is a 404.",
+      "hints": ["WithHeader(\"Authorization\", \"Bearer test\")", "new JsonPartialMatcher(new { currency = \"EUR\" }) compares only the fields that you name. It goes into WithBody."],
+      "reason": {"question": "Why should a stub be strict about the request?", "model": "A stub that accepts everything stays green when your client sends nonsense, so you would find the fault only with the real service."} },
+    { "title": "First broken, then back", "file": "Stubs.cs",
+      "instruction": "Recovers answers the first GET /stock with 503 and every later one with 200 and the text \"12\". With it you can test a retry.",
+      "hints": ["A scenario has states. InScenario(\"stock\") connects several stubs.", "The first stub has WillSetStateTo(\"back\"), and the second has WhenStateIs(\"back\"). Without a next state of its own, the second one starts the scenario again."] },
+    { "title": "Too slow, and rubbish", "file": "Stubs.cs",
+      "instruction": "Slow answers GET /slow with 200, but only after 10 seconds. Garbage answers GET /broken with 200 and bytes that nobody can read, as a broken proxy does.",
+      "hints": ["Response.Create().WithDelay(TimeSpan.FromSeconds(10))", "Response.Create().WithFault(FaultType.MALFORMED_RESPONSE_CHUNK), from WireMock.ResponseBuilders"] },
+    { "title": "What has the client sent?", "file": "Stubs.cs",
+      "instruction": "Keys returns the values of the header Idempotency-Key of all requests to /orders, in their order.",
+      "hints": ["server.LogEntries knows every request.", "entry.RequestMessage.Headers is a dictionary with lists of values. It can be null."] },
+    { "title": "The request without a stub", "file": "Stubs.cs",
+      "instruction": "A typing error in an address gives a 404, and the product code may hide it. Unmatched returns \"METHOD PATH\" for each request that no stub has answered.",
+      "hints": ["An entry has a RequestMatchResult.", "IsPerfectMatch is true when a stub fitted completely."],
+      "reason": {"question": "What goes wrong when nobody looks at unmatched requests?", "model": "The product may catch the 404 and go on, so the test stays green although it never tested the call that you meant."} },
+    { "title": "A stub server for a whole suite", "file": "StubbedShop.cs", "challenge": true,
+      "instruction": "Starting a server for each test takes too long, and sharing one lets stubs leak. Write StubbedShop. The contract is in the file.",
+      "hints": ["server.Reset() removes stubs, log and scenarios. Look at both lists before you reset.", "Keep a list of (method, path) for each stub, and compare it with the log at the end of the test.", "Throw at the end, after the reset, so that the next test starts clean even then."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Stubs.cs", "find": ".WithHeader(\"Content-Type\", \"application/json\")", "replace": "", "says": "the type" },
+    { "step": 1, "file": "Stubs.cs", "find": "cents = 450", "replace": "cents = 45", "says": "the body" },
+    { "step": 2, "file": "Stubs.cs", "find": ".WithHeader(\"Authorization\", \"Bearer test\")", "replace": "", "says": "without the right token" },
+    { "step": 2, "file": "Stubs.cs", "find": ".WithBody(new JsonPartialMatcher(new { currency = \"EUR\" }))", "replace": "", "says": "another currency" },
+    { "step": 3, "file": "Stubs.cs", "find": ".WhenStateIs(\"back\").WillSetStateTo(\"back\")", "replace": ".WhenStateIs(\"back\")", "says": "the answers" },
+    { "step": 4, "file": "Stubs.cs", "find": ".WithDelay(TimeSpan.FromSeconds(10))", "replace": "", "says": "longer than 1 second" },
+    { "step": 4, "file": "Stubs.cs", "find": ".WithFault(FaultType.MALFORMED_RESPONSE_CHUNK)", "replace": ".WithStatusCode(200).WithBody(\"{}\")", "says": "nobody can read" },
+    { "step": 5, "file": "Stubs.cs", "find": ".Where(r => r.Path == \"/orders\")", "replace": "", "says": "/orders" },
+    { "step": 6, "file": "Stubs.cs", "find": "IsPerfectMatch != true", "replace": "IsPerfectMatch == true", "says": "without a stub" },
+    { "step": 7, "file": "StubbedShop.cs", "find": "var unused = ", "replace": "var unused = new List<string>(); _ = ", "says": "never called" },
+    { "step": 7, "file": "StubbedShop.cs", "find": "        server.Reset();\n", "replace": "", "says": "next test" },
+    { "step": 7, "file": "StubbedShop.cs", "find": "if (!failed && problems.Count > 0)", "replace": "if (problems.Count > 0)", "says": "failed already" }
+  ]
+}
