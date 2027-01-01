@@ -126,6 +126,19 @@
   "after": "}}",
   "compiles": true
  },
+ "code-review-catch-place": {
+  "before": "class X { void EnterVoucher(string s) { } void Pay() { } void R() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "code-review-mock-itself": {
+  "before": "using NUnit.Framework; class FakePrices { public int Tea { get; set; } } class X { void R() {",
+  "after": "}}",
+  "compiles": true
+ },
+ "code-review-result-and-reason": {
+  "prints": "green"
+ },
  "csharp-language-as-or-cast": {
   "compiles": true
  },
@@ -222,6 +235,14 @@
  },
  "extending-nunit-result-and-reason": {
   "prints": "True"
+ },
+ "framework-waits-result-and-reason": {
+  "prints": "missing"
+ },
+ "framework-waits-which-layer": {
+  "before": "class B { public Task Click() => Task.CompletedTask; } class P { B pay = new();",
+  "after": "}",
+  "compiles": true
  },
  "generics-and-linq-constraint": {
   "error": "CS7036"
@@ -371,11 +392,17 @@
  "streams-result-and-reason": {
   "prints": "[]"
  },
+ "suite-trust-result-and-reason": {
+  "prints": "pay"
+ },
  "test-runner-basics-shared-field": {
   "compiles": true
  },
  "test-runner-basics-weak-assert": {
   "compiles": true
+ },
+ "test-strategy-result-and-reason": {
+  "prints": "8 3"
  },
  "tuples-and-records-inline-secret": {
   "prints": "Login { User = ana, Password = tulip }"

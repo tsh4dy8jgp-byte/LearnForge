@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.3.0",
+ "version": "1.4.0",
  "title": ".NET test automation, senior level",
- "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
+ "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
  "profile": "hybrid",
  "goal": "mastery",
@@ -284,13 +284,57 @@
    "summary": "A cross-check of retry, limit and repeatable requests."
   },
   {
+   "id": "framework-waits",
+   "title": "Waits that belong in the framework",
+   "prerequisites": [
+    "parallel-runs",
+    "async-faults"
+   ],
+   "summary": "Put every wait into the core, so that tests and pages contain none."
+  },
+  {
+   "id": "code-review",
+   "title": "Review test code",
+   "prerequisites": [
+    "framework-waits",
+    "custom-assertions",
+    "xunit-migration"
+   ],
+   "summary": "Find the faults in a pull request, name the worst first, and prove that tests can fail."
+  },
+  {
+   "id": "delivery-git",
+   "title": "Delivery, Git and hotfixes",
+   "prerequisites": [
+    "code-review"
+   ],
+   "summary": "Which tests run when, and how a fix reaches production without half-finished work."
+  },
+  {
+   "id": "suite-trust",
+   "title": "A suite that people trust",
+   "prerequisites": [
+    "delivery-git",
+    "parallel-runs"
+   ],
+   "summary": "Measure flaky tests and false alarms, and decide about a release by rules."
+  },
+  {
+   "id": "test-strategy",
+   "title": "Estimate and defend a strategy",
+   "prerequisites": [
+    "suite-trust"
+   ],
+   "summary": "Turn a pilot into a range, choose by risk, and say what remains."
+  },
+  {
    "id": "web-ui",
    "title": "Web UI",
    "prerequisites": [
-    "safe-retry",
-    "parallel-runs"
+    "test-strategy",
+    "safe-retry"
    ],
-   "summary": "Browser tests that wait for the right thing."
+   "summary": "Browser tests with Selenium and Playwright."
   },
   {
    "id": "framework-architecture",
@@ -314,31 +358,15 @@
    "prerequisites": [
     "traffic-capture"
    ],
-   "summary": "Fast feedback, sharding and environments."
-  },
-  {
-   "id": "code-review",
-   "title": "Code review",
-   "prerequisites": [
-    "pipelines"
-   ],
-   "summary": "Find the risk in a change, and say it well."
-  },
-  {
-   "id": "test-strategy",
-   "title": "Strategy",
-   "prerequisites": [
-    "code-review"
-   ],
-   "summary": "What to test where, and what to leave out."
+   "summary": "Build a pipeline, split a suite and prepare environments."
   },
   {
    "id": "reporting",
    "title": "Reporting",
    "prerequisites": [
-    "test-strategy"
+    "pipelines"
    ],
-   "summary": "Results that lead to a decision."
+   "summary": "Reports that lead to a decision."
   },
   {
    "id": "ai-in-testing",
@@ -346,7 +374,7 @@
    "prerequisites": [
     "reporting"
    ],
-   "summary": "Where it helps, and how to check its work."
+   "summary": "Where it helps, beyond the review of its tests."
   }
  ],
  "lessons": [
@@ -7209,6 +7237,989 @@
      "kind": "callout",
      "title": "What it shows at the end",
      "text": "Passing it also marks the stops of the three skills as tested out. If you needed many runs, practise them all the same."
+    }
+   ]
+  },
+  {
+   "id": "framework-waits-guide",
+   "title": "Wait for a condition",
+   "summary": "Why a fixed pause is always wrong, and where waiting belongs.",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "minutes": 20,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "You should already know",
+     "text": "- async, await and a limit for a task (Async and await)\n- a clock that a test can move (Delegates, Async faults)"
+    },
+    {
+     "kind": "text",
+     "title": "The problem",
+     "text": "A suite has 400 calls of Thread.Sleep. It takes two hours, and it is still red on slow days. Somebody raises all pauses by a second. Now it takes three hours, and it is red on very slow days."
+    },
+    {
+     "kind": "text",
+     "title": "A pause is always wrong",
+     "text": "A fixed pause is a guess about time. On a good day it is too long, and on a bad day it is too short. Wait for a condition instead: go on as soon as it is true, and give up at a limit. Then the limit can be generous, because it costs nothing on a good day."
+    },
+    {
+     "kind": "code",
+     "title": "The same page, twice",
+     "text": "using System.Diagnostics;\n\nvar clock = Stopwatch.StartNew();\nbool Ready() => clock.ElapsedMilliseconds > 150;\n\nasync Task Until(Func<bool> condition, TimeSpan limit)\n{\n    var start = Stopwatch.GetTimestamp();\n    while (!condition())\n    {\n        if (Stopwatch.GetElapsedTime(start) > limit) throw new TimeoutException(\"The page is not ready.\");\n        await Task.Delay(20);\n    }\n}\n\nawait Until(Ready, TimeSpan.FromSeconds(10));\nConsole.WriteLine(clock.Elapsed < TimeSpan.FromSeconds(2));\n\n// Output\nTrue"
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "framework-waits-inline-limit"
+    },
+    {
+     "kind": "text",
+     "title": "Where the wait belongs",
+     "text": "In the core of the framework: in the wrapper around an element and in the wrapper around the driver. Click of the wrapper waits until the element exists, is visible and is enabled. A page then says click, and a test says sign in. Neither of them knows about time."
+    },
+    {
+     "kind": "table",
+     "title": "Who knows what",
+     "text": "",
+     "rows": [
+      [
+       "Layer",
+       "Says",
+       "Waits?"
+      ],
+      [
+       "Test",
+       "What a user wants: sign in and pay",
+       "No"
+      ],
+      [
+       "Page",
+       "Which elements this needs",
+       "No, it asks the element"
+      ],
+      [
+       "Element and driver",
+       "Until when something is ready",
+       "Yes, in one place"
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "title": "The pay-off",
+     "text": "When the product gets a new kind of loading sign, you change one class and not 400 lines. And a code review gets a simple rule: a pause outside of the core is a fault. A test can check this rule, because it only has to search the source files."
+    }
+   ]
+  },
+  {
+   "id": "framework-waits-depth",
+   "title": "In depth: ready is not the same as visible",
+   "summary": "Wrong signs, elements that are drawn again, and waits that fight each other.",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "minutes": 20,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Choose the right sign",
+     "text": "The first row of a table is there, and the test counts one row instead of three. The wait was right, but the sign was wrong. Ask what the user looks at: the loading sign is gone, the button is enabled, or the sum has the new value. A sign that was true before your click proves nothing."
+    },
+    {
+     "kind": "table",
+     "title": "Signs, from weak to strong",
+     "text": "",
+     "rows": [
+      [
+       "Sign",
+       "What can still be wrong"
+      ],
+      [
+       "The page has loaded",
+       "The application has only begun to fetch data"
+      ],
+      [
+       "The element exists",
+       "It is hidden, or a script replaces it a moment later"
+      ],
+      [
+       "The element is visible",
+       "It is disabled, or shows the old value"
+      ],
+      [
+       "The loading sign is gone",
+       "It was not there yet when you looked"
+      ],
+      [
+       "The result of your action is there",
+       "Little: this is what the user waits for too"
+      ]
+     ]
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "framework-waits-inline-sign"
+    },
+    {
+     "kind": "text",
+     "title": "Elements that are drawn again",
+     "text": "Modern pages throw elements away and draw new ones. A handle from before is then stale. Therefore the search belongs into the part that is repeated: search, look at the state, and act. A wrapper that keeps the selector, and not the handle, does this in one place."
+    },
+    {
+     "kind": "text",
+     "title": "Two kinds of waits",
+     "text": "Selenium has an implicit wait: a limit for every search of an element. It is global and sees only whether an element exists. An explicit wait asks for any condition. The documentation of Selenium warns against mixing both, because the times add up in ways that are hard to predict. Choose explicit waits inside of your wrapper, and leave the implicit wait at zero. Playwright waits by itself before each action. There, the remaining work is the right sign after the action."
+    },
+    {
+     "kind": "text",
+     "title": "A limit says something",
+     "text": "When a wait gives up, the message is often \"timeout after 10 seconds\", and the analysis takes an hour. The wrapper knows more: the selector, and the last state that it has seen. \"#pay was disabled for 5 s\" points to the product. \"#pay was missing\" points to a selector or to the wrong page."
+    },
+    {
+     "kind": "text",
+     "title": "Absence needs care",
+     "text": "To prove that no error message appears, you cannot wait for it to be missing: it is missing at once. Wait for a positive sign first, such as the receipt. Then look once whether the message is there."
+    },
+    {
+     "kind": "callout",
+     "title": "Do not repair the product in the wrapper",
+     "text": "A wrapper that clicks again until something happens also hides a button that works only on the second click. Repeat the search and not the effect. What a user would report as a fault must stay red."
+    },
+    {
+     "kind": "text",
+     "title": "The trade-off in one minute",
+     "text": "Waits in the core make tests short, fast and stable, and there is one place to repair. In return, the core becomes important: a fault there makes the whole suite red. So it needs tests of its own, on a clock that the test moves."
+    }
+   ]
+  },
+  {
+   "id": "framework-waits-lab",
+   "title": "Lab: a suite without a single pause",
+   "summary": "Six small steps, a challenge without steps.",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "minutes": 50,
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "Start, in the folder labs/dotnet",
+     "text": "# Linux and macOS\n./lab start framework-waits\n./lab watch\n\n# Windows\n.\\lab start framework-waits\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
+    },
+    {
+     "kind": "text",
+     "title": "What you do",
+     "text": "You write one wait for conditions, a click that waits for the right state, and a search that survives a page which draws itself again. Then you remove every pause from the pages."
+    },
+    {
+     "kind": "text",
+     "title": "The challenge",
+     "text": "Quiet.Settled finds out when a page has ended all its requests. It has to see requests that start and end between two looks."
+    },
+    {
+     "kind": "callout",
+     "title": "Then explain it",
+     "text": "Explain to a colleague why Thread.Sleep(2000) makes a suite slow and unstable at the same time."
+    }
+   ]
+  },
+  {
+   "id": "code-review-guide",
+   "title": "What to look for, and what to say first",
+   "summary": "Three groups of faults, their order, and comments that help.",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "minutes": 25,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "You should already know",
+     "text": "- async void and lost exceptions (Async faults)\n- messages of assertions (Custom assertions)\n- shared state (Parallel runs)"
+    },
+    {
+     "kind": "text",
+     "title": "The problem",
+     "text": "A pull request has 300 lines of new tests. Three people wrote 20 comments about names and spaces. Nobody saw that one helper returns before its work is done. For a month, the tests could not fail."
+    },
+    {
+     "kind": "text",
+     "title": "Ask one question first",
+     "text": "Can this test be green while the product is broken? Such a fault is the most expensive one, because everybody trusts the green colour. Next come faults that make tests red for no reason. Then comes everything that only makes work slower. Style belongs to a tool and not to a reviewer."
+    },
+    {
+     "kind": "table",
+     "title": "The usual faults, in order of damage",
+     "text": "",
+     "rows": [
+      [
+       "Fault",
+       "What it does",
+       "Group"
+      ],
+      [
+       "async void",
+       "The test ends before the work, and the exception goes past it",
+       "Hides failures"
+      ],
+      [
+       "catch without a throw",
+       "The failure disappears",
+       "Hides failures"
+      ],
+      [
+       "A test without a real assertion",
+       "It can only fail by accident",
+       "Hides failures"
+      ],
+      [
+       "A static driver that is never closed",
+       "Tests disturb each other, and processes stay",
+       "Red for no reason"
+      ],
+      [
+       "An absolute path into the page",
+       "Each new box in the page breaks it",
+       "Red for no reason"
+      ],
+      [
+       "Assert.That(a == b, Is.True)",
+       "It says \"expected True, but was False\"",
+       "Slow to analyse"
+      ]
+     ]
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "code-review-inline-first"
+    },
+    {
+     "kind": "code",
+     "title": "A test that cannot fail",
+     "text": "using System.Diagnostics;\n\nvar clock = Stopwatch.StartNew();\nConsole.WriteLine(Check());\nConsole.WriteLine(clock.ElapsedMilliseconds < 400 ? \"did not wait\" : \"waited\");\n\nstatic string Check()\n{\n    try\n    {\n        _ = Save();\n        return \"green\";\n    }\n    catch (InvalidOperationException) { return \"red\"; }\n}\n\nstatic async Task Save()\n{\n    await Task.Delay(1000);\n    throw new InvalidOperationException(\"not saved\");\n}\n\n// Output\ngreen\ndid not wait"
+    },
+    {
+     "kind": "text",
+     "title": "The comment is part of the work",
+     "text": "Name the consequence, not the rule: \"If the upload fails, this test stays green, because nobody awaits Upload\" convinces more than \"do not use async void\". Say how sure you are, and mark what must change before the merge. Ask when you do not understand something. A reviewer who explains the damage needs fewer comments."
+    },
+    {
+     "kind": "example",
+     "title": "The same fault, twice",
+     "text": "Weak: \"Bad XPath, please fix.\"\n\nStrong: \"This path counts seven boxes from the top. The next new box in the form breaks the test, although the product is fine. Could we use the id, or ask for a data-testid? Not a reason to stop the merge.\""
+    }
+   ]
+  },
+  {
+   "id": "code-review-depth",
+   "title": "In depth: tests that an assistant wrote",
+   "summary": "They look good and are green. Break the product to see what they are worth.",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "minutes": 25,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Why they need another kind of review",
+     "text": "Tests from an assistant are tidy, have good names and are green at once. That is the danger. An assistant often reads the code and writes down what it does today, faults included. Nobody has decided what it should do. And tidy code makes reviewers read faster."
+    },
+    {
+     "kind": "text",
+     "title": "Break the product",
+     "text": "Do not ask whether the tests look right. Change the product so that it is clearly wrong, and run them. Turn >= into >. Return 0. Leave out a condition. Each change that leaves all tests green is a hole. This takes minutes, and it also works for tests that people wrote. Tools such as Stryker.NET do it for a whole project. It is called mutation testing."
+    },
+    {
+     "kind": "code",
+     "title": "Four green tests, one broken rule",
+     "text": "static int Broken(int total) => total > 20_000 ? 10 : 0;     // the rule says: 10 percent from 20,000 on\n\n(int Total, int Percent)[] tests = [(50_000, 10), (30_000, 10), (5_000, 0), (0, 0)];\nConsole.WriteLine(tests.Count(t => Broken(t.Total) == t.Percent) + \" of 4 are green\");\nConsole.WriteLine(Broken(20_000));\n\n// Output\n4 of 4 are green\n0"
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "code-review-inline-ai"
+    },
+    {
+     "kind": "table",
+     "title": "Questions for a generated test",
+     "text": "",
+     "rows": [
+      [
+       "Question",
+       "A bad sign"
+      ],
+      [
+       "Where does the expected value come from?",
+       "It was copied from the output of the program"
+      ],
+      [
+       "Which change of the product makes it red?",
+       "Nobody can name one"
+      ],
+      [
+       "Does it test the limits?",
+       "Only values far away from them"
+      ],
+      [
+       "Does it test a decision of ours?",
+       "It tests the library, or the mock itself"
+      ],
+      [
+       "Is there a second test that says the same?",
+       "Ten tests, one behaviour"
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "title": "A mock that tests itself",
+     "text": "A common pattern: the test tells the mock to return 10, calls the product, and checks that 10 comes back. If the product only passes the value on, the test proves that the mock works. Ask which line of the product is in danger here."
+    },
+    {
+     "kind": "text",
+     "title": "Who is responsible?",
+     "text": "The person who merges. \"The assistant wrote it\" is not an answer to the question why a fault got through. So the author must be able to explain each test. What nobody can explain is deleted, also when it is green."
+    },
+    {
+     "kind": "text",
+     "title": "When you have only ten minutes",
+     "text": "Read the assertions first, then everything that catches, then everything static or shared. Then break the product in one place. Say openly what you have not looked at. An honest \"I have read only the helpers\" is worth more than a quick approval."
+    },
+    {
+     "kind": "text",
+     "title": "The trade-off in one minute",
+     "text": "A deep review of each test costs a lot of time, and a quick one lets faults through that hide for months. Spend the time by risk: helpers and base classes first, because each fault there is in every test. Leave style to tools."
+    }
+   ]
+  },
+  {
+   "id": "code-review-lab",
+   "title": "Lab: a pull request with five faults",
+   "summary": "Seven small steps, a challenge without steps.",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "minutes": 60,
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "Start, in the folder labs/dotnet",
+     "text": "# Linux and macOS\n./lab start code-review\n./lab watch\n\n# Windows\n.\\lab start code-review\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
+    },
+    {
+     "kind": "text",
+     "title": "What you do",
+     "text": "You read a pull request and note file, line and kind of each fault. You rank the faults, repair the two worst, and find out what four green tests of an assistant are worth."
+    },
+    {
+     "kind": "text",
+     "title": "The challenge",
+     "text": "Mutants.Run does the last part by machine: it runs each test against each broken version, and names the versions that nobody finds."
+    },
+    {
+     "kind": "callout",
+     "title": "Then explain it",
+     "text": "Take one test of your own project. Name a change of the product that would make it red. If you cannot, what is it for?"
+    }
+   ]
+  },
+  {
+   "id": "delivery-git-guide",
+   "title": "From a commit to the customer",
+   "summary": "Delivery and deployment, the stages of tests, and a hotfix from the tag.",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "minutes": 25,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "You should already know",
+     "text": "- commit, branch and merge in Git\n- which tests need a deployed product (API testing basics)"
+    },
+    {
+     "kind": "text",
+     "title": "The problem",
+     "text": "Friday, 16:00. Production rounds prices in the wrong direction. The fix is one line. But main holds two weeks of unfinished work on a new search. How does the fix reach the customers without the search?"
+    },
+    {
+     "kind": "text",
+     "title": "Delivery and deployment",
+     "text": "Both words start with the same idea: each commit goes through the same automated steps, and a good one could go to the customers at any time. With continuous delivery, a person decides when it does. With continuous deployment, nobody is asked: what passes all stages is live. So the second needs more trust in the tests, and a quick way back."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "delivery-git-inline-words"
+    },
+    {
+     "kind": "table",
+     "title": "Which tests at which stage",
+     "text": "",
+     "rows": [
+      [
+       "Stage",
+       "Question",
+       "Typical tests"
+      ],
+      [
+       "Commit, a few minutes",
+       "Is the code sound?",
+       "Unit tests, contract tests of the consumer, tests with stubs"
+      ],
+      [
+       "Acceptance",
+       "Does the deployed product work?",
+       "API tests, some UI tests, verification of contracts"
+      ],
+      [
+       "Before the release",
+       "What has no machine asked?",
+       "Exploring, load, security checks"
+      ],
+      [
+       "Production",
+       "Did the deployment work?",
+       "A few quick tests that only read, and monitoring"
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "title": "The hotfix",
+     "text": "Start at what runs in production, and not at main. The tag of the release marks this commit. Make a branch there, repair the fault, test, and set a new tag. Then bring the fix back to main. If you forget the last step, the fault returns with the next release."
+    },
+    {
+     "kind": "code",
+     "title": "The commands",
+     "text": "# what is on main, and not in production?\ngit log --oneline v1.4.0..main\n\n# start from production\ngit switch -c hotfix/1.4.1 v1.4.0\ngit commit -am \"Round prices half up\"\ngit tag -a v1.4.1 -m \"Round prices half up\"\n\n# and back to main\ngit switch main\ngit merge hotfix/1.4.1"
+    },
+    {
+     "kind": "text",
+     "title": "What is tested in a hotfix?",
+     "text": "First a test that shows the fault, red before the fix and green after it. Then the commit stage, and the acceptance tests around the changed part. Say what you leave out, because time is short, and run it after the release. The build must come from the tag, not from your computer."
+    }
+   ]
+  },
+  {
+   "id": "delivery-git-depth",
+   "title": "In depth: merges, mistakes and unfinished work",
+   "summary": "Merge or cherry-pick, revert or reset, and why main should always be ready.",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "minutes": 25,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "Merge or cherry-pick",
+     "text": "A merge brings the hotfix branch to main and keeps the connection: Git knows that v1.4.1 is contained. A cherry-pick copies one commit. The copy has another hash, so Git does not see that both are the same. Use the merge when the branch holds only the fix. Use a cherry-pick when you need one commit of many."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "delivery-git-inline-cherry"
+    },
+    {
+     "kind": "text",
+     "title": "A conflict is a question",
+     "text": "Git stops when both sides have changed the same place. It asks which text is right, and often the answer is both. Read what each side wanted, write the line that does both, and run the tests. The most dangerous way is to take one side without looking: then the fix is lost, and the history says that it was merged."
+    },
+    {
+     "kind": "text",
+     "title": "Revert or reset",
+     "text": "revert makes a new commit with the opposite change. The history stays, and everybody can pull it. reset moves the branch back, as if the commit had never been there. On a shared branch this needs a forced push, and it breaks the work of the others. So: reset for what only you have, and revert for what others have."
+    },
+    {
+     "kind": "table",
+     "title": "What to use when",
+     "text": "",
+     "rows": [
+      [
+       "Situation",
+       "Use"
+      ],
+      [
+       "A bad commit, not pushed yet",
+       "reset, or commit --amend"
+      ],
+      [
+       "A bad commit on main that others have pulled",
+       "revert"
+      ],
+      [
+       "One commit from another branch",
+       "cherry-pick"
+      ],
+      [
+       "A fix that belongs to several versions",
+       "The oldest version first, then merge forward"
+      ],
+      [
+       "Nobody knows which commit broke it",
+       "bisect"
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "title": "Find the guilty commit",
+     "text": "git bisect halves the range with each test. 1,000 commits need about ten runs. It works only when each commit can be built and when the test does not lie. A flaky test sends you to an innocent commit."
+    },
+    {
+     "kind": "text",
+     "title": "Unfinished work on main",
+     "text": "Why is there unfinished work on main at all? Because long branches hurt more: they drift apart, and the merge comes late and large. Many teams merge small steps each day and hide unfinished parts behind a feature flag. Then main can be released at any time, and a hotfix is nothing special. The price: both positions of the flag need tests, and old flags must be deleted."
+    },
+    {
+     "kind": "callout",
+     "title": "Tests for both positions",
+     "text": "Ten flags have 1,024 combinations, and nobody tests them all. Test what production has today, and what it will have after the next switch."
+    },
+    {
+     "kind": "text",
+     "title": "The trade-off in one minute",
+     "text": "Continuous deployment gives the fastest feedback and the smallest changes. It needs tests that people trust, monitoring and a quick way back. Without them, a person who presses the button is the better choice, and it is no shame."
+    }
+   ]
+  },
+  {
+   "id": "delivery-git-lab",
+   "title": "Lab: a hotfix in a real repository",
+   "summary": "Seven small steps, a challenge without steps.",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "minutes": 60,
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "Start, in the folder labs/dotnet",
+     "text": "# Linux and macOS\n./lab start delivery-and-git\n./lab watch\n\n# Windows\n.\\lab start delivery-and-git\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
+    },
+    {
+     "kind": "text",
+     "title": "What you do",
+     "text": "The kit builds a real repository in a temporary folder, with a release tag and unfinished commits. You write the commands, and the kit looks at the history that they leave. Your own repositories are never touched. You need Git on your computer. Without it, these steps are skipped."
+    },
+    {
+     "kind": "text",
+     "title": "The challenge",
+     "text": "FirstBad finds the commit that brought a fault, with at most four test runs for 16 commits."
+    },
+    {
+     "kind": "callout",
+     "title": "Then explain it",
+     "text": "Say what would have happened if you had started the hotfix from main, and what if you had not brought it back."
+    }
+   ]
+  },
+  {
+   "id": "suite-trust-guide",
+   "title": "Red must mean something",
+   "summary": "Two numbers, and a rule for go or no-go.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "minutes": 12,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "You should already know",
+     "text": "- common causes of flaky tests (Parallel runs)\n- stages of a pipeline (Delivery, Git and hotfixes)"
+    },
+    {
+     "kind": "text",
+     "title": "The problem",
+     "text": "\"It is red, but it is always red.\" The team starts a run again until it is green. In March, one of these red runs was a real fault in the payment. Nobody looked."
+    },
+    {
+     "kind": "text",
+     "title": "Two numbers",
+     "text": "The flaky rate: how many tests were green and red on the same commit? The same commit matters, because between two commits the product may have changed. The false alarm rate: how many of the explained failures did not come from the product? The first number tells you what to repair. The second tells you why nobody listens any more."
+    },
+    {
+     "kind": "code",
+     "title": "A small rate, a large suite",
+     "text": "foreach (var tests in new[] { 10, 100, 300, 1000 })\n    Console.WriteLine($\"{tests} tests: {Math.Pow(1 - 0.005, tests) * 100:0}% of the runs are green\");\n\n// Output\n10 tests: 95% of the runs are green\n100 tests: 61% of the runs are green\n300 tests: 22% of the runs are green\n1000 tests: 1% of the runs are green"
+    },
+    {
+     "kind": "text",
+     "title": "What the numbers say",
+     "text": "Each test fails for no reason in only 0.5% of its runs. With 300 such tests, four of five runs are red although the product is fine. So \"only half a percent\" is not good enough for a large suite. The example assumes that the tests fail independently of each other."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "suite-trust-inline-rate"
+    },
+    {
+     "kind": "text",
+     "title": "95% is not an answer",
+     "text": "A pass rate says how many tests were green. It does not say what the others mean. Among the five red tests of a hundred may be a wrong colour, or the payment. So each failure needs a cause before a release. Then the decision is a rule, and not a feeling."
+    },
+    {
+     "kind": "table",
+     "title": "Go or no-go",
+     "text": "",
+     "rows": [
+      [
+       "Situation",
+       "Decision"
+      ],
+      [
+       "A failure without a known cause",
+       "No-go, until somebody has looked"
+      ],
+      [
+       "A fault of the product that nobody has accepted",
+       "No-go"
+      ],
+      [
+       "A fault of the product, accepted by its owner in writing",
+       "Go"
+      ],
+      [
+       "Only failures of tests or environment, with a known cause",
+       "Go, and say which part was not tested"
+      ],
+      [
+       "Nothing ran",
+       "No-go: no results are no good results"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suite-trust-depth",
+   "title": "In depth: from red to trusted",
+   "summary": "Repeats, parking with a time limit, and how trust comes back.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "minutes": 13,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "What a repeat does",
+     "text": "An automatic second attempt makes the run green and the signal weak. It is fine for a cause outside of your reach, as long as it is counted. A test that needed a second attempt is flaky, and it belongs into the report. Without this report, a fault that appears in one of ten cases reaches your customers in one of ten cases."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "suite-trust-inline-retry"
+    },
+    {
+     "kind": "text",
+     "title": "Parking",
+     "text": "Take a flaky test out of the run that blocks people, and let it run next to it. Each parked test needs an owner and an end date. After that date it is repaired or deleted. Without the date, the parking place becomes a graveyard, and everybody believes that the feature is tested."
+    },
+    {
+     "kind": "text",
+     "title": "Which one first?",
+     "text": "Not the one that annoyed you today. Count the commits on which each test was flaky. Usually a few tests, or one shared cause behind them, make most of the noise. Ten runs on one commit are one event, so do not count runs."
+    },
+    {
+     "kind": "text",
+     "title": "Deleting is allowed",
+     "text": "A test that is often red and has never found a fault costs more than it gives. Write down which risk is no longer covered, and delete it. Then the decision is visible."
+    },
+    {
+     "kind": "text",
+     "title": "How trust comes back",
+     "text": "Keep a small group of tests that is never red for no reason, and let only this group block a merge. Move others into it when they have been stable for some weeks. People believe a small green light sooner than a large yellow one."
+    },
+    {
+     "kind": "callout",
+     "title": "Do not set a target for the pass rate",
+     "text": "When a team is measured by its pass rate, the rate goes up: by repeats, by deleted tests and by weaker assertions. Measure how long a red run stays without an explanation."
+    },
+    {
+     "kind": "text",
+     "title": "The trade-off in one minute",
+     "text": "To explain each failure costs time each day, and it slows a release down. But once people ignore red, the suite costs its full price and protects nobody. A smaller suite that is always believed is worth more than a large one that is not."
+    }
+   ]
+  },
+  {
+   "id": "suite-trust-lab",
+   "title": "Lab: numbers and a decision",
+   "summary": "Five small steps, a challenge without steps.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "minutes": 35,
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "Start, in the folder labs/dotnet",
+     "text": "# Linux and macOS\n./lab start suite-trust\n./lab watch\n\n# Windows\n.\\lab start suite-trust\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
+    },
+    {
+     "kind": "text",
+     "title": "What you do",
+     "text": "You find flaky tests in a history of runs, compute how often a healthy product looks red, and write a rule for go or no-go that does not know the pass rate."
+    },
+    {
+     "kind": "text",
+     "title": "The challenge",
+     "text": "Weekly.Worst writes the list with which a team starts its week: the tests that cost the most trust."
+    },
+    {
+     "kind": "callout",
+     "title": "Then explain it",
+     "text": "Somebody says: \"95% are green, we can release.\" Answer in three sentences."
+    }
+   ]
+  },
+  {
+   "id": "test-strategy-guide",
+   "title": "A range, a choice and a remaining risk",
+   "summary": "What ten pilot tests can tell you, and what not.",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "minutes": 20,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "You should already know",
+     "text": "- what a test costs after it is written (A suite people trust)\n- which test belongs to which stage (Delivery, Git and hotfixes)"
+    },
+    {
+     "kind": "text",
+     "title": "The problem",
+     "text": "\"How long will it take to automate this shop?\" If you say 400 hours, somebody writes 400 into a plan. If you say that you do not know, somebody else invents a number. There is a third answer."
+    },
+    {
+     "kind": "text",
+     "title": "Start with a pilot",
+     "text": "Write ten real tests and measure the hours. Do not choose the ten easiest: take some from each kind, such as API, UI and data. The pilot also shows what no meeting shows: test data is missing, an interface is not stable, or a login needs a second factor."
+    },
+    {
+     "kind": "code",
+     "title": "From ten numbers to a range",
+     "text": "double[] pilot = [3, 2, 14, 4, 1, 3, 6, 2, 5, 4];      // hours for each test\nvar sorted = pilot.Order().ToArray();\nvar median = (sorted[4] + sorted[5]) / 2;\nvar most = sorted[(int)Math.Ceiling(0.8 * 10) - 1];     // 8 of 10 tests took at most this long\nConsole.WriteLine($\"mean {pilot.Average():0.0}, median {median:0.0}, 8 of 10 within {most:0.0}\");\nConsole.WriteLine($\"40 tests and 30 hours of setup: {30 + 40 * median:0} to {30 + 40 * most:0} hours\");\n\n// Output\nmean 4.4, median 3.5, 8 of 10 within 5.0\n40 tests and 30 hours of setup: 170 to 230 hours"
+    },
+    {
+     "kind": "text",
+     "title": "How to say it",
+     "text": "\"Between 170 and 230 hours, if the test environment is there from the first day, and if the interfaces stay as they are. After two weeks I will give you a better number.\" A range, its assumptions and a date for the next estimate belong together. The range is a rule of thumb from ten numbers, and not a promise of statistics."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "test-strategy-inline-assume"
+    },
+    {
+     "kind": "text",
+     "title": "Choose by risk",
+     "text": "Nobody can automate everything. Ask two questions for each candidate: how likely is a fault, and how much damage does it do? Give 1 to 5 points for each, and multiply. The points are opinions, so give them together with people from the product and from support. Start with the largest risk, and take the cheaper test when two are equal."
+    },
+    {
+     "kind": "text",
+     "title": "Say what is left",
+     "text": "A strategy has two lists: what you test, and what you do not test. The second one is the one that people forget, and it is the one that protects you. \"We do not test old browsers. 2% of the customers use them. Support knows.\" Somebody who can decide must read this sentence and agree."
+    }
+   ]
+  },
+  {
+   "id": "test-strategy-depth",
+   "title": "In depth: defend it in front of a panel",
+   "summary": "What not to automate, an area that nobody mentions, and a worksheet with a model answer.",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "minutes": 45,
+   "blocks": [
+    {
+     "kind": "text",
+     "title": "What not to automate",
+     "text": "- What runs once, or changes every week.\n- What a person sees at once, and a program hardly: does this page look right?\n- What is already covered by a cheaper test.\n- What costs more care than it saves. If each run saves nine minutes and the test took three hours, it pays after 20 runs. If its care costs as much as the work by hand, it never pays."
+    },
+    {
+     "kind": "text",
+     "title": "The area that nobody mentions",
+     "text": "Read a strategy by areas and not by tests: functions, data, load, security, accessibility. An area without a single line is not a decision, it is a gap. Security is the usual one: \"That is done by another team.\" Ask which team, and when. Maybe nobody does it."
+    },
+    {
+     "kind": "question",
+     "title": "Check yourself",
+     "text": "",
+     "questionId": "test-strategy-inline-security"
+    },
+    {
+     "kind": "text",
+     "title": "Security is not all or nothing",
+     "text": "A test of the whole security needs experts. But some checks are as cheap as any other API test, and you have the users and the tools already: without a token the answer is 401, a customer who asks for the order of another customer gets no data, and a normal user cannot call the functions of an administrator. Faults in such rules are among the most common ones in web applications. Say clearly that these checks replace no expert."
+    },
+    {
+     "kind": "table",
+     "title": "Questions of a panel, and what they want to hear",
+     "text": "",
+     "rows": [
+      [
+       "Question",
+       "A strong answer contains"
+      ],
+      [
+       "Why only 40 tests?",
+       "The risk of number 41, and its price"
+      ],
+      [
+       "What if we give you half of the time?",
+       "Which risks go back onto the second list"
+      ],
+      [
+       "Why not everything through the UI?",
+       "Where each rule is cheapest to test"
+      ],
+      [
+       "When do we see a benefit?",
+       "The first date, and what can be seen then"
+      ],
+      [
+       "What can go wrong?",
+       "Two assumptions, and how you will notice"
+      ]
+     ]
+    },
+    {
+     "kind": "example",
+     "title": "Worksheet: take 20 minutes",
+     "text": "A shop for tickets goes live in ten weeks. You are two people with about 200 hours for automation. The pilot of ten tests took 2, 2, 3, 3, 4, 4, 5, 6, 8 and 13 hours. The framework needs 40 hours. The plan that you inherit lists 60 UI tests for functions. It has no word about load or security.\n\nWrite half a page: a range with its assumptions, what you do first, what you leave out, and the remaining risk. Then read the model answer."
+    },
+    {
+     "kind": "code",
+     "title": "The numbers of the worksheet",
+     "text": "double[] pilot = [2, 2, 3, 3, 4, 4, 5, 6, 8, 13];\nConsole.WriteLine($\"60 tests: {40 + 60 * 4} to {40 + 60 * pilot[7]} hours\");\nConsole.WriteLine($\"in 160 hours: {160 / pilot[7]:0} to {160 / 4} tests\");\n\n// Output\n60 tests: 280 to 400 hours\nin 160 hours: 27 to 40 tests"
+    },
+    {
+     "kind": "text",
+     "title": "A model answer",
+     "text": "\"The 60 planned tests need about 280 to 400 hours, so they do not fit into 200. After the framework, we have time for 27 to 40 tests like those of the pilot. This assumes a stable test environment from week 1, and two people who are not taken away.\n\nWe start with what costs money or trust: buying a ticket, paying, no ticket sold twice, and refunds. Most of it goes through the API, because that is cheaper and more stable. Five tests go through the browser.\n\nThe plan has no security. We add a handful of checks: no access without a token, and no access to the tickets of others. This takes about two days. It does not replace a test by experts, and I recommend to order one.\n\nWe leave out: old browsers, the pages with texts, and reports. Load is the largest remaining risk, because the sale opens for everybody at the same minute. I need a decision about it this week. After two weeks I will renew these numbers.\""
+    },
+    {
+     "kind": "table",
+     "title": "Score yourself: 0 to 3 for each line",
+     "text": "",
+     "rows": [
+      [
+       "Part",
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "Estimate",
+       "One number",
+       "A range",
+       "A range with assumptions",
+       "Also a date for the next estimate"
+      ],
+      [
+       "Choice",
+       "A list without an order",
+       "An order by feeling",
+       "An order by likelihood and damage",
+       "Also the cheapest level for each test"
+      ],
+      [
+       "Left out",
+       "Not mentioned",
+       "\"We cannot test everything\"",
+       "A list with reasons",
+       "Also who accepts the risk"
+      ],
+      [
+       "Security",
+       "Not noticed",
+       "\"Another team does it\"",
+       "The gap is named",
+       "Cheap checks now, and experts for the rest"
+      ]
+     ]
+    },
+    {
+     "kind": "callout",
+     "title": "No program can grade this",
+     "text": "The lab checks your arithmetic and your lists. Whether your strategy is good is a judgement. Read your text to a colleague, and let them use the table. With 8 points or more of 12, you can defend it."
+    },
+    {
+     "kind": "text",
+     "title": "The trade-off in one minute",
+     "text": "An honest range looks weaker than a sure number, and a list of gaps looks like an excuse. But both let others decide while it is still cheap. A sure number that turns out wrong in week 8 leaves nobody a choice."
+    }
+   ]
+  },
+  {
+   "id": "test-strategy-lab",
+   "title": "Lab: numbers behind a strategy",
+   "summary": "Five small steps, a challenge without steps.",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "minutes": 40,
+   "blocks": [
+    {
+     "kind": "code",
+     "title": "Start, in the folder labs/dotnet",
+     "text": "# Linux and macOS\n./lab start estimate-and-strategy\n./lab watch\n\n# Windows\n.\\lab start estimate-and-strategy\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
+    },
+    {
+     "kind": "text",
+     "title": "What you do",
+     "text": "You turn ten pilot tests into a range, find out when a test pays, choose by risk within a budget, and list what is left out, areas without any test included."
+    },
+    {
+     "kind": "text",
+     "title": "The challenge",
+     "text": "Forecast.Renew is the meeting after two weeks: real numbers replace the pilot, and it says early when the plan is too long."
+    },
+    {
+     "kind": "callout",
+     "title": "Then explain it",
+     "text": "Defend your choice in two minutes: what you test first, what you leave out, and who has to agree."
     }
    ]
   }
@@ -23394,6 +24405,1896 @@
      }
     ]
    }
+  },
+  {
+   "id": "framework-waits-inline-limit",
+   "familyId": "framework-waits-inline-limit",
+   "kind": "single",
+   "prompt": "You raise the limit of a wait for a condition from 5 to 30 seconds. What happens to the duration of a green run?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o18632df5",
+     "text": "It gets 25 seconds longer"
+    },
+    {
+     "id": "o30d75326",
+     "text": "It gets a little shorter"
+    },
+    {
+     "id": "obde672c5",
+     "text": "It stays nearly the same"
+    },
+    {
+     "id": "oe748f2b4",
+     "text": "It gets six times as long"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "obde672c5"
+    ]
+   },
+   "explanation": "The wait ends as soon as the condition is true. Only a red test needs the whole limit. That is the advantage over a fixed pause."
+  },
+  {
+   "id": "framework-waits-inline-sign",
+   "familyId": "framework-waits-inline-sign",
+   "kind": "single",
+   "prompt": "The test clicks Save and waits for the text \"Saved\". It is green although nothing was saved. The page still showed \"Saved\" from the click before. Which repair fits?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o247d32e0",
+     "text": "Wait until the old text is gone, then for the new one"
+    },
+    {
+     "id": "o25654744",
+     "text": "Wait two seconds, then look at the text"
+    },
+    {
+     "id": "o6be15842",
+     "text": "Click the button twice, then look at the text"
+    },
+    {
+     "id": "o7f95c19b",
+     "text": "Wait with a longer limit for the same text"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o247d32e0"
+    ]
+   },
+   "explanation": "A sign that was already true proves nothing about this click. Wait for a change, or for something that only the new result has, such as its time or number."
+  },
+  {
+   "id": "framework-waits-result-and-reason",
+   "familyId": "framework-waits-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o3c0b4bc0",
+       "text": "button"
+      },
+      {
+       "id": "o62ad5a4c",
+       "text": "an empty line"
+      },
+      {
+       "id": "of394fb81",
+       "text": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o067a00a4",
+       "text": "the loop waits, but never searches again"
+      },
+      {
+       "id": "o2b016deb",
+       "text": "the pause of one millisecond is too short"
+      },
+      {
+       "id": "o69e7a928",
+       "text": "the search works only at the first look"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "of394fb81",
+     "b2": "o067a00a4"
+    }
+   },
+   "explanation": "Find runs once, before the loop. Afterwards the loop looks at the old answer five times. The question itself must be inside of the loop.",
+   "code": {
+    "language": "csharp",
+    "source": "var looks = 0;\nstring? Find() => ++looks >= 3 ? \"button\" : null;\n\nvar found = Find();\nfor (var i = 0; i < 5 && found is null; i++) await Task.Delay(1);\nConsole.WriteLine(found ?? \"missing\");"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "framework-waits-which-layer",
+   "familyId": "framework-waits-which-layer",
+   "kind": "single",
+   "prompt": "A page class has this method. What is the best change?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o1ce5f0bd",
+     "text": "The page tries the click again in an endless loop"
+    },
+    {
+     "id": "o251f4906",
+     "text": "The pause moves from the page into each of the tests"
+    },
+    {
+     "id": "o60d99250",
+     "text": "The pause gets its length from the configuration file"
+    },
+    {
+     "id": "od597544a",
+     "text": "The wrapper behind pay waits by itself, and the pause goes"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "od597544a"
+    ]
+   },
+   "explanation": "The knowledge about time belongs into one place, the wrapper of the element. A configured pause is still a guess.",
+   "code": {
+    "language": "csharp",
+    "source": "public async Task Pay()\n{\n    await Task.Delay(3000);\n    await pay.Click();\n}"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "framework-waits-stale",
+   "familyId": "framework-waits-stale",
+   "kind": "single",
+   "prompt": "The wrapper finds the element once in its constructor and keeps it. On a page that redraws its table, clicks fail now and then. What is the cause?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o000ce9a1",
+     "text": "The click is sent to two elements at the same time"
+    },
+    {
+     "id": "o0d840d73",
+     "text": "The table has more rows than the wrapper expects"
+    },
+    {
+     "id": "o2763e84b",
+     "text": "The kept element is no longer part of the page"
+    },
+    {
+     "id": "oaf9f1341",
+     "text": "The constructor runs before the browser has started"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o2763e84b"
+    ]
+   },
+   "explanation": "Keep the selector, and search for each action. Then the wrapper finds the new element in the place of the old one.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "framework-waits-message",
+   "familyId": "framework-waits-message",
+   "kind": "matching",
+   "prompt": "A click gives up after five seconds. Where do you look first for each last state?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o0a808b3e",
+     "text": "The version of the test runner"
+    },
+    {
+     "id": "o15ba2900",
+     "text": "The rule of the product that enables the button"
+    },
+    {
+     "id": "o22cb3823",
+     "text": "The speed of the database"
+    },
+    {
+     "id": "o360d8ee7",
+     "text": "A closed menu, or a style of the page"
+    },
+    {
+     "id": "o973b9320",
+     "text": "The selector, or the page on which we are"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "missing",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "disabled",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "hidden",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "o973b9320",
+     "s2": "o15ba2900",
+     "s3": "o360d8ee7"
+    }
+   },
+   "explanation": "Three states lead to three different searches. A message that says only \"timeout\" throws this away.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "framework-waits-no-error",
+   "familyId": "framework-waits-no-error",
+   "kind": "single",
+   "prompt": "A test must prove that no error message appears after the payment. Which order is right?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o449b0708",
+     "text": "Wait until the message is missing, then end the test"
+    },
+    {
+     "id": "o4eb5749d",
+     "text": "Wait for the message, and accept the timeout as success"
+    },
+    {
+     "id": "o5f3d5452",
+     "text": "Wait for the receipt, then look for the message once"
+    },
+    {
+     "id": "ob94a8988",
+     "text": "Look for the message once, then wait for the receipt"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o5f3d5452"
+    ]
+   },
+   "explanation": "Before the payment has ended, the message is always missing. The last way works too, but it costs the whole limit in every green run.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "framework-waits-second-click",
+   "familyId": "framework-waits-second-click",
+   "kind": "single",
+   "prompt": "A button reacts only to the second click. The wrapper repeats the click until something happens. What do you say about this wrapper?",
+   "objectiveIds": [
+    "framework-waits"
+   ],
+   "options": [
+    {
+     "id": "o0a4fb42a",
+     "text": "It hides a fault that each user would notice"
+    },
+    {
+     "id": "oc3b59923",
+     "text": "It hides a fault of the browser driver"
+    },
+    {
+     "id": "oce60afd6",
+     "text": "It is right, but it needs a shorter pause"
+    },
+    {
+     "id": "oec60fcfa",
+     "text": "It is right, because the product works in the end"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o0a4fb42a"
+    ]
+   },
+   "explanation": "Repeat the search for an element, and not its effect. Stability that hides faults of the product is worth nothing.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "code-review-inline-first",
+   "familyId": "code-review-inline-first",
+   "kind": "single",
+   "prompt": "You have time for one comment. Which fault do you name?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o76fc6aa1",
+     "text": "A browser that stays open after the last test"
+    },
+    {
+     "id": "o8c783b95",
+     "text": "A helper that catches each exception and goes on"
+    },
+    {
+     "id": "ob8915843",
+     "text": "A selector that counts boxes from the top of the page"
+    },
+    {
+     "id": "oe9b35b56",
+     "text": "A test method with 60 lines and a weak name"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o8c783b95"
+    ]
+   },
+   "explanation": "The first one lets a broken product pass, and nobody notices. The others are annoying, but you can see them."
+  },
+  {
+   "id": "code-review-inline-ai",
+   "familyId": "code-review-inline-ai",
+   "kind": "single",
+   "prompt": "An assistant wrote 12 tests for a discount. All are green, and coverage is 100%. What do you do before you approve?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o318b3969",
+     "text": "Check that each test has a comment"
+    },
+    {
+     "id": "o630aed56",
+     "text": "Run the same tests three times in a row"
+    },
+    {
+     "id": "o73542d34",
+     "text": "Ask for 12 more tests with other names"
+    },
+    {
+     "id": "oc586ebad",
+     "text": "Break the rule in places, and run them"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oc586ebad"
+    ]
+   },
+   "explanation": "Coverage says which lines ran, and not what was checked. Only a broken product shows whether a test can fail."
+  },
+  {
+   "id": "code-review-result-and-reason",
+   "familyId": "code-review-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o5f6d09ff",
+       "text": "an exception"
+      },
+      {
+       "id": "od73914b3",
+       "text": "red"
+      },
+      {
+       "id": "ofcdcedf3",
+       "text": "green"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o0a176922",
+       "text": "two functions are not equal to each other"
+      },
+      {
+       "id": "oaab76b7e",
+       "text": "the limit of 20,000 is not reached here"
+      },
+      {
+       "id": "ofcff13a0",
+       "text": "the expected value comes from the product"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "ofcdcedf3",
+     "b2": "ofcff13a0"
+    }
+   },
+   "explanation": "A test that computes its expected value with the same code agrees with every fault. The value must come from the rule, written down by a person.",
+   "code": {
+    "language": "csharp",
+    "source": "var tests = new (string Name, Func<int, int> Rule, bool Green)[2];\nFunc<int, int> broken = total => 0;\nint expected = broken(20_000);\nConsole.WriteLine(broken(20_000) == expected ? \"green\" : \"red\");"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "code-review-damage",
+   "familyId": "code-review-damage",
+   "kind": "matching",
+   "prompt": "What is the worst consequence of each fault?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o8c6adb8f",
+     "text": "The code does not compile"
+    },
+    {
+     "id": "oae49c3be",
+     "text": "The product becomes slower"
+    },
+    {
+     "id": "od2e0ae1b",
+     "text": "The message explains nothing"
+    },
+    {
+     "id": "od7f56b07",
+     "text": "Tests disturb each other"
+    },
+    {
+     "id": "oe9756315",
+     "text": "A failure never reaches the test"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "async void in a helper",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "A static driver for all tests",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "Assert.That(a == b, Is.True)",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "oe9756315",
+     "s2": "od7f56b07",
+     "s3": "od2e0ae1b"
+    }
+   },
+   "explanation": "The first hides faults, the second costs trust, and the third costs time. Talk about them in this order.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "code-review-catch-place",
+   "familyId": "code-review-catch-place",
+   "kind": "single",
+   "prompt": "The voucher field is missing in some shops. What is the fault here?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o5b2744ca",
+     "text": "A payment that fails is hidden too"
+    },
+    {
+     "id": "o5e3ecaac",
+     "text": "The field must not be optional"
+    },
+    {
+     "id": "o7e65bd88",
+     "text": "The exception has the wrong type"
+    },
+    {
+     "id": "of92c9a23",
+     "text": "The voucher is entered too late"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o5b2744ca"
+    ]
+   },
+   "explanation": "The author thought of the first line, but the catch covers the second one as well. Catch only the expected exception, and only around the voucher.",
+   "code": {
+    "language": "csharp",
+    "source": "try\n{\n    EnterVoucher(\"SPRING\");\n    Pay();\n}\ncatch (Exception)\n{\n    // some shops have no voucher field\n}"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "code-review-mock-itself",
+   "familyId": "code-review-mock-itself",
+   "kind": "single",
+   "prompt": "What does this test prove?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o3c45d24d",
+     "text": "That the product reads the right price"
+    },
+    {
+     "id": "o963d632f",
+     "text": "That the product handles a missing price"
+    },
+    {
+     "id": "oe91ab2e0",
+     "text": "That the fake returns what it was told"
+    },
+    {
+     "id": "oe9f7bc66",
+     "text": "That the price of tea is 450 cents"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oe91ab2e0"
+    ]
+   },
+   "explanation": "No line of the product runs here. Ask for each test which change of the product would make it red.",
+   "code": {
+    "language": "csharp",
+    "source": "var prices = new FakePrices { Tea = 450 };\nAssert.That(prices.Tea, Is.EqualTo(450));"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "code-review-comment",
+   "familyId": "code-review-comment",
+   "kind": "single",
+   "prompt": "Which comment in a review helps the author the most?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o4e2a5006",
+     "text": "This method is wrong, and I would have written it differently"
+    },
+    {
+     "id": "o86efbe77",
+     "text": "If Save fails, this test stays green, because nobody awaits it"
+    },
+    {
+     "id": "oe2852e4a",
+     "text": "I do not like this helper, can we discuss it in a meeting?"
+    },
+    {
+     "id": "of8b6217f",
+     "text": "Please read our guideline about asynchronous methods again"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o86efbe77"
+    ]
+   },
+   "explanation": "It names the place, the cause and the consequence. The author can check it, and learns something for the next time.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "code-review-survivor",
+   "familyId": "code-review-survivor",
+   "kind": "single",
+   "prompt": "You change >= 100 to > 100 in the product, and all tests stay green. Which test is missing?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [
+    {
+     "id": "o1a52f1f8",
+     "text": "One with the value 100"
+    },
+    {
+     "id": "ob9ceb012",
+     "text": "One with the value 101"
+    },
+    {
+     "id": "ocbbce4d8",
+     "text": "One with the value 0"
+    },
+    {
+     "id": "odb2442bd",
+     "text": "One with a negative value"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o1a52f1f8"
+    ]
+   },
+   "explanation": "Only exactly at the limit do the two rules differ. Both 99 and 101 give the same answer in either version.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-inline-words",
+   "familyId": "delivery-git-inline-words",
+   "kind": "single",
+   "prompt": "Each green build is installed in a test environment. A product owner releases it with a click, about twice a week. What is this?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o2bb7f64b",
+     "text": "Continuous integration only"
+    },
+    {
+     "id": "o59001196",
+     "text": "Continuous delivery"
+    },
+    {
+     "id": "o59441677",
+     "text": "Continuous deployment"
+    },
+    {
+     "id": "oeab866fc",
+     "text": "A manual release without a pipeline"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o59001196"
+    ]
+   },
+   "explanation": "Each build could go out, and a person decides. With continuous deployment there would be no click between a green build and the customers."
+  },
+  {
+   "id": "delivery-git-inline-cherry",
+   "familyId": "delivery-git-inline-cherry",
+   "kind": "single",
+   "prompt": "You brought the fix to main with a cherry-pick. Afterwards, git log v1.4.0..main and git log main..v1.4.1 both show it. Why?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o12b5fc2c",
+     "text": "Git compares the text of messages"
+    },
+    {
+     "id": "o1ae7fa8f",
+     "text": "The tag v1.4.1 has moved to main"
+    },
+    {
+     "id": "o2f2ed48c",
+     "text": "The copy is a new commit with another hash"
+    },
+    {
+     "id": "oc8a4628f",
+     "text": "The cherry-pick was not committed yet"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o2f2ed48c"
+    ]
+   },
+   "explanation": "Git compares commits and not their content. After a merge, main would contain the commit of the tag itself, and the second list would be empty."
+  },
+  {
+   "id": "delivery-git-result-and-reason",
+   "familyId": "delivery-git-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "main has one unfinished commit after v1.4.0. A branch from v1.4.0 has the fix, and its tag is v1.4.1. Nobody has merged yet. Choose what the command prints, and the reason for it.",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "It prints",
+     "options": [
+      {
+       "id": "o02fbd545",
+       "text": "Nothing at all"
+      },
+      {
+       "id": "o5ad5ef95",
+       "text": "The subject of the unfinished commit"
+      },
+      {
+       "id": "o74fa1732",
+       "text": "The subject of the fix"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o4d2cf8e6",
+       "text": "the two dots list the commits that both places have in common"
+      },
+      {
+       "id": "o7abe65c5",
+       "text": "the command always lists the newest commit of each branch"
+      },
+      {
+       "id": "ocfbb6b1f",
+       "text": "the two dots list what the second place has and the first has not"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o74fa1732",
+     "b2": "ocfbb6b1f"
+    }
+   },
+   "explanation": "main..v1.4.1 means: in v1.4.1 and not in main. The fix is missing on main, so the next release would bring the fault back. Ask this question before each release.",
+   "code": {
+    "language": "bash",
+    "source": "git log --format=%s main..v1.4.1"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "delivery-git-start",
+   "familyId": "delivery-git-start",
+   "kind": "single",
+   "prompt": "Version 2.3.0 is in production. main has 14 newer commits, and some of them are half finished. Where does the branch for a hotfix start?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o2a32b1dd",
+     "text": "At the newest commit of main"
+    },
+    {
+     "id": "o7af23ec1",
+     "text": "At the tag v2.3.0"
+    },
+    {
+     "id": "o98217b31",
+     "text": "At the last green commit of main"
+    },
+    {
+     "id": "oad5290bb",
+     "text": "At the branch of the next release"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o7af23ec1"
+    ]
+   },
+   "explanation": "Only the tag is exactly what runs there. The last green commit of main may already hold half of the new search.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-hotfix-order",
+   "familyId": "delivery-git-hotfix-order",
+   "kind": "sequence",
+   "prompt": "Put the steps of a hotfix in order.",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o4da22084",
+     "text": "Write a test that shows the fault"
+    },
+    {
+     "id": "o5a70c377",
+     "text": "Merge the fix into main"
+    },
+    {
+     "id": "oa1cc500b",
+     "text": "Make a branch at the tag of the release"
+    },
+    {
+     "id": "od80b1061",
+     "text": "Repair the fault and run the tests"
+    },
+    {
+     "id": "of0ca880b",
+     "text": "Set a new tag and deploy it"
+    }
+   ],
+   "slots": [],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [
+     "oa1cc500b",
+     "o4da22084",
+     "od80b1061",
+     "of0ca880b",
+     "o5a70c377"
+    ]
+   },
+   "explanation": "The test comes before the repair, so that you have seen it red. The last step is the one that people forget when the pressure is gone.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-take-back",
+   "familyId": "delivery-git-take-back",
+   "kind": "single",
+   "prompt": "A commit on main breaks the login. Six colleagues have already pulled it. What do you do?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o1806bf21",
+     "text": "git revert, and push the new commit"
+    },
+    {
+     "id": "o5f09de10",
+     "text": "git reset --hard, and a forced push"
+    },
+    {
+     "id": "o7ccbe788",
+     "text": "git rebase without it, and a forced push"
+    },
+    {
+     "id": "od3d0b164",
+     "text": "git commit --amend, and a forced push"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o1806bf21"
+    ]
+   },
+   "explanation": "The other three change a history on which others have built. revert adds the opposite change, and a normal pull brings it to everybody.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-stages",
+   "familyId": "delivery-git-stages",
+   "kind": "matching",
+   "prompt": "At which stage does each test belong?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o486d80aa",
+     "text": "On the computer of a tester only"
+    },
+    {
+     "id": "o86dbb092",
+     "text": "Once a year"
+    },
+    {
+     "id": "oa06b328c",
+     "text": "Acceptance"
+    },
+    {
+     "id": "oa6c783fd",
+     "text": "After the deployment to production"
+    },
+    {
+     "id": "oaee938f7",
+     "text": "Commit"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "A rule for discounts, without a server",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "Pay an order through the API of the deployed shop",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "Open the start page, and read the version",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "oaee938f7",
+     "s2": "oa06b328c",
+     "s3": "oa6c783fd"
+    }
+   },
+   "explanation": "The further right, the more it costs to run and to repair. In production, a test must not change data of customers.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-returned",
+   "familyId": "delivery-git-returned",
+   "kind": "single",
+   "prompt": "The fault was repaired in 1.4.1. Three weeks later, 1.5.0 has it again. What was most likely forgotten?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o491d3c35",
+     "text": "The test run in production"
+    },
+    {
+     "id": "o8173058f",
+     "text": "The deletion of the hotfix branch"
+    },
+    {
+     "id": "o9f3e75c2",
+     "text": "The annotated tag of the hotfix"
+    },
+    {
+     "id": "ofc4d64fa",
+     "text": "The merge of the fix into main"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "ofc4d64fa"
+    ]
+   },
+   "explanation": "1.5.0 was built from main, and the fix was only on the hotfix branch. A test that shows the fault, merged together with the fix, would have been red.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "delivery-git-deploy-ready",
+   "familyId": "delivery-git-deploy-ready",
+   "kind": "single",
+   "prompt": "A manager wants continuous deployment next month. A third of the red runs is a false alarm, and a rollback takes two hours. What do you recommend?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o471c8da7",
+     "text": "The switch now, because the tests will get better under pressure"
+    },
+    {
+     "id": "o4cde1fd5",
+     "text": "No switch at all, because people find more than tests"
+    },
+    {
+     "id": "o6449a614",
+     "text": "The switch now, with a second run for each red test"
+    },
+    {
+     "id": "o830e31c6",
+     "text": "First stable tests and a quick way back, then the switch"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o830e31c6"
+    ]
+   },
+   "explanation": "Without a person, the tests and the way back are the only protection. Until then, continuous delivery gives most of the benefit.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "delivery-git-bisect-flaky",
+   "familyId": "delivery-git-bisect-flaky",
+   "kind": "single",
+   "prompt": "git bisect names a commit that only changed a text file with help. What is the most likely cause?",
+   "objectiveIds": [
+    "delivery-git"
+   ],
+   "options": [
+    {
+     "id": "o0076722a",
+     "text": "The range had more than 1,000 commits"
+    },
+    {
+     "id": "od4d1f7d4",
+     "text": "The text file is part of the build"
+    },
+    {
+     "id": "odc985742",
+     "text": "The guilty commit has been reverted"
+    },
+    {
+     "id": "of1a897da",
+     "text": "The test was red by chance at one step"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "of1a897da"
+    ]
+   },
+   "explanation": "One wrong answer sends the search into the wrong half, and it never comes back. Run an unstable test several times at each step.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "suite-trust-inline-rate",
+   "familyId": "suite-trust-inline-rate",
+   "kind": "single",
+   "prompt": "A suite has 300 tests, and each fails for no reason in 0.5% of its runs. About how many runs are green when the product is fine?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o593f26a3",
+     "text": "About nine of ten"
+    },
+    {
+     "id": "o835a4f9e",
+     "text": "Nearly all of them"
+    },
+    {
+     "id": "ob38da560",
+     "text": "About one of two"
+    },
+    {
+     "id": "oe0f0bbb3",
+     "text": "About one of five"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oe0f0bbb3"
+    ]
+   },
+   "explanation": "All 300 must be green at the same time: 0.995 to the power of 300 is about 0.22. This assumes that they fail independently."
+  },
+  {
+   "id": "suite-trust-inline-retry",
+   "familyId": "suite-trust-inline-retry",
+   "kind": "single",
+   "prompt": "Since red tests are repeated automatically, the build is never red. A customer reports that every tenth payment fails. How could the suite miss this?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o536b6225",
+     "text": "The second attempt ran with an older version of the product"
+    },
+    {
+     "id": "o58287dce",
+     "text": "The payment tests were too fast for the real service"
+    },
+    {
+     "id": "odd7b244a",
+     "text": "The second attempt was green, and nobody counted the first"
+    },
+    {
+     "id": "of190d137",
+     "text": "The pipeline skips a test after its second attempt"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "odd7b244a"
+    ]
+   },
+   "explanation": "A fault that appears in one of ten cases passes two attempts nearly always. Report each test that needed a second attempt."
+  },
+  {
+   "id": "suite-trust-result-and-reason",
+   "familyId": "suite-trust-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "oc6425922",
+       "text": "pay"
+      },
+      {
+       "id": "oc91a97f8",
+       "text": "login,pay"
+      },
+      {
+       "id": "od17aab4f",
+       "text": "login"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o162d354c",
+       "text": "only pay has both results on one commit"
+      },
+      {
+       "id": "o6b6a9e66",
+       "text": "pay has a green result in its last run"
+      },
+      {
+       "id": "o8e285fe8",
+       "text": "login has more commits than it has runs"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "oc6425922",
+     "b2": "o162d354c"
+    }
+   },
+   "explanation": "login was red on a1 and green on b2. Perhaps somebody repaired it. Only the same commit with two results proves that chance is at work.",
+   "code": {
+    "language": "csharp",
+    "source": "(string Test, string Commit, bool Passed)[] runs = [(\"login\", \"a1\", false), (\"login\", \"b2\", true), (\"pay\", \"a1\", false), (\"pay\", \"a1\", true)];\nvar flaky = runs.GroupBy(r => (r.Test, r.Commit)).Where(g => g.Select(r => r.Passed).Distinct().Count() == 2).Select(g => g.Key.Test);\nConsole.WriteLine(string.Join(\",\", flaky));"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "suite-trust-ninety-five",
+   "familyId": "suite-trust-ninety-five",
+   "kind": "single",
+   "prompt": "The report says: 95% of 400 tests passed. Should the version be released?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o045e5a03",
+     "text": "Yes, because the rate is above the usual 90%"
+    },
+    {
+     "id": "o42d9a80b",
+     "text": "No, because a release needs 98% at least"
+    },
+    {
+     "id": "o6b26c6ee",
+     "text": "Yes, if the 20 tests pass in a second run"
+    },
+    {
+     "id": "o6ff17f45",
+     "text": "Nobody can say before the 20 failures are explained"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o6ff17f45"
+    ]
+   },
+   "explanation": "The number hides what matters. One of the 20 may be the payment. A second run that is green does not explain the first.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "suite-trust-go",
+   "familyId": "suite-trust-go",
+   "kind": "dropdown",
+   "prompt": "Choose the decision for each result of a run.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "Two red tests, cause: the test environment was restarted",
+     "options": [
+      {
+       "id": "o40150b66",
+       "text": "Go, without any remark"
+      },
+      {
+       "id": "oa3515fc5",
+       "text": "No-go, until all are green"
+      },
+      {
+       "id": "od932a250",
+       "text": "Go, and name what was not tested"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "One red test, and nobody knows why",
+     "options": [
+      {
+       "id": "o271d3d4e",
+       "text": "Go, if it was red last week too"
+      },
+      {
+       "id": "o8d65d611",
+       "text": "Go, because it is only one"
+      },
+      {
+       "id": "oe412120e",
+       "text": "No-go, until somebody has looked"
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "text": "A wrong colour, accepted by the product owner",
+     "options": [
+      {
+       "id": "o3c3d04e4",
+       "text": "No-go, until it is repaired"
+      },
+      {
+       "id": "oc0786882",
+       "text": "Go, and delete the test"
+      },
+      {
+       "id": "od80dab37",
+       "text": "Go, with a note in the release"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "od932a250",
+     "b2": "oe412120e",
+     "b3": "od80dab37"
+    }
+   },
+   "explanation": "The cause decides, and who has accepted it. The number of red tests does not appear in any of these answers.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "suite-trust-parked",
+   "familyId": "suite-trust-parked",
+   "kind": "single",
+   "prompt": "A team has 60 parked tests, and the oldest have been there for two years. What was missing?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o44fb391d",
+     "text": "An owner and an end date for each one"
+    },
+    {
+     "id": "o61ebc84d",
+     "text": "A second server for the parked tests"
+    },
+    {
+     "id": "o95b0bbce",
+     "text": "An automatic repeat for parked tests"
+    },
+    {
+     "id": "o98042ea8",
+     "text": "A higher limit for the number of tests"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o44fb391d"
+    ]
+   },
+   "explanation": "Without an end date, parking means deleting without saying so. Now look at each one: repair it, or delete it and write down the risk.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "suite-trust-first-repair",
+   "familyId": "suite-trust-first-repair",
+   "kind": "single",
+   "prompt": "You have one day to make the suite more stable. Where do you start?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o3e9a9f8c",
+     "text": "The test that was red this morning"
+    },
+    {
+     "id": "o471b43a4",
+     "text": "The test that is the oldest in the suite"
+    },
+    {
+     "id": "o9c9edf7c",
+     "text": "The test with the longest duration"
+    },
+    {
+     "id": "ob0a09c35",
+     "text": "The cause behind most of the flaky commits"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "ob0a09c35"
+    ]
+   },
+   "explanation": "Group by cause: one shared account or one wrong wait is often behind a dozen tests. The last failure is only the loudest.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "suite-trust-target",
+   "familyId": "suite-trust-target",
+   "kind": "single",
+   "prompt": "A department gets a goal: 99% of the tests must be green. What will probably happen?",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [
+    {
+     "id": "o135653bf",
+     "text": "The rate stays as it was before"
+    },
+    {
+     "id": "occd15cf5",
+     "text": "The rate falls, and the tests find more"
+    },
+    {
+     "id": "oe02c81db",
+     "text": "The rate rises, and the tests find less"
+    },
+    {
+     "id": "oe988921d",
+     "text": "The rate rises, as the product improves"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oe02c81db"
+    ]
+   },
+   "explanation": "Repeats, weaker assertions and deleted tests are the cheapest way to this goal. Measure how long failures stay unexplained instead.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "test-strategy-inline-assume",
+   "familyId": "test-strategy-inline-assume",
+   "kind": "single",
+   "prompt": "You estimate 170 to 230 hours. Which sentence makes the estimate useful for a manager?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o09bf687b",
+     "text": "The number is as exact as we can make it today"
+    },
+    {
+     "id": "o97bb9737",
+     "text": "The true number is most likely exactly 200 hours"
+    },
+    {
+     "id": "ocd581e14",
+     "text": "The team has always been faster than planned"
+    },
+    {
+     "id": "od002b408",
+     "text": "This holds if the environment is ready in week 1"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "od002b408"
+    ]
+   },
+   "explanation": "An assumption can be checked and influenced. When the environment comes in week 3, everybody knows why the number changes."
+  },
+  {
+   "id": "test-strategy-inline-security",
+   "familyId": "test-strategy-inline-security",
+   "kind": "single",
+   "prompt": "A test strategy covers functions, data and load. Security is not mentioned. What is the best first reaction?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o1c4765c3",
+     "text": "Move the time for load over to security"
+    },
+    {
+     "id": "o1cdb49a7",
+     "text": "Add a complete security test to your plan"
+    },
+    {
+     "id": "o68bdc54b",
+     "text": "Ask who does it, and add basic access checks"
+    },
+    {
+     "id": "od3be03b0",
+     "text": "Accept it, since security needs experts"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o68bdc54b"
+    ]
+   },
+   "explanation": "A missing area is a risk that nobody has accepted. Checks such as \"no data without a token\" cost little, and they do not replace experts."
+  },
+  {
+   "id": "test-strategy-result-and-reason",
+   "familyId": "test-strategy-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o20230d81",
+       "text": "8 3"
+      },
+      {
+       "id": "o34d428d8",
+       "text": "8 8"
+      },
+      {
+       "id": "o84a42d07",
+       "text": "3 8"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o077fc16d",
+       "text": "the mean leaves out the longest of them"
+      },
+      {
+       "id": "o1b470732",
+       "text": "the median counts the longest test twice"
+      },
+      {
+       "id": "ofdb8949b",
+       "text": "one long test moves the mean, not the median"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o20230d81",
+     "b2": "ofdb8949b"
+    }
+   },
+   "explanation": "With the mean, you would plan 8 hours for a test that usually takes 3. But keep the long one in mind: it belongs to the upper end of the range.",
+   "code": {
+    "language": "csharp",
+    "source": "double[] hours = [2, 2, 3, 3, 30];\nvar sorted = hours.Order().ToArray();\nConsole.WriteLine($\"{hours.Average()} {sorted[2]}\");"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "test-strategy-pays",
+   "familyId": "test-strategy-pays",
+   "kind": "numeric",
+   "prompt": "A test takes 3 hours to write. By hand, the check takes 10 minutes. Each automated run costs 1 minute of care. After how many runs does it pay?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [],
+   "slots": [],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "20"
+    ]
+   },
+   "explanation": "Each run saves 9 minutes, and 180 minutes divided by 9 is 20. With a nightly run that is less than a month.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "test-strategy-half-time",
+   "familyId": "test-strategy-half-time",
+   "kind": "single",
+   "prompt": "Your budget is cut by half. What do you do with the plan?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o6557b408",
+     "text": "Keep all tests, and leave out the assertions"
+    },
+    {
+     "id": "o9e10a80d",
+     "text": "Keep the tests that are the quickest to write"
+    },
+    {
+     "id": "oaeef0293",
+     "text": "Keep all tests, and write each one in half of the time"
+    },
+    {
+     "id": "of6a6ca5b",
+     "text": "Keep the order, cut at the end, and name the new risks"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "of6a6ca5b"
+    ]
+   },
+   "explanation": "The order by risk answers the question already. New is only where you stop, and somebody has to accept what now lies behind this line.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "test-strategy-not-automate",
+   "familyId": "test-strategy-not-automate",
+   "kind": "matching",
+   "prompt": "What fits each candidate?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o1980ab0e",
+     "text": "Automated through the UI"
+    },
+    {
+     "id": "o7d528a80",
+     "text": "A person looks at it"
+    },
+    {
+     "id": "o864f981d",
+     "text": "By hand now, automate later"
+    },
+    {
+     "id": "o91d81c0d",
+     "text": "Automated below the UI"
+    },
+    {
+     "id": "o9a88f37c",
+     "text": "Not at all, without a word"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "A form that changes each week until summer",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "Does the new start page look good?",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "A rule for prices with 30 cases",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "o864f981d",
+     "s2": "o7d528a80",
+     "s3": "o91d81c0d"
+    }
+   },
+   "explanation": "Automation pays for what is stable, runs often and has a clear answer.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "test-strategy-risk-first",
+   "familyId": "test-strategy-risk-first",
+   "kind": "single",
+   "prompt": "Points are likelihood times damage. Which candidate comes first?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o3469ea0d",
+     "text": "Slow search: 3 x 3"
+    },
+    {
+     "id": "o551d0a60",
+     "text": "Double sale of a seat: 2 x 5"
+    },
+    {
+     "id": "o5beeaefd",
+     "text": "Wrong logo in a mail: 5 x 1"
+    },
+    {
+     "id": "o87dfd03d",
+     "text": "Typing error in the help: 4 x 1"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o551d0a60"
+    ]
+   },
+   "explanation": "10 is the largest product. But the numbers are opinions: 10 and 9 are nearly the same, so talk about these two before you sort.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "test-strategy-pilot-choice",
+   "familyId": "test-strategy-pilot-choice",
+   "kind": "single",
+   "prompt": "Which ten tests do you choose for a pilot that should lead to an estimate?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o132a47d3",
+     "text": "Some of each kind, with a hard one among them"
+    },
+    {
+     "id": "o53271134",
+     "text": "Ten tests of the kind that the team knows best"
+    },
+    {
+     "id": "o5eb4234e",
+     "text": "The ten easiest, so that the pilot is a success"
+    },
+    {
+     "id": "o8d669904",
+     "text": "The ten most difficult, so that nothing is missed"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o132a47d3"
+    ]
+   },
+   "explanation": "The estimate is only as good as the sample. Ten easy tests give a small number, and a large surprise in the second month.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "test-strategy-after-two-weeks",
+   "familyId": "test-strategy-after-two-weeks",
+   "kind": "single",
+   "prompt": "After two weeks, real tests take 4 hours and not 2 as in the pilot. What do you do?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [
+    {
+     "id": "o21f31e37",
+     "text": "Renew the range today, and show what no longer fits"
+    },
+    {
+     "id": "o5a36c796",
+     "text": "Keep the estimate, and work on some weekends"
+    },
+    {
+     "id": "o85e8afdf",
+     "text": "Keep the number of tests, and write simpler ones"
+    },
+    {
+     "id": "ob4c63dd0",
+     "text": "Wait a month, because the team will get faster"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o21f31e37"
+    ]
+   },
+   "explanation": "Five or more real numbers are better than the pilot. In week 2, people can still choose: fewer tests, more time, or more risk.",
+   "knowledgeLevel": "k3"
   }
  ],
  "scenarios": [],
@@ -23662,6 +26563,28 @@
    "passPoints": 23
   },
   {
+   "id": "delivery-practice",
+   "title": "Delivery practice",
+   "count": 15,
+   "minutes": 30,
+   "size": "short",
+   "objectiveIds": [
+    "framework-waits",
+    "code-review",
+    "delivery-git",
+    "suite-trust",
+    "test-strategy"
+   ],
+   "objectiveWeights": {
+    "framework-waits": 1,
+    "code-review": 1,
+    "delivery-git": 1,
+    "suite-trust": 1,
+    "test-strategy": 1
+   },
+   "requiredKinds": []
+  },
+  {
    "id": "refreshers-practice",
    "title": "Refreshers practice",
    "count": 16,
@@ -23846,6 +26769,34 @@
   {
    "title": "Shouldly documentation",
    "url": "https://docs.shouldly.org/"
+  },
+  {
+   "title": "Selenium: waiting strategies",
+   "url": "https://www.selenium.dev/documentation/webdriver/waits/"
+  },
+  {
+   "title": "Playwright for .NET: auto-waiting",
+   "url": "https://playwright.dev/dotnet/docs/actionability"
+  },
+  {
+   "title": "Stryker.NET",
+   "url": "https://stryker-mutator.io/docs/stryker-net/introduction/"
+  },
+  {
+   "title": "Pro Git",
+   "url": "https://git-scm.com/book/en/v2"
+  },
+  {
+   "title": "git revert",
+   "url": "https://git-scm.com/docs/git-revert"
+  },
+  {
+   "title": "Continuous delivery",
+   "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+  },
+  {
+   "title": "OWASP Top 10",
+   "url": "https://owasp.org/Top10/"
   },
   {
    "title": "HTTP Semantics, RFC 9110",
@@ -26848,6 +29799,427 @@
      "explanation": "Each alone still leaves a duplicate, a wait or a hidden fault."
     }
    ]
+  },
+  {
+   "id": "later",
+   "title": "Second half: waits, reviews and strategy",
+   "notes": [
+    {
+     "id": "framework-waits-why-is-a-fixed-pause-always",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "Why is a fixed pause always wrong?",
+     "back": "Too long on good days, too short on bad ones",
+     "explanation": "A condition with a limit is right on both."
+    },
+    {
+     "id": "framework-waits-which-layer-of-a-ui-framework",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "Which layer of a UI framework waits?",
+     "back": "The wrappers of element and driver",
+     "explanation": "Pages and tests contain no pause at all."
+    },
+    {
+     "id": "framework-waits-what-must-be-inside-of-the",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "What must be inside of the loop of a wait?",
+     "back": "The search itself, and not only the look at an old result",
+     "explanation": "A handle from before may be stale."
+    },
+    {
+     "id": "framework-waits-which-sign-is-the-strongest-after",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "Which sign is the strongest after a click?",
+     "back": "The result that the user waits for",
+     "explanation": "And it must not have been true before the click."
+    },
+    {
+     "id": "framework-waits-what-does-a-good-timeout-message",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "What does a good timeout message contain?",
+     "back": "The selector, the last state and the limit",
+     "explanation": "missing, hidden and disabled lead to different causes."
+    },
+    {
+     "id": "framework-waits-defend-it-why-forbid-threadsleep-in",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "Defend it: Why forbid Thread.Sleep in tests and pages?",
+     "back": "Answer: All waiting lives in the core, and a check in the build finds the rest\nBecause: a pause is a guess, and 400 guesses cannot be maintained\nTrade-off: the core becomes critical and needs its own tests",
+     "explanation": "Say what you allow: the one pause between two questions.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "framework-waits-defend-it-implicit-or-explicit-waits",
+     "kind": "basic",
+     "objectiveIds": [
+      "framework-waits"
+     ],
+     "language": "en",
+     "front": "Defend it: Implicit or explicit waits in Selenium?",
+     "back": "Answer: Explicit waits inside of a wrapper, and the implicit wait at zero\nBecause: only an explicit wait can ask for enabled, gone or changed\nTrade-off: you write and test the wrapper yourself",
+     "explanation": "Mixing both gives times that are hard to predict.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "code-review-which-question-comes-first-in-a",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "Which question comes first in a review of tests?",
+     "back": "Can it be green while the product is broken?",
+     "explanation": "Hidden failures cost more than visible ones."
+    },
+    {
+     "id": "code-review-what-is-mutation-testing",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "What is mutation testing?",
+     "back": "Break the product on purpose, and see which tests turn red",
+     "explanation": "A change that survives shows a hole."
+    },
+    {
+     "id": "code-review-what-does-100-coverage-prove",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "What does 100% coverage prove?",
+     "back": "That each line ran",
+     "explanation": "Not that anything was checked."
+    },
+    {
+     "id": "code-review-what-is-the-risk-of-tests",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "What is the risk of tests that an assistant reads from the code?",
+     "back": "They write down today's faults as expected values",
+     "explanation": "The expected value must come from the rule."
+    },
+    {
+     "id": "code-review-which-parts-of-a-test-project",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "Which parts of a test project do you review first?",
+     "back": "Helpers and base classes",
+     "explanation": "A fault there is in every test."
+    },
+    {
+     "id": "code-review-defend-it-do-tests-from-an",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "Defend it: Do tests from an assistant need a review?",
+     "back": "Answer: Yes, and by breaking the product and not only by reading\nBecause: they are green from the start, so green proves nothing\nTrade-off: it takes time that the assistant has saved",
+     "explanation": "Name one change that survived.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "code-review-defend-it-you-find-ten-faults",
+     "kind": "basic",
+     "objectiveIds": [
+      "code-review"
+     ],
+     "language": "en",
+     "front": "Defend it: You find ten faults in a colleague's pull request. What do you say?",
+     "back": "Answer: The two that hide failures first, with their consequence, and style not at all\nBecause: ten equal comments hide the two that matter\nTrade-off: small faults stay in the code for now",
+     "explanation": "Offer to look at the two together.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "delivery-git-continuous-delivery-or-deployment-who-decides",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Continuous delivery or deployment: who decides?",
+     "back": "Delivery: a person. Deployment: the pipeline",
+     "explanation": "In both, each good build could go out."
+    },
+    {
+     "id": "delivery-git-where-does-a-hotfix-branch-start",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Where does a hotfix branch start?",
+     "back": "At the tag of the release that is in production",
+     "explanation": "main holds work that is not ready."
+    },
+    {
+     "id": "delivery-git-which-step-of-a-hotfix-is",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Which step of a hotfix is forgotten most often?",
+     "back": "To bring the fix back to main",
+     "explanation": "Then the next release brings the fault back."
+    },
+    {
+     "id": "delivery-git-others-have-pulled-a-bad-commit",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Others have pulled a bad commit. How do you take it back?",
+     "back": "git revert",
+     "explanation": "reset needs a forced push and breaks the work of others."
+    },
+    {
+     "id": "delivery-git-what-does-git-log-v140main-show",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "What does git log v1.4.0..main show?",
+     "back": "Commits on main that are not in v1.4.0",
+     "explanation": "Turn the two names around for the other direction."
+    },
+    {
+     "id": "delivery-git-defend-it-continuous-deployment-for-our",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Defend it: Continuous deployment for our shop?",
+     "back": "Answer: Only when the tests are trusted and a rollback takes minutes\nBecause: without a person, they are the only protection\nTrade-off: until then, faults wait for the next click",
+     "explanation": "Name the numbers that you would want to see first.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "delivery-git-defend-it-long-branches-or-feature",
+     "kind": "basic",
+     "objectiveIds": [
+      "delivery-git"
+     ],
+     "language": "en",
+     "front": "Defend it: Long branches or feature flags?",
+     "back": "Answer: Small merges each day, and a flag for what is not ready\nBecause: main can be released at any time, so a hotfix is easy\nTrade-off: both positions need tests, and old flags must go",
+     "explanation": "A flag without an end date is a debt.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "suite-trust-what-is-a-flaky-test-exactly",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "What is a flaky test, exactly?",
+     "back": "Green and red on the same commit",
+     "explanation": "Different commits prove nothing: the product may have changed."
+    },
+    {
+     "id": "suite-trust-300-tests-each-with-05-false",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "300 tests, each with 0.5% false failures: how many runs are green?",
+     "back": "About 22%",
+     "explanation": "0.995 to the power of 300."
+    },
+    {
+     "id": "suite-trust-what-decides-about-go-or-no",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "What decides about go or no-go?",
+     "back": "The cause of each failure, and who has accepted it",
+     "explanation": "The pass rate is not part of the rule."
+    },
+    {
+     "id": "suite-trust-what-does-a-parked-test-need",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "What does a parked test need?",
+     "back": "An owner and an end date",
+     "explanation": "Afterwards it is repaired or deleted."
+    },
+    {
+     "id": "suite-trust-why-count-commits-and-not-runs",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "Why count commits and not runs?",
+     "back": "Ten runs on one commit are one event",
+     "explanation": "Otherwise a popular commit decides the order."
+    },
+    {
+     "id": "suite-trust-defend-it-95-are-green-why",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "Defend it: 95% are green. Why not release?",
+     "back": "Answer: Because nobody has said what the other 5% mean\nBecause: one of them may be the payment\nTrade-off: the explanation costs an hour before each release",
+     "explanation": "Give the rule, and then an example for a go with red tests.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "suite-trust-defend-it-should-a-pipeline-repeat",
+     "kind": "basic",
+     "objectiveIds": [
+      "suite-trust"
+     ],
+     "language": "en",
+     "front": "Defend it: Should a pipeline repeat red tests?",
+     "back": "Answer: Once at most, and each repeat is reported\nBecause: the second green run hides faults that appear now and then\nTrade-off: some releases wait for an analysis",
+     "explanation": "Say which causes you accept: a network that you do not own.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "test-strategy-what-three-things-belong-to-an",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "What three things belong to an estimate?",
+     "back": "A range, its assumptions and a date for the next one",
+     "explanation": "A single number becomes a promise."
+    },
+    {
+     "id": "test-strategy-why-the-median-of-a-pilot",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "Why the median of a pilot?",
+     "back": "One very long test does not move it",
+     "explanation": "Use the long one for the upper end."
+    },
+    {
+     "id": "test-strategy-how-do-you-order-candidates-for",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "How do you order candidates for automation?",
+     "back": "Likelihood times damage, and then price",
+     "explanation": "The points are opinions of a group."
+    },
+    {
+     "id": "test-strategy-what-is-the-second-list-of",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "What is the second list of a strategy?",
+     "back": "What you do not test, and who accepts this",
+     "explanation": "It is the one that is usually missing."
+    },
+    {
+     "id": "test-strategy-which-security-checks-are-as-cheap",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "Which security checks are as cheap as an API test?",
+     "back": "No token, another customer, a normal user as administrator",
+     "explanation": "They do not replace experts."
+    },
+    {
+     "id": "test-strategy-defend-it-why-do-you-not",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "Defend it: Why do you not automate everything?",
+     "back": "Answer: Because the last tests cost more than their risk\nBecause: each test needs care for as long as it lives\nTrade-off: some faults are found late, and we say which ones",
+     "explanation": "Give one example from each of your two lists.",
+     "tags": [
+      "defend-it"
+     ]
+    },
+    {
+     "id": "test-strategy-defend-it-the-plan-leaves-security",
+     "kind": "basic",
+     "objectiveIds": [
+      "test-strategy"
+     ],
+     "language": "en",
+     "front": "Defend it: The plan leaves security to others. Is that fine?",
+     "back": "Answer: Only if they have a name and a date, and we add basic access checks\nBecause: an area without a line is a risk that nobody has accepted\nTrade-off: the checks cost a day or two and do not replace experts",
+     "explanation": "Say the three checks by heart.",
+     "tags": [
+      "defend-it"
+     ]
+    }
+   ]
   }
  ],
  "network": {
@@ -26935,18 +30307,30 @@
     ]
    },
    {
+    "id": "delivery",
+    "title": "Delivery",
+    "code": "DE",
+    "summary": "Waits, reviews, releases and a strategy that you can defend.",
+    "objectiveIds": [
+     "parallel-runs",
+     "framework-waits",
+     "code-review",
+     "delivery-git",
+     "suite-trust",
+     "test-strategy"
+    ]
+   },
+   {
     "id": "second-half",
     "title": "Second half",
     "code": "S2",
-    "summary": "From the browser to the strategy. Planned after week 6.",
+    "summary": "From the browser to AI in testing. Planned.",
     "objectiveIds": [
-     "safe-retry",
+     "test-strategy",
      "web-ui",
      "framework-architecture",
      "traffic-capture",
      "pipelines",
-     "code-review",
-     "test-strategy",
      "reporting",
      "ai-in-testing"
     ],

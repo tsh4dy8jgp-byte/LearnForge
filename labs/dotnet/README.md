@@ -68,6 +68,10 @@ It needs Docker or Podman, and one download: `docker pull docker.io/library/mong
 
 Set `LAB_CONTAINERS` to the full path when the program is not on your `PATH`, or `LAB_MONGO` to the address of a server that you run yourself.
 
+## The Git lab
+
+`delivery-and-git` needs the command `git`. Each check builds a repository in a temporary folder and deletes it afterwards. It never touches your own repositories, and it ignores your settings of Git. Without Git, six steps report `skip`.
+
 ## Install the .NET SDK
 
 | System | How |

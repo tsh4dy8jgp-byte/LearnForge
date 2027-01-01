@@ -1,0 +1,33 @@
+{
+  "title": "Estimate, choose and name the risk", "stop": "test-strategy", "minutes": 40,
+  "steps": [
+    { "title": "What is typical?", "file": "Estimate.cs",
+      "instruction": "Ten pilot tests took between one and fourteen hours. Typical returns the median: the value in the middle, or the mean of the two in the middle.",
+      "hints": ["Sort a copy first. The list of the caller stays as it is.", "With ten values, the middle lies between the fifth and the sixth."],
+      "reason": {"question": "Why the median and not the mean?", "model": "One test that took very long pulls the mean up, but it does not move the median, so the median says what most tests cost."} },
+    { "title": "A range and not a number", "file": "Estimate.cs",
+      "instruction": "Range plans the rest. Low uses the typical time for each test, and High uses the time that 8 of 10 pilot tests stayed within. The fixed work is added to both, such as the setup of the framework.",
+      "hints": ["Nearest rank: sort, and take the value at the position ceil(0.8 x n), counted from 1.", "The fixed work comes once, and not for each test."] },
+    { "title": "When does it pay?", "file": "Estimate.cs",
+      "instruction": "RunsUntilItPays compares a test by hand with an automated one. Each run costs minutes of care too. When the care costs as much as the work by hand, the answer is null.",
+      "hints": ["Saved per run: minutes by hand minus minutes of care.", "Round up: half a run does not exist."] },
+    { "title": "Choose by risk", "file": "Strategy.cs",
+      "instruction": "Choose takes the largest risk first: likelihood times damage. At equal risk, the cheaper test comes first. A candidate that no longer fits into the hours is skipped, and the next one gets its chance.",
+      "hints": ["OrderByDescending and ThenBy.", "Keep the hours that are left, and go through the sorted list once."] },
+    { "title": "Say what you leave out", "file": "Strategy.cs",
+      "instruction": "LeftOut names everything that was not chosen, and each area of the product without a single chosen test. An area that nobody mentions is the most dangerous gap. Security is often this area.",
+      "hints": ["Two groups of lines: first the candidates, then the areas.", "Look at the areas of the chosen candidates only."],
+      "reason": {"question": "Why is an area without any test worse than a test that was left out?", "model": "A test that was left out was seen and weighed, but nobody has looked at the area, so nobody knows its risk or has accepted it."} },
+    { "title": "After two weeks", "file": "Forecast.cs", "challenge": true,
+      "instruction": "Renew the estimate with real numbers. The contract is in the file.",
+      "hints": ["With five real values or more, the pilot tests no longer count.", "The hours that were spent are certain: add them to both ends.", "Compare the low end with the budget first: then even the good case is too long."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Estimate.cs", "find": "(sorted[(sorted.Length - 1) / 2] + sorted[sorted.Length / 2]) / 2", "replace": "sorted[sorted.Length / 2]", "says": "the median of ten" },
+    { "step": 2, "file": "Estimate.cs", "find": "fixedHours + count * Within(pilot, 0.8)", "replace": "count * (fixedHours + Within(pilot, 0.8))", "says": "the upper end" },
+    { "step": 3, "file": "Estimate.cs", "find": "if (saved <= 0) return null;", "replace": "if (saved < 0) return null;", "says": "never pays" },
+    { "step": 4, "file": "Strategy.cs", "find": "if (candidate.Hours > left) continue;", "replace": "if (candidate.Hours > left) break;", "says": "skipped" },
+    { "step": 5, "file": "Strategy.cs", "find": "chosen.Any(c => c.Area == area)", "replace": "all.Any(c => c.Area == area)", "says": "an area without a chosen test" },
+    { "step": 6, "file": "Forecast.cs", "find": "actual.Length >= 5 ? actual : [.. pilot, .. actual]", "replace": "actual.Length > 0 ? actual : pilot", "says": "four real values" }
+  ]
+}

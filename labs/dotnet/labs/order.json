@@ -29,5 +29,10 @@
   "graphql",
   "resilience",
   "stubs",
-  "contracts"
+  "contracts",
+  "framework-waits",
+  "code-review",
+  "delivery-and-git",
+  "suite-trust",
+  "estimate-and-strategy"
 ]

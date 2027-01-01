@@ -1,0 +1,39 @@
+{
+  "title": "Waits that belong in the framework", "stop": "framework-waits", "minutes": 50,
+  "steps": [
+    { "title": "Wait for a condition", "file": "Waiting.cs",
+      "instruction": "Until asks a question again and again until the answer is not null, and returns it. Pause 100 ms between two questions. After the limit it throws a WaitTimeoutException that names what was waited for, and how long.",
+      "hints": ["time.GetTimestamp() and time.GetElapsedTime(start) measure on the clock that the test gives you.", "Ask first, and pause afterwards. Otherwise a fast page costs 100 ms each time."],
+      "reason": {"question": "Why is a condition better than a fixed pause of two seconds?", "model": "It ends as soon as the page is ready, so it is faster on good days, and it has a longer limit for bad ones."} },
+    { "title": "A click that waits", "file": "Element.cs",
+      "instruction": "Element.Click waits until the element exists, is visible and is enabled. Then no test and no page has to think about it.",
+      "hints": ["browser.Find(selector) returns null while the element is missing.", "Until(() => Task.FromResult(browser.Find(selector) is { Visible: true, Enabled: true } found ? found : null), ...)"] },
+    { "title": "The page that draws itself again", "file": "Element.cs",
+      "instruction": "Sometimes the page redraws the button between the search and the click. The old handle then throws a StaleElementException. Search again, within the same limit.",
+      "hints": ["Search and click belong into the same question.", "Catch StaleElementException inside of the question, and return null: not yet."],
+      "reason": {"question": "Why must the search be part of what is repeated?", "model": "The old handle stays dead for ever, so only a new search can find the element that the page has drawn in its place."} },
+    { "title": "Pages without a pause", "file": "Pages.cs",
+      "instruction": "LoginPage and OrdersPage are full of Thread.Sleep. Remove every pause. The elements already know how to wait.",
+      "hints": ["Most pauses can simply go.", "After the login, wait for something that only the next page has."] },
+    { "title": "Loaded, or only begun?", "file": "Pages.cs",
+      "instruction": "Rows returns too early: the first row appears after one second, and the last one after three. While the page loads, it shows the element #spinner. Wait for the right sign.",
+      "hints": ["The number of rows says nothing about the end.", "Element has IsGone. Wait until #spinner is gone, and count then."] },
+    { "title": "A failure that says what it has seen", "file": "Element.cs",
+      "instruction": "When Click gives up, its message should name the selector and the last state: \"missing\", \"hidden\" or \"disabled\". Example: \"#pay was disabled for 5 s\".",
+      "hints": ["Keep the last state in a variable outside of the question.", "Catch the WaitTimeoutException and throw a new one with the better text."] },
+    { "title": "When is a page quiet?", "file": "Quiet.cs", "challenge": true,
+      "instruction": "Some pages load in several waves and have no spinner. Write Quiet.Settled. The contract is in the file.",
+      "hints": ["Keep the moment at which the page became quiet, or null while requests are open.", "A new request sets this moment back to null, also when it has ended before you look again: compare the number of started requests.", "The limit counts from the start, and not from the last request."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Waiting.cs", "find": "if (await question() is { } answer) return answer;\n            if (time.GetElapsedTime(start) >= limit)", "replace": "await Task.Delay(Pause, time);\n            if (await question() is { } answer) return answer;\n            if (time.GetElapsedTime(start) >= limit)", "says": "is ready at once" },
+    { "step": 1, "file": "Waiting.cs", "find": "{what} did not happen", "replace": "It did not happen", "says": "the name of what was waited for" },
+    { "step": 2, "file": "Element.cs", "find": "{ Visible: true, Enabled: true }", "replace": "{ Visible: true }", "says": "enabled" },
+    { "step": 3, "file": "Element.cs", "find": "catch (StaleElementException) { state = \"drawn again\"; return Task.FromResult<string?>(null); }", "replace": "catch (InvalidCastException) { return Task.FromResult<string?>(null); }", "says": "StaleElementException" },
+    { "step": 4, "file": "Pages.cs", "find": "await heading.WaitUntilVisible();", "replace": "Thread.Sleep(1);", "says": "no pause" },
+    { "step": 5, "file": "Pages.cs", "find": "await spinner.IsGone();\n", "replace": "", "says": "all rows" },
+    { "step": 6, "file": "Element.cs", "find": "{selector} was {state} for", "replace": "{selector} was not ready for", "says": "the last state" },
+    { "step": 7, "file": "Quiet.cs", "find": "if (page.Open > 0 || page.Started != seen)", "replace": "if (page.Open > 0)", "says": "a short request" },
+    { "step": 7, "file": "Quiet.cs", "find": "if (time.GetElapsedTime(start) >= limit)", "replace": "if (time.GetElapsedTime(start) >= limit && page.Open == 0)", "says": "the limit" }
+  ]
+}

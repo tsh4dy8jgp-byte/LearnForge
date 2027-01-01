@@ -189,6 +189,33 @@ public class CheckingTests
     }
 
     [Test]
+    public async Task Tests_of_the_learner_may_be_written_for_xunit_too()
+    {
+        using var kit = new TestKit("// tests", AnswerCheck, [TestKit.Step(tests: new(["Code.cs"], "Subject.cs", [new("a + b", "a - b", "It does not add.")]))]);
+        File.WriteAllText(Path.Combine(kit.Lab.SolutionFolder, "Subject.cs"), "public static class Subject { public static int Add(int a, int b) => a + b; }");
+        new Workspace(kit.Kit).Start(kit.Lab);
+        static string Fact(string body) => $"public class T {{ [Xunit.Fact] public void Adds() => {body}; }}";
+
+        Assert.That((await kit.Check(Fact("Xunit.Assert.Equal(0, Subject.Add(0, 0))"))).Steps[0].Actual, Does.Contain("It does not add."));
+        var strong = (await kit.Check(Fact("Xunit.Assert.Equal(3, Subject.Add(1, 2))"))).Steps[0];
+        Assert.That(strong.Status, Is.EqualTo(StepStatus.Passed), strong.Actual);
+    }
+
+    [Test]
+    public void A_temporary_folder_disappears_with_its_read_only_files()
+    {
+        string path;
+        using (var folder = new ScratchFolder())
+        {
+            path = folder.Path;
+            var file = Path.Combine(folder.Sub("objects"), "a");
+            File.WriteAllText(file, "x");
+            File.SetAttributes(file, FileAttributes.ReadOnly);
+        }
+        Assert.That(Directory.Exists(path), Is.False);
+    }
+
+    [Test]
     public void Every_sentence_about_a_compiler_error_is_short_and_ends_with_a_full_stop()
     {
         foreach (var id in CompileHelp.Known)

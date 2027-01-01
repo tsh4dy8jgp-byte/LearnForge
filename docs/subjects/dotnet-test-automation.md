@@ -1,8 +1,8 @@
 # .NET test automation: subject brief
 
-Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.3.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
+Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.4.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
 
-The first half is ready: six weeks, all refreshers, the diagnostic and two checkpoints. The map shows the second half as planned.
+The first half is ready: six weeks, all refreshers, the diagnostic and two checkpoints. Five stops of the second half are open too: waits, code review, delivery and Git, a trusted suite, and strategy. The map shows the rest as planned.
 
 ## Brief
 
@@ -10,7 +10,7 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | --- | --- |
 | Outcome | Explain, write and defend test automation code at senior level |
 | Starting point | An experienced test automation engineer whose C# is rusty |
-| Time | About 46 hours in six weeks: 7 hours a week, and about four more, and up to 6 hours of refreshers that can be skipped |
+| Time | About 46 hours in six weeks: 7 hours a week, and about four more, and up to 6 hours of refreshers that can be skipped. The five open stops of the second half take about 8 hours more |
 | Goal type | Mastery: a stop is finished by answering practice questions, not by reading |
 | After each topic | Write it without help, find the fault in a broken version, defend the trade-off aloud |
 | Target | .NET 10 and C# 14 |
@@ -52,10 +52,15 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | Stubs with WireMock.Net | 15 | 15 | 45 | 75 min |
 | Contract tests with Pact | 25 | 25 | 75 | 125 min |
 | A safe retry | 30 |  |  | 30 min |
+| Waits that belong in the framework | 20 | 20 | 50 | 90 min |
+| Review test code | 25 | 25 | 60 | 110 min |
+| Delivery, Git and hotfixes | 25 | 25 | 60 | 110 min |
+| A suite that people trust | 12 | 13 | 35 | 60 min |
+| Estimate and defend a strategy | 20 | 45 | 40 | 105 min |
 | Checkpoint 1: written 50, practical 45, spoken 15 | | | | 110 min |
 | Checkpoint 2: written 50, practical 45, spoken 15 | | | | 110 min |
 
-Each refresher leaves 15 minutes for practice. Week 1 takes 6 h 55 min. Week 2 takes 7 h 13 min. Week 3 takes 8 h 18 min. Week 4 takes 7 h 11 min. Week 5 takes 7 h 18 min. Week 6 takes 9 h 47 min. Exams are included, practice questions and flashcards are not. The six weeks have about 47 hours: seven a week, and about five more, mainly for delegates, async code, attributes, streams and contract tests. Week 6 is the longest. Leave its checkpoint for the weekend after it, if you need to. These are estimates from the size of the tasks. No learner has measured them.
+Each refresher leaves 15 minutes for practice. Week 1 takes 6 h 55 min. Week 2 takes 7 h 13 min. Week 3 takes 8 h 18 min. Week 4 takes 7 h 11 min. Week 5 takes 7 h 18 min. Week 6 takes 9 h 47 min. The five stops of the second half take 7 h 55 min. Exams are included, practice questions and flashcards are not. The six weeks have about 47 hours: seven a week, and about five more, mainly for delegates, async code, attributes, streams and contract tests. Week 6 is the longest. Leave its checkpoint for the weekend after it, if you need to. These are estimates from the size of the tasks. No learner has measured them.
 
 ## Assumptions
 
@@ -74,6 +79,9 @@ Nobody confirmed these:
 - **Checkpoint 2 has 20 questions from weeks 5 and 6**, easier ones included, and 10 from weeks 1 to 4. More than a third ask for a cause or a trade-off.
 - **The cross-check is a stop of its own** without practice questions, because its one question covers three skills.
 - **Polly 8 is taught with its own words**, pipelines and strategies. The course says once that older code calls them policies.
+- **Estimates and strategy are not graded.** The lab checks the arithmetic and the lists. For the rest there is a model answer with a scoring guide.
+- **The Git lab checks the history, not the commands.** It builds a repository in a temporary folder, without the settings of the learner.
+- **Waits are taught without a browser.** The lab has a small page on a clock that the check moves. Real browsers belong to the planned stop Web UI.
 - **"Unseen" tasks are a matter of trust.** The practical tasks are in the public repository.
 
 ## Three results, no total
@@ -112,8 +120,8 @@ All were the latest stable versions on nuget.org on 2027-01-02. They are pinned 
 
 What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 
-- `lab verify`: all 31 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 398 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
-- `lab verify-course`: all 333 code samples, "What does this print?" keys and results in questions.
+- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 439 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
+- `lab verify-course`: all 346 code samples, "What does this print?" keys and results in questions.
 - The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
 - One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.
 - Checkpoint 1 in the app with a fresh database: no key reaches the browser, and no practice session contains one of its questions.
@@ -126,6 +134,7 @@ What was not:
 - CI runs the labs on Linux, macOS and Windows. Nothing was tried by hand on Linux or macOS.
 - The life cycle of xUnit and NUnit, the faults of WireMock.Net and the errors of PactNet come from runs with the versions above. Other versions may differ.
 - A Pact broker and GraphQL servers of real products were not used. The labs have small servers of their own.
+- Selenium, Playwright and Stryker.NET are described from their documentation. The course has no code that uses them.
 - No person has used the page with a screen reader.
 - No subject expert has reviewed the content.
 
@@ -176,4 +185,11 @@ Official documentation first. Each page was opened on the date shown.
 | [PactNet](https://github.com/pact-foundation/pact-net) | 2027-01-02 |
 | [RestSharp documentation](https://restsharp.dev/) | 2027-01-02 |
 | [Shouldly documentation](https://docs.shouldly.org/) | 2027-01-02 |
+| [Selenium: waiting strategies](https://www.selenium.dev/documentation/webdriver/waits/) | 2027-01-02 |
+| [Playwright for .NET: auto-waiting](https://playwright.dev/dotnet/docs/actionability) | 2027-01-02 |
+| [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) | 2027-01-02 |
+| [Pro Git](https://git-scm.com/book/en/v2) | 2027-01-02 |
+| [git revert](https://git-scm.com/docs/git-revert) | 2027-01-02 |
+| [Continuous delivery](https://martinfowler.com/bliki/ContinuousDelivery.html) | 2027-01-02 |
+| [OWASP Top 10](https://owasp.org/Top10/) | 2027-01-02 |
 | [HTTP Semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | 2027-01-02 |

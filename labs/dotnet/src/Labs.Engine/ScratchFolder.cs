@@ -13,6 +13,13 @@ public sealed class ScratchFolder : IDisposable
             try { Directory.Delete(Path, recursive: true); return; }
             // Windows releases the files of a stopped process a moment later.
             catch (IOException) { Thread.Sleep(50); }
-            catch (UnauthorizedAccessException) { Thread.Sleep(50); }
+            catch (UnauthorizedAccessException) { Thread.Sleep(50); AllowDeleting(); }
+    }
+
+    /// <summary>Git writes its objects as read-only files, and Windows does not delete those.</summary>
+    private void AllowDeleting()
+    {
+        try { foreach (var file in Directory.EnumerateFiles(Path, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 }

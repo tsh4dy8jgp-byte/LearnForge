@@ -1,0 +1,13 @@
+using OpenQA.Selenium;
+
+public static class Browser
+{
+    public static readonly IWebDriver Driver = Create();
+
+    private static IWebDriver Create()
+    {
+        var driver = new OpenQA.Selenium.Chrome.ChromeDriver();
+        driver.Manage().Window.Maximize();
+        return driver;
+    }
+}

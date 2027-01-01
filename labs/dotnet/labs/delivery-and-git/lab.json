@@ -1,0 +1,43 @@
+{
+  "title": "Delivery, Git and a hotfix", "stop": "delivery-git", "minutes": 60,
+  "steps": [
+    { "title": "Which test at which moment?", "file": "Pipeline.cs",
+      "instruction": "StagesOf decides in which stages a test runs. The contract is in the file.",
+      "hints": ["Start with the question whether the test needs the deployed shop.", "A test for production must be quick, and must not change data."],
+      "reason": {"question": "Why do tests that change data stay out of production?", "model": "They would leave orders and users of a test among those of real customers, so reports, stock and mails would be wrong."} },
+    { "title": "Delivery or deployment?", "file": "Pipeline.cs",
+      "instruction": "Next says what happens with a build. With continuous delivery each good build could go out, and a person decides when. With continuous deployment nobody is asked.",
+      "hints": ["The result of the tests comes first, in both ways of working.", "An approval does not make a red build green."] },
+    { "title": "What would main bring along?", "file": "Hotfix.cs",
+      "instruction": "Production runs the newest tag. List the subjects of all commits on main that are not in production yet, the newest first. This is why a hotfix cannot start from main.",
+      "hints": ["repo.Git(\"describe\", \"--tags\", \"--abbrev=0\", \"main\") gives the newest tag that main contains.", "repo.Git(\"log\", \"--format=%s\", \"v1.4.0..main\") lists what main has and the tag has not."] },
+    { "title": "The hotfix", "file": "Hotfix.cs",
+      "instruction": "Production rounds prices down. Make a branch hotfix/1.4.1 from what runs in production, change round=down to round=half-up in price.txt, commit it, and set the annotated tag v1.4.1. Unfinished work must not be in it.",
+      "hints": ["repo.Git(\"switch\", \"-c\", NAME, START) makes a branch at any place.", "repo.Write(file, text), then add, commit and tag. An annotated tag needs -a and -m."],
+      "reason": {"question": "Why does the branch start at the tag and not at main?", "model": "Main holds unfinished work that would go to the customers together with the fix, and the tag is exactly what runs there."} },
+    { "title": "Back to main", "file": "Hotfix.cs",
+      "instruction": "The next release comes from main. Bring the fix there, or the fault returns with version 1.5. The unfinished work on main stays.",
+      "hints": ["Switch to main first.", "A merge keeps the connection to v1.4.1. A cherry-pick makes a copy. Both are fine here."] },
+    { "title": "When both sides have changed", "file": "Hotfix.cs",
+      "instruction": "This time, main has changed the same line: round=down currency=EUR. The merge stops with a conflict. Solve it, so that the line has both changes, and finish the merge.",
+      "hints": ["repo.Try(...) returns false instead of throwing when Git reports a conflict.", "Write the file without the markers, add it, and commit with --no-edit."] },
+    { "title": "Take it back", "file": "Hotfix.cs",
+      "instruction": "The last commit on main is broken, and the team has already pulled it. Take its change back without changing the history that the others have.",
+      "hints": ["reset and a forced push would remove a commit that others build on.", "There is a command that makes a new commit with the opposite change."] },
+    { "title": "Who broke it?", "file": "FirstBad.cs", "challenge": true, "seconds": 90,
+      "instruction": "Find the first commit with the fault, with few test runs. The contract is in the file.",
+      "hints": ["repo.Git(\"rev-list\", \"--reverse\", \"good..bad\") gives the commits in order.", "Keep two limits: the last place known as good, and the first known as bad. Look at the middle.", "Remember the branch first, and go back to it in a finally block."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Pipeline.cs", "find": "if (test.ChangesData || test.Time > TimeSpan.FromSeconds(10)) return [Stage.Acceptance];", "replace": "if (test.Time > TimeSpan.FromSeconds(10)) return [Stage.Acceptance];", "says": "changes data" },
+    { "step": 2, "file": "Pipeline.cs", "find": "if (!build.Green) return \"stop\";", "replace": "if (!build.Green && !build.Approved) return \"stop\";", "says": "a red build" },
+    { "step": 3, "file": "Hotfix.cs", "find": "$\"{tag}..main\"", "replace": "\"main\"", "says": "not in production" },
+    { "step": 4, "file": "Hotfix.cs", "find": "repo.Git(\"switch\", \"-c\", \"hotfix/1.4.1\", Production(repo));", "replace": "repo.Git(\"switch\", \"-c\", \"hotfix/1.4.1\", \"main\");", "says": "unfinished" },
+    { "step": 4, "file": "Hotfix.cs", "find": "\"tag\", \"-a\", \"v1.4.1\", \"-m\", \"Round prices half up\"", "replace": "\"tag\", \"v1.4.1\"", "says": "annotated" },
+    { "step": 5, "file": "Hotfix.cs", "find": "repo.Git(\"merge\", \"--no-edit\", \"hotfix/1.4.1\");", "replace": "", "says": "the fix on main" },
+    { "step": 6, "file": "Hotfix.cs", "find": "\"round=half-up currency=EUR\\n\"", "replace": "\"round=half-up\\n\"", "says": "both changes" },
+    { "step": 7, "file": "Hotfix.cs", "find": "repo.Git(\"revert\", \"--no-edit\", \"HEAD\");", "replace": "repo.Git(\"reset\", \"--hard\", \"HEAD~1\");", "says": "the commit that others have pulled" },
+    { "step": 8, "file": "FirstBad.cs", "find": "var middle = (good + bad) / 2;", "replace": "var middle = good + 1;", "says": "test runs" },
+    { "step": 8, "file": "FirstBad.cs", "find": "finally { repo.Git(\"switch\", \"--quiet\", branch); }", "replace": "finally { }", "says": "the branch" }
+  ]
+}
