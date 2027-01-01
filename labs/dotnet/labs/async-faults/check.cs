@@ -157,7 +157,7 @@ public static class Step7
     }
 }
 
-public static class Step8
+public static class Step9
 {
     private static async Task<AggregateException?> Close(BackgroundJobs jobs)
     {
@@ -195,5 +195,44 @@ public static class Step8
         jobs.Start(async _ => { using var own = new CancellationTokenSource(10); await Task.Delay(60_000, own.Token); });
         await Task.Delay(200);
         Check.Equal(1, (await Close(jobs))?.InnerExceptions.Count ?? 0, "the failures of a job that gave up because of its own timeout", "DisposeAsync: only a cancellation of your token is no failure");
+    }
+}
+
+public static class Step8
+{
+    public static async Task Run()
+    {
+        var gate = new TaskCompletionSource<string>();
+        // The tuple keeps Task.Run from waiting for the inner task.
+        var calling = Task.Run(() => (Call: new Exporter((_, _) => gate.Task, _ => Task.CompletedTask).Export(["a"], default), Done: true));
+        var returned = await Task.WhenAny(calling, Task.Delay(2000)) == calling;
+        gate.SetResult("text");
+        if (!returned) Check.Fail("a task at once, while the text is still loading", "the call did not return", "Export: what blocks the thread?");
+        await (await calling).Call;
+
+        var written = new List<string>();
+        var count = await new Exporter((name, _) => Task.FromResult(name + "!"), async text => { await Task.Delay(30); lock (written) written.Add(text); }).Export(["a", "b"], default);
+        Check.Equal((2, 2), (count, written.Count), "the count, and the texts written when Export has ended", "Save: nobody waits for it");
+        await Check.ThrowsAsync<IOException>(() => new Exporter((name, _) => Task.FromResult(name), _ => throw new IOException("disk full")).Export(["a"], default), "a write that fails", "Save: who sees its exception?");
+
+        using var stop = new CancellationTokenSource();
+        var endless = new Exporter(async (_, cancel) => { await Task.Delay(3000, cancel); return ""; }, _ => Task.CompletedTask).Export(["a"], stop.Token);
+        await stop.CancelAsync();
+        if (await Task.WhenAny(endless, Task.Delay(1500)) != endless) Check.Fail("an end soon after the cancel", "it still loads", "Export: pass the token on");
+        await Check.ThrowsAsync<OperationCanceledException>(() => endless, "an export that was cancelled", "Export");
+    }
+}
+
+public static class Step10
+{
+    public static async Task Run()
+    {
+        var calls = 0;
+        async Task<int> Work(int good) { await Task.Yield(); return ++calls == good ? calls : throw new IOException("call " + calls); }
+        Check.Equal((3, 3), (await Memory.Retry(() => Work(3), 5), calls), "the value, and the number of calls when the third works", "Retry");
+        calls = 0;
+        var error = await Check.ThrowsAsync<IOException>(() => Memory.Retry(() => calls > 50 ? throw new InvalidOperationException("endless") : Work(99), 3), "an action that never works", "Retry: count the attempts, and keep the last exception itself");
+        Check.Equal(("call 3", 3), (error.Message, calls), "the exception, and the number of calls with 3 attempts", "Retry: count the attempts");
+        Check.Equal("ok", await Memory.Retry(() => Task.FromResult("ok"), 1), "the value of an action that returns a text", "Retry: the type must stay open");
     }
 }

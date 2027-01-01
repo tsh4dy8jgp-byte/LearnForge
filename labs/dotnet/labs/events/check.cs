@@ -148,3 +148,24 @@ public static class Step7
         busy.Publish(new Started("nested"));
     }
 }
+
+public static class Step8
+{
+    public static void Run()
+    {
+        var signal = new Signal();
+        signal.Raise("nobody listens");
+        var heard = new List<string>();
+        object? sender = null;
+        void Listen(object? from, string text) { sender = from; heard.Add(text); }
+        signal.Raised += Listen;
+        signal.Raised += (_, text) => heard.Add(text + " again");
+        signal.Raise("ready");
+        Check.Sequence(["ready", "ready again"], heard, "what two subscribers heard", "Raise");
+        Check.That(ReferenceEquals(signal, sender), "the signal as the sender", Check.Show(sender), "Raise: the first argument");
+        signal.Raised -= Listen;
+        signal.Raise("gone");
+        Check.Sequence(["ready", "ready again", "gone again"], heard, "what was heard after one left", "Raised: it must be an event");
+        Check.That(typeof(Signal).GetEvent("Raised") is not null, "an event, which only the class itself can raise", "a field or property", "Raised: the keyword event");
+    }
+}

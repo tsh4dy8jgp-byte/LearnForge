@@ -61,6 +61,7 @@ public sealed class LabVerifier(LabChecker checker)
             if (small is < 5 or > 10) yield return $"a lab has 5 to 10 small steps, this one has {small}";
             // A step from memory may follow the challenge.
             if (steps.Count(s => s.Challenge) != 1 || !steps[^(steps[^1].Memory ? 2 : 1)].Challenge) yield return "a lab ends with exactly one challenge, or with a challenge and a step from memory";
+            if (steps.Count(s => s.Reason is not null) < 2) yield return "a lab asks for a reason after at least two steps";
         }
         foreach (var (step, number) in steps.Select((s, i) => (s, i + 1)))
         {

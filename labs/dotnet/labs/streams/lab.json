@@ -1,5 +1,5 @@
 {
-  "title": "Streams", "stop": "streams", "minutes": 40,
+  "title": "Streams", "stop": "streams", "minutes": 65,
   "steps": [
     { "title": "Read a log that does not fit into memory", "file": "Logs.cs",
       "instruction": "CountErrors counts the lines with ERROR. Keep only one line in memory, and leave the stream open for the caller.",
@@ -12,7 +12,8 @@
       "hints": ["One Read may return 3 bytes although you asked for 8. It is not an error.", "ReadAtLeast(buffer, 8, throwOnEndOfStream: false) reads until there are enough, and returns fewer at the end."] },
     { "title": "Save and hash at the same time", "file": "Logs.cs",
       "instruction": "SaveWithHash writes a download to a file and returns its SHA-256. The download can be read only once and is too large for the memory.",
-      "hints": ["CryptoStream passes the bytes on and feeds the hash.", "SHA256 has its result in Hash, but only after the CryptoStream is closed.", "Or loop: Read into a buffer, IncrementalHash.AppendData, and Write."] },
+      "hints": ["CryptoStream passes the bytes on and feeds the hash.", "SHA256 has its result in Hash, but only after the CryptoStream is closed.", "Or loop: Read into a buffer, IncrementalHash.AppendData, and Write."],
+      "reason": {"question": "Why not save first, and calculate the hash from the download afterwards?", "model": "The download can be read only once, so after saving there is nothing left to read."} },
     { "title": "Write text that arrives", "file": "Logs.cs",
       "instruction": "WriteLines writes UTF-8 without a byte order mark, with \\n after each line. The stream stays open, and nothing may be left in the writer.",
       "hints": ["new UTF8Encoding(false) leaves out the mark.", "Dispose the writer with leaveOpen: true. That flushes it and keeps the stream.", "Set NewLine to \"\\n\"."] },
@@ -22,6 +23,17 @@
     { "title": "Back to the start", "file": "Logs.cs",
       "instruction": "Upload returns a stream with the given lines. The receiver must be able to read it from the beginning.",
       "hints": ["Use WriteLines from step 5.", "After writing, Position is at the end. Set it to 0."] },
+    { "title": "Empty: still in the writer", "file": "EmptyReads.cs",
+      "instruction": "Report returns a stream, but whoever reads it gets nothing. The lines never reached the stream. Repair it.",
+      "hints": ["A StreamWriter collects text in a buffer of its own.", "writer.Flush() hands the buffer to the stream. It must happen before the position is set."],
+      "reason": {"question": "Why is the stream empty although WriteLine has run?", "model": "The writer keeps the text in its own buffer until it is flushed or closed."} },
+    { "title": "Empty: at the wrong place", "file": "EmptyReads.cs",
+      "instruction": "Keep copies a download into memory. The copy has the right length, and reading it still gives nothing. Repair it.",
+      "hints": ["Writing moves the position, and reading goes on from there.", "After a copy the position is at the end: set copy.Position = 0."] },
+    { "title": "Empty: closed too early", "file": "EmptyReads.cs",
+      "instruction": "The caller of Export gets an ObjectDisposedException. Repair it, and still close the writer.",
+      "hints": ["using var closes at the end of its block. Here that is the return, before the caller reads.", "Closing the writer closes its stream too, unless you pass leaveOpen: true."],
+      "reason": {"question": "When exactly does a using line close its object?", "model": "At the end of the block in which it stands, so in this method after the return value is fixed and before the caller reads it."} },
     { "title": "A bad network for your tests", "file": "UnreliableStream.cs", "challenge": true,
       "instruction": "Write a stream that delivers small pieces and breaks off after some bytes. With it you can test step 3 and any download. The contract is at the top of the file.",
       "hints": ["Write one method that says how many bytes the next read may return, or throws.", "Override the versions with Span and Memory, and let the ones with an array call them.", "Before the failure only the rest may arrive: 4, 4 and then 2 of 10 bytes."] }
@@ -35,7 +47,10 @@
     { "step": 5, "file": "Logs.cs", "find": "        using var writer = new StreamWriter(target", "replace": "        var writer = new StreamWriter(target", "says": "flush or dispose the writer" },
     { "step": 6, "file": "Logs.cs", "find": "        using (var zip = new GZipStream(result, CompressionLevel.Fastest))\n            zip.Write(Encoding.UTF8.GetBytes(text));", "replace": "        var zip = new GZipStream(result, CompressionLevel.Fastest);\n        zip.Write(Encoding.UTF8.GetBytes(text));", "says": "after the GZipStream is closed" },
     { "step": 7, "file": "Logs.cs", "find": "        stream.Position = 0;\n", "replace": "", "says": "Upload: Position" },
-    { "step": 8, "file": "UnreliableStream.cs", "find": "Math.Min(Math.Min(wanted, chunk), left)", "replace": "Math.Min(wanted, chunk)", "says": "and then only 2" },
-    { "step": 8, "file": "UnreliableStream.cs", "find": "wanted == 0 ? 0 : left", "replace": "left", "says": "zero bytes never fail" }
+    { "step": 8, "file": "EmptyReads.cs", "find": "        writer.Flush();\n        stream", "replace": "        stream", "says": "before the writer hands it over" },
+    { "step": 9, "file": "EmptyReads.cs", "find": "        copy.Position = 0;\n", "replace": "", "says": "where does a reader start?" },
+    { "step": 10, "file": "EmptyReads.cs", "find": ", leaveOpen: true", "replace": "", "says": "Cannot access a closed Stream" },
+    { "step": 11, "file": "UnreliableStream.cs", "find": "Math.Min(Math.Min(wanted, chunk), left)", "replace": "Math.Min(wanted, chunk)", "says": "and then only 2" },
+    { "step": 11, "file": "UnreliableStream.cs", "find": "wanted == 0 ? 0 : left", "replace": "left", "says": "zero bytes never fail" }
   ]
 }

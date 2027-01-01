@@ -1,9 +1,10 @@
 {
-  "title": "Async faults", "stop": "async-faults", "minutes": 45,
+  "title": "Async faults", "stop": "async-faults", "minutes": 65,
   "steps": [
     { "title": "The save that nobody waits for", "file": "Faults.cs",
       "instruction": "SaveAll returns before anything is saved, and a failure ends the whole process. Find out why, and repair it.",
-      "hints": ["List.ForEach takes an Action<string>. An async lambda for an Action is async void.", "A foreach loop with await saves one after the other, and its exceptions reach the caller."] },
+      "hints": ["List.ForEach takes an Action<string>. An async lambda for an Action is async void.", "A foreach loop with await saves one after the other, and its exceptions reach the caller."],
+      "reason": {"question": "Why does the compiler accept this lambda without a warning?", "model": "ForEach takes an Action, so the async lambda becomes async void, which is valid code that nobody can wait for."} },
     { "title": "A program that hangs", "file": "Faults.cs",
       "instruction": "Title never returns when it is called on the only thread of a program. Repair it without starting another thread.",
       "hints": ["After its await, the loading method wants to go on with the thread of its caller. What is this thread doing?", "Make Title async and await the load."] },
@@ -22,9 +23,16 @@
     { "title": "Wait for an event", "file": "Faults.cs",
       "instruction": "Next returns the next message that contains a text. Do not ask in a loop, and leave no listener behind.",
       "hints": ["A TaskCompletionSource<string> has a Task that you can await, and TrySetResult, which ends it.", "Subscribe, await in try, unsubscribe in finally.", "found.Task.WaitAsync(cancel) also ends when the token is cancelled."] },
+    { "title": "Three faults in one review", "file": "Exporter.cs",
+      "instruction": "Nobody complained about Exporter in the review. Yet it loses failures, blocks its thread and ignores the stop button. Find the three faults and repair them.",
+      "hints": ["Look at the return type of Save. Who can wait for it, and who sees its exception?", "Result blocks until the text is there. await does not.", "Something passes CancellationToken.None although the caller gave a token."],
+      "reason": {"question": "Why does a test stay green when an async void helper fails?", "model": "The caller gets no task, so it can neither wait for the helper nor receive its exception, which appears later and elsewhere."} },
     { "title": "Work beside a test", "file": "BackgroundJobs.cs", "challenge": true,
       "instruction": "A test reads a log in the background with _ = ReadLog(). When that fails, nobody notices. Write BackgroundJobs. The contract is at the top of the file.",
-      "hints": ["Wrap each job in an async method that catches its exception and returns it. Then no task ever fails.", "catch (OperationCanceledException) when (stop.IsCancellationRequested) leaves other cancellations as failures.", "In DisposeAsync: mark as closed, cancel, wait for all, then throw."] }
+      "hints": ["Wrap each job in an async method that catches its exception and returns it. Then no task ever fails.", "catch (OperationCanceledException) when (stop.IsCancellationRequested) leaves other cancellations as failures.", "In DisposeAsync: mark as closed, cancel, wait for all, then throw."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets an async generic method Retry. await Memory.Retry(action, attempts) repeats an asynchronous action that returns a value, until it works or until the attempts are used up. Then the caller gets the last exception itself. The file is empty, so you write the signature too.",
+      "hints": ["The action is a Func<Task<T>>, and the method returns Task<T>.", "The compiler refuses a method in which one path ends without a value. A loop without an end, for (var attempt = 1; ; attempt++), has no such path.", "catch when (attempt < attempts) { } lets the last exception pass."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Faults.cs", "find": "foreach (var item in items) await save(item);", "replace": "items.ForEach(async item => await save(item)); await Task.CompletedTask;", "says": "nobody waits for an async void method" },
@@ -38,8 +46,13 @@
     { "step": 6, "file": "Faults.cs", "find": " && !cancel.IsCancellationRequested", "replace": "", "says": "only the limit is a timeout" },
     { "step": 7, "file": "Faults.cs", "find": "found.TrySetResult(message)", "replace": "found.SetResult(message)", "says": "InvalidOperationException" },
     { "step": 7, "file": "Faults.cs", "find": "        finally { feed.Received -= Look; }", "replace": "        finally { }", "says": "unsubscribe" },
-    { "step": 8, "file": "BackgroundJobs.cs", "find": "            await stop.CancelAsync();\n            return error;", "replace": "            await Task.Yield();\n            return error;", "says": "cancel after a failure" },
-    { "step": 8, "file": "BackgroundJobs.cs", "find": " when (stop.IsCancellationRequested)", "replace": "", "says": "only a cancellation of your token is no failure" },
-    { "step": 8, "file": "BackgroundJobs.cs", "find": "jobs.Add(Task.Run(() => Watch(job)));", "replace": "var task = job(stop.Token); jobs.Add(Watch(_ => task));", "says": "Start throws the exception of the job" }
+    { "step": 8, "file": "Exporter.cs", "find": "await load(name, cancel)", "replace": "load(name, cancel).Result", "says": "what blocks the thread?" },
+    { "step": 8, "file": "Exporter.cs", "find": "            await Save(text);", "replace": "            _ = Save(text);", "says": "nobody waits for it" },
+    { "step": 8, "file": "Exporter.cs", "find": "load(name, cancel)", "replace": "load(name, CancellationToken.None)", "says": "pass the token on" },
+    { "step": 9, "file": "BackgroundJobs.cs", "find": "            await stop.CancelAsync();\n            return error;", "replace": "            await Task.Yield();\n            return error;", "says": "cancel after a failure" },
+    { "step": 9, "file": "BackgroundJobs.cs", "find": " when (stop.IsCancellationRequested)", "replace": "", "says": "only a cancellation of your token is no failure" },
+    { "step": 9, "file": "BackgroundJobs.cs", "find": "jobs.Add(Task.Run(() => Watch(job)));", "replace": "var task = job(stop.Token); jobs.Add(Watch(_ => task));", "says": "Start throws the exception of the job" },
+    { "step": 10, "file": "Memory.cs", "find": "catch when (attempt < attempts) { }", "replace": "catch when (attempt <= attempts) { }", "says": "count the attempts" },
+    { "step": 10, "file": "Memory.cs", "find": "for (var attempt = 1; ; attempt++)", "replace": "for (var attempt = 1; attempt <= attempts; attempt++)", "says": "without a return" }
   ]
 }

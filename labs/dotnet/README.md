@@ -32,6 +32,7 @@ Then open the folder `work/csharp-refresher` in your editor. It contains a proje
 | `lab check NAME --skip-ahead` | Refreshers only: runs just the final steps. Passing them marks the lab as done |
 | `lab watch [NAME]` | Checks again each time you save |
 | `lab hint [NAME]` | One more hint for the current step |
+| `lab why [NAME] "TEXT"` | Saves one sentence on why a step works, and shows a model to compare. Nobody grades it |
 | `lab solution NAME` | Prints a model solution |
 | `lab serve [PORT]` | The same labs on a page in your browser |
 | `lab exam` | Shows the practical exams, or the one that is running |
@@ -50,6 +51,10 @@ Git ignores the folder `work/`. Delete it to forget everything, including your p
 `lab serve` prints an address. Open it on the same computer. The instruction is on the left, the results are on the right, and the page checks your code each time you save a file in your editor. The command line and the page use the same engine and the same progress, so you can change between them at any time.
 
 The page listens on `127.0.0.1` only. It refuses requests from other pages and other host names, needs a token that is new at each start, and shows only the texts of the labs, never files. The address contains the token, so do not pass it on. Ctrl+C in the terminal stops the page.
+
+## Say why, and write from memory
+
+After some steps the kit asks why your code works. Your sentence is saved in `work/progress.json`, next to your progress, and the model appears only after you have written yours. The labs about the language end with one method from an empty file, signature included.
 
 ## Practical exams
 
@@ -100,6 +105,8 @@ A lab is a folder in `labs/` with three parts:
 ./lab verify-course       # runs every code sample of the course and compares it with the text
 dotnet test Labs.slnx     # tests of the kit itself
 ```
+
+A step can have a `reason` with a question and a model sentence. Each lab needs at least two. A step with `memory` is the last one, and its file starts with comments only.
 
 An exam is a folder in `exams/` with an `exam.json` and one folder for each task, built like a lab. Its steps have no hints, and `review` names the stop to go back to.
 

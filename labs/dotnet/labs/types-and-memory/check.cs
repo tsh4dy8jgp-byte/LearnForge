@@ -135,3 +135,13 @@ public static class Step8
         Check.That(allocated < 1000, "10,000 calls of Add allocate nothing", $"{allocated:N0} bytes", "Add: reuse the array from the constructor");
     }
 }
+
+public static class Step9
+{
+    public static void Run()
+    {
+        Check.Equal((true, 17), (Memory.TryBuild("build-17", out var number), number), "the answer and the number for build-17", "TryBuild");
+        foreach (var text in new[] { null, "", "17", "build-", "build-x", "Build-17" })
+            Check.Equal((false, 0), (Memory.TryBuild(text, out number), number), $"the answer and the number for {Check.Show(text)}", "TryBuild: a refused text leaves 0");
+    }
+}

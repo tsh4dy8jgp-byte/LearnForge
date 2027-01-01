@@ -1,3 +1,6 @@
+using NUnit.Framework.Internal;
+using NUnit.Framework.Interfaces;
+using NUnit.Framework.Api;
 using System.Reflection;
 using Labs.Checks;
 
@@ -74,7 +77,7 @@ public static class Step6
     }
 }
 
-public static class Step7
+public static class Step8
 {
     private sealed class WeekdayOnlyAttribute : Attribute, IRunCondition { public string? SkipReason(TestEnvironment e) => e.Today.DayOfWeek is DayOfWeek.Sunday ? "not on Sundays" : null; }
     public class Tests
@@ -107,5 +110,44 @@ public static class Step7
         Check.Equal("not on Sundays", Ask<Tests>("Mixed", monday with { Today = new(2027, 2, 7) }), "two different conditions, of which one refuses", "SkipReason: different conditions must all agree");
         Check.Equal("only on macos", Ask<Moving>("Mac", monday), "a condition on the method and one on the class", "SkipReason: the method first");
         Check.Equal("quarantine until 2027-03-01: server moves", Ask<Moving>("Any", monday), "a condition on the class only", "SkipReason: then the class");
+    }
+}
+
+public class Flaky
+{
+    public static int Runs, Broken, Good;
+    [NUnit.Framework.Test, Again(3)] public void Third() => NUnit.Framework.Assert.That(++Runs, NUnit.Framework.Is.EqualTo(3));
+    [NUnit.Framework.Test, Again(2)] public void Never() { Broken++; NUnit.Framework.Assert.Fail("still broken"); }
+    [NUnit.Framework.Test, Again(3)] public void Always() => Good++;
+}
+
+public static class Step7
+{
+    public static void Run()
+    {
+        var runner = new NUnitTestAssemblyRunner(new DefaultTestAssemblyBuilder());
+        runner.Load(typeof(Flaky).Assembly, new Dictionary<string, object> { ["NumberOfTestWorkers"] = 0 });
+        var results = new Dictionary<string, ITestResult>();
+        void Collect(ITestResult result) { if (!result.Test.IsSuite) results[result.Test.Name] = result; foreach (var child in result.Children) Collect(child); }
+        Collect(runner.Run(TestListener.NULL, TestFilter.Empty));
+        Check.Equal(3, results.Count, "the number of tests that NUnit ran", "AgainAttribute: NUnit must still find the tests");
+        Check.Equal((1, TestStatus.Passed), (Flaky.Good, results["Always"].ResultState.Status), "runs and result of a test that passes at once", "Execute: stop after a success");
+        Check.Equal((3, TestStatus.Passed), (Flaky.Runs, results["Third"].ResultState.Status), "runs and result of a test that passes the third time", "Execute: run it again after a failure");
+        Check.Equal((2, TestStatus.Failed), (Flaky.Broken, results["Never"].ResultState.Status), "runs and result of a test with [Again(2)] that always fails", "Execute: give up after the last attempt");
+        Check.That(results["Never"].Message?.Contains("still broken") == true, "the message of the test", Check.Show(results["Never"].Message), "Execute: keep the last result");
+        Check.Sequence(["attempt 1 failed", "attempt 2 failed"], results["Third"].Output.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries), "the output of the test that passes the third time", "Execute: show the failed attempts");
+    }
+}
+
+public static class Step9
+{
+    public class Shop { [Feature("checkout")] public void Pays() { } public void Adds() { } }
+    public static void Run()
+    {
+        Check.Equal("checkout", Memory.FeatureOf(typeof(Shop).GetMethod("Pays")!), "the feature of a method with [Feature]", "FeatureOf");
+        string actual;
+        try { actual = Memory.FeatureOf(typeof(Shop).GetMethod("Adds")!); } catch (NullReferenceException error) { actual = error.GetType().Name; }
+        Check.Equal("none", actual, "the feature of a method without it", "FeatureOf: the attribute can be missing");
+        Check.Equal(AttributeTargets.Method, (Attribute.GetCustomAttribute(typeof(FeatureAttribute), typeof(AttributeUsageAttribute)) as AttributeUsageAttribute)?.ValidOn ?? AttributeTargets.All, "where [Feature] may stand", "FeatureAttribute: AttributeUsage");
     }
 }

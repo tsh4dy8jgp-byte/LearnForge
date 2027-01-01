@@ -1,0 +1,29 @@
+{
+  "title": "Task 2: a wait from an empty file", "stop": "async-await", "minutes": 16,
+  "steps": [
+    { "title": "Read until it fits", "file": "Wait.cs",
+      "instruction": "Write the class Wait with its method Until. The contract is in the file. This step checks the signature, and the value that is returned.",
+      "hints": [],
+      "review": "generics-and-linq" },
+    { "title": "Give up at the right time", "file": "Wait.cs",
+      "instruction": "Count the attempts, pause between them, and name the last value.",
+      "hints": [],
+      "review": "delegates" },
+    { "title": "Failures while reading", "file": "Wait.cs",
+      "instruction": "An HttpRequestException counts as an attempt. Everything else reaches the caller.",
+      "hints": [],
+      "review": "errors-files-config" },
+    { "title": "Cancel", "file": "Wait.cs",
+      "instruction": "The token ends the wait at once.",
+      "hints": [],
+      "review": "async-faults" }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Wait.cs", "find": "if (accepts(value)) return value;", "replace": "if (accepts(value) && attempt > 99) return value;", "says": "TimeoutException" },
+    { "step": 2, "file": "Wait.cs", "find": "            if (attempt > 1) await pause(cancel);\n            try", "replace": "            await pause(cancel);\n            try", "says": "pause between two reads only" },
+    { "step": 3, "file": "Wait.cs", "find": "{seen}\", failure);", "replace": "{seen}\");", "says": "keep the cause" },
+    { "step": 3, "file": "Wait.cs", "find": "catch (HttpRequestException error) { failure = error; }", "replace": "catch (Exception error) { failure = error as HttpRequestException; }", "says": "other exceptions reach the caller" },
+    { "step": 4, "file": "Wait.cs", "find": "await pause(cancel)", "replace": "await pause(default)", "says": "pass the token to pause" },
+    { "step": 4, "file": "Wait.cs", "find": "await read(cancel)", "replace": "await read(default)", "says": "pass the token to read" }
+  ]
+}

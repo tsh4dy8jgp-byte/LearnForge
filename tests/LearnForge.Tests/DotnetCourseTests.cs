@@ -57,6 +57,18 @@ public class DotnetCourseTests
     }
 
     [Fact]
+    public void Every_senior_stop_asks_for_a_result_together_with_its_reason()
+    {
+        Assert.All(Course.AvailableObjectives().Where(o => o.Id != "diagnostic" && !Refreshers.Contains(o.Id)), stop =>
+        {
+            var question = SessionQuestions.Single(q => q.Id == stop.Id + "-result-and-reason");
+            Assert.Equal((QuestionKind.Dropdown, 2), (question.Kind, question.Slots.Length));
+            var cards = Course.Decks.SelectMany(d => d.Notes).Where(n => n.ObjectiveIds.Contains(stop.Id) && n.Tags?.Contains("defend-it") == true);
+            Assert.All(cards, card => Assert.Matches("^Answer: .+\nBecause: .+\nTrade-off: .+$", card.Back));
+        });
+    }
+
+    [Fact]
     public void Every_stop_has_enough_practice_and_cards()
     {
         Assert.All(Course.AvailableObjectives().Where(o => o.Id != "diagnostic"), stop =>

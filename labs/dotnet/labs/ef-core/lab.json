@@ -1,5 +1,5 @@
 {
-  "title": "Test data with EF Core", "stop": "ef-core", "minutes": 45,
+  "title": "Test data with EF Core", "stop": "ef-core", "minutes": 55,
   "steps": [
     { "title": "A database for one test", "file": "TestDb.cs",
       "instruction": "TestDb gives each test an empty SQLite database in memory. Finish its constructor.",
@@ -9,7 +9,8 @@
       "hints": ["Add the orders to customer.Orders, and only the customer to the context.", "After SaveChanges, customer.Id has the value from the database."] },
     { "title": "An assertion that looks at old data", "file": "Queries.cs",
       "instruction": "The shop has changed an order, but StateInDatabase still returns the old state. Repair it.",
-      "hints": ["The context keeps one object per row. When a query finds the row again, you get the object you already have, with its old values.", "AsNoTracking() leaves the memory of the context out. A new context for each assertion does the same."] },
+      "hints": ["The context keeps one object per row. When a query finds the row again, you get the object you already have, with its old values.", "AsNoTracking() leaves the memory of the context out. A new context for each assertion does the same."],
+      "reason": {"question": "Why did the query return old data although it ran again?", "model": "The context already tracked this order and returned its own object, without the new values from the row."} },
     { "title": "One question instead of a hundred", "file": "Queries.cs",
       "instruction": "OrderCounts sends one SQL command for each customer. Return the same lines with a single command.",
       "hints": ["Inside a query you can use c.Orders.Count. EF Core turns it into SQL.", "Select the name and the number, call ToList, and then build the texts."] },
@@ -22,6 +23,10 @@
     { "title": "Undo everything", "file": "Queries.cs",
       "instruction": "WithRollback runs a test and takes back what it saved, also after a failure. The context must forget the objects too.",
       "hints": ["shop.Database.BeginTransaction(), and never Commit.", "ChangeTracker.Clear() belongs into the finally block."] },
+    { "title": "The test that passes on the wrong database", "file": "Invoices.cs",
+      "instruction": "PlaceOrder has a test with the in-memory provider, and it is green. On a real database the same call fails. Find out which rule the in-memory provider ignores, and repair PlaceOrder. The customer with this email is created when there is none.",
+      "hints": ["The in-memory provider is no relational database: it does not check foreign keys or unique indexes, and has no SQL.", "An order with a CustomerId that does not exist is refused by SQLite.", "Look for the customer by email first. Without one, create it, and add the order to its Orders."],
+      "reason": {"question": "Why was the test with the in-memory provider green?", "model": "It stores objects and checks no relational rules, so a missing customer or a second equal email does not matter to it."} },
     { "title": "Clean up beside other tests", "file": "DataScope.cs", "challenge": true,
       "instruction": "Tests run in parallel against one database, and some leave customers behind. Write DataScope, which removes exactly its own data. The contract is at the top of the file.",
       "hints": ["Remember the ids, not the objects.", "ExecuteDeleteAsync deletes with a condition. It loads nothing, and a missing row is no error.", "Delete by CustomerId: then the orders that the shop has added are included."] }
@@ -35,8 +40,10 @@
     { "step": 6, "file": "Queries.cs", "find": " when (error.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })", "replace": "", "says": "false only for the unique index" },
     { "step": 6, "file": "Queries.cs", "find": "            shop.Entry(customer).State = EntityState.Detached;\n", "replace": "", "says": "still holds the refused customer" },
     { "step": 7, "file": "Queries.cs", "find": "            shop.ChangeTracker.Clear();\n", "replace": "", "says": "ChangeTracker.Clear" },
-    { "step": 8, "file": "DataScope.cs", "find": "        await shop.Orders.Where(o => customers.Contains(o.CustomerId)).ExecuteDeleteAsync();\n", "replace": "", "says": "Orders go first" },
-    { "step": 8, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "await shop.Customers.ExecuteDeleteAsync();", "says": "Orders go first" },
-    { "step": 8, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "foreach (var id in customers) shop.Remove(new Customer { Id = id, Name = \"\", Email = \"\" }); await shop.SaveChangesAsync();", "says": "a row that is already gone" }
+    { "step": 8, "file": "Invoices.cs", "find": "shop.Customers.SingleOrDefault(c => c.Email == email);", "replace": "(Customer?)null;", "says": "UNIQUE constraint failed" },
+    { "step": 8, "file": "Invoices.cs", "find": "customer.Orders.Add(new Order { Cents = cents });", "replace": "shop.Orders.Add(new Order { Cents = cents });", "says": "FOREIGN KEY constraint failed" },
+    { "step": 9, "file": "DataScope.cs", "find": "        await shop.Orders.Where(o => customers.Contains(o.CustomerId)).ExecuteDeleteAsync();\n", "replace": "", "says": "Orders go first" },
+    { "step": 9, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "await shop.Customers.ExecuteDeleteAsync();", "says": "Orders go first" },
+    { "step": 9, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "foreach (var id in customers) shop.Remove(new Customer { Id = id, Name = \"\", Email = \"\" }); await shop.SaveChangesAsync();", "says": "a row that is already gone" }
   ]
 }

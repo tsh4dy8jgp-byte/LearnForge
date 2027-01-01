@@ -101,3 +101,16 @@ public static class Step8
         Check.Throws<ArgumentOutOfRangeException>(() => Shards.Spread([1], _ => 1, 0), "zero workers", "Spread: the number of workers");
     }
 }
+
+public static class Step9
+{
+    public static void Run()
+    {
+        var reads = 0;
+        IEnumerable<(string Suite, int Id)> Source() { reads++; yield return ("cart", 1); yield return ("pay", 2); yield return ("cart", 3); }
+        Dictionary<string, List<(string Suite, int Id)>> index = Memory.Index(Source(), r => r.Suite);
+        Check.Sequence([1, 3], index.GetValueOrDefault("cart")?.Select(r => r.Id), "the items for cart", "Index: keep every item of a key");
+        Check.Equal((2, 1), (index.Count, reads), "the number of keys, and how often the source was read", "Index: read the source once");
+        Check.Equal(2, Memory.Index([1, 2, 3], n => n % 2 == 0)[false].Count, "the odd numbers in an index of int by bool", "Index: no type may be fixed");
+    }
+}

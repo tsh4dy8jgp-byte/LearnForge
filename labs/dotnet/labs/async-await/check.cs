@@ -199,3 +199,21 @@ public static class Step8
         Check.Equal(8, await patient, "the value for the caller that did not cancel", "Get: the creation goes on for the others");
     }
 }
+
+public static class Step9
+{
+    public static async Task Run()
+    {
+        var bothStarted = new TaskCompletionSource();
+        var started = 0;
+        async Task<T> Load<T>(T value) { if (Interlocked.Increment(ref started) == 2) bothStarted.SetResult(); await bothStarted.Task; return value; }
+        var call = Memory.Both(() => Load(7), () => Load("ana"));
+        if (await Task.WhenAny(call, Task.Delay(2000)) != call) Check.Fail("two requests that run together", "the second did not start while the first was running", "Both: start both before the first await");
+        (int, string) result = await call;
+        Check.Equal((7, "ana"), result, "the two results", "Both");
+
+        static async Task<T> Fail<T>(string message) { await Task.Yield(); throw new IOException(message); }
+        var error = await Check.ThrowsAsync<AggregateException>(() => Memory.Both(() => Fail<int>("user"), () => Fail<string>("order")), "two requests that fail", "Both: await shows one failure only");
+        Check.Sequence(["order", "user"], error.InnerExceptions.Select(e => e.Message).Order(), "the failures", "Both: the task of WhenAll has all of them");
+    }
+}

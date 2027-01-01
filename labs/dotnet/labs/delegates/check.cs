@@ -86,7 +86,7 @@ public static class Step6
     }
 }
 
-public static class Step7
+public static class Step8
 {
     public static void Run()
     {
@@ -113,5 +113,32 @@ public static class Step7
         growing.Use((_, rest) => { growing.Use((_, more) => { log.Add("late"); more(); }); rest(); });
         growing.Run("x", () => log.Add("work"));
         Check.Sequence(["work"], log, "the log when a wrapper is added during the run", "Run: which wrappers belong to this run?");
+    }
+}
+
+public static class Step7
+{
+    public static void Run()
+    {
+        Func<string, string> checks = page => "title of " + page;
+        checks += page => "3 links";
+        Check.Sequence(["title of cart", "3 links"], Answers.Of(checks, "cart"), "the answers of two checks", "Answers.Of: one call returns the last answer only");
+        checks += page => throw new TimeoutException("no footer");
+        checks += page => "ok";
+        Check.Sequence(["title of pay", "3 links", "TimeoutException: no footer", "ok"], Answers.Of(checks, "pay"), "the answers when the third of four checks throws", "Answers.Of: the checks after a failure");
+    }
+}
+
+public static class Step9
+{
+    public static void Run()
+    {
+        var times = new List<TimeSpan>();
+        Check.Equal(42, Memory.Timed(() => { Thread.Sleep(30); return 42; }, times.Add), "the value of the work", "Timed");
+        Check.Equal("ok", Memory.Timed(() => "ok", times.Add), "the value when the work returns a text", "Timed: the type of the value must stay open");
+        Check.Equal(2, times.Count, "the number of reports", "Timed: call report once for each call");
+        Check.That(times[0].TotalMilliseconds is >= 20 and < 5000, "about 30 ms for work that sleeps 30 ms", $"{times[0].TotalMilliseconds} ms", "Timed: measure around the work");
+        Check.Throws<IOException>(() => Memory.Timed<int>(() => throw new IOException(), times.Add), "what the caller sees when the work throws", "Timed: let the exception continue");
+        Check.Equal(3, times.Count, "the number of reports when the work throws", "Timed: report in every case");
     }
 }

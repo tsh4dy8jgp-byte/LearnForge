@@ -108,3 +108,16 @@ public static class Step8
         Check.Equal(0, TestPlan.Empty.Count + (TestPlan.Empty.Add("x").Count - 1), "Empty after something was added to it", "Empty is shared by everybody");
     }
 }
+
+public static class Step9
+{
+    public static void Run()
+    {
+        var source = new List<string?> { "admin", "guest", null, "admin" };
+        var rest = Memory.Without(source, "admin");
+        source.Add("late");
+        Check.Sequence(["guest", null], rest, "the rest, after the source has changed", "Without: a copy, and not a view or a query");
+        Check.Sequence([1, 3], Memory.Without([1, 2, 3], 2), "the rest of a list of numbers", "Without: the type must stay open");
+        Check.That((object)rest is not (List<string> or string[]), "a list that no cast can open", $"a {rest.GetType().Name}", "Without: a caller can cast this and change it");
+    }
+}

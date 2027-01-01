@@ -1,6 +1,7 @@
 <Project>
   <!-- Every package version of the lab kit is pinned here, and only here. Checked on 2027-01-02. -->
   <ItemGroup Label="What the labs use">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />

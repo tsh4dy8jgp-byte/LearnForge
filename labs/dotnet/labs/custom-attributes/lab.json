@@ -1,5 +1,5 @@
 {
-  "title": "Custom attributes", "stop": "custom-attributes", "minutes": 35,
+  "title": "Custom attributes", "stop": "custom-attributes", "minutes": 60,
   "steps": [
     { "title": "Say where an attribute may stand", "file": "Attributes.cs",
       "instruction": "[Owner] is allowed on classes and methods only, and only once at each place. Make the compiler refuse everything else.",
@@ -15,13 +15,21 @@
       "hints": ["GetCustomAttribute throws when there are two. GetCustomAttributes<BugAttribute>() gives them all.", "Concat, Where, Select, Distinct, Order"] },
     { "title": "Read without running code", "file": "Metadata.cs",
       "instruction": "NeedsServerAttribute does work in its constructor. Read its address without creating the attribute.",
-      "hints": ["GetCustomAttributesData returns descriptions of the attributes.", "Each description has an AttributeType and ConstructorArguments with a Value."] },
+      "hints": ["GetCustomAttributesData returns descriptions of the attributes.", "Each description has an AttributeType and ConstructorArguments with a Value."],
+      "reason": {"question": "Why can reading an attribute be slow or even fail?", "model": "Each question creates a new object and runs its constructor, and only the attribute data can be read without that."} },
     { "title": "A rule for the whole suite", "file": "Metadata.cs",
       "instruction": "WithoutOwner returns the public methods of a class for which nobody is responsible. A build can then refuse them.",
       "hints": ["Team already knows both places.", "The get and set methods of properties have IsSpecialName. Methods such as ToString have the DeclaringType object."] },
+    { "title": "An attribute that changes the run", "file": "Again.cs",
+      "instruction": "[Again(3)] on an NUnit test runs it again after a failure, up to 3 times in total. Each failed attempt but the last writes \"attempt 1 failed\" to the output of the test, so that nothing is hidden. Write the loop.",
+      "hints": ["NUnit calls Wrap because the attribute has the interface IRepeatTest. inner.Execute(context) runs the test once.", "A failed test arrives as a result or as an exception. Catch it and call context.CurrentResult.RecordException(error).", "Before the next attempt: context.CurrentResult = context.CurrentTest.MakeTestResult(); The new result has an empty output, so write the notes of all earlier attempts to context.OutWriter after this line."],
+      "reason": {"question": "Nobody registers [Again]. Why does it work all the same?", "model": "NUnit reads the attributes of each test and asks for those with IRepeatTest, so finding them takes the place of registering."} },
     { "title": "Conditions for a run", "file": "Conditions.cs", "challenge": true,
       "instruction": "Write [OnlyOn], [Quarantine] and the class Selection, which decides whether a test runs and why not. The contract is in the file.",
-      "hints": ["Let the attributes implement IRunCondition. Then Selection does not need to know them.", "GetCustomAttributes().OfType<IRunCondition>() finds all of them, also unknown ones.", "Group by GetType(): within a group one must fit, and all groups must fit."] }
+      "hints": ["Let the attributes implement IRunCondition. Then Selection does not need to know them.", "GetCustomAttributes().OfType<IRunCondition>() finds all of them, also unknown ones.", "Group by GetType(): within a group one must fit, and all groups must fit."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "Write an attribute [Feature(\"checkout\")] for methods, which does nothing by itself. Then the static class Memory gets a method FeatureOf(method). It takes a MethodInfo and returns the name, or \"none\" without the attribute. The file is empty, so you write the signature too.",
+      "hints": ["The class is called FeatureAttribute and derives from Attribute. Its constructor takes the name.", "[AttributeUsage(AttributeTargets.Method)] limits the place.", "method.GetCustomAttribute<FeatureAttribute>()?.Name ?? \"none\", with using System.Reflection;"] }
   ],
   "mistakes": [
     { "step": 1, "file": "Attributes.cs", "find": "[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]\n", "replace": "", "says": "where [Owner] may stand" },
@@ -30,8 +38,13 @@
     { "step": 4, "file": "Metadata.cs", "find": ".Distinct().Order().ToArray()", "replace": ".Order().ToArray()", "says": "without repetition" },
     { "step": 5, "file": "Metadata.cs", "find": "return test.GetCustomAttributesData().FirstOrDefault(d => d.AttributeType == typeof(NeedsServerAttribute))?.ConstructorArguments[0].Value as string;", "replace": "return test.GetCustomAttribute<NeedsServerAttribute>()?.Address;", "says": "runs the constructor" },
     { "step": 6, "file": "Metadata.cs", "find": " && !m.IsSpecialName", "replace": "", "says": "leave out properties" },
-    { "step": 7, "file": "Conditions.cs", "find": "environment.Today < DateOnly", "replace": "environment.Today <= DateOnly", "says": "runs from this day on" },
-    { "step": 7, "file": "Conditions.cs", "find": "if (!reasons.Contains(null)) return reasons[0];", "replace": "if (reasons.Any(r => r is not null)) return reasons.First(r => r is not null);", "says": "one of several [OnlyOn] is enough" },
-    { "step": 7, "file": "Conditions.cs", "find": "At(test, environment) ?? At(test.ReflectedType!, environment)", "replace": "At(test.ReflectedType!, environment) ?? At(test, environment)", "says": "the method first" }
+    { "step": 7, "file": "Again.cs", "find": "|| attempt == attempts) return", "replace": "|| attempt > attempts) return", "says": "give up after the last attempt" },
+    { "step": 7, "file": "Again.cs", "find": "for (var failed = 1; failed <= attempt; failed++) context", "replace": "for (var failed = attempt; failed <= attempt; failed++) context", "says": "show the failed attempts" },
+    { "step": 7, "file": "Again.cs", "find": "!= TestStatus.Failed ||", "replace": "== TestStatus.Failed ||", "says": "Execute" },
+    { "step": 8, "file": "Conditions.cs", "find": "environment.Today < DateOnly", "replace": "environment.Today <= DateOnly", "says": "runs from this day on" },
+    { "step": 8, "file": "Conditions.cs", "find": "if (!reasons.Contains(null)) return reasons[0];", "replace": "if (reasons.Any(r => r is not null)) return reasons.First(r => r is not null);", "says": "one of several [OnlyOn] is enough" },
+    { "step": 8, "file": "Conditions.cs", "find": "At(test, environment) ?? At(test.ReflectedType!, environment)", "replace": "At(test.ReflectedType!, environment) ?? At(test, environment)", "says": "the method first" },
+    { "step": 9, "file": "Memory.cs", "find": "?.Name ?? \"none\"", "replace": "!.Name", "says": "the attribute can be missing" },
+    { "step": 9, "file": "Memory.cs", "find": "[AttributeUsage(AttributeTargets.Method)]\n", "replace": "", "says": "AttributeUsage" }
   ]
 }

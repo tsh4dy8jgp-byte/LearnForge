@@ -1,4 +1,4 @@
 {
   "title": "Checkpoint 1, practical part", "minutes": 45,
-  "tasks": ["run-summary", "inbox", "nightly-repair"]
+  "tasks": ["run-summary", "wait-until", "nightly-repair"]
 }

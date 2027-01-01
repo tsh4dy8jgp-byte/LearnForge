@@ -1,18 +1,20 @@
 {
-  "title": "Async and await", "stop": "async-await", "minutes": 45,
+  "title": "Async and await", "stop": "async-await", "minutes": 58,
   "steps": [
     { "title": "Wait without blocking", "file": "Loading.cs",
       "instruction": "Describe loads an order and returns a text such as \"order 7: paid\". It must return its task at once, while the order is still on its way.",
       "hints": ["Add async to the method, and await in front of the call.", "An async method returns the string itself. The compiler puts it into the Task."] },
     { "title": "Load at the same time", "file": "Loading.cs",
       "instruction": "Ten orders of 300 ms each should not take 3 seconds. All starts every load before it waits for the first, and returns the orders in the order of the ids.",
-      "hints": ["A task starts when you call the method, not when you await it.", "Task.WhenAll waits for all, and keeps the order of its input."] },
+      "hints": ["A task starts when you call the method, not when you await it.", "Task.WhenAll waits for all, and keeps the order of its input."],
+      "reason": {"question": "Why does the first version need 3 seconds and yours 0.3?", "model": "Each await in a loop waits before the next call starts, while your version starts all calls and waits once."} },
     { "title": "But not too many", "file": "Loading.cs",
       "instruction": "The test server breaks under 200 requests at once. Some keeps at most atMost loads running. A load that fails must not block the others.",
       "hints": ["await permits.WaitAsync() before a load, and permits.Release() after it.", "Release in finally. Otherwise a failure keeps its permit for ever."] },
     { "title": "See every failure", "file": "Loading.cs",
       "instruction": "Cleanup runs all cleanups at the same time and returns the message of each one that failed.",
-      "hints": ["await on Task.WhenAll throws only one of the exceptions.", "Write a small async method that runs one cleanup in try, and returns its message or null.", "The call itself can throw too, so it belongs inside the try."] },
+      "hints": ["await on Task.WhenAll throws only one of the exceptions.", "Write a small async method that runs one cleanup in try, and returns its message or null.", "The call itself can throw too, so it belongs inside the try."],
+      "reason": {"question": "Why is catching the exception of await not enough?", "model": "await rethrows one of the failures, and only the Exception of the WhenAll task holds all of them."} },
     { "title": "Wait for a condition", "file": "Loading.cs",
       "instruction": "Until asks a condition again and again, and gives up after the timeout. Use the clock for everything, so that the check of this method takes no real time.",
       "hints": ["clock.GetTimestamp() and clock.GetElapsedTime(start) measure time. Task.Delay(pause, clock) waits.", "Decide whether the time is over before you ask. Then the last question comes at the end of the timeout."] },
@@ -24,7 +26,10 @@
       "hints": ["A constructor cannot be async. Use a private one and a static method Create.", "Implement IAsyncDisposable: public async ValueTask DisposeAsync()"] },
     { "title": "Share expensive test data", "file": "SharedData.cs", "challenge": true,
       "instruction": "Twenty parallel tests need the same user, and each one creates it. Write SharedData, so that it is created once. The contract is at the top of the file.",
-      "hints": ["Keep the Task in a ConcurrentDictionary, not the finished value. Then later callers can wait for it.", "GetOrAdd may run its function more than once. Put a Lazy around the task.", "task.WaitAsync(cancel) ends one wait without touching the task."] }
+      "hints": ["Keep the Task in a ConcurrentDictionary, not the finished value. Then later callers can wait for it.", "GetOrAdd may run its function more than once. Put a Lazy around the task.", "task.WaitAsync(cancel) ends one wait without touching the task."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets a generic method Both. await Memory.Both(first, second) starts two requests together and returns both results as a tuple. The results can have different types. When something fails, the caller gets one AggregateException with every failure. The file is empty, so you write the signature too.",
+      "hints": ["A method that contains await needs the word async and returns a Task: public static async Task<(A, B)> Both<A, B>(Func<Task<A>> first, Func<Task<B>> second)", "Call both functions before you await anything. Then await Task.WhenAll.", "await throws one failure only. Keep the task of WhenAll in a variable: its Exception has them all."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Loading.cs", "find": "var order = await load();", "replace": "await Task.CompletedTask; var order = load().Result;", "says": "it blocks the thread" },
@@ -37,6 +42,8 @@
     { "step": 7, "file": "TempOrder.cs", "find": "public async ValueTask DisposeAsync() => await orders.Delete(Id);", "replace": "public ValueTask DisposeAsync() { _ = orders.Delete(Id); return default; }", "says": "wait until the order is deleted" },
     { "step": 8, "file": "SharedData.cs", "find": "                values.TryRemove(new(key, mine!));\n", "replace": "", "says": "do not remember a failure" },
     { "step": 8, "file": "SharedData.cs", "find": ".Value.WaitAsync(cancel)", "replace": ".Value", "says": "a cancelled caller stops waiting" },
-    { "step": 8, "file": "SharedData.cs", "find": "return values.GetOrAdd(key, mine).Value", "replace": "return (values.TryGetValue(key, out var known) && known.IsValueCreated && known.Value.IsCompleted ? known : values[key] = mine).Value", "says": "50 callers get the same value" }
+    { "step": 8, "file": "SharedData.cs", "find": "return values.GetOrAdd(key, mine).Value", "replace": "return (values.TryGetValue(key, out var known) && known.IsValueCreated && known.Value.IsCompleted ? known : values[key] = mine).Value", "says": "50 callers get the same value" },
+    { "step": 9, "file": "Memory.cs", "find": "        var a = first();\n        var b = second();\n", "replace": "        var a = first();\n        await a;\n        var b = second();\n", "says": "start both before the first await" },
+    { "step": 9, "file": "Memory.cs", "find": "        catch when (all.Exception is not null) { throw all.Exception; }", "replace": "        finally { }", "says": "await shows one failure only" }
   ]
 }

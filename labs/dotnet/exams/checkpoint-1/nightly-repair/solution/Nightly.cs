@@ -1,12 +1,4 @@
-using System.Reflection;
-
 // This program compiles, and it is wrong in five places. Repair it. Do not change names or signatures.
-
-[AttributeUsage(AttributeTargets.Method)]
-public sealed class TeamAttribute(string name) : Attribute
-{
-    public string Name { get; } = name;
-}
 
 public struct Counter
 {
@@ -94,12 +86,19 @@ public static class Nightly
         // lab:end
     }
 
-    /// <summary>The names of the public methods of a team, in alphabetical order. Methods without a team belong to nobody.</summary>
-    public static string[] TestsOf(string team, Type type)
+    /// <summary>The report as a stream in UTF-8, one line for each result. The mail program reads it from the start, and closes it.</summary>
+    public static Stream Attachment(IEnumerable<string> results)
     {
-        // lab:begin Task 3, step 5: a NullReferenceException as soon as one method has no team.
-        // lab:give return type.GetMethods().Where(m => m.GetCustomAttribute<TeamAttribute>()!.Name == team).Select(m => m.Name).Order().ToArray();
-        return type.GetMethods().Where(m => m.GetCustomAttribute<TeamAttribute>()?.Name == team).Select(m => m.Name).Order(StringComparer.Ordinal).ToArray();
+        var report = new MemoryStream();
+        // lab:begin Task 3, step 5: the attachment of every mail is empty, or the mail program reports a closed stream.
+        // lab:give using var writer = new StreamWriter(report);
+        // lab:give foreach (var result in results) writer.WriteLine(result);
+        // lab:give report.Position = 0;
+        // lab:give return report;
+        using (var writer = new StreamWriter(report, leaveOpen: true))
+            foreach (var result in results) writer.WriteLine(result);
+        report.Position = 0;
+        return report;
         // lab:end
     }
 }

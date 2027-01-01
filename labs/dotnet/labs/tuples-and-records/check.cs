@@ -68,7 +68,7 @@ public static class Step6
     }
 }
 
-public static class Step7
+public static class Step8
 {
     public static void Run()
     {
@@ -83,5 +83,33 @@ public static class Step7
         Check.Equal("Status 200 404", Show(Comparison.Differences(expected, new(404, "application/json", 1, null), 0, "Total", "Currency")), "the differences when Total and Currency are ignored", "Differences: ignore");
         Check.Throws<ArgumentException>(() => Comparison.Differences(expected, expected, 0, "total"), "ignoring the unknown field \"total\"", "Differences: a typo in ignore");
         Check.Throws<ArgumentOutOfRangeException>(() => Comparison.Differences(expected, expected, -1), "a negative tolerance", "Differences: tolerance");
+    }
+}
+
+public static class Step7
+{
+    public static void Run()
+    {
+        Check.Equal(false, new RunClass("pay", 1.5).Equals(new RunClass("pay", 1.5)), "RunClass: equality of two objects with equal values", "RunClass: it has an identity");
+        Check.Equal(true, new RunRecord("pay", 1.5).Equals(new RunRecord("pay", 1.5)), "RunRecord: equality of two objects with equal values", "RunRecord");
+        Check.Equal(true, new RunValue("pay", 1.5).Equals(new RunValue("pay", 1.5)), "RunValue: equality of two objects with equal values", "RunValue");
+        Check.Equal(false, typeof(RunClass).IsValueType, "RunClass: whether an assignment copies", "RunClass");
+        Check.Equal(false, typeof(RunRecord).IsValueType, "RunRecord: whether an assignment copies", "RunRecord: an assignment must share the object");
+        Check.Equal(true, typeof(RunValue).IsValueType, "RunValue: whether an assignment copies", "RunValue: a record alone is a class");
+        foreach (var type in new[] { typeof(RunClass), typeof(RunRecord), typeof(RunValue) })
+            foreach (var property in type.GetProperties())
+                Check.That(property.SetMethod is not { IsPublic: true } set || set.ReturnParameter.GetRequiredCustomModifiers().Length > 0, $"{type.Name}.{property.Name} without a public set", "it can be set from outside", type.Name);
+        Check.Equal(("pay", 1.5, "pay", 1.5), (new RunClass("pay", 1.5).Name, new RunClass("pay", 1.5).Seconds, new RunValue("pay", 1.5).Name, new RunValue("pay", 1.5).Seconds), "the values", "the constructors");
+    }
+}
+
+public static class Step9
+{
+    public static void Run()
+    {
+        var answer = Memory.Extremes([new("login", 120), new("pay", 900), new("cart", 80)]);
+        Check.Equal(("cart", 80), (answer.Fastest.Test, answer.Fastest.Ms), "the fastest of three runs", "Extremes");
+        Check.Equal(("pay", 900), (answer.Slowest.Test, answer.Slowest.Ms), "the slowest of three runs", "Extremes");
+        Check.Throws<ArgumentException>(() => Memory.Extremes([]), "no runs", "Extremes");
     }
 }

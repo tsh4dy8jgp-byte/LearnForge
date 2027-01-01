@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": ".NET test automation, senior level",
- "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 42 hours over six weeks, plus refreshers that you can skip. Weeks 1 to 4 and the first checkpoint exam are ready. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
+ "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip. Weeks 1 to 4 and the first checkpoint exam are ready. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
  "profile": "hybrid",
  "goal": "mastery",
@@ -411,7 +411,7 @@
     {
      "kind": "text",
      "title": "When to do the refreshers",
-     "text": "Do C# language and Objects and collections this week. Test runner basics can wait until week 5 and API testing basics until week 6, because nothing earlier needs them."
+     "text": "If you have not written C# for some time, plan both refreshers of week 1, C# language and Objects and collections, and skip one only when the diagnostic shows that you know it. Test runner basics can wait until week 5 and API testing basics until week 6, because nothing earlier needs them."
     },
     {
      "kind": "text",
@@ -1445,16 +1445,21 @@
   {
    "id": "types-and-memory-lab",
    "title": "Lab: timings that do not get lost",
-   "summary": "Seven steps about copies, references and boxes, and a buffer that never grows.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "types-and-memory"
    ],
-   "minutes": 45,
+   "minutes": 50,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start types-and-memory\n./lab watch\n\n# Windows\n.\\lab start types-and-memory\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -1674,16 +1679,21 @@
   {
    "id": "generics-and-linq-lab",
    "title": "Lab: a report from 40,000 results",
-   "summary": "Seven queries and a generic method that spreads a slow suite over workers.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "generics-and-linq"
    ],
-   "minutes": 50,
+   "minutes": 55,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start generics-and-linq\n./lab watch\n\n# Windows\n.\\lab start generics-and-linq\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -1918,7 +1928,7 @@
   {
    "id": "errors-files-config-lab",
    "title": "Lab: a setup that explains itself",
-   "summary": "Nine steps with filters, temporary folders, live logs and settings, and a folder that keeps artifacts only for failures.",
+   "summary": "Nine small steps, a challenge without steps.",
    "objectiveIds": [
     "errors-files-config"
    ],
@@ -1928,6 +1938,11 @@
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start errors-files-config\n./lab watch\n\n# Windows\n.\\lab start errors-files-config\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -1953,7 +1968,7 @@
    "objectiveIds": [
     "delegates"
    ],
-   "minutes": 20,
+   "minutes": 23,
    "blocks": [
     {
      "kind": "text",
@@ -2016,6 +2031,16 @@
      "kind": "code",
      "title": "Multicast",
      "text": "Action cleanup = () => Console.WriteLine(\"close browser\");\ncleanup += () => Console.WriteLine(\"delete user\");\ncleanup();\n\nFunc<int> rules = () => 1;\nrules += () => 2;\nConsole.WriteLine(rules());                       // only the last answer\nConsole.WriteLine(rules.GetInvocationList().Length);\n\n// Output\nclose browser\ndelete user\n2\n2"
+    },
+    {
+     "kind": "text",
+     "title": "A Func can be joined too",
+     "text": "That surprises many people. += is allowed for every delegate type. All functions run, but a call can return only one value, and that is the last one. When each answer counts, ask the targets one by one."
+    },
+    {
+     "kind": "code",
+     "title": "One call, and every result",
+     "text": "Func<string, string> checks = page => $\"{page}: title ok\";\nchecks += page => $\"{page}: 3 broken links\";\n\nConsole.WriteLine(checks(\"cart\"));\nforeach (Func<string, string> check in checks.GetInvocationList())\n    Console.WriteLine(\"- \" + check(\"cart\"));\n\n// Output\ncart: 3 broken links\n- cart: title ok\n- cart: 3 broken links"
     },
     {
      "kind": "question",
@@ -2122,16 +2147,21 @@
   {
    "id": "delegates-lab",
    "title": "Lab: steps that can be wrapped",
-   "summary": "Six steps about functions as values, and a pipeline that wraps each test step.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "delegates"
    ],
-   "minutes": 35,
+   "minutes": 55,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start delegates\n./lab watch\n\n# Windows\n.\\lab start delegates\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -2298,16 +2328,21 @@
   {
    "id": "events-lab",
    "title": "Lab: a runner that only tells",
-   "summary": "Six steps about raising, leaving and waiting, and an event bus.",
+   "summary": "Six small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "events"
    ],
-   "minutes": 40,
+   "minutes": 45,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start events\n./lab watch\n\n# Windows\n.\\lab start events\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -2333,7 +2368,7 @@
    "objectiveIds": [
     "tuples-and-records"
    ],
-   "minutes": 15,
+   "minutes": 18,
    "blocks": [
     {
      "kind": "text",
@@ -2359,6 +2394,37 @@
      "kind": "code",
      "title": "Records: equality, text and copies for free",
      "text": "var ana = new User(\"ana\", \"customer\");\nConsole.WriteLine(ana == new User(\"ana\", \"customer\"));\nvar admin = ana with { Role = \"admin\" };\nConsole.WriteLine(ana);\nConsole.WriteLine(admin);\nvar (name, role, _) = admin;\nConsole.WriteLine($\"{name}/{role}\");\n\nrecord User(string Name, string Role, string Country = \"NL\");\n\n// Output\nTrue\nUser { Name = ana, Role = customer, Country = NL }\nUser { Name = ana, Role = admin, Country = NL }\nana/admin"
+    },
+    {
+     "kind": "table",
+     "title": "Two questions, three types",
+     "text": "A common mistake is to answer the first question and believe that the second one is answered too. A record compares by value, and it is still a class.",
+     "rows": [
+      [
+       "Type",
+       "Are two with equal values equal?",
+       "What does an assignment do?",
+       "Use it for"
+      ],
+      [
+       "class",
+       "No",
+       "Shares the object",
+       "Things with an identity: a page, a session"
+      ],
+      [
+       "record",
+       "Yes",
+       "Shares the object",
+       "Test data and expected results"
+      ],
+      [
+       "record struct",
+       "Yes",
+       "Copies the values",
+       "Small values in large numbers, such as a key"
+      ]
+     ]
     },
     {
      "kind": "question",
@@ -2507,16 +2573,21 @@
   {
    "id": "tuples-and-records-lab",
    "title": "Lab: test data that compares itself",
-   "summary": "Six steps with tuples and records, and a comparison that explains the difference.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "tuples-and-records"
    ],
-   "minutes": 35,
+   "minutes": 50,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start tuples-and-records\n./lab watch\n\n# Windows\n.\\lab start tuples-and-records\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -2711,16 +2782,21 @@
   {
    "id": "read-only-collections-lab",
    "title": "Lab: test data nobody can spoil",
-   "summary": "Seven steps from a view to a frozen table, and a plan that workers share without a lock.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "read-only-collections"
    ],
-   "minutes": 35,
+   "minutes": 42,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start read-only-collections\n./lab watch\n\n# Windows\n.\\lab start read-only-collections\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -2900,7 +2976,7 @@
   {
    "id": "project-test-logger-lab",
    "title": "Lab: build the logger",
-   "summary": "Six steps and a challenge, in which the work of two weeks comes together.",
+   "summary": "Six small steps, a challenge without steps.",
    "objectiveIds": [
     "project-test-logger"
    ],
@@ -2910,6 +2986,11 @@
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start test-logger\n./lab watch\n\n# Windows\n.\\lab start test-logger\n.\\lab watch"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -3114,16 +3195,21 @@
   {
    "id": "reflection-lab",
    "title": "Lab: your own small runner",
-   "summary": "Seven steps from GetMethods to fast delegates, and a runner as the challenge.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "reflection"
    ],
-   "minutes": 40,
+   "minutes": 45,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start reflection\n./lab watch\n\n# Windows\n.\\lab start reflection\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -3165,6 +3251,11 @@
      "kind": "text",
      "title": "What an attribute is",
      "text": "It is a class that derives from Attribute, and a note in the assembly with constant arguments. It does nothing. Nothing happens until some code looks for it. [Test] makes a method a test only because NUnit asks for it."
+    },
+    {
+     "kind": "callout",
+     "title": "There is nothing to register",
+     "text": "People often search for the place where a new attribute must be registered. There is none. The reader goes to the method and asks. That is why you first write an attribute that does nothing, then the code that reads it, and in the lab a version that NUnit reads."
     },
     {
      "kind": "code",
@@ -3228,7 +3319,7 @@
    "objectiveIds": [
     "custom-attributes"
    ],
-   "minutes": 15,
+   "minutes": 18,
    "blocks": [
     {
      "kind": "text",
@@ -3239,6 +3330,16 @@
      "kind": "code",
      "title": "Every question creates a new object",
      "text": "using System.Reflection;\n\nvar type = typeof(Tests);\ntype.GetCustomAttribute<NoteAttribute>()!.Text = \"changed\";\nConsole.WriteLine(type.GetCustomAttribute<NoteAttribute>()!.Text);\n\npublic sealed class NoteAttribute : Attribute { public string Text { get; set; } = \"original\"; }\n[Note] public class Tests { }\n\n// Output\noriginal"
+    },
+    {
+     "kind": "text",
+     "title": "An attribute that NUnit asks for",
+     "text": "NUnit does not know your class, but it knows its own interfaces. When your attribute has one of them, NUnit calls it at the right moment. TestActionAttribute is the simplest: code before and after a test."
+    },
+    {
+     "kind": "code",
+     "title": "A note on every slow test",
+     "text": "using System.Diagnostics;\nusing NUnit.Framework;\nusing NUnit.Framework.Interfaces;\n\n[AttributeUsage(AttributeTargets.Method)]\npublic sealed class WarnAfterAttribute(int milliseconds) : TestActionAttribute\n{\n    private Stopwatch clock = new();\n\n    public override void BeforeTest(ITest test) => clock = Stopwatch.StartNew();\n\n    public override void AfterTest(ITest test)\n    {\n        if (clock.ElapsedMilliseconds > milliseconds) TestContext.Out.WriteLine($\"{test.Name} is slow: {clock.ElapsedMilliseconds} ms\");\n    }\n}"
     },
     {
      "kind": "question",
@@ -3308,16 +3409,21 @@
   {
    "id": "custom-attributes-lab",
    "title": "Lab: conditions for a run",
-   "summary": "Six steps with owners and bugs, and a challenge with conditions that your code has never seen.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "custom-attributes"
    ],
-   "minutes": 35,
+   "minutes": 60,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start custom-attributes\n./lab watch\n\n# Windows\n.\\lab start custom-attributes\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -3343,7 +3449,7 @@
    "objectiveIds": [
     "streams"
    ],
-   "minutes": 20,
+   "minutes": 25,
    "blocks": [
     {
      "kind": "text",
@@ -3415,6 +3521,48 @@
      "title": "Check yourself",
      "text": "",
      "questionId": "streams-inline-read-once"
+    },
+    {
+     "kind": "text",
+     "title": "An empty read has three causes",
+     "text": "They look the same from outside. Length and Position tell them apart."
+    },
+    {
+     "kind": "table",
+     "title": "Which one is it?",
+     "text": "",
+     "rows": [
+      [
+       "What you see",
+       "Cause",
+       "Repair"
+      ],
+      [
+       "Length is 0",
+       "The text is still in the writer",
+       "Flush the writer, or close it"
+      ],
+      [
+       "Position equals Length",
+       "Writing moved the position to the end",
+       "Position = 0 before you read"
+      ],
+      [
+       "ObjectDisposedException",
+       "A using has ended, and the writer closed the stream",
+       "leaveOpen: true"
+      ]
+     ]
+    },
+    {
+     "kind": "code",
+     "title": "Look before you repair",
+     "text": "var stream = new MemoryStream();\nusing (var writer = new StreamWriter(stream, leaveOpen: true))\n{\n    writer.Write(\"login ok\");\n    Console.WriteLine($\"before Flush: length {stream.Length}, position {stream.Position}\");\n    writer.Flush();\n    Console.WriteLine($\"after Flush:  length {stream.Length}, position {stream.Position}\");\n}\nstream.Position = 0;\nConsole.WriteLine($\"after using:  {new StreamReader(stream).ReadToEnd()}\");\n\n// Output\nbefore Flush: length 0, position 0\nafter Flush:  length 8, position 8\nafter using:  login ok"
+    },
+    {
+     "kind": "callout",
+     "title": "using ends with its block",
+     "text": "A line with using var disposes at the closing brace of its block, and never earlier. In a method that returns a stream, that is after return. The caller then gets a closed stream."
     },
     {
      "kind": "text",
@@ -3520,16 +3668,21 @@
   {
    "id": "streams-lab",
    "title": "Lab: logs, downloads and a bad network",
-   "summary": "Seven steps with real traps, and a stream that fails on purpose.",
+   "summary": "Ten small steps, a challenge without steps.",
    "objectiveIds": [
     "streams"
    ],
-   "minutes": 40,
+   "minutes": 65,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start streams\n./lab watch\n\n# Windows\n.\\lab start streams\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -3555,7 +3708,7 @@
    "objectiveIds": [
     "async-await"
    ],
-   "minutes": 22,
+   "minutes": 26,
    "blocks": [
     {
      "kind": "text",
@@ -3576,6 +3729,21 @@
      "kind": "code",
      "title": "Follow the order",
      "text": "var task = Load();\nConsole.WriteLine(\"2 caller goes on\");\nConsole.WriteLine(\"4 \" + await task);\n\nstatic async Task<string> Load()\n{\n    Console.WriteLine(\"1 before the await\");\n    await Task.Delay(50);\n    Console.WriteLine(\"3 after the await\");\n    return \"done\";\n}\n\n// Output\n1 before the await\n2 caller goes on\n3 after the await\n4 done"
+    },
+    {
+     "kind": "text",
+     "title": "The word async",
+     "text": "await is allowed only in a method with the word async. Such a method returns Task, or Task<T> when it has a result of type T. Inside, you write return value; and the compiler makes the task."
+    },
+    {
+     "kind": "code",
+     "title": "Without async it does not compile",
+     "text": "// Does not compile: CS4032\nstatic Task<T> Logged<T>(Func<Task<T>> load)\n{\n    var value = await load();\n    Console.WriteLine(value);\n    return value;\n}"
+    },
+    {
+     "kind": "code",
+     "title": "An async generic method",
+     "text": "Console.WriteLine(await Logged(() => Task.FromResult(7)) + 1);\n\nstatic async Task<T> Logged<T>(Func<Task<T>> load)\n{\n    T value = await load();\n    Console.WriteLine($\"got {value}\");\n    return value;\n}\n\n// Output\ngot 7\n8"
     },
     {
      "kind": "text",
@@ -3711,16 +3879,21 @@
   {
    "id": "async-await-lab",
    "title": "Lab: load, limit, wait",
-   "summary": "Seven steps from the first await to async cleanup, and a shared cache as the challenge.",
+   "summary": "Seven small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "async-await"
    ],
-   "minutes": 45,
+   "minutes": 58,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start async-await\n./lab watch\n\n# Windows\n.\\lab start async-await\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -3746,7 +3919,7 @@
    "objectiveIds": [
     "async-faults"
    ],
-   "minutes": 20,
+   "minutes": 24,
    "blocks": [
     {
      "kind": "text",
@@ -3757,6 +3930,16 @@
      "kind": "text",
      "title": "The problem",
      "text": "The build hangs for 60 minutes and is then stopped. No test has failed, and the log ends in the middle of a line. Or the run is green, but a cleanup has failed every night since March. Both come from a small mistake with tasks."
+    },
+    {
+     "kind": "code",
+     "title": "A helper whose failure nobody sees",
+     "text": "var page = new UploadPage();\ntry\n{\n    page.Upload(\"photo.png\");              // looks like any other call\n    Console.WriteLine(\"The test is green.\");\n}\ncatch (IOException) { Console.WriteLine(\"The test is red.\"); }\n\nclass UploadPage\n{\n    public async void Upload(string file)\n    {\n        await Task.Delay(500);\n        throw new IOException($\"{file} was refused\");\n    }\n}\n\n// Output\nThe test is green."
+    },
+    {
+     "kind": "text",
+     "title": "Why the test does not see it",
+     "text": "Upload runs to its first await and returns. Because it is async void, there is no task: the test cannot wait for it, and the exception has nobody to go to. It surfaces later on another thread, where it can end the process in the middle of an innocent test. With async Task and an await in the test, the failure arrives where it belongs."
     },
     {
      "kind": "text",
@@ -3897,16 +4080,21 @@
   {
    "id": "async-faults-lab",
    "title": "Lab: repair seven faults",
-   "summary": "Seven methods with a real fault, and a home for background work.",
+   "summary": "Eight small steps, a challenge without steps, and one method from an empty file.",
    "objectiveIds": [
     "async-faults"
    ],
-   "minutes": 45,
+   "minutes": 65,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start async-faults\n./lab watch\n\n# Windows\n.\\lab start async-faults\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear. The last step is a method from an empty file. Write it without looking back."
     },
     {
      "kind": "text",
@@ -4021,12 +4209,54 @@
    "objectiveIds": [
     "ef-core"
    ],
-   "minutes": 20,
+   "minutes": 24,
    "blocks": [
     {
      "kind": "text",
      "title": "Three ways to keep tests apart",
      "text": "- Rollback: everything happens in a transaction that is never committed. Fast and clean, but only when test and code use the same connection.\n- Own data: each test creates its own customer with a unique name, and only looks at this one. Works with a running application, and in parallel.\n- Reset: empty the tables before each test. Simple, and it forbids parallel tests on the same database."
+    },
+    {
+     "kind": "code",
+     "title": "Green with one provider, red with the other",
+     "text": "using Microsoft.Data.Sqlite;\nusing Microsoft.EntityFrameworkCore;\n\nusing var connection = new SqliteConnection(\"Data Source=:memory:\");\nconnection.Open();\nTry(\"in memory\", new DbContextOptionsBuilder<Shop>().UseInMemoryDatabase(\"fast\").Options);\nTry(\"SQLite\", new DbContextOptionsBuilder<Shop>().UseSqlite(connection).Options);\n\nstatic void Try(string name, DbContextOptions<Shop> options)\n{\n    using var shop = new Shop(options);\n    shop.Database.EnsureCreated();\n    shop.Add(new Order { CustomerId = 99 });          // there is no customer 99\n    try { shop.SaveChanges(); Console.WriteLine($\"{name}: saved\"); }\n    catch (DbUpdateException error) { Console.WriteLine($\"{name}: {error.InnerException!.Message}\"); }\n}\n\nclass Customer { public int Id { get; set; } }\nclass Order { public int Id { get; set; } public int CustomerId { get; set; } public Customer? Customer { get; set; } }\nclass Shop(DbContextOptions<Shop> options) : DbContext(options) { public DbSet<Order> Orders => Set<Order>(); }\n\n// Output\nin memory: saved\nSQLite: SQLite Error 19: 'FOREIGN KEY constraint failed'."
+    },
+    {
+     "kind": "table",
+     "title": "What the in-memory provider leaves out",
+     "text": "",
+     "rows": [
+      [
+       "Rule",
+       "In memory",
+       "SQLite in memory",
+       "The database of the product"
+      ],
+      [
+       "Foreign keys and unique indexes",
+       "Ignored",
+       "Checked",
+       "Checked"
+      ],
+      [
+       "Translation into SQL",
+       "None, it runs C#",
+       "Yes, its own dialect",
+       "Yes"
+      ],
+      [
+       "Transactions",
+       "Ignored, with a warning",
+       "Yes",
+       "Yes"
+      ],
+      [
+       "Types, sorting, upper and lower case",
+       "As in C#",
+       "Its own rules",
+       "Its own rules"
+      ]
+     ]
     },
     {
      "kind": "question",
@@ -4110,16 +4340,21 @@
   {
    "id": "ef-core-lab",
    "title": "Lab: a database for each test",
-   "summary": "Seven steps with SQLite, and a scope that removes only its own data.",
+   "summary": "Eight small steps, a challenge without steps.",
    "objectiveIds": [
     "ef-core"
    ],
-   "minutes": 45,
+   "minutes": 55,
    "blocks": [
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start ef-core\n./lab watch\n\n# Windows\n.\\lab start ef-core\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -4303,7 +4538,7 @@
   {
    "id": "mongodb-lab",
    "title": "Lab: orders in MongoDB",
-   "summary": "Seven steps and a challenge. Two of them need no server.",
+   "summary": "Seven small steps, a challenge without steps.",
    "objectiveIds": [
     "mongodb"
    ],
@@ -4313,6 +4548,11 @@
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start mongodb\n./lab watch\n\n# Windows\n.\\lab start mongodb\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -4521,7 +4761,7 @@
   {
    "id": "libraries-nuget-lab",
    "title": "Lab: a package that a colleague can use",
-   "summary": "Six steps with the real dotnet commands, and a complete package as the challenge.",
+   "summary": "Six small steps, a challenge without steps.",
    "objectiveIds": [
     "libraries-nuget"
    ],
@@ -4531,6 +4771,11 @@
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start libraries\n./lab watch\n\n# Windows\n.\\lab start libraries\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -4556,7 +4801,7 @@
    "objectiveIds": [
     "cultures"
    ],
-   "minutes": 17,
+   "minutes": 19,
    "blocks": [
     {
      "kind": "text",
@@ -4567,6 +4812,16 @@
      "kind": "text",
      "title": "The problem",
      "text": "The price test is green on your computer and red on the build server. Your computer is set to German, the server to English. The code says decimal.Parse(text), and that means: read it in the way of this computer. The result depends on a setting that is not in the repository."
+    },
+    {
+     "kind": "code",
+     "title": "No error, only a wrong number",
+     "text": "using System.Globalization;\n\nConsole.WriteLine(double.Parse(\"1.5\", CultureInfo.InvariantCulture) == 1.5);\nConsole.WriteLine(double.Parse(\"1.5\", new CultureInfo(\"de-DE\")) == 15);\nConsole.WriteLine(double.TryParse(\"1.5\", NumberStyles.Float, new CultureInfo(\"de-DE\"), out _));   // thousands are not allowed here\n\n// Output\nTrue\nTrue\nFalse"
+    },
+    {
+     "kind": "callout",
+     "title": "A wrong value is worse than a crash",
+     "text": "A crash stands where the mistake is. A value that is ten times too high moves on through the test, and perhaps nothing ever fails."
     },
     {
      "kind": "code",
@@ -4721,7 +4976,7 @@
   {
    "id": "cultures-lab",
    "title": "Lab: prices, dates and a Turkish computer",
-   "summary": "Six steps that change the computer under your code, and a strict reader for prices.",
+   "summary": "Six small steps, a challenge without steps.",
    "objectiveIds": [
     "cultures"
    ],
@@ -4731,6 +4986,11 @@
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
      "text": "# Linux and macOS\n./lab start cultures\n./lab watch\n\n# Windows\n.\\lab start cultures\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+    },
+    {
+     "kind": "text",
+     "title": "Say why",
+     "text": "After some steps the kit asks why your code works. Write one sentence with lab why \"...\" or on the page, and compare it with the model. It stays on your computer, and nobody grades it. A right result without a reason is only half of what a panel wants to hear."
     },
     {
      "kind": "text",
@@ -4776,7 +5036,7 @@
     {
      "kind": "text",
      "title": "Rules of the practical part",
-     "text": "You get two tasks and one broken program. Each step is checked by itself, so you can take them in any order. Hints and solutions of all labs are locked until the end. You may use the documentation of .NET, as you could at work. Only a check before the end counts, so check early and often. The clock goes on when you close the terminal. The report names each step and links it to the stop that you should review."
+     "text": "You get two tasks and one broken program. One of the tasks is a method that you write from an empty file. Each step is checked by itself, so you can take them in any order. Hints and solutions of all labs are locked until the end. You may use the documentation of .NET, as you could at work. Only a check before the end counts, so check early and often. The clock goes on when you close the terminal. The report names each step and links it to the stop that you should review."
     },
     {
      "kind": "callout",
@@ -6962,6 +7222,70 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "types-and-memory-result-and-reason",
+   "familyId": "types-and-memory-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "types-and-memory"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o0234f031",
+       "text": "0"
+      },
+      {
+       "id": "o70c88d03",
+       "text": "1"
+      },
+      {
+       "id": "o8cac946f",
+       "text": "Nothing, it does not compile"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o3adaadb4",
+       "text": "the ++ runs after the value is printed"
+      },
+      {
+       "id": "o5436f775",
+       "text": "a list returns its elements read-only"
+      },
+      {
+       "id": "odca44bb6",
+       "text": "runs[0] gives a copy of the struct"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o0234f031",
+     "b2": "odca44bb6"
+    }
+   },
+   "explanation": "The variable first is a copy, and the element in the list never changes. The direct form runs[0].Retries++ would be refused by the compiler for the same reason.",
+   "code": {
+    "language": "csharp",
+    "source": "var runs = new List<Timing> { new() };\nvar first = runs[0];\nfirst.Retries++;\nConsole.WriteLine(runs[0].Retries);\n\nstruct Timing { public int Retries; }"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "generics-and-linq-inline-group-key",
    "familyId": "generics-and-linq-inline-group-key",
    "kind": "single",
@@ -7395,6 +7719,70 @@
    "code": {
     "language": "csharp",
     "source": "(string Test, bool Passed)[] runs = [(\"login\", false), (\"login\", true), (\"pay\", false), (\"pay\", false)];\nvar broken = runs.GroupBy(r => r.Test).Where(g => g.Any(r => !r.Passed)).Select(g => g.Key);\nConsole.WriteLine(string.Join(\" \", broken));"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "generics-and-linq-result-and-reason",
+   "familyId": "generics-and-linq-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "generics-and-linq"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o2b4d0d52",
+       "text": "1"
+      },
+      {
+       "id": "o80101c08",
+       "text": "2"
+      },
+      {
+       "id": "oae78a809",
+       "text": "3"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o5339656b",
+       "text": "Where skips the first element that fits"
+      },
+      {
+       "id": "o620d2af0",
+       "text": "the filter runs at Count and reads limit then"
+      },
+      {
+       "id": "o699b4b54",
+       "text": "the lambda copied limit when it was written"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o2b4d0d52",
+     "b2": "o620d2af0"
+    }
+   },
+   "explanation": "Two things meet: the query is executed late, and the lambda holds the variable and not its value. At Count the limit is 200.",
+   "code": {
+    "language": "csharp",
+    "source": "var limit = 100;\nvar slow = new[] { 80, 120, 300 }.Where(ms => ms > limit);\nlimit = 200;\nConsole.WriteLine(slow.Count());"
    },
    "knowledgeLevel": "k3"
   },
@@ -7962,6 +8350,70 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "errors-files-config-result-and-reason",
+   "familyId": "errors-files-config-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "errors-files-config"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o1ba87c46",
+       "text": "browser did not close"
+      },
+      {
+       "id": "o2a539e52",
+       "text": "disk full browser did not close"
+      },
+      {
+       "id": "oacf464a6",
+       "text": "disk full"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o31e94602",
+       "text": "catch receives the exception with the longer text"
+      },
+      {
+       "id": "o6bd50631",
+       "text": "an exception in finally replaces the first one"
+      },
+      {
+       "id": "o8cb7bc61",
+       "text": "finally runs before the first exception is thrown"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o1ba87c46",
+     "b2": "o6bd50631"
+    }
+   },
+   "explanation": "The first exception is lost without a trace. Cleanup code must catch its own failures, or keep both in one exception.",
+   "code": {
+    "language": "csharp",
+    "source": "try { Step(); }\ncatch (Exception error) { Console.WriteLine(error.Message); }\n\nstatic void Step()\n{\n    try { throw new IOException(\"disk full\"); }\n    finally { throw new TimeoutException(\"browser did not close\"); }\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "delegates-inline-multicast-throw",
    "familyId": "delegates-inline-multicast-throw",
    "kind": "single",
@@ -8329,6 +8781,154 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "delegates-result-and-reason",
+   "familyId": "delegates-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "delegates"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o25d75fae",
+       "text": "1"
+      },
+      {
+       "id": "o62090f32",
+       "text": "Nothing, += on a Func does not compile"
+      },
+      {
+       "id": "ob5877ef2",
+       "text": "6"
+      },
+      {
+       "id": "ob7900f1e",
+       "text": "3"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o1f34bdbb",
+       "text": "the results of all functions are added up"
+      },
+      {
+       "id": "o2214774d",
+       "text": "only the last function is kept by +="
+      },
+      {
+       "id": "oc1454f93",
+       "text": "all three run, and the last result is returned"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "ob7900f1e",
+     "b2": "oc1454f93"
+    }
+   },
+   "explanation": "A Func can be combined like an Action. There is room for one return value only, so the first two results are thrown away in silence.",
+   "code": {
+    "language": "csharp",
+    "source": "Func<string, int> checks = page => 1;\nchecks += page => 2;\nchecks += page => 3;\nConsole.WriteLine(checks(\"cart\"));"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "delegates-collect-results",
+   "familyId": "delegates-collect-results",
+   "kind": "single",
+   "prompt": "validate holds four rules that were joined with +=. The report shows the message of one rule only. What is the right change?",
+   "objectiveIds": [
+    "delegates"
+   ],
+   "options": [
+    {
+     "id": "o18b6170a",
+     "text": "Use an Action, because += fails on a Func"
+    },
+    {
+     "id": "oaebf61f0",
+     "text": "Return the messages with yield return"
+    },
+    {
+     "id": "oc1726601",
+     "text": "Call each target of GetInvocationList()"
+    },
+    {
+     "id": "of4b25bf0",
+     "text": "Call validate once for each rule"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oc1726601"
+    ]
+   },
+   "explanation": "The joined Func is valid, but a call returns the last result only. The invocation list gives each rule on its own, and you can also catch the failure of one rule.",
+   "code": {
+    "language": "csharp",
+    "source": "static List<string> Report(Func<string, string> validate, string page) => [validate(page)];"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "delegates-func-failure",
+   "familyId": "delegates-func-failure",
+   "kind": "single",
+   "prompt": "The first of three functions in a Func<int> throws. What happens to the other two?",
+   "objectiveIds": [
+    "delegates"
+   ],
+   "options": [
+    {
+     "id": "o05062617",
+     "text": "They run, and the exception is thrown at the end"
+    },
+    {
+     "id": "o3dd2d681",
+     "text": "They do not run, and the caller gets the exception"
+    },
+    {
+     "id": "o8aafd510",
+     "text": "They do not run, and the caller gets 0"
+    },
+    {
+     "id": "oab38ec90",
+     "text": "They run, and the caller gets the last result"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o3dd2d681"
+    ]
+   },
+   "explanation": "A multicast call is a simple loop without a try. If all must run, call the targets one by one and collect the failures.",
+   "knowledgeLevel": "k2"
+  },
+  {
    "id": "events-inline-who-holds",
    "familyId": "events-inline-who-holds",
    "kind": "single",
@@ -8681,6 +9281,70 @@
    "code": {
     "language": "csharp",
     "source": "static class Driver { public static event Action<string>? Clicked; public static void Click(string what) => Clicked?.Invoke(what); }\n\nclass Page\n{\n    public Page() => Driver.Clicked += Log;\n    private void Log(string what) => Console.WriteLine($\"clicked {what}\");\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "events-result-and-reason",
+   "familyId": "events-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "events"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o5d695522",
+       "text": "login"
+      },
+      {
+       "id": "obb258062",
+       "text": "Nothing"
+      },
+      {
+       "id": "oc3a72ec4",
+       "text": "login login"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o479d845c",
+       "text": "-= adds a handler that is called later"
+      },
+      {
+       "id": "oc1a647a3",
+       "text": "the second lambda is another delegate"
+      },
+      {
+       "id": "oc6c2638f",
+       "text": "-= works only after the event was raised"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o5d695522",
+     "b2": "oc1a647a3"
+    }
+   },
+   "explanation": "Two lambdas with the same text are two methods, so -= finds nothing to remove and says nothing about it. Keep the delegate in a variable, or use a named method.",
+   "code": {
+    "language": "csharp",
+    "source": "var runner = new Runner();\nrunner.Finished += name => Console.Write(name + \" \");\nrunner.Finished -= name => Console.Write(name + \" \");\nrunner.Finish(\"login\");\n\nclass Runner { public event Action<string>? Finished; public void Finish(string name) => Finished?.Invoke(name); }"
    },
    "knowledgeLevel": "k3"
   },
@@ -9059,6 +9723,158 @@
    "knowledgeLevel": "k3"
   },
   {
+   "id": "tuples-and-records-result-and-reason",
+   "familyId": "tuples-and-records-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "tuples-and-records"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o062a6341",
+       "text": "True False"
+      },
+      {
+       "id": "o22817665",
+       "text": "False False"
+      },
+      {
+       "id": "o5f330692",
+       "text": "True True"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o49e71810",
+       "text": "a record is a class that compares its values"
+      },
+      {
+       "id": "o92390fa8",
+       "text": "a record is a value type, as a struct is"
+      },
+      {
+       "id": "obac13d77",
+       "text": "equal records are stored only once"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o062a6341",
+     "b2": "o49e71810"
+    }
+   },
+   "explanation": "These are two objects on the heap. The compiler writes an == that compares the members. Value equality does not make a type a value type: for that you write record struct.",
+   "code": {
+    "language": "csharp",
+    "source": "var a = new Run(\"pay\", 2);\nvar b = new Run(\"pay\", 2);\nConsole.WriteLine($\"{a == b} {ReferenceEquals(a, b)}\");\n\nrecord Run(string Test, int Retries);"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "tuples-and-records-three-kinds",
+   "familyId": "tuples-and-records-three-kinds",
+   "kind": "matching",
+   "prompt": "Each type has the members Name and Seconds. Which type fits each description?",
+   "objectiveIds": [
+    "tuples-and-records"
+   ],
+   "options": [
+    {
+     "id": "o48585f66",
+     "text": "class"
+    },
+    {
+     "id": "obeb4847b",
+     "text": "static class"
+    },
+    {
+     "id": "od4d6546e",
+     "text": "record struct"
+    },
+    {
+     "id": "oee1482d6",
+     "text": "record"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "Equal by value, and an assignment shares the object",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "Equal by value, and an assignment copies",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "Two objects with equal values are different",
+     "options": []
+    },
+    {
+     "id": "s4",
+     "text": "Right for a browser session that changes its state",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": true,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "oee1482d6",
+     "s2": "od4d6546e",
+     "s3": "o48585f66",
+     "s4": "o48585f66"
+    }
+   },
+   "explanation": "Ask two questions one after the other: how does it compare, and what does an assignment do? A record is a class with value equality. Only the word struct changes what an assignment does.",
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "tuples-and-records-assign-kinds",
+   "familyId": "tuples-and-records-assign-kinds",
+   "kind": "codeOutput",
+   "prompt": "What does this program print?",
+   "objectiveIds": [
+    "tuples-and-records"
+   ],
+   "options": [],
+   "slots": [],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "5 1"
+    ]
+   },
+   "explanation": "A record is a reference type, so a and b are the same object. A record struct is copied by the assignment.",
+   "code": {
+    "language": "csharp",
+    "source": "var a = new Shared { Ms = 1 };\nvar b = a;\nb.Ms = 5;\nvar c = new Copied { Ms = 1 };\nvar d = c;\nd.Ms = 5;\nConsole.WriteLine($\"{a.Ms} {c.Ms}\");\n\nrecord Shared { public int Ms { get; set; } }\nrecord struct Copied { public int Ms { get; set; } }"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
    "id": "read-only-collections-inline-view",
    "familyId": "read-only-collections-inline-view",
    "kind": "single",
@@ -9426,6 +10242,116 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "read-only-collections-result-and-reason",
+   "familyId": "read-only-collections-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "read-only-collections"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o2e1886da",
+       "text": "1 1"
+      },
+      {
+       "id": "o398d5276",
+       "text": "2 1"
+      },
+      {
+       "id": "o76947292",
+       "text": "Nothing, Add throws an exception"
+      },
+      {
+       "id": "obdc8e68e",
+       "text": "2 2"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o1ec535ff",
+       "text": "the view reads the list, the copy is separate"
+      },
+      {
+       "id": "odca87ee6",
+       "text": "AsReadOnly locks the list for everybody"
+      },
+      {
+       "id": "odfde1299",
+       "text": "ToArray copies later, when it is first used"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o398d5276",
+     "b2": "o1ec535ff"
+    }
+   },
+   "explanation": "Read-only says who may write, and not whether the contents can change. Only the copy keeps the state of this moment.",
+   "code": {
+    "language": "csharp",
+    "source": "var roles = new List<string> { \"admin\" };\nIReadOnlyList<string> view = roles.AsReadOnly();\nstring[] copy = view.ToArray();\nroles.Add(\"guest\");\nConsole.WriteLine($\"{view.Count} {copy.Length}\");"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "read-only-collections-broken-neighbour",
+   "familyId": "read-only-collections-broken-neighbour",
+   "kind": "single",
+   "prompt": "Test B fails only when test A has run before it. Both read TestData.Roles. What is the cause?",
+   "objectiveIds": [
+    "read-only-collections"
+   ],
+   "options": [
+    {
+     "id": "o20b6df02",
+     "text": "A static field is created again for each test"
+    },
+    {
+     "id": "o3a2e1fca",
+     "text": "NUnit runs A and B in one transaction"
+    },
+    {
+     "id": "od2cfcd52",
+     "text": "A changes the list that B reads"
+    },
+    {
+     "id": "oe9894ef1",
+     "text": "readonly lets only the first test read it"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "od2cfcd52"
+    ]
+   },
+   "explanation": "readonly protects the field and not the list. Test A removes an entry from the only list that there is. An ImmutableArray would turn this into a compiler error in test A.",
+   "code": {
+    "language": "csharp",
+    "source": "public static class TestData { public static readonly List<string> Roles = [\"admin\", \"guest\"]; }\n\npublic class RoleTests\n{\n    public void A() { var roles = TestData.Roles; roles.Remove(\"guest\"); Console.Write(roles.Count + \" \"); }\n    public void B() => Console.Write(TestData.Roles.Contains(\"guest\"));\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "project-test-logger-inline-sink",
    "familyId": "project-test-logger-inline-sink",
    "kind": "single",
@@ -9768,6 +10694,70 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "project-test-logger-result-and-reason",
+   "familyId": "project-test-logger-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "project-test-logger"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o49576f1d",
+       "text": "0"
+      },
+      {
+       "id": "o839092e1",
+       "text": "1"
+      },
+      {
+       "id": "o90e5c4cb",
+       "text": "Nothing, the program ends early"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o2b7546b3",
+       "text": "the first failure ends the call for all sinks"
+      },
+      {
+       "id": "o66b14a3f",
+       "text": "the list is cleared when the exception is caught"
+      },
+      {
+       "id": "of6282a00",
+       "text": "log.Add is not valid as a second target"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o49576f1d",
+     "b2": "o2b7546b3"
+    }
+   },
+   "explanation": "The catch block hides that the second sink got nothing. A logger calls each sink on its own, and notes which one has failed.",
+   "code": {
+    "language": "csharp",
+    "source": "var log = new List<string>();\nAction<string> sinks = line => throw new IOException(\"disk full\");\nsinks += log.Add;\ntry { sinks(\"login: failed\"); }\ncatch (IOException) { }\nConsole.WriteLine(log.Count);"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "reflection-inline-wrapped",
    "familyId": "reflection-inline-wrapped",
    "kind": "single",
@@ -10098,6 +11088,70 @@
    "code": {
     "language": "csharp",
     "source": "using NUnit.Framework;\n\nforeach (var method in typeof(CartTests).GetMethods().Where(m => m.IsDefined(typeof(TestAttribute), true)))\n    Console.WriteLine(method.Name);\n\npublic class CartTests\n{\n    [Test] public void Adds() { }\n    [Test] void Removes() { }\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "reflection-result-and-reason",
+   "familyId": "reflection-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "reflection"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o8662b1c4",
+       "text": "TargetInvocationException"
+      },
+      {
+       "id": "oca8c4b91",
+       "text": "TimeoutException"
+      },
+      {
+       "id": "odf49e138",
+       "text": "MissingMethodException"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o8ef7b8fd",
+       "text": "Invoke wraps what the method throws"
+      },
+      {
+       "id": "o9fc02873",
+       "text": "Open is not found in an internal class"
+      },
+      {
+       "id": "oe7828c61",
+       "text": "a timeout is not allowed during reflection"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o8662b1c4",
+     "b2": "o8ef7b8fd"
+    }
+   },
+   "explanation": "The real error is the InnerException. A runner has to unwrap it, or each failed test has the same useless message.",
+   "code": {
+    "language": "csharp",
+    "source": "using System.Reflection;\n\ntry { typeof(Page).GetMethod(\"Open\")!.Invoke(new Page(), null); }\ncatch (Exception error) { Console.WriteLine(error.GetType().Name); }\n\nclass Page { public void Open() => throw new TimeoutException(); }"
    },
    "knowledgeLevel": "k3"
   },
@@ -10461,6 +11515,108 @@
    },
    "explanation": "The attribute carries constant facts. Work and failures belong into normal code, which can be tested.",
    "knowledgeLevel": "k3"
+  },
+  {
+   "id": "custom-attributes-result-and-reason",
+   "familyId": "custom-attributes-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "custom-attributes"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o1ffc9ebe",
+       "text": "0"
+      },
+      {
+       "id": "o697dc028",
+       "text": "1"
+      },
+      {
+       "id": "ob6903f8c",
+       "text": "3"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o1c589edf",
+       "text": "no code reads the attribute"
+      },
+      {
+       "id": "o82c0d213",
+       "text": "AttributeUsage allows one use only"
+      },
+      {
+       "id": "o97cf0b8d",
+       "text": "the attribute was never registered"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o697dc028",
+     "b2": "o1c589edf"
+    }
+   },
+   "explanation": "An attribute is a note. There is no place to register it. It has an effect as soon as some code, such as a runner, looks for it on the method.",
+   "code": {
+    "language": "csharp",
+    "source": "new PayTests().Pays();\nConsole.WriteLine(PayTests.Runs);\n\n[AttributeUsage(AttributeTargets.Method)]\npublic sealed class RepeatedAttribute(int times) : Attribute { public int Times => times; }\n\npublic class PayTests\n{\n    public static int Runs;\n    [Repeated(3)] public void Pays() => Runs++;\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "custom-attributes-no-registration",
+   "familyId": "custom-attributes-no-registration",
+   "kind": "single",
+   "prompt": "You have written [Again(3)], which runs a failing NUnit test again. How does NUnit learn about it?",
+   "objectiveIds": [
+    "custom-attributes"
+   ],
+   "options": [
+    {
+     "id": "o1f5b5596",
+     "text": "It finds the interface IRepeatTest on the attribute of the test"
+    },
+    {
+     "id": "o3ed21cae",
+     "text": "You call it at the start of each test that needs it"
+    },
+    {
+     "id": "o5b80c903",
+     "text": "You register it in a method with [OneTimeSetUp]"
+    },
+    {
+     "id": "oe719acd6",
+     "text": "You add the class to the .runsettings file of the project"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o1f5b5596"
+    ]
+   },
+   "explanation": "NUnit reads the attributes of each test method and asks which of them have the interfaces that it knows. The interface is the whole agreement, and nothing has to be registered.",
+   "knowledgeLevel": "k2"
   },
   {
    "id": "streams-inline-read-once",
@@ -10835,6 +11991,152 @@
    "code": {
     "language": "csharp",
     "source": "using System.Security.Cryptography;\n\nstatic string Upload(Stream file, Action<Stream> send)\n{\n    var hash = Convert.ToHexString(SHA256.HashData(file));\n    send(file);\n    return hash;\n}"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "streams-result-and-reason",
+   "familyId": "streams-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "streams"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o1641a984",
+       "text": "[]"
+      },
+      {
+       "id": "o23d8f055",
+       "text": "Nothing, the stream is closed"
+      },
+      {
+       "id": "o682c6b21",
+       "text": "[login ok]"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o05443c69",
+       "text": "the position stands behind the text"
+      },
+      {
+       "id": "o62036204",
+       "text": "the writer has already closed the stream"
+      },
+      {
+       "id": "o9cfbba0a",
+       "text": "the text is still in the buffer of the writer"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o1641a984",
+     "b2": "o9cfbba0a"
+    }
+   },
+   "explanation": "The position is right and the stream is open, but nothing has been written to it yet. Call Flush first, and then go back to the start.",
+   "code": {
+    "language": "csharp",
+    "source": "var stream = new MemoryStream();\nvar writer = new StreamWriter(stream);\nwriter.Write(\"login ok\");\nstream.Position = 0;\nConsole.WriteLine($\"[{new StreamReader(stream).ReadToEnd()}]\");"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "streams-three-causes",
+   "familyId": "streams-three-causes",
+   "kind": "matching",
+   "prompt": "Three helpers return a MemoryStream, and reading it gives no text. Which cause fits what you see?",
+   "objectiveIds": [
+    "streams"
+   ],
+   "options": [
+    {
+     "id": "o156f4325",
+     "text": "The encoding does not fit"
+    },
+    {
+     "id": "o4e73209e",
+     "text": "The writer was not flushed"
+    },
+    {
+     "id": "o82605874",
+     "text": "The writer has closed the stream"
+    },
+    {
+     "id": "o9680ff4c",
+     "text": "The position is at the end"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s1",
+     "text": "Length is 0",
+     "options": []
+    },
+    {
+     "id": "s2",
+     "text": "Length is 8 and Position is 8",
+     "options": []
+    },
+    {
+     "id": "s3",
+     "text": "Reading throws an ObjectDisposedException",
+     "options": []
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "s1": "o4e73209e",
+     "s2": "o9680ff4c",
+     "s3": "o82605874"
+    }
+   },
+   "explanation": "Look at Length and Position before you change anything. The same symptom has three causes, and the repair of one does not help with the others.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "streams-using-scope",
+   "familyId": "streams-using-scope",
+   "kind": "codeOutput",
+   "prompt": "What does this program print?",
+   "objectiveIds": [
+    "streams"
+   ],
+   "options": [],
+   "slots": [],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "a b [inner] c [file]"
+    ]
+   },
+   "explanation": "A using line disposes at the end of the block in which it stands, and not after the last use. So inner ends with its own braces, and file with the method.",
+   "code": {
+    "language": "csharp",
+    "source": "Work();\n\nstatic void Work()\n{\n    using var file = new Note(\"file\");\n    Console.Write(\"a \");\n    { using var inner = new Note(\"inner\"); Console.Write(\"b \"); }\n    Console.Write(\"c \");\n}\n\nclass Note(string name) : IDisposable { public void Dispose() => Console.Write($\"[{name}] \"); }"
    },
    "knowledgeLevel": "k2"
   },
@@ -11240,6 +12542,150 @@
    },
    "explanation": "The first version starts both and waits for both. The second waits twice, the third loses failures, and the last blocks the thread.",
    "knowledgeLevel": "k2"
+  },
+  {
+   "id": "async-await-result-and-reason",
+   "familyId": "async-await-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "async-await"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o5c4e5e66",
+       "text": "together"
+      },
+      {
+       "id": "o5e65d191",
+       "text": "Nothing, a task may be awaited only once"
+      },
+      {
+       "id": "ofe08a30e",
+       "text": "one after the other"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o190222eb",
+       "text": "two awaits in a row are joined by the compiler"
+      },
+      {
+       "id": "o49bdd767",
+       "text": "await starts both tasks on two threads"
+      },
+      {
+       "id": "o8999ba78",
+       "text": "both calls start before the first await"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o5c4e5e66",
+     "b2": "o8999ba78"
+    }
+   },
+   "explanation": "The call starts the work, and await only waits for it. Without the two variables, await Load(\"ana\"); await Load(\"order 7\"); would run one after the other.",
+   "code": {
+    "language": "csharp",
+    "source": "using System.Diagnostics;\n\nvar clock = Stopwatch.StartNew();\nvar user = Load(\"ana\");\nvar order = Load(\"order 7\");\nawait user;\nawait order;\nConsole.WriteLine(clock.ElapsedMilliseconds < 700 ? \"together\" : \"one after the other\");\n\nstatic async Task<string> Load(string what) { await Task.Delay(400); return what; }"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "async-await-missing-async",
+   "familyId": "async-await-missing-async",
+   "kind": "single",
+   "prompt": "The compiler refuses this helper. What is the right signature?",
+   "objectiveIds": [
+    "async-await"
+   ],
+   "options": [
+    {
+     "id": "o6af32a46",
+     "text": "static async T First<T>(Func<Task<T>> load)"
+    },
+    {
+     "id": "o79b28519",
+     "text": "static async Task<T> First<T>(Func<Task<T>> load)"
+    },
+    {
+     "id": "o80150b06",
+     "text": "static async void First<T>(Func<Task<T>> load)"
+    },
+    {
+     "id": "o8b4b7ae8",
+     "text": "static Task<T> First<T>(Func<Task<T>> load)"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o79b28519"
+    ]
+   },
+   "explanation": "await needs the word async, and an async method with a result returns Task<T>. With async void the caller would get neither the value nor the failure.",
+   "code": {
+    "language": "csharp",
+    "source": "Console.WriteLine(await First(() => Task.FromResult(7)));\n\nstatic T First<T>(Func<Task<T>> load)\n{\n    var value = await load();\n    return value;\n}"
+   },
+   "knowledgeLevel": "k2"
+  },
+  {
+   "id": "async-await-all-failures",
+   "familyId": "async-await-all-failures",
+   "kind": "single",
+   "prompt": "Two of three cleanups fail. Which code logs both failures?",
+   "objectiveIds": [
+    "async-await"
+   ],
+   "options": [
+    {
+     "id": "o2434a2f9",
+     "text": "try { await Task.WhenAll(jobs); } catch (AggregateException e) { Log(e.InnerExceptions); }"
+    },
+    {
+     "id": "o9d6b23d8",
+     "text": "try { await Task.WhenAll(jobs); } catch (Exception e) { Log([e, e.InnerException!]); }"
+    },
+    {
+     "id": "o9fc16cec",
+     "text": "foreach (var job in jobs) { try { await job; } finally { Log(job.Exception!.InnerExceptions); } }"
+    },
+    {
+     "id": "of1e67882",
+     "text": "var all = Task.WhenAll(jobs); try { await all; } catch { Log(all.Exception!.InnerExceptions); }"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "of1e67882"
+    ]
+   },
+   "explanation": "await throws one of the original exceptions and never the AggregateException. The task that WhenAll returned keeps all of them, so you need it in a variable.",
+   "knowledgeLevel": "k3"
   },
   {
    "id": "async-faults-inline-assert-throws",
@@ -11651,6 +13097,112 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "async-faults-result-and-reason",
+   "familyId": "async-faults-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "async-faults"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o5fe135ab",
+       "text": "red"
+      },
+      {
+       "id": "o652fc5bb",
+       "text": "green red"
+      },
+      {
+       "id": "oc0743aff",
+       "text": "green"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o1d5f6bee",
+       "text": "an async method catches its own exceptions"
+      },
+      {
+       "id": "o898e421c",
+       "text": "the caller has no task that could bring the failure"
+      },
+      {
+       "id": "ofa4406a8",
+       "text": "IOException is not caught after a delay"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "oc0743aff",
+     "b2": "o898e421c"
+    }
+   },
+   "explanation": "Save returns at its first await, and async void gives the caller nothing to wait for. In a longer run, the exception appears in some other test or ends the whole process.",
+   "code": {
+    "language": "csharp",
+    "source": "try\n{\n    Save();\n    Console.WriteLine(\"green\");\n}\ncatch (IOException) { Console.WriteLine(\"red\"); }\n\nstatic async void Save() { await Task.Delay(500); throw new IOException(\"disk full\"); }"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "async-faults-worst-fault",
+   "familyId": "async-faults-worst-fault",
+   "kind": "single",
+   "prompt": "You review this helper, which every UI test uses. Which finding do you put first?",
+   "objectiveIds": [
+    "async-faults"
+   ],
+   "options": [
+    {
+     "id": "o18452b69",
+     "text": "The name Helper says nothing about what the class does"
+    },
+    {
+     "id": "o1e16cf06",
+     "text": "The path of the folder is written into the code"
+    },
+    {
+     "id": "odc23daf6",
+     "text": "The text of the exception does not name the file"
+    },
+    {
+     "id": "oe92bc2c4",
+     "text": "Upload is async void, so its failures never reach a test"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "oe92bc2c4"
+    ]
+   },
+   "explanation": "All four are fair comments. The first one makes tests green while nothing was uploaded, so it does the most damage. Rank findings by what they can hide.",
+   "code": {
+    "language": "csharp",
+    "source": "public class Helper(HttpClient client)\n{\n    public async void Upload(string name)\n    {\n        var bytes = await File.ReadAllBytesAsync(@\"C:\\data\\\" + name);\n        var answer = await client.PostAsync(\"files\", new ByteArrayContent(bytes));\n        if (!answer.IsSuccessStatusCode) throw new InvalidOperationException(\"upload failed\");\n    }\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "ef-core-inline-stale",
    "familyId": "ef-core-inline-stale",
    "kind": "single",
@@ -12042,6 +13594,109 @@
     ]
    },
    "explanation": "Empty tables and a shared customer let tests disturb each other. The shop cannot see data in a transaction that is not committed.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "ef-core-result-and-reason",
+   "familyId": "ef-core-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "ef-core"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o0a268c20",
+       "text": "1"
+      },
+      {
+       "id": "o6cb24f6b",
+       "text": "Nothing, SaveChanges throws"
+      },
+      {
+       "id": "obc047fa0",
+       "text": "2"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o32a02743",
+       "text": "the index is created with the first query"
+      },
+      {
+       "id": "oefe789b2",
+       "text": "this provider does not check unique indexes"
+      },
+      {
+       "id": "ofe424ae4",
+       "text": "two new objects count as one change"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "obc047fa0",
+     "b2": "oefe789b2"
+    }
+   },
+   "explanation": "The in-memory provider stores objects and ignores the rules of a relational database. A real database refuses the second user. So a green test here says nothing about the index.",
+   "code": {
+    "language": "csharp",
+    "source": "using Microsoft.EntityFrameworkCore;\n\nusing var shop = new Shop(new DbContextOptionsBuilder<Shop>().UseInMemoryDatabase(\"fast\").Options);\nshop.AddRange(new User { Email = \"ana@shop.test\" }, new User { Email = \"ana@shop.test\" });\nshop.SaveChanges();\nConsole.WriteLine(shop.Users.Count());\n\nclass User { public int Id { get; set; } public string Email { get; set; } = \"\"; }\nclass Shop(DbContextOptions<Shop> options) : DbContext(options)\n{\n    public DbSet<User> Users => Set<User>();\n    protected override void OnModelCreating(ModelBuilder model) => model.Entity<User>().HasIndex(u => u.Email).IsUnique();\n}"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "ef-core-provider-differences",
+   "familyId": "ef-core-provider-differences",
+   "kind": "multiple",
+   "prompt": "A team tests its queries with the in-memory provider of EF Core. Which two faults stay hidden?",
+   "objectiveIds": [
+    "ef-core"
+   ],
+   "options": [
+    {
+     "id": "o777c66ca",
+     "text": "A property that the mapping does not know"
+    },
+    {
+     "id": "oc41b7781",
+     "text": "An order that points to a customer who does not exist"
+    },
+    {
+     "id": "oe0ac6ffe",
+     "text": "A query that cannot be translated into SQL"
+    },
+    {
+     "id": "of6fd8d82",
+     "text": "A filter in which > and < are mixed up"
+    }
+   ],
+   "slots": [],
+   "selectCount": 2,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [
+     "oc41b7781",
+     "oe0ac6ffe"
+    ]
+   },
+   "explanation": "The provider checks no foreign keys and runs queries as plain C#. Wrong logic and a broken model show up there too. For the other two you need a real database, and SQLite in memory is already closer.",
    "knowledgeLevel": "k3"
   },
   {
@@ -12450,6 +14105,70 @@
    "code": {
     "language": "csharp",
     "source": "var product = await products.Find(p => p.Sku == sku).SingleAsync();\nif (product.Stock < 1) return false;\nawait products.UpdateOneAsync(p => p.Sku == sku, Builders<Product>.Update.Set(p => p.Stock, product.Stock - 1));\nreturn true;"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "mongodb-result-and-reason",
+   "familyId": "mongodb-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "mongodb"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o4129d772",
+       "text": "False"
+      },
+      {
+       "id": "o520c15f4",
+       "text": "Nothing, the year 2027 is refused"
+      },
+      {
+       "id": "o78cfe069",
+       "text": "True"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o35116926",
+       "text": "BSON keeps milliseconds, and .NET has finer steps"
+      },
+      {
+       "id": "o3e5662e0",
+       "text": "two DateTime values are compared by reference"
+      },
+      {
+       "id": "o4d833d36",
+       "text": "the time is saved in the time zone of the server"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o4129d772",
+     "b2": "o35116926"
+    }
+   },
+   "explanation": "1234 ticks are about 0.1 ms, and they are cut off. Compare with a tolerance, or cut the expected value before you save it.",
+   "code": {
+    "language": "csharp",
+    "source": "using MongoDB.Bson;\n\nvar saved = new DateTime(2027, 1, 4, 9, 0, 0, DateTimeKind.Utc).AddTicks(1234);\nvar loaded = new BsonDateTime(saved).ToUniversalTime();\nConsole.WriteLine(saved == loaded);"
    },
    "knowledgeLevel": "k3"
   },
@@ -12864,6 +14583,66 @@
    "knowledgeLevel": "k2"
   },
   {
+   "id": "libraries-nuget-result-and-reason",
+   "familyId": "libraries-nuget-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "A project asks for Shop.TestKit in the range [1.2.0,2.0.0). The feed has 1.1.0, 1.2.0, 1.5.3 and 2.0.0. Choose what a restore takes, and the reason.",
+   "objectiveIds": [
+    "libraries-nuget"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The version",
+     "options": [
+      {
+       "id": "o03add0b3",
+       "text": "2.0.0"
+      },
+      {
+       "id": "o323ad07f",
+       "text": "1.2.0"
+      },
+      {
+       "id": "o60a9dc1f",
+       "text": "1.5.3"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o4037b289",
+       "text": "NuGet takes the version with most downloads"
+      },
+      {
+       "id": "o839454e3",
+       "text": "NuGet takes the newest version without a break"
+      },
+      {
+       "id": "obdf4a88f",
+       "text": "NuGet takes the lowest version that fits"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "o323ad07f",
+     "b2": "obdf4a88f"
+    }
+   },
+   "explanation": "The lowest fitting version makes a restore repeatable: a new release on the feed does not change your build. Other package managers take the highest one, which is why this surprises people.",
+   "knowledgeLevel": "k3"
+  },
+  {
    "id": "cultures-inline-date",
    "familyId": "cultures-inline-date",
    "kind": "single",
@@ -13257,6 +15036,108 @@
      }
     ]
    }
+  },
+  {
+   "id": "cultures-result-and-reason",
+   "familyId": "cultures-result-and-reason",
+   "kind": "dropdown",
+   "prompt": "Choose what the program prints, and the reason for it.",
+   "objectiveIds": [
+    "cultures"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "b1",
+     "text": "The program prints",
+     "options": [
+      {
+       "id": "o7403fc1d",
+       "text": "Nothing, it throws a FormatException"
+      },
+      {
+       "id": "o756f009a",
+       "text": "1.5"
+      },
+      {
+       "id": "oa4023423",
+       "text": "15"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "text": "The reason",
+     "options": [
+      {
+       "id": "o2dda975f",
+       "text": "the point separates thousands in German and is skipped"
+      },
+      {
+       "id": "o5ac5dd22",
+       "text": "double has no exact form for 1.5 in German"
+      },
+      {
+       "id": "oe2d07d7a",
+       "text": "German rounds half a unit up to the next ten"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "b1": "oa4023423",
+     "b2": "o2dda975f"
+    }
+   },
+   "explanation": "Nothing warns you. The test goes on with a price that is ten times too high. Say which culture the text has, and refuse separators for thousands with NumberStyles.Float when you do not expect them.",
+   "code": {
+    "language": "csharp",
+    "source": "using System.Globalization;\n\nvar price = double.Parse(\"1.5\", new CultureInfo(\"de-DE\"));\nConsole.WriteLine(price.ToString(CultureInfo.InvariantCulture));"
+   },
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "cultures-worse-than-crash",
+   "familyId": "cultures-worse-than-crash",
+   "kind": "single",
+   "prompt": "A limit of 1.5 seconds from a file becomes 15 on German computers. Why is this worse than an exception?",
+   "objectiveIds": [
+    "cultures"
+   ],
+   "options": [
+    {
+     "id": "o5004f870",
+     "text": "The file is changed when it is read"
+    },
+    {
+     "id": "o67d8d4ca",
+     "text": "The exception would repair the value"
+    },
+    {
+     "id": "o8facdd82",
+     "text": "Tests stay green with a wrong value"
+    },
+    {
+     "id": "of98b9e8c",
+     "text": "German computers stop the whole run"
+    }
+   ],
+   "slots": [],
+   "selectCount": 1,
+   "reuse": false,
+   "grading": {
+    "policy": "exact",
+    "correct": [
+     "o8facdd82"
+    ]
+   },
+   "explanation": "An exception names the place at once. A wrong value travels on: a page that needs 10 seconds passes the check, and nobody looks for a reason.",
+   "knowledgeLevel": "k2"
   }
  ],
  "scenarios": [],
@@ -14110,7 +15991,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your base framework has a mutable struct TestContext. Would you accept it in a review?",
-     "back": "• No: copies make changes disappear without an error\n• Name one case: a readonly field, a foreach variable, or a list element\n• Offer a class if it has identity, or a readonly record struct if it is a value\n• Mention the cost honestly: a class is one allocation per test, which nobody will measure",
+     "back": "Answer: No. I ask for a class, or for a readonly record struct if it is only a value.\nBecause: Copies make changes disappear without an error: in a readonly field, a foreach variable or a list element.\nTrade-off: A class costs one allocation per test, which nobody will measure.",
      "explanation": "A strong answer names a failure the panel can picture, and weighs the cost of the alternative.",
      "tags": [
       "defend-it"
@@ -14124,7 +16005,7 @@
      ],
      "language": "en",
      "front": "Defend it: When are in parameters and ref returns worth it in test code?",
-     "back": "• Rarely: when a measured hot path copies large structs\n• Show how you would measure, for example with BenchmarkDotNet\n• in with a struct that is not readonly can be slower, because of defensive copies\n• They make the API harder to use: no await and no lambda with such a reference",
+     "back": "Answer: Rarely: in a hot path that copies large structs, after a measurement, for example with BenchmarkDotNet.\nBecause: They save copies, and a test spends its time on waiting and not on copying.\nTrade-off: The API gets harder to use, without await and lambdas. And in with a struct that is not readonly can even be slower.",
      "explanation": "The panel wants to hear that you measure first, and that you know what the feature costs the reader.",
      "tags": [
       "defend-it"
@@ -14204,7 +16085,7 @@
      ],
      "language": "en",
      "front": "Defend it: LINQ or a loop for the core of your reporting tool?",
-     "back": "• LINQ for filtering, grouping and aggregation: it is short and states the intent\n• A loop when there are side effects, several results in one pass, or a hot path\n• Name the traps: reading twice, late exceptions, work that moves from the database into memory\n• Say how you keep both readable: small named queries with tests",
+     "back": "Answer: LINQ for filtering, grouping and aggregation. A loop for side effects, several results in one pass, or a hot path.\nBecause: A query states the intent, and a loop shows the steps.\nTrade-off: LINQ hides when the work runs: reading twice, late exceptions, or work that moves from the database into memory.",
      "explanation": "A strong answer gives conditions, not a favourite.",
      "tags": [
       "defend-it"
@@ -14218,7 +16099,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your framework has Page<TPage, TDriver, TOptions>. A colleague wants to remove the generics. What do you say?",
-     "back": "• Ask what each type parameter prevents: which mistake does the compiler catch because of it?\n• Keep the ones that save casts in tests, such as returning the own page type\n• Replace the others by an interface or a constructor parameter\n• Show the cost: error messages, learning time, and constraints that spread to every user",
+     "back": "Answer: I keep the parameters that save casts in tests, and replace the others by an interface or a constructor parameter.\nBecause: A type parameter earns its place only if the compiler catches a real mistake with it.\nTrade-off: Fewer parameters mean simpler errors and faster learning, but some mistakes appear only at run time.",
      "explanation": "The panel tests whether you can take criticism of an abstraction and judge it by its use.",
      "tags": [
       "defend-it"
@@ -14309,7 +16190,7 @@
      ],
      "language": "en",
      "front": "Defend it: When may a test framework catch Exception?",
-     "back": "• At a border, where it adds information and passes the error on\n• In cleanup, where the first error must survive\n• Never to return false or null in silence: that hides the cause, including failed assertions\n• Name what you do instead: a filter, a specific type, or a wrapper with an InnerException",
+     "back": "Answer: At a border, to add information and pass the error on, and in cleanup, where the first error must survive.\nBecause: Everywhere else it hides the cause, including failed assertions.\nTrade-off: Specific types and filters are more work, and an unexpected type ends the test. That is what I want.",
      "explanation": "The panel listens for the difference between handling an error and hiding it.",
      "tags": [
       "defend-it"
@@ -14323,7 +16204,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you design the configuration of a suite that runs on laptops and in three pipelines?",
-     "back": "• One file with safe defaults in the repository, a small file for each environment, variables for the rest\n• Secrets outside the repository, and never in the log\n• Strict binding and validation once at the start, with a message that names the key\n• A way to see where a value came from, without printing secrets\n• Trade-off: more layers give more freedom and more places to search",
+     "back": "Answer: Safe defaults in the repository, a small file for each environment, variables for the rest, and secrets outside. Everything is checked once at the start.\nBecause: The same build runs everywhere, and a wrong value fails at once with the name of its key.\nTrade-off: More layers give more freedom and more places to search, so the run must show where each value came from.",
      "explanation": "A strong answer covers priority, secrets, validation and how to find a wrong value.",
      "tags": [
       "defend-it"
@@ -14409,7 +16290,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your retry helper takes a Func<Exception, bool>. Why not simply retry every exception?",
-     "back": "• A failed assertion or a 400 stays wrong: repeating costs time and hides the cause\n• Only transient errors deserve it: 503, a timeout, a connection that broke\n• The action must be safe to repeat, or you create two orders\n• Report how many attempts were needed, or the suite hides a system that gets worse",
+     "back": "Answer: The caller decides what is transient, such as a 503 or a broken connection. Everything else fails at once.\nBecause: A failed assertion or a 400 stays wrong, and an action that is not safe to repeat creates two orders.\nTrade-off: Each caller has to think, and a retry still hides a system that gets worse, so I report the attempts.",
      "explanation": "The panel wants to hear about hidden bugs, not about the syntax.",
      "tags": [
       "defend-it"
@@ -14423,7 +16304,7 @@
      ],
      "language": "en",
      "front": "Defend it: Delegates or an interface for the extension points of a framework?",
-     "back": "• A delegate for one decision at the place of the call\n• An interface for several related operations, state or a life cycle such as IDisposable\n• Consider debugging, names in reports and discovery by reflection\n• Give an example of moving from one to the other when the third parameter arrived",
+     "back": "Answer: A delegate for one decision at the place of the call. An interface for related operations, state or a life cycle.\nBecause: A lambda is the shortest way to one answer, and a class has a name, a Dispose and can be found by reflection.\nTrade-off: Delegates are harder to recognise in reports and in the debugger. Interfaces need a class for every small case.",
      "explanation": "Show that you have a rule and know when it ends.",
      "tags": [
       "defend-it"
@@ -14503,7 +16384,7 @@
      ],
      "language": "en",
      "front": "Defend it: Why did you choose events between your runner and its reporters?",
-     "back": "• The runner does not know its listeners, and there can be none\n• New reporters need no change in the core\n• I handle the costs: each subscriber is isolated, handlers are safe for threads, subscriptions end in Dispose\n• I would not use them where the runner needs an answer or has to wait",
+     "back": "Answer: The runner announces what happened, and any number of reporters can listen.\nBecause: It does not know them, so a new reporter needs no change in the core.\nTrade-off: I must isolate subscribers, think of threads and unsubscribe. Where the runner needs an answer, events are the wrong tool.",
      "explanation": "The last point shows that you know the limits of your own choice.",
      "tags": [
       "defend-it"
@@ -14517,7 +16398,7 @@
      ],
      "language": "en",
      "front": "Defend it: A test waits with Thread.Sleep(5000) for a message. What do you propose, and what remains risky?",
-     "back": "• Subscribe first, act, then wait for a signal with a limit\n• The test is as fast as the system, and the limit can be generous\n• Check what arrived, not only that something arrived\n• Remaining risk: messages of parallel tests, so filter by an ID of your own",
+     "back": "Answer: Subscribe first, act, and then wait for a signal with a limit.\nBecause: The test is as fast as the system, and the limit can be generous.\nTrade-off: It is more code than a sleep, and messages of parallel tests can arrive, so I filter by an ID of my own.",
      "explanation": "A strong answer also covers parallel tests.",
      "tags": [
       "defend-it"
@@ -14597,7 +16478,7 @@
      ],
      "language": "en",
      "front": "Defend it: Should tests compare whole responses or single fields?",
-     "back": "• Whole: finds unexpected changes, but each new field breaks many tests\n• Single fields: stable and clear, but blind to everything else\n• Mix: a few tests for the whole contract, the rest only for the fields they are about\n• The ignore list must be explicit and checked for typos",
+     "back": "Answer: A few tests compare the whole contract, and the rest only the fields that they are about.\nBecause: The first kind finds unexpected changes, and the second stays stable and clear.\nTrade-off: Whole comparisons break with each new field and need a checked ignore list. Single fields are blind to all others.",
      "explanation": "The strong answer names both costs and a rule for the mix.",
      "tags": [
       "defend-it"
@@ -14611,7 +16492,7 @@
      ],
      "language": "en",
      "front": "Defend it: Why are your test data records and your database entities classes?",
-     "back": "• Test data: equality by value, readable failures, safe variations with with\n• Entities have an identity: two rows with equal values are still two rows\n• EF Core tracks changes on one object, and a with copy is a second object with the same key\n• So I map between them at the border",
+     "back": "Answer: Test data is a value, and an entity has an identity.\nBecause: Two users with equal data are interchangeable, but two rows are not. EF Core tracks changes on one object, and a copy made with with is another one.\nTrade-off: I need a mapping between the two, which is more code at the border.",
      "explanation": "The idea of identity against value is what the panel listens for.",
      "tags": [
       "defend-it"
@@ -14691,7 +16572,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your API returns IReadOnlyList<Result>. Is that enough?",
-     "back": "• It tells the caller the intent, and for internal code that is often enough\n• It is no guarantee: a cast works, and the list may change later\n• For shared data across parallel tests I return an immutable array or a snapshot\n• I check the items too: a list of mutable objects can still be spoiled",
+     "back": "Answer: For internal code often yes. For data that parallel tests share, I return an immutable array or a snapshot.\nBecause: The interface shows the intent but guarantees nothing: a cast can open it, and the list behind it may change.\nTrade-off: A copy costs memory and is not live. And mutable items inside can still be changed.",
      "explanation": "Distinguish intent, view and guarantee.",
      "tags": [
       "defend-it"
@@ -14705,7 +16586,7 @@
      ],
      "language": "en",
      "front": "Defend it: Why not protect shared test data with a lock?",
-     "back": "• A lock protects one access, not the whole test that reads, decides and writes\n• Tests still influence each other, only without a crash\n• Immutable data removes the reason for the lock\n• I keep locks for things that really change, such as a log or a pool of users",
+     "back": "Answer: I make the data immutable, and keep locks for things that really change, such as a log.\nBecause: A lock protects one access, not a whole test that reads, decides and writes. Tests would still influence each other.\nTrade-off: Immutable data means a new copy for each variation, and a pool of users still needs a lock.",
      "explanation": "The strong answer separates safety for threads from independence of tests.",
      "tags": [
       "defend-it"
@@ -14774,7 +16655,7 @@
      ],
      "language": "en",
      "front": "Defend it: Walk us through the design of your logger. What would you change today?",
-     "back": "• One sentence for each part and what it must not know\n• Why delegates for format and filter, and an interface for sinks\n• What happens when a sink fails, when it is slow, and when tests run in parallel\n• Today: a ready-made library plus one sink of my own, and structured entries",
+     "back": "Answer: The runner raises events, the logger filters and formats, and sinks write. Format and filter are delegates, and a sink is an interface.\nBecause: Each part can be tested alone, and a failing sink does not stop the run.\nTrade-off: I own the maintenance. Today I would take a library for files and structure, and write only the sink that groups by test.",
      "explanation": "Two minutes, a picture with four boxes, and an honest weakness.",
      "tags": [
       "defend-it"
@@ -14788,7 +16669,7 @@
      ],
      "language": "en",
      "front": "Defend it: Why did you write a logger yourself?",
-     "back": "• To learn the parts, or because the grouping by test was missing\n• Name what a library does better: files, structure, maintenance\n• Say where the line is: own code only for what connects it with the runner\n• Tell how you would replace it without changing tests: the events stay",
+     "back": "Answer: Only for the part that was missing: grouping lines by test. I would use a library for the rest.\nBecause: The link to the runner is special to us, and writing files is not.\nTrade-off: My own code needs an owner. Because tests know only the events, I can replace it without touching them.",
      "explanation": "The panel checks whether you can argue against your own work.",
      "tags": [
       "defend-it"
@@ -14802,7 +16683,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you prove that the logger works in a parallel run?",
-     "back": "• Test the contract with many threads: nothing lost, and no mixed groups\n• Repeat it, because such tests find problems only by chance\n• Make the critical order certain where possible, with signals instead of sleeps\n• Say openly that a green parallel test is evidence and not proof",
+     "back": "Answer: I test the contract with many threads, repeat it, and force the critical order with signals instead of sleeps.\nBecause: Such faults depend on timing, so a single green run says little.\nTrade-off: It takes longer and is still evidence, not proof. I say so openly.",
      "explanation": "Honesty about the limits of such tests is a sign of experience.",
      "tags": [
       "defend-it"
@@ -14888,7 +16769,7 @@
      ],
      "language": "en",
      "front": "Defend it: Would you read private state in a test?",
-     "back": "• Normally no: it ties the test to one implementation\n• Ask for a better public surface, or observe the effect at the border, for example with a stub\n• InternalsVisibleTo is a middle way for your own libraries\n• For a library that cannot be changed: one helper, a clear error, and a note with the version",
+     "back": "Answer: Normally no. I observe the effect at the border, or ask for a better public surface.\nBecause: A private field ties the test to one implementation, and a rename breaks it only at run time.\nTrade-off: For a library that nobody can change it may be the only way: then one helper, a clear error, and a note with the version.",
      "explanation": "The panel checks whether you know the price of a shortcut.",
      "tags": [
       "defend-it"
@@ -14902,7 +16783,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your framework finds page objects by reflection. How do you keep it easy to debug?",
-     "back": "• Search once at the start, and fail at once with all problems in one list\n• Log what was found and what was left out, with the reason\n• Never ignore a class that is nearly right, such as one without a public constructor\n• Keep the reflection in one class, so that the rest is normal code",
+     "back": "Answer: It searches once at the start, logs what it found and left out, and fails with all problems in one list.\nBecause: A class that is nearly right must not be ignored in silence.\nTrade-off: The start takes a little longer, and the compiler cannot help. So I keep the reflection in one class.",
      "explanation": "Magic is fine as long as it explains itself.",
      "tags": [
       "defend-it"
@@ -14982,7 +16863,7 @@
      ],
      "language": "en",
      "front": "Defend it: Your team wants an attribute [LoginAs(\"admin\")] that logs in before the test. Good idea?",
-     "back": "• Good: the test says in one word what it needs\n• The attribute should only carry the role; the login belongs to a class that the runner calls\n• Think about failures: a broken login must look different from a broken test\n• Compare with an explicit line in the test, which is easier to debug",
+     "back": "Answer: Yes, if the attribute carries only the role, and a class that the runner calls does the login.\nBecause: The test says in one word what it needs, and the login can be tested and replaced.\nTrade-off: A reader cannot see what happens, and a broken login looks like a broken test unless we report it separately.",
      "explanation": "Show the border between description and behaviour.",
      "tags": [
       "defend-it"
@@ -14996,7 +16877,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you deal with flaky tests in a large suite?",
-     "back": "• Make them visible: mark with owner, reason and end date, in the code\n• Run them beside the main build, so that they do not block and still give data\n• Repair or delete at the date; a rule in the build enforces it\n• Measure how many there are, and talk about causes, not about single tests",
+     "back": "Answer: I mark them in the code with owner, reason and end date, run them beside the main build, and repair or delete them by the date.\nBecause: They stop blocking others, but stay visible and still give data about the cause.\nTrade-off: For some weeks a real regression in this area may be noticed later. The limit keeps that time short.",
      "explanation": "An attribute is the tool. The panel wants the process around it.",
      "tags": [
       "defend-it"
@@ -15076,7 +16957,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you test that your client survives a bad connection?",
-     "back": "• Put a stream or a stub server in front that gives small pieces, waits, or breaks off\n• Check what the user sees: a clear error, no half file with the final name\n• Write to a temporary name, and rename after the last byte and the hash\n• Keep one or two such tests for each client, not for each endpoint",
+     "back": "Answer: I put a stream or a stub server in front that gives small pieces, waits or breaks off, and check what the user sees.\nBecause: A good network never shows the half-written file with its final name.\nTrade-off: These tests are slow to write, so one or two for each client, and not for each endpoint.",
      "explanation": "Strong answers name the half-written file without being asked.",
      "tags": [
       "defend-it"
@@ -15090,7 +16971,7 @@
      ],
      "language": "en",
      "front": "Defend it: When is ReadAllText the right choice?",
-     "back": "• When you control the size: settings, small test data, expected results\n• It is shorter, and nobody can forget to close anything\n• Streams pay off with logs, media, exports and downloads\n• Say what you would measure before you change working code",
+     "back": "Answer: When I control the size: settings, small test data, expected results.\nBecause: It is one line, and nobody can forget to close something.\nTrade-off: It holds everything in memory, so logs, exports and downloads need a stream.",
      "explanation": "Knowing when the simple way is enough is a senior skill.",
      "tags": [
       "defend-it"
@@ -15170,7 +17051,7 @@
      ],
      "language": "en",
      "front": "Defend it: A colleague wants to make the whole suite async to speed it up. What do you say?",
-     "back": "• Async helps where we wait for something outside: setup by API, files, polling\n• One test with one browser does its steps in order; there it changes nothing\n• More speed comes from parallel tests and from data that is created by API\n• Measure first: what part of the run is waiting?",
+     "back": "Answer: Only where we wait for something outside: setup by API, files, polling. First I measure how much of the run is waiting.\nBecause: Async frees a thread that waits. One browser still does its steps in order.\nTrade-off: Async spreads through all callers and brings new faults. Parallel tests and data created by API often gain more.",
      "explanation": "The panel listens for the difference between async and parallel.",
      "tags": [
       "defend-it"
@@ -15184,7 +17065,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you replace 300 Thread.Sleep calls in an old suite?",
-     "back": "• One helper that waits for a condition, with limit, pause and a useful message\n• Start with the slowest and the flakiest tests, not with all of them\n• For each sleep ask: what are we really waiting for?\n• Forbid new ones with an analyzer rule or a check in the build",
+     "back": "Answer: One helper that waits for a condition, then the slowest and flakiest tests first, and a rule in the build against new sleeps.\nBecause: Each sleep stands for a condition that nobody wrote down.\nTrade-off: Finding the real condition takes time, and for weeks both styles exist side by side.",
      "explanation": "A plan with an order and a guard is worth more than the helper itself.",
      "tags": [
       "defend-it"
@@ -15264,7 +17145,7 @@
      ],
      "language": "en",
      "front": "Defend it: A build hangs once a week. How do you go about it?",
-     "back": "• Get evidence first: a limit per test, and --blame-hang with a dump\n• Find out which test runs, and what its threads are waiting for\n• Search for blocking calls and for waits without a limit in this path\n• Repair the cause, and keep the limits so that the next hang has a name",
+     "back": "Answer: Evidence first: a limit per test and a dump. Then the thread that waits, then the blocking call, then the repair.\nBecause: Without a dump, every theory about a hang is a guess.\nTrade-off: Limits can end a slow but healthy test, and dumps are large and may contain secrets.",
      "explanation": "Order matters: evidence, place, cause, guard.",
      "tags": [
       "defend-it"
@@ -15278,7 +17159,7 @@
      ],
      "language": "en",
      "front": "Defend it: Is it ever right to block on async code?",
-     "back": "• Rarely: when an old interface has no async version and cannot be changed\n• Then once, at the outer border, never deep inside\n• Know whether there is a special thread; otherwise use Task.Run around it\n• Write down why it is safe here, and what would make it unsafe",
+     "back": "Answer: Rarely: when an old interface has no async version and cannot be changed. Then once, at the outer border.\nBecause: Deep inside, a blocked thread may be the one that has to finish the work.\nTrade-off: It keeps a thread busy and works only under conditions, so I write down why it is safe here.",
      "explanation": "A flat no is a junior answer. Name the condition.",
      "tags": [
       "defend-it"
@@ -15364,7 +17245,7 @@
      ],
      "language": "en",
      "front": "Defend it: Should UI tests write test data directly into the database?",
-     "back": "• First choice is the API of the product: fast, and it obeys all rules\n• The database is for mass data, states that are hard to reach, and checks\n• Price: coupling to tables of another team, and side effects that are missing\n• Keep it in one project, with a small model of its own, agreed with the owners",
+     "back": "Answer: First choice is the API of the product. The database is for mass data, states that are hard to reach, and checks.\nBecause: The API obeys all rules and causes all side effects.\nTrade-off: The database is faster and reaches everything, but ties us to tables of another team. So it stays in one small project.",
      "explanation": "There is no single right answer. Name the price of yours.",
      "tags": [
       "defend-it"
@@ -15378,7 +17259,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you stop test data from leaking into a shared environment?",
-     "back": "• Each test creates its own data with a unique mark, and touches nothing else\n• Cleanup by key or mark, children first, and also after a failure\n• A sweep that removes what crashed runs have left, by age\n• Better still: an environment that is created for the run and thrown away",
+     "back": "Answer: Each test creates its own data with a unique mark and removes it by key. A sweep removes by age what crashed runs have left.\nBecause: Cleanup in the test alone never runs when the process dies.\nTrade-off: The sweep could delete data of a slow run, so the age must be generous. Better still is an environment for each run.",
      "explanation": "Mention the crashed run. Most answers forget it.",
      "tags": [
       "defend-it"
@@ -15458,7 +17339,7 @@
      ],
      "language": "en",
      "front": "Defend it: Testcontainers or a shared MongoDB server for the team?",
-     "back": "• Container: the same version everywhere, clean, works offline after the download\n• Price: Docker on each computer and agent, some seconds at the start\n• Shared server: no setup, but leftovers, version conflicts and waiting for others\n• One container per run with one database per test is a good middle",
+     "back": "Answer: One container for each run, with a database for each test.\nBecause: Everybody has the same version and a clean start, and nobody waits for others.\nTrade-off: Each computer and agent needs Docker, with its licence and rights, and some seconds at the start.",
      "explanation": "Mention licences and rights for Docker on company computers.",
      "tags": [
       "defend-it"
@@ -15472,7 +17353,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you test a change of the document format?",
-     "back": "• Collect real documents of each age, without personal data\n• Read all of them in a fast test without a server\n• Test both directions: new code with old data, and old code with new data during a rollout\n• Plan the migration, or decide that old forms stay readable for ever",
+     "back": "Answer: I read documents of each age in a fast test, and check old code with new data too.\nBecause: During a rollout both versions run at the same time.\nTrade-off: Collecting documents without personal data is work. A migration ends it, and reading old forms for ever does not.",
      "explanation": "The rollout, with two versions at once, is the point that shows experience.",
      "tags": [
       "defend-it"
@@ -15552,7 +17433,7 @@
      ],
      "language": "en",
      "front": "Defend it: Should all teams share one test framework package?",
-     "back": "• Share what is stable and neutral: waits, clients, logging, test data tools\n• Leave page objects, flows and base classes with the products\n• Name an owner, a way to contribute, and rules for versions\n• Look at the real costs: a shared package that nobody dares to change is worse than copies",
+     "back": "Answer: Share what is stable and neutral, such as waits, clients and logging. Page objects stay with the products.\nBecause: Shared code must change for one reason, and pages change with each product.\nTrade-off: Some code exists twice. That is cheaper than a package that nobody dares to change.",
      "explanation": "The panel has seen the framework that everybody hates. Say how you avoid it.",
      "tags": [
       "defend-it"
@@ -15566,7 +17447,7 @@
      ],
      "language": "en",
      "front": "Defend it: How do you protect a test project against harmful packages?",
-     "back": "• Source mapping, and only sources that are named in the repository\n• Exact versions with a lock file, and updates as reviewed changes\n• Audit: a restore warns about packages with known weaknesses\n• Fewer dependencies: does the package save more than it costs?\n• Remember that tests run with secrets and with access to systems",
+     "back": "Answer: Source mapping, exact versions with a lock file, an audit at restore, and few dependencies.\nBecause: Tests run with secrets and with access to systems, so they are an attractive target.\nTrade-off: Updates need a review and arrive later, also those that close a hole.",
      "explanation": "The last point explains why test code is an attractive target.",
      "tags": [
       "defend-it"
@@ -15646,7 +17527,7 @@
      ],
      "language": "en",
      "front": "Defend it: The product goes to 14 countries. What do you test, and where?",
-     "back": "• Formatting and parsing in fast tests, with many cultures and odd values\n• One smoke test per country through the browser\n• Extra attention: right to left, long words, other number forms, time zones\n• Compare values, and check the exact text in few places only",
+     "back": "Answer: Formats and parsing in fast tests with many cultures, and one smoke test per country in the browser.\nBecause: The rules are code without a page, and the browser adds only layout and wiring.\nTrade-off: A fault in one country on a rare page can slip through. I add cases where the risk is high, such as prices.",
      "explanation": "Show that you spread the cases over levels, and do not multiply the suite by 14.",
      "tags": [
       "defend-it"
@@ -15660,7 +17541,7 @@
      ],
      "language": "en",
      "front": "Defend it: Would you set one culture for the whole test run?",
-     "back": "• It makes results equal on every computer, with one line\n• It also hides faults in product code that runs in the same process\n• I prefer explicit cultures, an analyzer rule, and one run with another culture at night\n• For an old suite, the global setting is a fair first step",
+     "back": "Answer: I name the culture at each place, and have an analyzer rule check it. For an old suite, one global culture is a fair first step.\nBecause: The global setting hides faults in product code that runs in the same process.\nTrade-off: It is more to write. One run with another culture at night shows what we forgot.",
      "explanation": "Name the fault that the quick way hides.",
      "tags": [
       "defend-it"

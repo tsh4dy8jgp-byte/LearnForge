@@ -8,6 +8,12 @@
  "async-await-inline-sequential": {
   "compiles": true
  },
+ "async-await-missing-async": {
+  "error": "CS4032"
+ },
+ "async-await-result-and-reason": {
+  "prints": "together"
+ },
  "async-await-semaphore": {
   "compiles": true
  },
@@ -17,7 +23,13 @@
  "async-faults-inline-assert-throws": {
   "prints": "True"
  },
+ "async-faults-result-and-reason": {
+  "prints": "green"
+ },
  "async-faults-timeout-kind": {
+  "compiles": true
+ },
+ "async-faults-worst-fault": {
   "compiles": true
  },
  "checkpoint-1-async-lambda": {
@@ -81,8 +93,17 @@
  "cultures-midnight": {
   "compiles": true
  },
+ "cultures-result-and-reason": {
+  "prints": "15"
+ },
  "custom-attributes-inline-two-bugs": {
   "prints": "AmbiguousMatchException: Multiple custom attributes of the same type 'BugAttribute' found."
+ },
+ "custom-attributes-result-and-reason": {
+  "prints": "1"
+ },
+ "delegates-collect-results": {
+  "compiles": true
  },
  "delegates-inline-multicast-throw": {
   "prints": "A"
@@ -93,6 +114,9 @@
  "delegates-method-group": {
   "prints": "1"
  },
+ "delegates-result-and-reason": {
+  "prints": "3"
+ },
  "delegates-shared-closure": {
   "compiles": true
  },
@@ -100,6 +124,9 @@
   "before": "using Microsoft.EntityFrameworkCore; class Customer { public int Id { get; set; } public string Name { get; set; } = \"\"; } class Order { public int Id { get; set; } public int CustomerId { get; set; } } class Shop : DbContext { public DbSet<Customer> Customers => Set<Customer>(); public DbSet<Order> Orders => Set<Order>(); } class X { void Run(Shop shop, List<string> report) {",
   "after": "}}",
   "compiles": true
+ },
+ "ef-core-result-and-reason": {
+  "prints": "2"
  },
  "errors-files-config-finally-replaces": {
   "compiles": true
@@ -113,6 +140,9 @@
  "errors-files-config-live-log": {
   "compiles": true
  },
+ "errors-files-config-result-and-reason": {
+  "prints": "browser did not close"
+ },
  "errors-files-config-silent-key": {
   "compiles": true
  },
@@ -124,6 +154,9 @@
  },
  "events-lost-event": {
   "compiles": true
+ },
+ "events-result-and-reason": {
+  "prints": "login"
  },
  "generics-and-linq-constraint": {
   "error": "CS7036"
@@ -143,6 +176,9 @@
  "generics-and-linq-multiple-read": {
   "prints": "1\nFAIL pay\n3"
  },
+ "generics-and-linq-result-and-reason": {
+  "prints": "1"
+ },
  "mongodb-elem-match": {
   "after": "class Order { }",
   "before": "using MongoDB.Driver;",
@@ -152,6 +188,9 @@
   "before": "using MongoDB.Driver; class Product { public string Sku = \"\"; public int Stock; } class X { async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
   "after": "}}",
   "compiles": true
+ },
+ "mongodb-result-and-reason": {
+  "prints": "False"
  },
  "objects-and-collections-access": {
   "compiles": true
@@ -171,6 +210,12 @@
  "project-test-logger-mixed-lines": {
   "compiles": true
  },
+ "project-test-logger-result-and-reason": {
+  "prints": "0"
+ },
+ "read-only-collections-broken-neighbour": {
+  "compiles": true
+ },
  "read-only-collections-cast-back": {
   "compiles": true
  },
@@ -179,6 +224,9 @@
  },
  "read-only-collections-inline-view": {
   "prints": "2"
+ },
+ "read-only-collections-result-and-reason": {
+  "prints": "2 1"
  },
  "read-only-collections-snapshot-lock": {
   "compiles": true
@@ -191,6 +239,9 @@
   "after": "}}",
   "compiles": true
  },
+ "reflection-result-and-reason": {
+  "prints": "TargetInvocationException"
+ },
  "streams-broken-zip": {
   "compiles": true
  },
@@ -199,6 +250,9 @@
  },
  "streams-leave-open": {
   "compiles": true
+ },
+ "streams-result-and-reason": {
+  "prints": "[]"
  },
  "test-runner-basics-shared-field": {
   "compiles": true
@@ -214,6 +268,9 @@
  },
  "tuples-and-records-record-list": {
   "compiles": true
+ },
+ "tuples-and-records-result-and-reason": {
+  "prints": "True False"
  },
  "tuples-and-records-tuple-json": {
   "prints": "[{}]"
@@ -235,6 +292,9 @@
  },
  "types-and-memory-inline-struct-list": {
   "prints": "1 2"
+ },
+ "types-and-memory-result-and-reason": {
+  "prints": "0"
  },
  "types-and-memory-unbox": {
   "prints": "InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Int64'."

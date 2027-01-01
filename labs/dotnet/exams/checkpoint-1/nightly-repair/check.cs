@@ -56,6 +56,10 @@ public static class Step4
 
 public static class Step5
 {
-    public class Tests { [Team("shop")] public void Pays() { } [Team("shop")] public void Adds() { } [Team("mail")] public void Sends() { } public void Nobody() { } }
-    public static void Run() => Check.Sequence(["Adds", "Pays"], Nightly.TestsOf("shop", typeof(Tests)), "the tests of the team shop", "TestsOf");
+    public static void Run()
+    {
+        using var mail = Nightly.Attachment(["login ok", "pay failed"]);
+        Check.Equal(true, mail.CanRead, "whether the mail program can read the stream", "Attachment: who closes it, and when?");
+        Check.Equal("login ok|pay failed|", new StreamReader(mail).ReadToEnd().ReplaceLineEndings("|"), "the text of the attachment", "Attachment: when does the text reach the stream?");
+    }
 }

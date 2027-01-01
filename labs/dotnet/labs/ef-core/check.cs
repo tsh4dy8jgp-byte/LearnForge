@@ -146,7 +146,7 @@ public static class Step7
     }
 }
 
-public static class Step8
+public static class Step9
 {
     public static async Task Run()
     {
@@ -181,5 +181,27 @@ public static class Step8
         await scope.DisposeAsync();
         Check.Equal(0, db.Opened - before, "the contexts that a second DisposeAsync opens", "DisposeAsync: twice");
         Check.Equal(db.Opened - 1, db.Closed, "the contexts that were closed again", "DataScope: dispose each context");
+    }
+}
+
+public static class Step8
+{
+    public static void Run()
+    {
+        using var fast = new Shop(new DbContextOptionsBuilder<Shop>().UseInMemoryDatabase("green").Options);
+        Invoices.PlaceOrder(fast, "ana@shop.test", 500);
+        Check.Equal(1, fast.Orders.Count(), "orders with the in-memory provider", "PlaceOrder");
+
+        using var db = new TestDb();
+        void Place(int cents)
+        {
+            using var shop = db.Open();
+            try { Invoices.PlaceOrder(shop, "ana@shop.test", cents); }
+            catch (DbUpdateException error) { Check.Fail("an order on a real database, as with the in-memory provider", error.InnerException?.Message ?? error.Message, "PlaceOrder: to which customer does the order belong?"); }
+        }
+        Place(500);
+        Place(700);
+        using var look = db.Open();
+        Check.Equal((1, 1200), (look.Customers.Count(), look.Orders.Sum(o => o.Cents)), "customers, and the sum after two orders of one customer", "PlaceOrder: use the customer that exists");
     }
 }

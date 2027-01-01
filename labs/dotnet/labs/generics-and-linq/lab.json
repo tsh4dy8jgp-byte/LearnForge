@@ -1,12 +1,13 @@
 {
-  "title": "Generics and LINQ", "stop": "generics-and-linq", "minutes": 50,
+  "title": "Generics and LINQ", "stop": "generics-and-linq", "minutes": 55,
   "steps": [
     { "title": "A builder for any test data", "file": "Queries.cs",
       "instruction": "Build<Customer>(c => c.Age = 17) creates a customer with its default values and then applies the change. The change is optional. Write it once for every class that has a constructor without parameters.",
       "hints": ["new T() is allowed only when the compiler knows that T has such a constructor.", "The constraint is: where T : class, new()"] },
     { "title": "Compare any kind of key", "file": "Queries.cs",
       "instruction": "Highest returns the item with the highest key. Keys can be numbers, dates, or anything else that has an order. The first item wins a tie, and an empty sequence throws an InvalidOperationException.",
-      "hints": ["> does not work for a type parameter. CompareTo does, if the constraint promises it.", "where TKey : IComparable<TKey>", "Start with the first item as the best. Starting with default(TKey) goes wrong for negative numbers."] },
+      "hints": ["> does not work for a type parameter. CompareTo does, if the constraint promises it.", "where TKey : IComparable<TKey>", "Start with the first item as the best. Starting with default(TKey) goes wrong for negative numbers."],
+      "reason": {"question": "Why does the method need the constraint IComparable?", "model": "Without it the compiler knows nothing about the key, and so it cannot allow a comparison."} },
     { "title": "Find the flaky tests", "file": "Queries.cs",
       "instruction": "A test is flaky when it both passed and failed on the same commit. Return the names of the flaky tests, each once and sorted.",
       "hints": ["A failure on another commit can be a real bug, so the commit belongs in the key.", "GroupBy(r => (r.Test, r.Commit)) uses a tuple as the key.", "Keep a group when Any finds a passed run and Any finds a failed one. The same test can be flaky on two commits, so finish with Distinct."] },
@@ -18,13 +19,17 @@
       "hints": ["A Join drops planned tests that have no run. Start from the plan instead.", "Build a dictionary from test to last run, and look up every planned test with TryGetValue."] },
     { "title": "Read a slow source once", "file": "Queries.cs",
       "instruction": "Split the runs into passed and failed. The source is a slow download, so read it only once.",
-      "hints": ["runs.Where(...) twice means two downloads.", "ToLookup(r => r.Passed) reads once and keeps both groups. A plain foreach with two lists is just as good."] },
+      "hints": ["runs.Where(...) twice means two downloads.", "ToLookup(r => r.Passed) reads once and keeps both groups. A plain foreach with two lists is just as good."],
+      "reason": {"question": "Why did the first version read the source twice?", "model": "A LINQ query is a recipe and not a result, so each loop over it starts the source again until a list keeps the items."} },
     { "title": "Report the 95th percentile", "file": "Queries.cs",
       "instruction": "An average hides slow outliers. Write the nearest-rank percentile: sort the values, and take the one at rank percent / 100 × count, rounded up. The lowest rank is 1. No values is an ArgumentException.",
       "hints": ["percent / 100 is 0 for two ints. Use decimal, which also avoids 0.07 × 100 = 7.000000000000001.", "Math.Ceiling(percent / 100m * count), and subtract 1 for the position in the array."] },
     { "title": "Spread a slow suite over workers", "file": "Shards.cs", "challenge": true,
       "instruction": "The suite takes an hour on one machine. Write Spread so that several workers finish at about the same time. The contract is at the top of the method.",
-      "hints": ["Pair every item with its cost first, so cost is called once.", "OrderByDescending is stable: equal items keep their order. List.Sort is not.", "Array.IndexOf(totals, totals.Min()) finds the first worker with the lowest total."] }
+      "hints": ["Pair every item with its cost first, so cost is called once.", "OrderByDescending is stable: equal items keep their order. List.Sort is not.", "Array.IndexOf(totals, totals.Min()) finds the first worker with the lowest total."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets a generic method Index. Memory.Index(runs, r => r.Suite) returns a dictionary with a list of the items for each key. It reads the source once, and works with every type. The file is empty, so you write the signature too.",
+      "hints": ["Two type parameters: one for the items and one for the key.", "A dictionary accepts only keys that are not null, so the key needs the constraint where TKey : notnull.", "TryGetValue finds the list; when there is none, add a new one."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Queries.cs", "find": "change?.Invoke(item);", "replace": "change!.Invoke(item);", "says": "NullReferenceException" },
@@ -38,6 +43,8 @@
     { "step": 7, "file": "Queries.cs", "find": "Math.Ceiling(percent / 100m * sorted.Length)", "replace": "Math.Floor(percent / 100m * sorted.Length)", "says": "round the rank up" },
     { "step": 7, "file": "Queries.cs", "find": "Math.Ceiling(percent / 100m * sorted.Length)", "replace": "Math.Ceiling(percent * 0.01 * sorted.Length)", "says": "as a double" },
     { "step": 8, "file": "Shards.cs", "find": "items.Select(i => (Item: i, Cost: cost(i))).OrderByDescending(p => p.Cost)", "replace": "items.Select(i => (Item: i, Cost: cost(i)))", "says": "the most expensive first" },
-    { "step": 8, "file": "Shards.cs", "find": "Array.IndexOf(totals, totals.Min())", "replace": "Array.LastIndexOf(totals, totals.Min())", "says": "the tests of two workers" }
+    { "step": 8, "file": "Shards.cs", "find": "Array.IndexOf(totals, totals.Min())", "replace": "Array.LastIndexOf(totals, totals.Min())", "says": "the tests of two workers" },
+    { "step": 9, "file": "Memory.cs", "find": "if (!index.TryGetValue(key(item), out var list)) index[key(item)] = list = [];", "replace": "List<T> list = index[key(item)] = [];", "says": "keep every item of a key" },
+    { "step": 9, "file": "Memory.cs", "find": "foreach (var item in items)", "replace": "foreach (var item in items.Any() ? items : [])", "says": "how often the source was read" }
   ]
 }

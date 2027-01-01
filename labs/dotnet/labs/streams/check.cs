@@ -122,7 +122,7 @@ public static class Step7
     }
 }
 
-public static class Step8
+public static class Step11
 {
     public static async Task Run()
     {
@@ -155,5 +155,35 @@ public static class Step8
         Check.Throws<ArgumentOutOfRangeException>(() => new UnreliableStream(inner, 0), "a chunk of 0", "UnreliableStream: the constructor");
         stream.Dispose();
         Check.Equal(true, inner.Closed, "whether Dispose closes the inner stream", "Dispose");
+    }
+}
+
+public static class Step8
+{
+    public static void Run()
+    {
+        using var report = EmptyReads.Report(["login ok", "pay failed"]);
+        Check.Equal("login ok|pay failed|", new StreamReader(report).ReadToEnd().ReplaceLineEndings("|"), "what a reader gets", "Report: where is the text before the writer hands it over?");
+    }
+}
+
+public static class Step9
+{
+    public static async Task Run()
+    {
+        using var copy = await EmptyReads.Keep(new MemoryStream("abc"u8.ToArray()));
+        Check.Equal((0L, 3L), (copy.Position, copy.Length), "position and length of the copy", "Keep: where does a reader start?");
+    }
+}
+
+public static class Step10
+{
+    public static void Run()
+    {
+        using var stream = EmptyReads.Export("größe");
+        Check.Equal(true, stream.CanRead, "whether the caller can still read", "Export: what does the writer close at the end of the method?");
+        Check.Equal("größe", new StreamReader(stream).ReadToEnd(), "the text", "Export: hand the text over before you go back to the start");
+        Check.Equal(7L, stream.Length, "the number of bytes", "Export: no byte order mark");
+        Check.That(Check.Source("EmptyReads.cs").Contains("using (") || Check.Source("EmptyReads.cs").Contains("using var"), "a using for the writer", "none", "Export: the writer should be closed");
     }
 }

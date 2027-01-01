@@ -1,12 +1,13 @@
 {
-  "title": "Delegates", "stop": "delegates", "minutes": 35,
+  "title": "Delegates", "stop": "delegates", "minutes": 55,
   "steps": [
     { "title": "Pass behaviour as an argument", "file": "Steps.cs",
       "instruction": "Measure runs a step and returns how long it took. The clock is a parameter too, so a test of Measure does not have to wait.",
       "hints": ["A delegate is called like a method: clock() and step().", "Read the clock, run the step, read the clock again and subtract."] },
     { "title": "Keep state in a closure", "file": "Steps.cs",
       "instruction": "Names(\"user\") returns a function that gives user-1, user-2 and so on. Two generators must not influence each other.",
-      "hints": ["A local variable that a lambda uses lives as long as the lambda.", "Declare the counter inside Names and outside the lambda. A static field would be shared by all generators."] },
+      "hints": ["A local variable that a lambda uses lives as long as the lambda.", "Declare the counter inside Names and outside the lambda. A static field would be shared by all generators."],
+      "reason": {"question": "Why do two generators not share their number?", "model": "Each call of Names creates its own variable, and the lambda keeps exactly that variable alive."} },
     { "title": "Join several actions", "file": "Steps.cs",
       "instruction": "Combine returns one action that runs all cleanups, the last one first. An empty list gives an action that does nothing.",
       "hints": ["all += cleanup adds a target to a multicast delegate.", "Start with an action that does nothing, or the result for an empty list is null."] },
@@ -19,9 +20,16 @@
     { "title": "Retry with the caller's rules", "file": "Steps.cs",
       "instruction": "Retry calls the action up to attempts times and waits 100, 200, 400 ... milliseconds in between. An exception that isTransient refuses reaches the caller at once. So does the last one.",
       "hints": ["An exception filter can hold the whole decision: when (attempt < attempts && isTransient(error))", "The pause after attempt n is 100 << (n - 1)."] },
+    { "title": "Collect every answer", "file": "Answers.cs",
+      "instruction": "A page has several checks in one Func. Return the answer of each check, in order. A check that throws gives \"TYPE: message\", and the checks after it still run.",
+      "hints": ["+= is allowed for a Func as well. The call then returns the last answer only.", "GetInvocationList gives you every target as a Delegate. Cast each one back: foreach (Func<string, string> check in checks.GetInvocationList())", "Put the try inside the loop, and use error.GetType().Name."],
+      "reason": {"question": "Why does a plain call lose the first answers?", "model": "A call has room for one return value, so the multicast delegate throws away all results but the last."} },
     { "title": "Wrap every step", "file": "StepPipeline.cs", "challenge": true,
       "instruction": "Logging, timing and screenshots are copied into every test step. Write StepPipeline so that they can be added once. The contract is at the top of the file.",
-      "hints": ["Build the chain from the inside out: start with the step, and wrap it in the last wrapper first.", "In the loop, copy the chain so far into a new variable. Otherwise a lambda calls itself for ever.", "Copy the list before you run, so that a wrapper that is added now does not take part."] }
+      "hints": ["Build the chain from the inside out: start with the step, and wrap it in the last wrapper first.", "In the loop, copy the chain so far into a new variable. Otherwise a lambda calls itself for ever.", "Copy the list before you run, so that a wrapper that is added now does not take part."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets a generic method Timed. Memory.Timed(work, report) runs work and returns its value, of any type. It hands the time as a TimeSpan to report, also when work throws. The file is empty, so you write the signature too.",
+      "hints": ["Work has no parameter and returns a value: Func<T>. Report takes a value and returns nothing.", "public static T Timed<T>(Func<T> work, Action<TimeSpan> report)", "A finally block runs after a return and after an exception. Stopwatch.StartNew() measures."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Steps.cs", "find": "return clock() - start;", "replace": "return start - clock();", "says": "250" },
@@ -32,6 +40,10 @@
     { "step": 5, "file": "Steps.cs", "find": "        foreach (var rule in Delegate.EnumerateInvocationList(rules))\n            if (!rule(value)) return false;\n        return true;", "replace": "        return rules?.Invoke(value) ?? true;", "says": "the answer of its last target" },
     { "step": 6, "file": "Steps.cs", "find": "attempt < attempts && isTransient(error)", "replace": "attempt < attempts", "says": "ask isTransient before the next attempt" },
     { "step": 6, "file": "Steps.cs", "find": "100 << (attempt - 1)", "replace": "100 * attempt", "says": "twice as long" },
-    { "step": 7, "file": "StepPipeline.cs", "find": "wrappers.AsEnumerable().Reverse().ToArray()", "replace": "wrappers.ToArray()", "says": "the order of the wrappers" }
+    { "step": 7, "file": "Answers.cs", "find": "answers.Add(check(page));", "replace": "answers.Add(checks(page));", "says": "one call returns the last answer only" },
+    { "step": 7, "file": "Answers.cs", "find": "catch (Exception error) { answers.Add($\"{error.GetType().Name}: {error.Message}\"); }", "replace": "catch (Exception error) { answers.Add($\"{error.GetType().Name}: {error.Message}\"); break; }", "says": "the checks after a failure" },
+    { "step": 8, "file": "StepPipeline.cs", "find": "wrappers.AsEnumerable().Reverse().ToArray()", "replace": "wrappers.ToArray()", "says": "the order of the wrappers" },
+    { "step": 9, "file": "Memory.cs", "find": "        try { return work(); }\n        finally { report(clock.Elapsed); }", "replace": "        var value = work();\n        report(clock.Elapsed);\n        return value;", "says": "report in every case" },
+    { "step": 9, "file": "Memory.cs", "find": "T Timed<T>(Func<T> work", "replace": "int Timed(Func<int> work", "says": "a name, type or parameter is different" }
   ]
 }

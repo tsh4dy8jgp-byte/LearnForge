@@ -1,5 +1,5 @@
 {
-  "title": "Tuples and records", "stop": "tuples-and-records", "minutes": 35,
+  "title": "Tuples and records", "stop": "tuples-and-records", "minutes": 50,
   "steps": [
     { "title": "Return two values", "file": "Matrix.cs",
       "instruction": "Count returns how many tests passed and how many failed. The caller wants to write count.Passed and count.Failed. Change the return type too.",
@@ -18,10 +18,18 @@
       "hints": ["The generated ToString calls a method PrintMembers with a StringBuilder.", "In a sealed record it is private bool PrintMembers(StringBuilder text). Return true when you wrote something."] },
     { "title": "A record with a list inside", "file": "Users.cs",
       "instruction": "Two orders with equal lines are not equal, because a list compares by reference. Write the equality of Order so that number and lines count, in the same order.",
-      "hints": ["You may write Equals(Order? other) yourself. Then == and Equals(object) use it.", "Lines.SequenceEqual(other.Lines) compares the items.", "Write GetHashCode as well: new HashCode(), Add for the number and every line, ToHashCode()."] },
+      "hints": ["You may write Equals(Order? other) yourself. Then == and Equals(object) use it.", "Lines.SequenceEqual(other.Lines) compares the items.", "Write GetHashCode as well: new HashCode(), Add for the number and every line, ToHashCode()."],
+      "reason": {"question": "Why are two records with equal lists not equal?", "model": "The generated equality asks each member, and a list answers by reference and not by contents."} },
+    { "title": "Class, record or record struct", "file": "Kinds.cs",
+      "instruction": "Write three types with Name and Seconds. RunClass: two objects with equal values are still different. RunRecord: equal by value, and an assignment shares the object. RunValue: equal by value, and an assignment copies. None of them can be changed from outside.",
+      "hints": ["Equality and copying are two questions. class or struct decides about copying, the word record about equality.", "A record is a class. Only record struct is a value type.", "public sealed record RunRecord(string Name, double Seconds); and public readonly record struct RunValue(string Name, double Seconds);"],
+      "reason": {"question": "Two equal records give True with ==. Does that make a record a value type?", "model": "No, a record is a class whose compiler-written equality compares the values, and only a record struct is copied on assignment."} },
     { "title": "Explain the difference", "file": "Comparison.cs", "challenge": true,
       "instruction": "\"Expected equal, but was not\" helps nobody. Write Differences, which lists every field that differs, with a tolerance and a list of fields to ignore. The contract is at the top of the method.",
-      "hints": ["Build a table of tuples first: name, expected, actual, and whether they count as the same.", "With the table, ignoring fields and finding typos are two short LINQ queries.", "nameof(Expectation.Status) keeps the names right when somebody renames a property."] }
+      "hints": ["Build a table of tuples first: name, expected, actual, and whether they count as the same.", "With the table, ignoring fields and finding typos are two short LINQ queries.", "nameof(Expectation.Status) keeps the names right when somebody renames a property."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "A record Run has Test (a text) and Ms (an int). The static class Memory gets a method Extremes(runs), which returns a tuple with the names Fastest and Slowest. No runs is an ArgumentException. The file is empty, so you write the signature too.",
+      "hints": ["The return type is (Run Fastest, Run Slowest).", "MinBy and MaxBy return the item, not the number.", "Read the source once: [.. runs] makes a list of it."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Matrix.cs", "find": "public static (int Passed, int Failed) Count", "replace": "public static (int, int) Count", "says": "a name, type or parameter is different" },
@@ -31,7 +39,12 @@
     { "step": 5, "file": "Users.cs", "find": "Password = ***\"", "replace": "Password = {Password[..1]}***\"", "says": "what stands between the braces" },
     { "step": 6, "file": "Users.cs", "find": "Lines.SequenceEqual(other.Lines)", "replace": "Lines == other.Lines", "says": "a list compares by reference" },
     { "step": 6, "file": "Users.cs", "find": "foreach (var line in Lines) hash.Add(line);", "replace": "hash.Add(Lines);", "says": "change it together with Equals" },
-    { "step": 7, "file": "Comparison.cs", "find": "Math.Abs(expected.Total - actual.Total) <= tolerance", "replace": "actual.Total - expected.Total <= tolerance", "says": "the differences of a bad answer" },
-    { "step": 7, "file": "Comparison.cs", "find": "        if (ignore.FirstOrDefault(name => !fields.Any(f => f.Field == name)) is { } unknown)\n            throw new ArgumentException($\"Expectation has no field \\\"{unknown}\\\".\", nameof(ignore));\n", "replace": "", "says": "a typo in ignore" }
+    { "step": 7, "file": "Kinds.cs", "find": "public sealed record RunRecord", "replace": "public readonly record struct RunRecord", "says": "an assignment must share the object" },
+    { "step": 7, "file": "Kinds.cs", "find": "public readonly record struct RunValue", "replace": "public sealed record RunValue", "says": "a record alone is a class" },
+    { "step": 7, "file": "Kinds.cs", "find": "public sealed class RunClass", "replace": "public sealed record RunClass", "says": "it has an identity" },
+    { "step": 8, "file": "Comparison.cs", "find": "Math.Abs(expected.Total - actual.Total) <= tolerance", "replace": "actual.Total - expected.Total <= tolerance", "says": "the differences of a bad answer" },
+    { "step": 8, "file": "Comparison.cs", "find": "        if (ignore.FirstOrDefault(name => !fields.Any(f => f.Field == name)) is { } unknown)\n            throw new ArgumentException($\"Expectation has no field \\\"{unknown}\\\".\", nameof(ignore));\n", "replace": "", "says": "a typo in ignore" },
+    { "step": 9, "file": "Memory.cs", "find": "(all.MinBy(r => r.Ms)!, all.MaxBy(r => r.Ms)!)", "replace": "(all.MaxBy(r => r.Ms)!, all.MinBy(r => r.Ms)!)", "says": "the fastest of three runs" },
+    { "step": 9, "file": "Memory.cs", "find": "        if (all.Length == 0) throw new ArgumentException(\"There are no runs.\", nameof(runs));\n", "replace": "", "says": "no runs" }
   ]
 }

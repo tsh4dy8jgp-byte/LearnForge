@@ -1,12 +1,13 @@
 {
-  "title": "Read-only collections", "stop": "read-only-collections", "minutes": 35,
+  "title": "Read-only collections", "stop": "read-only-collections", "minutes": 42,
   "steps": [
     { "title": "Close the back door", "file": "RunReport.cs",
       "instruction": "Results promises to be read-only, but a caller can cast it to List<string> and call Clear. Close that door. The view must still show results that are added later.",
       "hints": ["IReadOnlyList is an interface that List<T> implements. Handing it out hands out the list itself.", "results.AsReadOnly() wraps the list in an object that only reads."] },
     { "title": "View or snapshot", "file": "RunReport.cs",
       "instruction": "Snapshot returns the results at this moment. Results that come later must not appear in it.",
-      "hints": ["A wrapper around the same list follows every change.", "Copy first: results.ToArray()"] },
+      "hints": ["A wrapper around the same list follows every change.", "Copy first: results.ToArray()"],
+      "reason": {"question": "Why does AsReadOnly not give a snapshot?", "model": "It wraps the same list, so it forbids writing through the wrapper and still shows every later change."} },
     { "title": "Copy what you keep", "file": "TestData.cs",
       "instruction": "A test changed its own list, and the tags of a suite changed with it. Make the constructor of Suite independent of its argument, which can be any sequence.",
       "hints": ["Keeping the reference means sharing the list.", "Tags = [.. tags];"] },
@@ -15,7 +16,8 @@
       "hints": ["values.Add(...) returns a new dictionary. Ignoring the result does nothing.", "Add throws when the key exists with another value. SetItem replaces it."] },
     { "title": "Protect shared test data", "file": "TestData.cs",
       "instruction": "One test wrote Roles[0] = \"x\", and a hundred others failed. Change the type of Roles so that this is impossible.",
-      "hints": ["static readonly means that the variable always points to the same array. The array can still change.", "ImmutableArray<string> accepts the same [ ... ] expression."] },
+      "hints": ["static readonly means that the variable always points to the same array. The array can still change.", "ImmutableArray<string> accepts the same [ ... ] expression."],
+      "reason": {"question": "Why did one test break a hundred others?", "model": "All tests read the same array, and readonly protects only the field and not the elements inside."} },
     { "title": "The array that is not there", "file": "TestData.cs",
       "instruction": "Count returns the number of roles. An ImmutableArray that nobody has set counts as empty.",
       "hints": ["ImmutableArray is a struct around an array. Its default value has no array, so Length throws.", "Test roles.IsDefault first."] },
@@ -24,7 +26,10 @@
       "hints": ["System.Collections.Frozen has FrozenDictionary and FrozenSet.", "rows.ToFrozenDictionary(r => r.Code, r => r.Price) throws for a repeated key. A sequence of KeyValuePairs with ToFrozenDictionary() keeps the last one."] },
     { "title": "A plan that several workers share", "file": "TestPlan.cs", "challenge": true,
       "instruction": "Workers read the test plan while somebody prepares the next one. Write TestPlan so that no lock is needed. The contract is at the top of the file.",
-      "hints": ["Keep one ImmutableList<string> and a private constructor.", "Return this when nothing changes.", "next.Except(this) keeps the order of next."] }
+      "hints": ["Keep one ImmutableList<string> and a private constructor.", "Return this when nothing changes.", "next.Except(this) keeps the order of next."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets a generic method Without. Memory.Without(items, item) returns a new read-only list with all items that are not equal to item. Later changes of the source do not reach it, and nobody can change it through a cast. The file is empty, so you write the signature too.",
+      "hints": ["The return type is IReadOnlyList<T>.", "EqualityComparer<T>.Default.Equals(a, b) compares any type, also null.", "A query alone is no copy. ToList makes one, and AsReadOnly closes it."] }
   ],
   "mistakes": [
     { "step": 1, "file": "RunReport.cs", "find": "Results => results.AsReadOnly()", "replace": "Results => results.ToArray()", "says": "a view, not a copy" },
@@ -36,6 +41,8 @@
     { "step": 6, "file": "TestData.cs", "find": "roles.IsDefault ? 0 : roles.Length", "replace": "roles.Length", "says": "NullReferenceException" },
     { "step": 7, "file": "TestData.cs", "find": "rows.ToFrozenDictionary(r => r.Code, r => r.Price)", "replace": "rows.Select(r => KeyValuePair.Create(r.Code, r.Price)).ToFrozenDictionary()", "says": "keeps the last one without telling you" },
     { "step": 8, "file": "TestPlan.cs", "find": "tests.Contains(test) ? this : new(tests.Add(test))", "replace": "new(tests.Add(test))", "says": "the same object when nothing changes" },
-    { "step": 8, "file": "TestPlan.cs", "find": "next.tests.Except(tests).ToArray()", "replace": "next.tests.Except(tests).Order().ToArray()", "says": "the order of the new plan" }
+    { "step": 8, "file": "TestPlan.cs", "find": "next.tests.Except(tests).ToArray()", "replace": "next.tests.Except(tests).Order().ToArray()", "says": "the order of the new plan" },
+    { "step": 9, "file": "Memory.cs", "find": ".ToList().AsReadOnly()", "replace": ".ToList()", "says": "a caller can cast this" },
+    { "step": 9, "file": "Memory.cs", "find": "!EqualityComparer<T>.Default.Equals(i, item)", "replace": "!ReferenceEquals(i, item)", "says": "a list of numbers" }
   ]
 }

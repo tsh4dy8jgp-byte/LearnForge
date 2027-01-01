@@ -1,9 +1,10 @@
 {
-  "title": "Types and memory", "stop": "types-and-memory", "minutes": 45,
+  "title": "Types and memory", "stop": "types-and-memory", "minutes": 50,
   "steps": [
     { "title": "Change a struct that lives in a list", "file": "Timings.cs",
       "instruction": "The retry column of the timing report is always 0. AddRetry must raise Retries of the element in the list by one.",
-      "hints": ["timings[index] gives you a copy, because TestTiming is a struct.", "Changing the copy is fine, as long as the list gets it back.", "Three lines: read the element into a variable, raise Retries, assign the variable to timings[index]."] },
+      "hints": ["timings[index] gives you a copy, because TestTiming is a struct.", "Changing the copy is fine, as long as the list gets it back.", "Three lines: read the element into a variable, raise Retries, assign the variable to timings[index]."],
+      "reason": {"question": "Why did the old code change nothing?", "model": "The list returns a copy of the struct, so the change was made on the copy; writing the element back stores it."} },
     { "title": "Let a method change the caller's variable", "file": "Timings.cs",
       "instruction": "Raise(slowest, candidate) should raise the caller's variable to candidate when candidate is higher. Change the signature so that this is possible, and write the body.",
       "hints": ["An int is passed by value, so the method works on its own copy.", "One keyword in front of the parameter passes the variable itself. The caller must write the same keyword.", "public static void Raise(ref int slowest, int candidate)"] },
@@ -21,10 +22,14 @@
       "hints": ["Without help the HashSet calls Equals(object), and passing a struct as object puts it in a box.", "Implement IEquatable<TestId>, and override Equals(object) and GetHashCode so that all three agree.", "HashCode.Combine(Suite, Number) gives equal values the same hash code."] },
     { "title": "Take a real snapshot", "file": "RunState.cs",
       "instruction": "RunState is a struct, yet failures that happen later show up in old snapshots. Make Snapshot return a state that later changes cannot reach.",
-      "hints": ["Copying a struct copies its fields. What is the value of the field Failed?", "The field holds a reference, so both copies share one list.", "Put a new list with the same items into the copy: [.. Failed]"] },
+      "hints": ["Copying a struct copies its fields. What is the value of the field Failed?", "The field holds a reference, so both copies share one list.", "Put a new list with the same items into the copy: [.. Failed]"],
+      "reason": {"question": "Why was copying the struct not enough?", "model": "The copy of a struct contains the same reference to the list, so both states shared one list until the list itself was copied."} },
     { "title": "A buffer that never grows", "file": "TimingBuffer.cs", "challenge": true,
       "instruction": "A soak test runs for days and keeps the last timings in memory. Write TimingBuffer so that it fulfils the contract at the top of the file. There are no steps this time.",
-      "hints": ["Keep one array, the position of the oldest element and the count.", "The element at index i lives at (start + i) % length. When the buffer is full, the new timing replaces the oldest and start moves on.", "The indexer is: public ref readonly TestTiming this[int index] { get { ...; return ref items[...]; } }"] }
+      "hints": ["Keep one array, the position of the oldest element and the count.", "The element at index i lives at (start + i) % length. When the buffer is full, the new timing replaces the oldest and start moves on.", "The indexer is: public ref readonly TestTiming this[int index] { get { ...; return ref items[...]; } }"] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The static class Memory gets a method TryBuild. TryBuild(\"build-17\", out var number) returns true and sets number to 17. Any other text, and null, give false and 0. The file is empty, so you write the signature too.",
+      "hints": ["The result is a bool, and the number leaves through a parameter: out int number.", "An out parameter needs a value on every path, so set it to 0 first.", "text?.StartsWith(\"build-\") == true && int.TryParse(text[\"build-\".Length..], out number) does most of the work."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Timings.cs", "find": "        timings[index] = timing;\n", "replace": "", "says": "which copy did you change?" },
@@ -40,6 +45,8 @@
     { "step": 7, "file": "RunState.cs", "find": "[.. Failed]", "replace": "Failed", "says": "not the list" },
     { "step": 8, "file": "TimingBuffer.cs", "find": "ThrowIfGreaterThanOrEqual(index, Count)", "replace": "ThrowIfGreaterThanOrEqual(index, items.Length)", "says": "the limit is Count, not the capacity" },
     { "step": 8, "file": "TimingBuffer.cs", "find": "        start = (start + 1) % items.Length;\n", "replace": "", "says": "where is the oldest now?" },
-    { "step": 8, "file": "TimingBuffer.cs", "find": "Milliseconds > slowest.Milliseconds", "replace": "Milliseconds >= slowest.Milliseconds", "says": "the older one wins a tie" }
+    { "step": 8, "file": "TimingBuffer.cs", "find": "Milliseconds > slowest.Milliseconds", "replace": "Milliseconds >= slowest.Milliseconds", "says": "the older one wins a tie" },
+    { "step": 9, "file": "Memory.cs", "find": "number = 0;", "replace": "number = -1;", "says": "a refused text leaves 0" },
+    { "step": 9, "file": "Memory.cs", "find": "text[\"build-\".Length..]", "replace": "text[5..]", "says": "build-17" }
   ]
 }

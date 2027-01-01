@@ -149,3 +149,17 @@ public static class Step8
         Check.Equal(0, Log.Lines.Count, "the specs that ran after a failed Before", "Run: after a failed Before the spec does not run");
     }
 }
+
+[AttributeUsage(AttributeTargets.Method)] public sealed class NoteAttribute(string text) : Attribute { public string Text { get; } = text; }
+public class Noted { [Note("slow")] public void Pays() { } public void Adds() { } [Note("new")] public void Counts() { } [Note("hidden")] internal void Hidden() { } }
+
+public static class Step9
+{
+    public static void Run()
+    {
+        List<(string Method, NoteAttribute Mark)> marked = Memory.Marked<NoteAttribute>(typeof(Noted));
+        Check.Sequence(["Counts", "Pays"], marked.Select(m => m.Method), "the public methods with [Note]", "Marked: only methods that carry the attribute");
+        Check.Sequence(["new", "slow"], marked.Select(m => m.Mark.Text), "the texts of the attributes", "Marked");
+        Check.That(typeof(Memory).GetMethod("Marked")!.GetGenericArguments()[0].GetGenericParameterConstraints() is [var limit] && limit == typeof(Attribute), "T limited to attributes", "T without this constraint", "Marked: where T : Attribute");
+    }
+}

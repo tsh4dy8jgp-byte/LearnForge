@@ -1,15 +1,17 @@
 {
-  "title": "Events", "stop": "events", "minutes": 40,
+  "title": "Events", "stop": "events", "minutes": 45,
   "steps": [
     { "title": "Raise an event", "file": "TestRunner.cs",
       "instruction": "Finish tells every subscriber of TestFinished which test ended and whether it passed. Without subscribers it does nothing.",
       "hints": ["An event without subscribers is null, and calling null throws.", "TestFinished?.Invoke(this, new TestFinishedEventArgs(test, passed));"] },
     { "title": "Unsubscribe, or leak", "file": "Listeners.cs",
       "instruction": "Dashboard counts passed and failed tests. It subscribes in its constructor and lets go in Dispose, so the runner no longer keeps it in memory.",
-      "hints": ["Write the handler as a method with the parameters (object? sender, TestFinishedEventArgs e).", "runner.TestFinished += Count; and in Dispose runner.TestFinished -= Count;"] },
+      "hints": ["Write the handler as a method with the parameters (object? sender, TestFinishedEventArgs e).", "runner.TestFinished += Count; and in Dispose runner.TestFinished -= Count;"],
+      "reason": {"question": "Why does a forgotten subscription keep the dashboard in memory?", "model": "The event holds a delegate, and the delegate holds the dashboard, for as long as the runner lives."} },
     { "title": "Unsubscribe a lambda", "file": "Listeners.cs",
       "instruction": "CollectFailures adds the names of failed tests to a list until the caller disposes the result. The handler is a lambda. Subscription, further down in the file, runs an action when it is disposed.",
-      "hints": ["Writing the same lambda again after -= removes nothing, because it is another delegate.", "Keep the lambda in a variable of type EventHandler<TestFinishedEventArgs>, and use that variable for both += and -=."] },
+      "hints": ["Writing the same lambda again after -= removes nothing, because it is another delegate.", "Keep the lambda in a variable of type EventHandler<TestFinishedEventArgs>, and use that variable for both += and -=."],
+      "reason": {"question": "Why does -= with the same lambda text remove nothing?", "model": "Each lambda in the source creates its own delegate, so you must keep the one that you added."} },
     { "title": "Survive a broken subscriber", "file": "TestRunner.cs",
       "instruction": "One reporter throws because the disk is full. FinishSafely must still tell the others, and return the exceptions.",
       "hints": ["Invoke runs the subscribers in order and stops at the first exception.", "Loop over Delegate.EnumerateInvocationList(TestFinished) with a try block inside the loop."] },
@@ -21,7 +23,10 @@
       "hints": ["An event with add and remove looks like a property. The new handler is called value, and the field waiting can hold the delegates.", "In add, look at address: when it is known call value(address), otherwise waiting += value.", "Take the decision inside lock (gate), and call the handlers outside of it."] },
     { "title": "An event bus", "file": "EventBus.cs", "challenge": true,
       "instruction": "Reporters, screenshots and retries should react to the same events without knowing each other. Write EventBus with Subscribe and Publish. The contract is at the top of the file.",
-      "hints": ["Dictionary<Type, List<...>> maps an event type to its handlers. typeof(T) is the key.", "Give every registration a key of its own. Comparing the delegates would remove the wrong one when a handler is registered twice.", "Copy the handlers inside the lock, and call them outside."] }
+      "hints": ["Dictionary<Type, List<...>> maps an event type to its handlers. typeof(T) is the key.", "Give every registration a key of its own. Comparing the delegates would remove the wrong one when a handler is registered twice.", "Copy the handlers inside the lock, and call them outside."] },
+    { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "The class Signal has an event Raised of the type EventHandler<string>, and a method Raise(text). Raise tells all subscribers, with the signal as the sender. Without subscribers it does nothing. The file is empty, so you write the signature too.",
+      "hints": ["An event is declared like a field: public event EventHandler<string>? Raised;", "The event is null without subscribers, so call it with ?.Invoke", "A handler gets two arguments: the sender and the text."] }
   ],
   "mistakes": [
     { "step": 1, "file": "TestRunner.cs", "find": "TestFinished?.Invoke(this,", "replace": "TestFinished!.Invoke(this,", "says": "an event without subscribers is null" },
@@ -32,6 +37,8 @@
     { "step": 5, "file": "Listeners.cs", "find": "        finally { runner.TestFinished -= Handler; }", "replace": "        finally { }", "says": "the handlers that are left behind" },
     { "step": 6, "file": "Listeners.cs", "find": "            if (known is not null) value(known);\n", "replace": "", "says": "whether the address is already known" },
     { "step": 7, "file": "EventBus.cs", "find": "RemoveAll(h => h.Key == key)", "replace": "RemoveAll(h => h.Handler.Equals(handler))", "says": "not every equal handler" },
-    { "step": 7, "file": "EventBus.cs", "find": "        foreach (var handler in now)\n        {\n            try { ((Action<T>)handler)(message); }\n            catch (Exception failure) { failures.Add(failure); }\n        }", "replace": "        lock (gate) foreach (var handler in now)\n        {\n            try { ((Action<T>)handler)(message); }\n            catch (Exception failure) { failures.Add(failure); }\n        }", "says": "the bus is locked while a handler runs" }
+    { "step": 7, "file": "EventBus.cs", "find": "        foreach (var handler in now)\n        {\n            try { ((Action<T>)handler)(message); }\n            catch (Exception failure) { failures.Add(failure); }\n        }", "replace": "        lock (gate) foreach (var handler in now)\n        {\n            try { ((Action<T>)handler)(message); }\n            catch (Exception failure) { failures.Add(failure); }\n        }", "says": "the bus is locked while a handler runs" },
+    { "step": 8, "file": "Memory.cs", "find": "public event EventHandler", "replace": "public EventHandler", "says": "the keyword event" },
+    { "step": 8, "file": "Memory.cs", "find": "Raised?.Invoke(this, text)", "replace": "Raised?.Invoke(null, text)", "says": "the first argument" }
   ]
 }
