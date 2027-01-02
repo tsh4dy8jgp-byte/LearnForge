@@ -41,6 +41,7 @@
   ],
   "mistakes": [
     { "step": 1, "file": "Logs.cs", "find": "new StreamReader(log, leaveOpen: true)", "replace": "new StreamReader(log)", "says": "unless you say leaveOpen" },
+    { "step": 1, "file": "Logs.cs", "find": "while (reader.ReadLine() is { } line)", "replace": "foreach (var line in reader.ReadToEnd().Split('\\n'))", "says": "memory for a few lines" },
     { "step": 2, "file": "Logs.cs", "find": "if (last.Count > count)", "replace": "if (last.Count >= count)", "says": "the last two of four lines" },
     { "step": 3, "file": "Logs.cs", "find": "download.ReadAtLeast(start, 8, throwOnEndOfStream: false) == 8", "replace": "download.Read(start) == 8", "says": "not what you ask for" },
     { "step": 4, "file": "Logs.cs", "find": "        using (var through = new CryptoStream(file, hash, CryptoStreamMode.Write))\n            download.CopyTo(through);\n        return Convert.ToHexStringLower(hash.Hash!);", "replace": "        {\n            var all = new MemoryStream();\n            download.CopyTo(all);\n            file.Write(all.ToArray());\n            return Convert.ToHexStringLower(hash.ComputeHash(all.ToArray()));\n        }", "says": "do not collect the download" },

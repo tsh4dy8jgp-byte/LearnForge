@@ -120,7 +120,7 @@ All were the latest stable versions on nuget.org on 2027-01-02. They are pinned 
 
 What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 
-- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 439 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
+- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 440 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
 - `lab verify-course`: all 346 code samples, "What does this print?" keys and results in questions.
 - The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
 - One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.

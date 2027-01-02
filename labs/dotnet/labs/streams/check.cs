@@ -9,9 +9,12 @@ public sealed class Drip(byte[] data, int chunk = 3, int repeat = 1) : Stream
     private long at;
     public bool Closed;
     public long Served => at;
+    /// <summary>Called after every 8 MB and at the end.</summary>
+    public Action? Look;
     public override int Read(byte[] buffer, int offset, int count)
     {
         var n = (int)Math.Min(Math.Min(count, chunk), (long)data.Length * repeat - at);
+        if (n == 0 || at / 8_000_000 != (at + n) / 8_000_000) Look?.Invoke();
         for (var i = 0; i < n; i++) buffer[offset + i] = data[(at + i) % data.Length];
         at += n;
         return n;
@@ -36,11 +39,11 @@ public static class Step1
         Check.Equal(2, Logs.CountErrors(small), "the errors in a small log", "CountErrors");
         Check.Equal(false, small.Closed, "whether the stream was closed", "CountErrors: a StreamReader closes its stream unless you say leaveOpen: true");
         var line = Encoding.UTF8.GetBytes("2027-02-01 10:00 ERROR something went wrong here\n" + new string('x', 950) + "\n");
-        var before = GC.GetTotalAllocatedBytes(true);
-        var peak = 0L;
-        using var timer = new Timer(_ => peak = Math.Max(peak, GC.GetTotalMemory(false)), null, 0, 5);
-        Check.Equal(40_000, Logs.CountErrors(new Drip(line, 65536, 40_000)), "the errors in a log of 40 MB", "CountErrors");
-        Check.That(peak < 60_000_000, "memory for a few lines", $"up to {peak / 1_000_000} MB in use", "CountErrors: do not read the whole log first");
+        // Only what is still in use counts. Garbage that waits for its collection is not the learner's fault.
+        var (before, peak) = (GC.GetTotalMemory(true), 0L);
+        var large = new Drip(line, 65536, 40_000) { Look = () => peak = Math.Max(peak, GC.GetTotalMemory(true) - before) };
+        Check.Equal(40_000, Logs.CountErrors(large), "the errors in a log of 40 MB", "CountErrors");
+        Check.That(peak < 20_000_000, "memory for a few lines", $"up to {peak / 1_000_000} MB in use", "CountErrors: do not read the whole log first");
     }
 }
 
