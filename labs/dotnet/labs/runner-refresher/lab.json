@@ -38,7 +38,10 @@
       "hints": ["NUnit creates one object for all tests of a fixture, unless you ask for another life cycle.", "Setup and teardown surround every test, also one that fails. The one-time methods surround all of them."] },
     { "title": "Leave slow tests out", "file": "Suite.cs", "final": true,
       "instruction": "The pull request pipeline runs \"dotnet test --filter TestCategory!=Slow\". Mark the two slow tests so that it skips them.",
-      "hints": ["NUnit's attribute is called Category and takes a text.", "[Test, Category(\"Slow\")]"] }
+      "hints": ["NUnit's attribute is called Category and takes a text.", "[Test, Category(\"Slow\")]"] },
+    { "title": "Two test platforms in .NET 10", "file": "Suite.cs", "final": true,
+      "instruction": "Return the empty-run exit code and TRX report flag for VSTest and Microsoft.Testing.Platform. Throw ArgumentOutOfRangeException for any other platform name.",
+      "hints": ["VSTest exits 0 on zero tests (without TreatNoTestsAsError) and uses --logger trx.", "Microsoft.Testing.Platform exits 8 on zero tests, rejects --logger trx with exit 5, and uses --report-trx."] }
   ],
   "mistakes": [
     { "step": 1, "file": "VoucherTests.cs", "find": "Assert.That(Voucher.Discount(100, \"SAVE10\"), Is.EqualTo(10));", "replace": "Assert.That(Voucher.Discount(100, \"SAVE10\"), Is.EqualTo(11));", "says": "your tests pass against the correct Shop.cs" },
@@ -48,6 +51,8 @@
     { "step": 4, "file": "BasketTests.cs", "find": "        basket = new Basket();\n", "replace": "        basket ??= new Basket();\n", "says": "your tests pass against the correct Shop.cs" },
     { "step": 5, "file": "BasketTests.cs", "find": "Is.EqualTo(new[] { \"tea\", \"cup\", \"bag\" })", "replace": "Is.EquivalentTo(new[] { \"tea\", \"cup\", \"bag\" })", "says": "in another order" },
     { "step": 6, "file": "Lifecycle.cs", "find": "\"setup\", \"teardown\",\n", "replace": "\"setup\",\n", "says": "the first 6 are right" },
-    { "step": 7, "file": "Suite.cs", "find": "[Test, Category(\"Slow\")] public void Mail_arrives", "replace": "[Test, Category(\"slow\")] public void Mail_arrives", "says": "the tests that run without the category Slow" }
+    { "step": 7, "file": "Suite.cs", "find": "[Test, Category(\"Slow\")] public void Mail_arrives", "replace": "[Test, Category(\"slow\")] public void Mail_arrives", "says": "the tests that run without the category Slow" },
+    { "step": 8, "file": "Suite.cs", "find": "\"Microsoft.Testing.Platform\" => 8,", "replace": "\"Microsoft.Testing.Platform\" => 0,", "says": "exit code when a filter matches zero tests" },
+    { "step": 8, "file": "Suite.cs", "find": "\"Microsoft.Testing.Platform\" => \"--report-trx\",", "replace": "\"Microsoft.Testing.Platform\" => \"--logger trx\",", "says": "TRX report option for Microsoft.Testing.Platform" }
   ]
 }

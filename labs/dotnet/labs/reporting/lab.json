@@ -1,0 +1,122 @@
+{
+  "title": "Turn test output into a report",
+  "stop": "reporting",
+  "minutes": 75,
+  "steps": [
+    {
+      "title": "Stream-parse a .trx file",
+      "file": "TrxReader.cs",
+      "instruction": "Use XmlReader to stream the .trx XML text without loading a full DOM (do not use XDocument or XmlDocument). Return counts of Passed, Failed, and NotExecuted/Skipped plus each TestRecord (TestId, Name, Outcome, ErrorMessage, TraceParent, DurationMs).",
+      "hints": [
+        "Create XmlReader with XmlReader.Create(new StringReader(xml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }).",
+        "Read <UnitTestResult> elements for testId, testName, outcome, and duration; inside each element read <Message> and any <Output>/<StdOut> line starting with 'traceparent: '."
+      ],
+      "reason": {
+        "question": "Why is XmlReader better than XDocument or XmlDocument for large CI .trx files?",
+        "model": "XmlReader streams one node at a time in constant memory, while XDocument and XmlDocument load the entire report tree into memory at once."
+      }
+    },
+    {
+      "title": "Merge four shard summaries",
+      "file": "ShardMerger.cs",
+      "instruction": "Merge multiple shard TrxReports into one MergedReport. Count each unique TestId once in Passed, Failed, and Skipped, and record any TestId that appears in more than one shard (or twice in total) in DuplicateTestIds sorted ascending.",
+      "hints": [
+        "Keep a HashSet<string> of seen TestIds and a SortedSet<string> for duplicates.",
+        "Only add a record to the unique list and increment Passed/Failed/Skipped the first time its TestId is seen."
+      ]
+    },
+    {
+      "title": "Cluster failures by root signature",
+      "file": "FailureClusterer.cs",
+      "instruction": "Normalize each failed test's ErrorMessage by replacing GUIDs with <guid>, ISO-8601 timestamps with <ts>, port numbers with :<port> or port <port>, and request/correlation IDs with <req>. Group failures by normalized signature and order by Count descending, then Signature ascending.",
+      "hints": [
+        "Apply regex replacements for ISO timestamps, GUIDs, request IDs (req-[A-Za-z0-9-]+ and requestId=<token>), and port numbers.",
+        "Only include records whose Outcome is Failed, collapse whitespace, and group by the normalized signature."
+      ]
+    },
+    {
+      "title": "Correlate failures to server logs",
+      "file": "TraceCorrelator.cs",
+      "instruction": "Extract the 32-hex-character trace ID from a W3C traceparent header (00-<32-hex-traceId>-<16-hex-spanId>-<2-hex-flags>), reject malformed or all-zero trace IDs, and return matching JSONL log lines in order.",
+      "hints": [
+        "Split traceparent on '-': require 4 parts, part[1] of length 32 all hex digits, and not all '0'.",
+        "Parse each non-empty line of the JSONL log with JsonDocument.Parse and match its traceId property case-insensitively."
+      ],
+      "reason": {
+        "question": "Why is correlating by W3C traceparent more reliable than matching logs by timestamp?",
+        "model": "Parallel tests and clock skew make timestamps overlap across requests, whereas traceparent uniquely ties a single test call to its server log lines."
+      }
+    },
+    {
+      "title": "Separate first-attempt passes from retries",
+      "file": "AttemptClassifier.cs",
+      "instruction": "Classify each test from raw TestAttempt records (TestId, Name, Attempt, Outcome). A test that fails on attempt 1 and passes on attempt 2 must be reported under PassedAfterRetry, never hidden in PassedFirstAttempt.",
+      "hints": [
+        "Group attempts by TestId and order each group by Attempt ascending.",
+        "Check if the latest attempt is Passed: if Attempt 1 was Passed it is PassedFirstAttempt; otherwise it is PassedAfterRetry."
+      ]
+    },
+    {
+      "title": "Build a five-line release summary",
+      "file": "ReleaseSummary.cs",
+      "challenge": true,
+      "instruction": "Write ReleaseSummary.Build to produce exactly 5 lines for the team: status line, executed count vs baseline (flagging > 5% drops), first-attempt vs retry breakdown, top failure cluster, and trace/action line. The full contract is in ReleaseSummary.cs.",
+      "hints": [
+        "Compute dropFraction = baseline == 0 ? 0.0 : (double)(baseline - executed) / baseline and flag DROP >5% when dropFraction > 0.05.",
+        "Choose HOLD if Failed > 0 or dropFraction > 0.05, CAUTION if PassedAfterRetry > 0, otherwise GO.",
+        "Always emit exactly 5 non-empty lines separated by '\\n'."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "TrxReader.cs",
+      "find": "case \"notexecuted\" or \"skipped\" or \"inconclusive\": skipped++; break;",
+      "replace": "case \"notexecuted\" or \"skipped\" or \"inconclusive\": break;",
+      "says": "skipped"
+    },
+    {
+      "step": 1,
+      "file": "TrxReader.cs",
+      "find": "using var reader = XmlReader.Create(new StringReader(xml), settings);",
+      "replace": "var _ = System.Xml.Linq.XDocument.Parse(xml);\n        using var reader = XmlReader.Create(new StringReader(xml), settings);",
+      "says": "DOM"
+    },
+    {
+      "step": 2,
+      "file": "ShardMerger.cs",
+      "find": "if (!seen.Add(record.TestId))\n                {\n                    duplicates.Add(record.TestId);\n                    continue;\n                }",
+      "replace": "seen.Add(record.TestId);",
+      "says": "duplicate"
+    },
+    {
+      "step": 3,
+      "file": "FailureClusterer.cs",
+      "find": "text = GuidPattern.Replace(text, \"<guid>\");",
+      "replace": "text = text;",
+      "says": "number of clusters"
+    },
+    {
+      "step": 4,
+      "file": "TraceCorrelator.cs",
+      "find": "if (traceId.All(c => c == '0')) return null;",
+      "replace": "",
+      "says": "all-zero"
+    },
+    {
+      "step": 5,
+      "file": "AttemptClassifier.cs",
+      "find": "if (ordered[0].Outcome.Equals(\"Passed\", StringComparison.OrdinalIgnoreCase))",
+      "replace": "if (true)",
+      "says": "passed on first attempt"
+    },
+    {
+      "step": 6,
+      "file": "ReleaseSummary.cs",
+      "find": "var dropFlagged = dropPercent > 5.0;",
+      "replace": "var dropFlagged = dropPercent > 15.0;",
+      "says": "drops >5%"
+    }
+  ]
+}

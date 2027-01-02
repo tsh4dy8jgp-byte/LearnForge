@@ -16,6 +16,8 @@ public sealed class CommandLine(Kit kit, TextWriter output)
           lab watch [NAME]        check again every time you save
           lab hint [NAME]         one more hint for the current step
           lab why [NAME] "TEXT"   say in one sentence why a step works, and compare it with a model
+          lab defend [STOP]       rehearse the "Defend it" prompts for a stop aloud (2-minute guide)
+          lab defend STOP "TEXT" [--score 0-3]  save your notes and reveal Answer / Because / Trade-off
           lab solution NAME       print a model solution
           lab serve               the same labs on a page in your browser
 
@@ -43,9 +45,11 @@ public sealed class CommandLine(Kit kit, TextWriter output)
             var flags = args.Where(a => a.StartsWith("--")).ToArray();
             var names = args.Where(a => !a.StartsWith("--")).Skip(1).ToArray();
             var command = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "help";
-            string[] allowed = command switch { "start" => ["--again"], "check" => ["--skip-ahead"], "exam" => ["--start"], _ => [] };
+            string[] allowed = command switch { "start" => ["--again"], "check" => ["--skip-ahead"], "exam" => ["--start"], "defend" => ["--score"], _ => [] };
             if (flags.Except([.. allowed, "--help"]).FirstOrDefault() is { } unknown) throw new LabException($"lab {command} does not know {unknown}. Run: lab help");
             if (flags.Contains("--help")) command = "help";
+            // Remove flag values (like "2" after "--score") from positional names if present.
+            if (command == "defend") names = [];
             switch (command)
             {
                 case "help": output.WriteLine(Help); return 0;
@@ -57,6 +61,7 @@ public sealed class CommandLine(Kit kit, TextWriter output)
                 case "watch": return await Watch(Current(names), cancel);
                 case "hint": return Hint(Current(names));
                 case "why": return Why(names);
+                case "defend": return Defend(args);
                 case "serve": return await Serve(names, cancel);
                 case "exam": return await RunExam(names, flags.Contains("--start"), cancel);
                 case "solution": return Solution(Named(names));
@@ -141,6 +146,46 @@ public sealed class CommandLine(Kit kit, TextWriter output)
         var all = desk.Reasons(lab);
         foreach (var given in all.Where(r => r.Answer is not null)) output.WriteLine($"{given.Question}\n  You:    {given.Answer}\n  Model:  {given.Model}\n");
         if (all.FirstOrDefault(r => r.Answer is null) is { } open) Ask(open); else output.WriteLine("There is no open question.");
+        return 0;
+    }
+
+    private int Defend(string[] rawArgs)
+    {
+        int? score = null;
+        var rest = new List<string>();
+        var skippedCommand = false;
+        for (var i = 0; i < rawArgs.Length; i++)
+        {
+            if (rawArgs[i] == "--score")
+            {
+                if (i + 1 >= rawArgs.Length || !int.TryParse(rawArgs[++i], out var parsed) || parsed is < 0 or > 3)
+                    throw new LabException("Use --score followed by 0, 1, 2 or 3.");
+                score = parsed;
+                continue;
+            }
+            if (!skippedCommand && rawArgs[i] == "defend") { skippedCommand = true; continue; }
+            rest.Add(rawArgs[i]);
+        }
+        var stop = rest.Count > 0 ? rest[0] : (desk.Current is { } current ? kit.Find(current).Definition.Stop : null);
+        if (stop is null) throw new LabException("Name a stop or start a lab first. Run: lab defend resilience");
+        var text = rest.Count > 1 ? string.Join(' ', rest.Skip(1)) : "";
+        if (text.Length > 0)
+        {
+            var saved = desk.SaveDefense(stop, text, score);
+            output.WriteLine($"{saved.Prompt}\n\n  You:    {saved.Answer}" + (saved.Score is { } s ? $" (self-score {s}/3)" : "") + $"\n  Model:\n  {saved.Model.Replace("\n", "\n  ")}\n\nSaved in work/progress.json. It stays on this computer and is not graded.");
+            return 0;
+        }
+        var cards = desk.DefendCards(stop);
+        if (cards.Count == 0) throw new LabException($"No defend-it cards found for \"{stop}\".");
+        output.WriteLine($"Defend aloud ({cards[0].Stop}) · Take 2 minutes: Answer, Because, Trade-off.\n");
+        foreach (var card in cards.Where(c => c.Answer is not null))
+            output.WriteLine($"  [saved{(card.Score is { } s ? $" {s}/3" : "")}] {card.Prompt}\n    You: {card.Answer}\n    {card.Model.Replace("\n", "\n    ")}\n");
+        if (cards.FirstOrDefault(c => c.Answer is null) is { } open)
+        {
+            output.WriteLine($"Next prompt:\n  {open.Prompt}\n");
+            output.WriteLine($"Save notes and compare: lab defend {stop} \"...\" [--score 0-3]");
+        }
+        else output.WriteLine("Every defend-it card for this stop has saved notes.");
         return 0;
     }
 

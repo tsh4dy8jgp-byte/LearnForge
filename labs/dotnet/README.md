@@ -1,6 +1,6 @@
 # Labs for the .NET test automation course
 
-The [course](../../packs/dotnet-test-automation.json) has 36 local labs and two practical exams. You write C# in your own editor, and the kit checks it step by step on your own computer.
+The [course](../../packs/dotnet-test-automation.json) has 47 local labs and three practical exams. You write C# in your own editor, and the kit checks it step by step on your own computer.
 
 **LearnForge never runs your code.** The result of a lab stays on your computer and does not change your mastery in the app. The questions in the app do that.
 
@@ -37,6 +37,7 @@ Take the diagnostic in LearnForge first. Plan both week 1 refreshers unless you 
 | `lab watch [NAME]` | Checks again each time you save |
 | `lab hint [NAME]` | One more hint for the current step |
 | `lab why [NAME] "TEXT"` | Saves one sentence on why a step works, and shows a model to compare. Nobody grades it |
+| `lab defend [STOP] ["TEXT"] [--score 0-3]` | Saves an oral-defence note and optional 0–3 self-score for a stop's defence prompt, then reveals the model answer |
 | `lab solution NAME` | Prints a model solution |
 | `lab serve [PORT]` | The same labs on a page in your browser |
 | `lab exam` | Shows the practical exams, or the one that is running |
@@ -58,7 +59,7 @@ The page listens on `127.0.0.1` only. It refuses requests from other pages and o
 
 ## Say why, and write from memory
 
-After some steps the kit asks why your code works. Your sentence is saved in `work/progress.json`, next to your progress, and the model appears only after you have written yours. The labs about the language end with one method from an empty file, signature included.
+After some steps the kit asks why your code works. Your sentence is saved in `work/progress.json`, next to your progress, and the model appears only after you have written yours. Use `lab defend [STOP] ["TEXT"] [--score 0-3]` to rehearse oral defence prompts and track your own 0–3 self-score offline. The language, EF Core, resilience, WireMock, GraphQL and framework-wait labs end with a method or helper written from an empty file (`Memory.cs`), signature included.
 
 ## Practical exams
 
@@ -75,6 +76,10 @@ Set `LAB_CONTAINERS` to the full path when the program is not on your `PATH`, or
 ## The Git lab
 
 `delivery-and-git` needs the command `git`. Each check builds a repository in a temporary folder and deletes it afterwards. It never touches your own repositories, and it ignores your settings of Git. Without Git, the steps that need a repository report `skip`.
+
+## The Web UI lab
+
+`web-ui` drives Playwright against a local `127.0.0.1` Kestrel test page using an installed Chrome or Edge browser (`chrome`/`msedge` channel) without downloading browsers during checks. On machines without a local Chromium, Chrome or Edge binary, browser steps report `skip` with the reason.
 
 ## Install the .NET SDK
 

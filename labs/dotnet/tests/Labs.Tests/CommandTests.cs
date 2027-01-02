@@ -117,4 +117,39 @@ public class CommandTests
         Assert.That(await watching, Is.Zero, output.ToString());
         Assert.That(output.ToString(), Does.Contain("2 of 2 steps done"));
     }
+
+    [Test]
+    public async Task Defend_saves_notes_and_score_then_reveals_the_model()
+    {
+        using var kit = Two();
+        using var folder = new ScratchFolder();
+        var packFile = Path.Combine(folder.Path, "dotnet-test-automation.json");
+        await File.WriteAllTextAsync(packFile, """
+            {
+              "flashcardDecks": [{
+                "id": "week-1",
+                "notes": [{
+                  "id": "small-defend",
+                  "objectiveIds": ["small"],
+                  "tags": ["defend-it"],
+                  "front": "Why isolate state?",
+                  "back": "Answer: Keep state per test.\nBecause: Shared fields leak.\nTrade-off: Slight setup cost."
+                }]
+              }]
+            }
+            """);
+        var desk = new LabDesk(kit.Kit);
+        var before = desk.DefendCards("small", packFile);
+        Assert.That(before, Has.Count.EqualTo(1));
+        Assert.That(before[0].Prompt, Is.EqualTo("Why isolate state?"));
+        Assert.That(before[0].Answer, Is.Null);
+        Assert.That(before[0].Score, Is.Null);
+
+        var saved = desk.SaveDefense("small", "Per-test state stops leaks", 2, packFile);
+        Assert.That((saved.Answer, saved.Score), Is.EqualTo(("Per-test state stops leaks", 2)));
+        Assert.That(saved.Model, Does.Contain("Shared fields leak."));
+
+        var after = desk.DefendCards("small", packFile);
+        Assert.That((after[0].Answer, after[0].Score), Is.EqualTo(("Per-test state stops leaks", 2)));
+    }
 }

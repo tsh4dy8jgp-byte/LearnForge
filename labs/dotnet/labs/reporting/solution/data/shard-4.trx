@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="shard-4-001" testName="Notifications.SendsReceipt" outcome="Passed" duration="00:00:00.0530000" />
+    <UnitTestResult testId="shard-4-002" testName="Search.FiltersByTag" outcome="Passed" duration="00:00:00.0710000" />
+  </Results>
+</TestRun>

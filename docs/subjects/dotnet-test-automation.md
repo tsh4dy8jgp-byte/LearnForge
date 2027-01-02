@@ -1,8 +1,8 @@
 # .NET test automation: subject brief
 
-Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.8.1. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
+Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 2.0.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
 
-The first half is ready: six weeks, all refreshers, the diagnostic and two checkpoints. Five stops of the second half are open too: waits, code review, delivery and Git, a trusted suite, and strategy. The map shows the rest as planned.
+All 52 stops on the map are open: the diagnostic, four optional refreshers, 43 senior stops and four measured cross-check experiments, with three checkpoints and zero remaining planned placeholders.
 
 ## Brief
 
@@ -10,8 +10,8 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | --- | --- |
 | Outcome | Explain, write and defend test automation code at senior level |
 | Starting point | An experienced test automation engineer whose C# is rusty |
-| Time | 46 h 22 min over six weeks including exams, up to 6 h of optional refreshers and 8 h for the five open follow-ons |
-| Goal type | Mastery: a stop is finished by answering practice questions, not by reading |
+| Time | 85 h 10 min total (80 h 10 min core including the diagnostic, four cross-checks and three checkpoints, plus up to 5 h across the four optional refreshers) |
+| Goal type | Mastery: a stop is finished by answering practice questions, not by reading (`reviewAfterDays: 35`) |
 | After each topic | Write it without help, find the fault in a broken version, defend the trade-off aloud |
 | Target | .NET 10 and C# 14 |
 
@@ -57,8 +57,23 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | Delivery, Git and hotfixes | 25 | 35 | 60 | 120 min |
 | A suite that people trust | 12 | 13 | 35 | 60 min |
 | Estimate and defend a strategy | 20 | 30 | 40 | 90 min |
+| Web UI | 25 | 25 | 120 | 170 min |
+| Framework architecture | 22 | 22 | 100 | 144 min |
+| Traffic capture | 18 | 18 | 60 | 96 min |
+| Pipelines | 20 | 20 | 90 | 130 min |
+| Reporting | 18 | 18 | 75 | 111 min |
+| AI in testing | 20 | 20 | 90 | 130 min |
+| SQL for testers | 20 | 20 | 75 | 115 min |
+| A safe data seed (5 guide, 25 experiment) | 30 |  |  | 30 min |
+| Test doubles with a library | 18 | 18 | 60 | 96 min |
+| A safe parallel suite (5 guide, 25 experiment) | 30 |  |  | 30 min |
+| In-process API tests | 20 | 20 | 90 | 130 min |
+| A safe contract release (5 guide, 25 experiment) | 30 |  |  | 30 min |
+| Delivery metrics | 18 | 18 | 60 | 96 min |
+| Project stories | 20 | 20 | 90 | 130 min |
 | Checkpoint 1: written 50, practical 45, spoken 15 | | | | 110 min |
 | Checkpoint 2: written 50, practical 45, spoken 15 | | | | 110 min |
+| Checkpoint 3: written 50, practical 45, spoken 15 | | | | 110 min |
 
 Allow 15 minutes of practice on top of each refresher, bringing it to 90 minutes. For the core stops, use a few practice questions and an oral defence within the study blocks. Completing the entire question bank and revisiting every flashcard takes additional time. These are estimates, pending a timed learner pilot.
 
@@ -75,7 +90,7 @@ The totals include an hour each for extra work on delegates, attributes, streams
 
 ## Where to spend a second attempt
 
-The previous edition covered the topic names. The largest gaps appeared when an answer could be right for the wrong reason, when a declaration compiled without its behaviour being exercised, or when a failure looked like a successful test. Version 1.8.1 preserves all prior objective, lesson, question and family IDs. The 38 open stops include the diagnostic and the retry experiment. There are 108 lessons, 398 questions and 288 flashcard notes.
+The previous edition covered the topic names. The largest gaps appeared when an answer could be right for the wrong reason, when a declaration compiled without its behaviour being exercised, or when a failure looked like a successful test. Version 2.0.0 preserves all prior v1.8.1 objective, lesson, question, family, blueprint, deck and flashcard note IDs. All 52 stops are open, including the diagnostic and four cross-check experiments. There are 145 lessons, 631 questions, 4 multi-question case scenarios and 398 flashcard notes across 9 decks (`mastery.reviewAfterDays: 35`).
 
 | Observed difficulty | Repeat this experiment | Evidence for a spoken answer |
 | --- | --- | --- |
@@ -92,7 +107,7 @@ The previous edition covered the topic names. The largest gaps appeared when an 
 | Release advice lacks evidence | Put waits in a wrapper, rank review faults, break generated tests, inspect the hotfix ancestry and classify every failure | Give the numerator, denominator, release condition and owner of the remaining risk. |
 | A single estimate looks precise | Turn ten observations into a range, vary the work mix and defend omitted coverage | State fixed effort, uncertainty, basic access checks and the observation that would change the plan. |
 
-For a later expansion, carry the same checkout from the wait exercise to a real browser, use a redacted request trace to explain a duplicate write, then publish first-attempt failures and retry counts separately in a pipeline report. These are ideas for the planned line. They carry no mastery credit today.
+Version 2.0.0 opens the complete second half with local labs: browser automation with Playwright (`web-ui`), framework architecture and DI scopes, traffic capture and HAR sanitization, CI pipelines, failure-clustered reporting, AI-assisted test review, SQL for testers, test doubles with NSubstitute, in-process API testing with `WebApplicationFactory`, delivery metrics, and technical project storytelling. Three additional 27-combination cross-check experiments (`safe-seeding`, `safe-parallel-suite`, `safe-contract-release`) and a third reserved 30-question checkpoint (`checkpoint-3`) close the curriculum.
 
 ## Assumptions
 
@@ -103,16 +118,16 @@ For a later expansion, carry the same checkout from the wait exercise to a real 
 - **Refreshers depend on each other** on the map, because a line needs an order. No senior stop depends on a refresher. The lessons name them in a list "You should already know".
 - **Levels stay apart.** A question for a refresher never counts for a senior stop. A test of the repository checks this.
 - "Defend it" flashcards have the tag `defend-it`, so they can be exported or searched as a group. Each back has an answer, a reason and a trade-off.
-- **A right result needs a reason.** Each senior stop has one question that asks for both. The labs ask why a step works, and the language labs end with a method from an empty file. The sentences stay on the learner's computer, and nobody grades them.
+- **A right result needs a reason.** Each senior stop has one question that asks for both. The labs ask why a step works, and `lab defend` supports offline oral-defence self-scoring (0–3). The language, EF Core, resilience, WireMock, GraphQL and framework-wait labs end with a method or helper written from an empty file (`Memory.cs`). The sentences stay on the learner's computer, and nobody grades them.
 - **Common mistakes are in the material on purpose**: as tempting options, and as planted faults in the labs.
-- **Each checkpoint hangs on a stop**: checkpoint 1 on Cultures and formatting, and checkpoint 2 on Contract tests with Pact. Their questions count for the stop that each one tests.
-- **Each checkpoint reserves its 30 questions** with `reserveFixedPapers`. The 50-minute paper passes at 22.5 points out of 30 (75%). Partial credit makes this different from rounding up to 23. Six questions target refresher objectives. The papers contain 19 and 16 questions with code respectively.
+- **Each checkpoint hangs on a stop**: checkpoint 1 on Cultures and formatting, checkpoint 2 on Contract tests with Pact, and checkpoint 3 on Project stories. Their questions count for the stop that each one tests.
+- **Each checkpoint reserves its 30 questions** with `reserveFixedPapers`. The 50-minute paper passes at 22.5 points out of 30 (75%). Partial credit makes this different from rounding up to 23. Six questions target refresher objectives. The papers contain 19, 16 and 18 questions with code respectively.
 - **Checkpoint 2 has 20 questions from weeks 5 and 6**, easier ones included, and 10 from weeks 1 to 4. More than a third ask for a cause or a trade-off.
-- **The cross-check is a stop of its own** without practice questions, because its one question covers three skills.
+- **Four cross-check stops stand on their own** (`safe-retry`, `safe-seeding`, `safe-parallel-suite`, `safe-contract-release`) without practice questions, because each 27-combination experiment covers three skills together.
 - **Polly 8 is taught with its own words**, pipelines and strategies. The course says once that older code calls them policies.
 - **Estimates and strategy are not graded.** The lab checks the arithmetic and the lists. For the rest there is a model answer with a scoring guide.
 - **The Git lab checks the resulting history.** It builds a temporary repository with a production tag and unfinished commits, isolated from the learner’s Git settings.
-- **Waits are taught without a browser.** The lab has a small page on a clock that the check moves. Real browsers belong to the planned stop Web UI.
+- **Waits and Web UI are separated cleanly.** `framework-waits` uses a small page on a clock that the check moves. `web-ui` drives Playwright against a local `127.0.0.1` Kestrel server using an installed Chrome or Edge binary and reports `skip` cleanly when no browser is present.
 - **"Unseen" tasks are a matter of trust.** The practical tasks are in the public repository.
 
 ## Three results, no total
@@ -142,19 +157,23 @@ The kit compiles the learner's files in memory and runs each step in a process w
 | PactNet | 5.1.0 | Labs and lessons, with files and without a broker |
 | RestSharp | 114.1.0 | Lesson sample exercised by a local probe |
 | Microsoft.Extensions.TimeProvider.Testing | 11.1.0 | Checks that need no real time |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | In-process ASP.NET Core API tests and labs |
+| Microsoft.Extensions.Http.Resilience | 10.11.1 | HTTP resilience handler examples and checks |
+| Microsoft.Playwright | 1.66.1 | Web UI lab using system Chrome/Edge |
+| NSubstitute | 5.3.0 | Test doubles lab and lessons |
 | MongoDB image | 8.0 | MongoDB lab |
 | Microsoft.CodeAnalysis.CSharp | 5.13.0 | The lab kit |
 
-The kit pins NuGet dependencies in [Directory.Packages.props](../../labs/dotnet/Directory.Packages.props). Package listings checked on 2027-01-02 support the selected pins for [NUnit](https://www.nuget.org/packages/NUnit/5.1.0), [xunit.v3](https://www.nuget.org/packages/xunit.v3/4.0.4), [Polly](https://www.nuget.org/packages/Polly/8.9.1), [WireMock.Net](https://www.nuget.org/packages/WireMock.Net/2.39.0), [PactNet](https://www.nuget.org/packages/PactNet/5.1.0), [RestSharp](https://www.nuget.org/packages/RestSharp/114.1.0), [MongoDB.Driver](https://www.nuget.org/packages/MongoDB.Driver/3.14.2), [Testcontainers](https://www.nuget.org/packages/Testcontainers/4.17.0) and [EF Core SQLite](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite/10.0.16). Keep EF Core on the 10 line for this target. The assertion exercises use Shouldly and avoid a commercial Fluent Assertions 8 dependency.
+The kit pins NuGet dependencies in [Directory.Packages.props](../../labs/dotnet/Directory.Packages.props). Package listings checked on 2027-01-02 support the selected pins for [NUnit](https://www.nuget.org/packages/NUnit/5.1.0), [xunit.v3](https://www.nuget.org/packages/xunit.v3/4.0.4), [Polly](https://www.nuget.org/packages/Polly/8.9.1), [WireMock.Net](https://www.nuget.org/packages/WireMock.Net/2.39.0), [PactNet](https://www.nuget.org/packages/PactNet/5.1.0), [RestSharp](https://www.nuget.org/packages/RestSharp/114.1.0), [MongoDB.Driver](https://www.nuget.org/packages/MongoDB.Driver/3.14.2), [Testcontainers](https://www.nuget.org/packages/Testcontainers/4.17.0), [EF Core SQLite](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite/10.0.16), [Microsoft.AspNetCore.Mvc.Testing](https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing/10.0.16), [Microsoft.Extensions.Http.Resilience](https://www.nuget.org/packages/Microsoft.Extensions.Http.Resilience/10.11.1), [Microsoft.Playwright](https://www.nuget.org/packages/Microsoft.Playwright/1.66.1) and [NSubstitute](https://www.nuget.org/packages/NSubstitute/5.3.0). Keep EF Core on the 10 line for this target. The assertion exercises use Shouldly and avoid a commercial Fluent Assertions 8 dependency.
 
 ## Checks and limits
 
-Verified on macOS with .NET SDK 10.0.400 on 2027-01-02 for the 1.8.1 pack.
+Verified on macOS with .NET SDK 10.0.400 on 2027-01-02 for the 2.0.0 pack.
 
-- `make check-content` included strict lint and the network design check. The repository .NET tests, web tests and production web build ran separately.
-- In `labs/dotnet`, `dotnet test Labs.slnx -c Release` covers the checker, compilation, timeouts, child processes, skipped steps, file preservation, local page access, session tokens and interactive example outputs.
-- `./lab verify` checked 36 labs (287 steps) and six practical tasks (25 steps). Solutions passed, starters failed and all 462 planted mistakes produced their intended feedback. MongoDB ran in Docker. The Git lab used disposable repositories.
-- `LAB_VERIFY_MONGO=1 ./lab verify-course` completed 367 checks with zero skips. Of these, 358 ran code and nine checked intended compiler errors. The checks include 39 output questions, all walk cases, annotated examples and 27 retry combinations each measured in four situations. Declarations have executable probes. Pact and Testcontainers checks compare the measured result separately from variable service logs.
+- `make check-content` included strict lint (`0 quality warnings` for `dotnet-test-automation@2.0.0`) and the network design check (`revision 5`). The repository .NET tests (`472/472`), web tests (`180/180`) and production web build all passed.
+- In `labs/dotnet`, `dotnet test Labs.slnx -c Release` covers the checker, compilation, timeouts, child processes, skipped steps, file preservation, local page access, session tokens, `lab defend` and interactive example outputs.
+- `./lab verify` checked 47 labs (371 steps) and nine practical tasks across three exams (37 steps). Solutions passed, starters failed and all 577 planted mistakes produced their intended feedback. The `web-ui` lab ran against a real local Chrome browser. The Git lab used disposable repositories.
+- `./lab verify-course` completed 552 checks with zero problems (9 expected compiler errors and 14 Docker-dependent MongoDB/Testcontainers probes skipped unless `LAB_VERIFY_MONGO=1` is set). The checks include all output questions, walk cases, annotated examples and 108 combinations across four 27-combination cross-check experiments (`safe-retry`, `safe-seeding`, `safe-parallel-suite`, `safe-contract-release`). Declarations have executable probes. Pact and Testcontainers checks compare the measured result separately from variable service logs.
 - The Git lesson and log question ran against a separate tagged repository. The project and central versions examples restored from NuGet.org, restored again in locked mode and packed Shop.TestKit 1.2.0. NuGet listed both mapped feeds. The example company endpoint was never contacted. Five verifier tests ran with the lesson’s runsettings.
 - A scripted run completed Delegates through both the CLI and the local page in headless Chromium. The browser used keyboard input, including hints, cancelling reset and comparing a reason. File edits happened outside the browser.
 
@@ -215,3 +234,6 @@ Official documentation first. Each page was opened on the date shown.
 | [Continuous delivery](https://martinfowler.com/bliki/ContinuousDelivery.html) | 2027-01-02 |
 | [OWASP Top 10](https://owasp.org/Top10/) | 2027-01-02 |
 | [HTTP Semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | 2027-01-02 |
+| [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests) | 2027-01-02 |
+| [Microsoft.Testing.Platform overview](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro) | 2027-01-02 |
+| [NSubstitute documentation](https://nsubstitute.github.io/) | 2027-01-02 |

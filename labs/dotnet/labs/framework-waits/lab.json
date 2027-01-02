@@ -23,7 +23,10 @@
       "hints": ["Keep the last state in a variable outside of the question.", "Catch the WaitTimeoutException and throw a new one with the better text."] },
     { "title": "When is a page quiet?", "file": "Quiet.cs", "challenge": true,
       "instruction": "Some pages load in several waves and have no spinner. Write Quiet.Settled. The contract is in the file.",
-      "hints": ["Keep the moment at which the page became quiet, or null while requests are open.", "A new request sets this moment back to null, also when it has ended before you look again: compare the number of started requests.", "The limit counts from the start, and not from the last request."] }
+      "hints": ["Keep the moment at which the page became quiet, or null while requests are open.", "A new request sets this moment back to null, also when it has ended before you look again: compare the number of started requests.", "The limit counts from the start, and not from the last request."] },
+    { "title": "Diagnostic poller from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "Write Memory.PollUntilAsync<T>(probe, ready, timeout, interval, description, clock) polling on clock. Ignore non-cancellation exceptions while recording the last error, and throw TimeoutException naming attempts, description, and last error on timeout.",
+      "hints": ["Track long start = clock.GetTimestamp(), int attempts = 0, and Exception? lastError = null.", "Check clock.GetElapsedTime(start) >= timeout before delaying with Task.Delay(interval, clock)."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Waiting.cs", "find": "if (await question() is { } answer) return answer;\n            if (time.GetElapsedTime(start) >= limit)", "replace": "await Task.Delay(Pause, time);\n            if (await question() is { } answer) return answer;\n            if (time.GetElapsedTime(start) >= limit)", "says": "is ready at once" },
@@ -35,6 +38,7 @@
     { "step": 6, "file": "Element.cs", "find": "{selector} was {state} for", "replace": "{selector} was not ready for", "says": "the last state" },
     { "step": 7, "file": "Quiet.cs", "find": "if (page.Open > 0 || page.Started != seen)", "replace": "if (page.Open > 0)", "says": "a short request" },
     { "step": 7, "file": "Quiet.cs", "find": "if (time.GetElapsedTime(start) >= limit)", "replace": "if (time.GetElapsedTime(start) >= limit && page.Open == 0)", "says": "the limit" },
-    {"step": 6, "file": "Element.cs", "find": "state = \"drawn again\";", "replace": "state = \"ready\";", "says": "drawn again"}
+    {"step": 6, "file": "Element.cs", "find": "state = \"drawn again\";", "replace": "state = \"ready\";", "says": "drawn again"},
+    { "step": 8, "file": "Memory.cs", "find": "lastError?.Message ?? \"none\"", "replace": "\"none\"", "says": "last error" }
   ]
 }

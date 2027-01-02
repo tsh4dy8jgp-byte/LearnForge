@@ -148,6 +148,57 @@ public static class Step7
 {
     public static async Task Run()
     {
+        var logins = 0;
+        var gate = new TaskCompletionSource();
+        var handler = new SharedTokenHandler(async _ =>
+        {
+            var n = Interlocked.Increment(ref logins);
+            await gate.Task;
+            if (n == 1) throw new HttpRequestException("auth blip");
+            return "t" + n;
+        });
+        await Server.With(app =>
+        {
+            app.MapPost("/files", async (HttpContext c) =>
+            {
+                if (c.Request.Headers.Authorization != "Bearer t3") return Results.Unauthorized();
+                using var reader = new StreamReader(c.Request.Body);
+                return Results.Text(await reader.ReadToEndAsync());
+            });
+            app.MapGet("/ping", (HttpContext c) =>
+                c.Request.Headers.Authorization == "Bearer t2" ? Results.Ok() : Results.Unauthorized());
+        }, async http =>
+        {
+            var first = Task.WhenAll(Enumerable.Range(0, 8).Select(_ => handler.GetTokenAsync(CancellationToken.None)));
+            gate.SetResult();
+            await Check.ThrowsAsync<HttpRequestException>(() => first, "the failed login reaches callers", "SharedTokenHandler: do not cache a faulted login");
+            Check.Equal(1, logins, "logins during the failed burst of 8 callers", "SharedTokenHandler: share one in-flight login");
+
+            string[] tokens;
+            try { tokens = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => handler.GetTokenAsync(CancellationToken.None))); }
+            catch (HttpRequestException) { Check.Fail("total logins after 8 parallel callers succeed once", "re-threw the cached failed login task", "SharedTokenHandler: clear the failed task, then share the next login"); return; }
+            Check.Equal(2, logins, "total logins after 8 parallel callers succeed once", "SharedTokenHandler: clear the failed task, then share the next login");
+            Check.That(tokens.All(t => t == "t2"), "all 8 callers share the same token", string.Join(",", tokens.Distinct()), "SharedTokenHandler");
+
+            var ping = await http.GetAsync("/ping");
+            Check.Equal(HttpStatusCode.OK, ping.StatusCode, "GET /ping using the shared token", "SharedTokenHandler");
+
+            var sent = await SharedTokenHandler.PostWithReplayAsync(
+                http,
+                "/files",
+                () => new StringContent("ana;30"),
+                async _ => { logins++; return "t3"; },
+                CancellationToken.None);
+            Check.Equal(HttpStatusCode.OK, sent.StatusCode, "replayed POST after a 401 with a fresh request body", "PostWithReplayAsync");
+            Check.Equal("ana;30", await sent.Content.ReadAsStringAsync(), "the body received after replay", "PostWithReplayAsync: build a new HttpContent for the retry");
+        }, inner => { handler.InnerHandler = inner; return handler; });
+    }
+}
+
+public static class Step8
+{
+    public static async Task Run()
+    {
         var data = Enumerable.Range(0, 5000).Select(i => (byte)(i * 7)).ToArray();
         var fresh = data.Select(b => (byte)(b + 1)).ToArray();
         int requests = 0; var ranges = new List<string>(); var piece = 1000; var changed = false; var dead = false;

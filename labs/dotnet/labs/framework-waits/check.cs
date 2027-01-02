@@ -128,3 +128,37 @@ public static class Step7
         Check.That(error.Message.Contains("1 open request"), "a message with the number of open requests: 1 open request", error.Message, "Settled");
     }
 }
+
+public static class Step8
+{
+    public static async Task Run()
+    {
+        var clock = new FakeTimeProvider();
+        var calls = 0;
+        var found = "";
+        await Clock.Run(clock, async () =>
+        {
+            found = await Memory.PollUntilAsync(
+                () => { if (++calls == 1) throw new IOException("still loading"); return Task.FromResult(calls == 3 ? "paid" : "open"); },
+                s => s == "paid",
+                TimeSpan.FromSeconds(2),
+                TimeSpan.FromMilliseconds(200),
+                "order status",
+                clock);
+        });
+        Check.Equal("paid", found, "ready state after transient error and pending response", "Memory.PollUntilAsync");
+        Check.Equal(3, calls, "number of poll attempts until ready", "Memory.PollUntilAsync");
+
+        var failClock = new FakeTimeProvider();
+        var timeout = await Check.ThrowsAsync<TimeoutException>(
+            () => Clock.Run(failClock, () => Memory.PollUntilAsync<string>(
+                () => throw new InvalidOperationException("gateway busy"),
+                _ => true,
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromMilliseconds(250),
+                "payment receipt",
+                failClock)),
+            "timeout when probe keeps throwing", "Memory.PollUntilAsync");
+        Check.That(timeout.Message.Contains("gateway busy") && timeout.Message.Contains("attempts"), "timeout message with attempts and last error", timeout.Message, "Memory.PollUntilAsync");
+    }
+}

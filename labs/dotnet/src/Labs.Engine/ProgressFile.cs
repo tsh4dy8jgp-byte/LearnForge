@@ -5,7 +5,11 @@ namespace Labs.Engine;
 /// <summary>What the learner has done, in work/progress.json. It stays on this computer and never reaches LearnForge.</summary>
 public sealed class ProgressFile(Kit kit)
 {
-    private sealed record Contents(string? Current, Dictionary<string, LabProgress> Labs);
+    private sealed record Contents(
+        string? Current,
+        Dictionary<string, LabProgress> Labs,
+        Dictionary<string, string>? Defenses = null,
+        Dictionary<string, int>? DefenseScores = null);
 
     private string Location => Path.Combine(kit.WorkFolder, "progress.json");
 
@@ -49,6 +53,18 @@ public sealed class ProgressFile(Kit kit)
         var before = all.Labs.GetValueOrDefault(lab) ?? LabProgress.None;
         all.Labs[lab] = before with { Reasons = new(before.Reasons ?? []) { [step] = text } };
         Write(all);
+    }
+
+    public IReadOnlyDictionary<string, string> Defenses => Read().Defenses ?? [];
+    public IReadOnlyDictionary<string, int> DefenseScores => Read().DefenseScores ?? [];
+
+    public void SaveDefense(string cardId, string text, int? score)
+    {
+        var all = Read();
+        var defenses = new Dictionary<string, string>(all.Defenses ?? []) { [cardId] = text };
+        var scores = new Dictionary<string, int>(all.DefenseScores ?? []);
+        if (score is { } value) scores[cardId] = value;
+        Write(all with { Defenses = defenses, DefenseScores = scores.Count > 0 ? scores : null });
     }
 
     /// <summary>The first step that the last check did not pass.</summary>

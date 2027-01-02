@@ -21,6 +21,9 @@
     { "title": "An error that explains itself", "file": "Files.cs",
       "instruction": "Check lets a good answer pass. Otherwise it throws an HttpRequestException with the method, the address, the status and the first 200 characters of the body, but never the token.",
       "hints": ["response.RequestMessage knows the method and the address.", "new HttpRequestException(message, null, response.StatusCode) keeps the status for a filter."] },
+    { "title": "Parallel login and safe upload replay", "file": "SharedTokenHandler.cs",
+      "instruction": "Eight parallel callers share one login task without caching a failed login forever, and PostWithReplayAsync builds a fresh HttpContent when repeating a POST after a 401.",
+      "hints": ["Guard reading and starting the cached Task<string> with a SemaphoreSlim, and replace it when IsFaulted or IsCanceled.", "Call bodyFactory() for the initial request and again for the retry so a non-seekable stream is not reused."] },
     { "title": "Go on where it broke off", "file": "Resume.cs", "challenge": true,
       "instruction": "A download of 2 GB breaks off after 1.9 GB. Write Resume.Download. The contract is in the file.",
       "hints": ["request.Headers.Range = new RangeHeaderValue(have, null) asks for the rest.", "If-Range with the ETag: the server sends the rest only when the file is still the same, and otherwise everything with 200.", "206 means append, 200 means start again at 0. Reading can throw an IOException or an HttpRequestException in the middle."] }
@@ -35,8 +38,10 @@
     { "step": 5, "file": "Files.cs", "find": "name.Split('/', '\\\\')[^1]", "replace": "name", "says": "../" },
     { "step": 6, "file": "Files.cs", "find": "body[..Math.Min(200, body.Length)]", "replace": "body", "says": "200 characters" },
     { "step": 6, "file": "Files.cs", "find": "null, response.StatusCode)", "replace": "null, null)", "says": "StatusCode" },
-    { "step": 7, "file": "Resume.cs", "find": "if (response.StatusCode != HttpStatusCode.PartialContent) have = 0;", "replace": "", "says": "a file that has changed" },
-    { "step": 7, "file": "Resume.cs", "find": "++failures > 3", "replace": "++failures > 5", "says": "gives up" },
-    { "step": 7, "file": "Resume.cs", "find": "if (have > before) failures = 0;\n                    else if", "replace": "if", "says": "Resume" }
+    { "step": 7, "file": "SharedTokenHandler.cs", "find": "if (current is null || current.IsFaulted || current.IsCanceled)", "replace": "if (current is null)", "says": "clear the failed task" },
+    { "step": 7, "file": "SharedTokenHandler.cs", "find": "if (current is null || current.IsFaulted || current.IsCanceled)\n                current = getToken(cancel);\n            pending = current;", "replace": "pending = getToken(cancel);", "says": "share one in-flight login" },
+    { "step": 8, "file": "Resume.cs", "find": "if (response.StatusCode != HttpStatusCode.PartialContent) have = 0;", "replace": "", "says": "a file that has changed" },
+    { "step": 8, "file": "Resume.cs", "find": "++failures > 3", "replace": "++failures > 5", "says": "gives up" },
+    { "step": 8, "file": "Resume.cs", "find": "if (have > before) failures = 0;\n                    else if", "replace": "if", "says": "Resume" }
   ]
 }

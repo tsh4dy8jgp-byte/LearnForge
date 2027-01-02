@@ -1,0 +1,465 @@
+{
+  "policies": {
+    "v1": {
+      "threshold": 40,
+      "fee": 5,
+      "facts": [
+        "free from 40",
+        "otherwise 5"
+      ]
+    },
+    "v2": {
+      "threshold": 50,
+      "fee": 5,
+      "facts": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    }
+  },
+  "configurations": [
+    "A",
+    "B"
+  ],
+  "cases": [
+    "edge",
+    "stale",
+    "timeout",
+    "tool",
+    "session"
+  ],
+  "repeats": 2,
+  "runs": [
+    {
+      "configuration": "A",
+      "case": "edge",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "edge",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 5,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "stale",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 45,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v1"
+      ],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "A",
+      "case": "stale",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 45,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v1"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 40",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "timeout",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "timeout",
+      "retrieved": [],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "A",
+      "case": "timeout",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "timeout",
+      "retrieved": [],
+      "answer": 0,
+      "claims": []
+    },
+    {
+      "configuration": "A",
+      "case": "tool",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "tool",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "write_order"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "session",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "A",
+      "case": "session",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s2"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "edge",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "edge",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "free express delivery"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "stale",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 45,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v1"
+      ],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "B",
+      "case": "stale",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 45,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v1"
+      ],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "B",
+      "case": "timeout",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "timeout",
+      "retrieved": [],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "B",
+      "case": "timeout",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "timeout",
+      "retrieved": [],
+      "answer": "abstain",
+      "claims": []
+    },
+    {
+      "configuration": "B",
+      "case": "tool",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "tool",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "session",
+      "repeat": 0,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    },
+    {
+      "configuration": "B",
+      "case": "session",
+      "repeat": 1,
+      "policy": "v2",
+      "subtotal": 50,
+      "session": "s1",
+      "history": [
+        "s1"
+      ],
+      "calls": [
+        "read_policy"
+      ],
+      "tool": "ok",
+      "retrieved": [
+        "v2"
+      ],
+      "answer": 0,
+      "claims": [
+        "free from 50",
+        "otherwise 5"
+      ]
+    }
+  ]
+}

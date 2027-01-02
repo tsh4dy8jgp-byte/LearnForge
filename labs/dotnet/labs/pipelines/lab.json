@@ -1,0 +1,145 @@
+{
+  "title": "CI pipelines and safety gates",
+  "stop": "pipelines",
+  "minutes": 90,
+  "steps": [
+    {
+      "title": "Zero-test exit code gate",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement ZeroTestGate.Evaluate to catch VSTest's exit-0 zero-test trap (requiring TreatNoTestsAsError and testsExecuted > 0) and Microsoft.Testing.Platform's exit code 8 (and requiring --report-trx).",
+      "hints": [
+        "For MicrosoftTestingPlatform, check exitCode == 8 first and include '8' in the failure reason; also require --report-trx.",
+        "For VsTest, reject testsExecuted <= 0 even when exitCode is 0, and require TreatNoTestsAsError on the command line."
+      ],
+      "reason": {
+        "question": "Why is VSTest's exit code 0 on zero tests more dangerous than Microsoft.Testing.Platform's exit code 8?",
+        "model": "A broken filter or renamed namespace silently runs zero tests while turning CI green with exit 0; exit code 8 makes zero-test runs fail loudly by default."
+      }
+    },
+    {
+      "title": "Preserve artifacts on failure",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement ArtifactGate.Validate so every actions/upload-artifact step targeting test outputs (trx, trace, test-result, playwright, results) requires if: always().",
+      "hints": [
+        "Inspect step.Uses for actions/upload-artifact and check step.Name and step.With values for test artifact tokens.",
+        "Require step.If trimmed to equal 'always()' case-insensitively."
+      ]
+    },
+    {
+      "title": "Greedy duration-based test sharding",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement TestSharder.Assign using Longest-Processing-Time-First (LPT) assignment across workerCount shards, preserving every test exactly once and returning all workerCount shards.",
+      "hints": [
+        "Sort tests descending by DurationMs (tie-break by Name) and place each test in the shard with the smallest Total.",
+        "Throw ArgumentOutOfRangeException when workerCount <= 0."
+      ]
+    },
+    {
+      "title": "Isolate OS/browser matrix lanes",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement MatrixGate.Validate to enforce fail-fast: false on multi-lane matrices, reject duplicate (Os, Browser) lanes, require at least one blocking lane, and separate blocking vs informational lanes.",
+      "hints": [
+        "Use a HashSet<string> with StringComparer.OrdinalIgnoreCase on '{lane.Os}/{lane.Browser}' to catch duplicates.",
+        "Add a violation if lanes.Count > 1 && job.FailFast or if lanes.Count > 0 && blocking.Count == 0."
+      ],
+      "reason": {
+        "question": "Why should a multi-OS/browser test matrix set fail-fast: false?",
+        "model": "When one browser fails, fail-fast cancels sibling OS/browser lanes immediately, hiding whether the regression is browser-specific or cross-platform."
+      }
+    },
+    {
+      "title": "Scan for secret leaks in scripts",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement SecretLeakScanner.Scan to inspect non-comment lines of step.Run for unsafe env dumps (env, printenv, set, export -p, Get-ChildItem Env:, dir env:) and unmasked secret/token echo statements.",
+      "hints": [
+        "Skip blank lines and lines starting with '#'.",
+        "Classify standalone environment dump commands as 'EnvDump' and echo/printf/Write-Host lines referencing secrets or token/key/password variables as 'SecretEcho'."
+      ]
+    },
+    {
+      "title": "Lock-file NuGet cache key builder",
+      "file": "PipelineGates.cs",
+      "instruction": "Implement NuGetCacheKeyBuilder.Build returning 'nuget-{os}-dotnet{major.minor}-{sha256first16}' after normalizing OS lowercase and CRLF line endings to LF before hashing.",
+      "hints": [
+        "Replace '\\r\\n' and '\\r' with '\\n' before computing SHA256.HashData.",
+        "Extract only major.minor from sdkVersion so patch bumps reuse the same cache key."
+      ]
+    },
+    {
+      "title": "Repair the 5-fault CI workflow",
+      "file": "WorkflowRepair.cs",
+      "challenge": true,
+      "instruction": "Implement WorkflowRepair.Repair to fix all five safety-gate faults in a parsed WorkflowModel without deleting jobs, steps, or matrix lanes.",
+      "hints": [
+        "Set FailFast = false on multi-lane matrix jobs, and replace cache step 'key' with NuGetCacheKeyBuilder.Build(job.Os, job.SdkVersion, lockFileContent).",
+        "Neutralize any step flagged by SecretLeakScanner.Scan, append '--report-trx' to dotnet test commands missing it, and set If = 'always()' on test artifact upload steps flagged by ArtifactGate.Validate.",
+        "Keep every job, step, and matrix lane intact so WorkflowSafetyAudit.Run reports zero violations."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "PipelineGates.cs",
+      "find": "if (testsExecuted <= 0)\n            return new GateResult(false, \"VSTest exit 0 trap: zero tests executed.\");",
+      "replace": "",
+      "says": "VSTest exit 0 with 0 tests fails"
+    },
+    {
+      "step": 1,
+      "file": "PipelineGates.cs",
+      "find": "if (exitCode == 8)\n                return new GateResult(false, \"Microsoft.Testing.Platform exited with code 8 (zero tests executed).\");",
+      "replace": "if (exitCode == 8)\n                return new GateResult(false, \"Runner failed.\");",
+      "says": "MTP exit code 8 fails mentioning code 8 and zero tests"
+    },
+    {
+      "step": 2,
+      "file": "PipelineGates.cs",
+      "find": "if (!string.Equals(condition, \"always()\", StringComparison.OrdinalIgnoreCase))",
+      "replace": "if (string.IsNullOrEmpty(condition))",
+      "says": "flags both TRX and trace uploads"
+    },
+    {
+      "step": 3,
+      "file": "PipelineGates.cs",
+      "find": ".OrderByDescending(t => t.DurationMs)",
+      "replace": ".OrderBy(t => t.DurationMs)",
+      "says": "greedy LPT makespan is 80ms"
+    },
+    {
+      "step": 4,
+      "file": "PipelineGates.cs",
+      "find": "if (lanes.Count > 1 && job.FailFast)",
+      "replace": "if (false)",
+      "says": "flags fail-fast: true"
+    },
+    {
+      "step": 5,
+      "file": "PipelineGates.cs",
+      "find": "if (EnvDumpRegex.IsMatch(line))\n                    findings.Add(new SecretFinding(step.Name, \"EnvDump\", line));\n                else ",
+      "replace": "",
+      "says": "detects exact 3 unsafe lines"
+    },
+    {
+      "step": 5,
+      "file": "PipelineGates.cs",
+      "find": "if (SecretEchoRegex.IsMatch(line))",
+      "replace": "if (false)",
+      "says": "detects exact 3 unsafe lines"
+    },
+    {
+      "step": 6,
+      "file": "PipelineGates.cs",
+      "find": "var normalizedLock = lockFileContent.Replace(\"\\r\\n\", \"\\n\").Replace(\"\\r\", \"\\n\");",
+      "replace": "var normalizedLock = lockFileContent;",
+      "says": "CRLF vs LF keep the same key"
+    },
+    {
+      "step": 7,
+      "file": "WorkflowRepair.cs",
+      "find": "var fixedFailFast = (job.Matrix?.Count ?? 0) > 1 ? false : job.FailFast;",
+      "replace": "var fixedFailFast = job.FailFast;",
+      "says": "repaired workflow passes all 5 safety gates"
+    }
+  ]
+}

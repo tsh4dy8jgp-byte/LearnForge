@@ -234,5 +234,9 @@ public class CheckingTests
     {
         foreach (var id in CompileHelp.Known)
             Assert.That(CompileHelp.For(id), Does.Match(@"^\S.{20,140}\.$"), id);
+        string[] added = ["CS0023", "CS0070", "CS0136", "CS0182", "CS0201", "CS0411", "CS1929", "CS1998", "CS4014", "CS8600", "CS8602", "CS8820"];
+        Assert.That(CompileHelp.Known, Is.SupersetOf(added));
+        foreach (var id in added)
+            Assert.That(CompileHelp.For(id), Is.Not.EqualTo(CompileHelp.For("CS9999")), id);
     }
 }

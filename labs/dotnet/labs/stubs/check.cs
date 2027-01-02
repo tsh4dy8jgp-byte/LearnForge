@@ -120,3 +120,20 @@ public static class Step7
         shop.EndTest(failed: false);
     }
 }
+
+public static class Step8
+{
+    public static async Task Run()
+    {
+        using var server = WireMock.Server.WireMockServer.Start();
+        Memory.StubTransientThenCreated(server);
+        using var http = new HttpClient { BaseAddress = new Uri(server.Url!) };
+        var first = await http.PostAsync("/orders", new StringContent("tea"));
+        var second = await http.PostAsync("/orders", new StringContent("tea"));
+        var third = await http.PostAsync("/orders", new StringContent("tea"));
+        Check.Equal(System.Net.HttpStatusCode.ServiceUnavailable, first.StatusCode, "first POST /orders status", "Memory.StubTransientThenCreated");
+        Check.Equal(System.Net.HttpStatusCode.Created, second.StatusCode, "second POST /orders status", "Memory.StubTransientThenCreated");
+        Check.Equal("created", await second.Content.ReadAsStringAsync(), "second POST /orders body", "Memory.StubTransientThenCreated");
+        Check.Equal(System.Net.HttpStatusCode.Created, third.StatusCode, "third POST /orders status stays 201", "Memory.StubTransientThenCreated: keep the ready state");
+    }
+}

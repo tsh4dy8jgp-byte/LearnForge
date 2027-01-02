@@ -79,6 +79,49 @@ public sealed class LabDesk(Kit kit)
             .Select(file => (Path.GetRelativePath(lab.SolutionFolder, file).Replace('\\', '/'), Markers.Solution(File.ReadAllText(file))));
     }
 
+    /// <summary>Loads the "defend-it" flashcards for a stop from the course pack so learners can rehearse aloud locally.</summary>
+    public IReadOnlyList<DefendEntry> DefendCards(string stop, string? packPath = null)
+    {
+        var resolvedStop = Kit.All().FirstOrDefault(l => l.Name == stop)?.Definition.Stop ?? stop;
+        var path = packPath ?? Path.GetFullPath(Path.Combine(Kit.Root, "..", "..", "packs", "dotnet-test-automation.json"));
+        if (!File.Exists(path)) return [];
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        if (!document.RootElement.TryGetProperty("flashcardDecks", out var decks)) return [];
+        var saved = progress.Defenses;
+        var scores = progress.DefenseScores;
+        var entries = new List<DefendEntry>();
+        foreach (var deck in decks.EnumerateArray())
+        {
+            var deckId = deck.GetProperty("id").GetString() ?? "";
+            if (!deck.TryGetProperty("notes", out var notes)) continue;
+            foreach (var note in notes.EnumerateArray())
+            {
+                if (!note.TryGetProperty("tags", out var tags) || !tags.EnumerateArray().Any(t => t.GetString() == "defend-it")) continue;
+                if (!note.TryGetProperty("objectiveIds", out var objectives) || !objectives.EnumerateArray().Any(o => o.GetString() == resolvedStop)) continue;
+                var cardId = $"{deckId}/{note.GetProperty("id").GetString()}/forward";
+                var front = note.GetProperty("front").GetString() ?? "";
+                var back = note.GetProperty("back").GetString() ?? "";
+                var answer = saved.GetValueOrDefault(cardId);
+                var score = scores.TryGetValue(cardId, out var s) ? s : (int?)null;
+                entries.Add(new(cardId, resolvedStop, front, back, answer, score));
+            }
+        }
+        return entries;
+    }
+
+    public DefendEntry SaveDefense(string stop, string text, int? score = null, string? packPath = null)
+    {
+        Exams.RequireNoExam();
+        if (score is < 0 or > 3) throw new LabException("Use a self-score from 0 to 3.");
+        text = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (text.Length is 0 or > MaxReason) throw new LabException($"Write your defense notes in at most {MaxReason} characters.");
+        var cards = DefendCards(stop, packPath);
+        var chosen = cards.FirstOrDefault(c => c.Answer is null) ?? cards.FirstOrDefault()
+            ?? throw new LabException($"No defend-it cards found for \"{stop}\".");
+        progress.SaveDefense(chosen.CardId, text, score);
+        return chosen with { Answer = text, Score = score ?? chosen.Score };
+    }
+
     public void RequireStarted(Lab lab)
     {
         if (!workspace.Started(lab)) throw new LabException($"Start it first. Run: lab start {lab.Name}");

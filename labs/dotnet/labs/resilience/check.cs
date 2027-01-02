@@ -170,3 +170,39 @@ public static class Step7
         Check.Equal(201, after.Status, "the status of the next attempt after a failure", "Place");
     }
 }
+
+public static class Step8
+{
+    public static async Task Run()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        var pipeline = Memory.BuildSafeGetPipeline(clock);
+        var attempts = 0;
+        var (res, err, _) = await Calls1.Timed(clock, () => pipeline.ExecuteAsync(_ =>
+        {
+            attempts++;
+            return ValueTask.FromResult(new HttpResponseMessage(attempts < 3 ? System.Net.HttpStatusCode.ServiceUnavailable : System.Net.HttpStatusCode.OK));
+        }).AsTask());
+        Check.That(err is null, "pipeline completes without throwing after two 503s", err?.Message ?? "error", "Memory.BuildSafeGetPipeline");
+        Check.Equal(3, attempts, "total attempts for two 503 responses followed by 200 (2 retries)", "Memory.BuildSafeGetPipeline");
+        Check.Equal(System.Net.HttpStatusCode.OK, res!.StatusCode, "final response status", "Memory.BuildSafeGetPipeline");
+
+        // Trigger the inner 3s timeout by advancing fake clock in background.
+        attempts = 0;
+        var slowClock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        var slowPipe = Memory.BuildSafeGetPipeline(slowClock);
+        var work = Task.Run(() => slowPipe.ExecuteAsync(async ct =>
+        {
+            attempts++;
+            await Task.Delay(TimeSpan.FromSeconds(5), slowClock, ct);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK);
+        }).AsTask());
+        for (var i = 0; i < 60 && !work.IsCompleted; i++)
+        {
+            await Task.Delay(5);
+            if (!work.IsCompleted) slowClock.Advance(TimeSpan.FromSeconds(0.5));
+        }
+        await Check.ThrowsAsync<Polly.Timeout.TimeoutRejectedException>(() => work, "a call exceeding the 3s inner timeout and 10s outer timeout", "Memory.BuildSafeGetPipeline");
+        Check.That(attempts >= 2, "at least two attempts before the outer 10s budget expires", $"only {attempts}", "Memory.BuildSafeGetPipeline: outer 10s, retry, inner 3s");
+    }
+}

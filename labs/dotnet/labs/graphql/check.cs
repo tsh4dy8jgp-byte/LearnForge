@@ -128,3 +128,16 @@ public static class Step6
         Same("the breaks of a new argument that is optional or has a default", With(product), With(product with { Arguments = [.. product.Arguments, new("shop", "ID"), new("currency", "String!", HasDefault: true)] }));
     }
 }
+
+public static class Step7
+{
+    public static void Run()
+    {
+        var ok = Memory.EnsureNoErrors("""{"data":{"total":450},"errors":[]}""");
+        Check.Equal(450, ok.GetProperty("total").GetInt32(), "data returned when errors is empty", "Memory.EnsureNoErrors: clone the element before disposing the document");
+        var bad = Check.Throws<GraphException>(
+            () => Memory.EnsureNoErrors("""{"data":{"price":null},"errors":[{"message":"down","path":["product","price"]}]}"""),
+            "an HTTP 200 payload containing errors", "Memory.EnsureNoErrors");
+        Check.That(bad.Message.Contains("down (product.price)"), "error message with path \"down (product.price)\"", bad.Message, "Memory.EnsureNoErrors");
+    }
+}

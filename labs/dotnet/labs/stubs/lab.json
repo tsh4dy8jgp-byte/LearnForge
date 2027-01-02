@@ -23,7 +23,10 @@
       "reason": {"question": "What goes wrong when nobody looks at unmatched requests?", "model": "The product may catch the 404 and go on, so the test stays green although it never tested the call that you meant."} },
     { "title": "A stub server for a whole suite", "file": "StubbedShop.cs", "challenge": true,
       "instruction": "Starting a server for each test takes too long, and sharing one lets stubs leak. Write StubbedShop. The contract is in the file.",
-      "hints": ["server.Reset() removes stubs, log and scenarios. Look at both lists before you reset.", "Keep a list of (method, path) for each stub, and compare it with the log at the end of the test.", "Throw at the end, after the reset, so that the next test starts clean even then."] }
+      "hints": ["server.Reset() removes stubs, log and scenarios. Look at both lists before you reset.", "Keep a list of (method, path) for each stub, and compare it with the log at the end of the test.", "Throw at the end, after the reset, so that the next test starts clean even then."] },
+    { "title": "Stateful retry stub from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "Write Memory.StubTransientThenCreated(WireMockServer server) configuring POST /orders to return 503 on the first call and 201 with body \"created\" on every subsequent call.",
+      "hints": ["Use InScenario(\"order-retry\") with WillSetStateTo(\"ready\") on the first stub.", "On the second stub, match WhenStateIs(\"ready\") and keep WillSetStateTo(\"ready\") so the third call does not reset back to 503."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Stubs.cs", "find": ".WithHeader(\"Content-Type\", \"application/json\")", "replace": "", "says": "the type" },
@@ -37,6 +40,7 @@
     { "step": 6, "file": "Stubs.cs", "find": "IsPerfectMatch != true", "replace": "IsPerfectMatch == true", "says": "without a stub" },
     { "step": 7, "file": "StubbedShop.cs", "find": "var unused = ", "replace": "var unused = new List<string>(); _ = ", "says": "never called" },
     { "step": 7, "file": "StubbedShop.cs", "find": "        server.Reset();\n", "replace": "", "says": "next test" },
-    { "step": 7, "file": "StubbedShop.cs", "find": "if (!failed && problems.Count > 0)", "replace": "if (problems.Count > 0)", "says": "failed already" }
+    { "step": 7, "file": "StubbedShop.cs", "find": "if (!failed && problems.Count > 0)", "replace": "if (problems.Count > 0)", "says": "failed already" },
+    { "step": 8, "file": "Memory.cs", "find": "            .WhenStateIs(\"ready\")\n            .WillSetStateTo(\"ready\")", "replace": "            .WhenStateIs(\"ready\")", "says": "stays 201" }
   ]
 }

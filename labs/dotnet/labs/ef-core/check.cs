@@ -205,3 +205,22 @@ public static class Step8
         Check.Equal((1, 1200), (look.Customers.Count(), look.Orders.Sum(o => o.Cents)), "customers, and the sum after two orders of one customer", "PlaceOrder: use the customer that exists");
     }
 }
+
+public static class Step10
+{
+    public static async Task Run()
+    {
+        using var testDb = new TestDb();
+        await using var seed = testDb.Open();
+        var customer = new Customer { Name = "Ada", Email = "ada@shop.test" };
+        var order = new Order { State = "open", Cents = 500 };
+        customer.Orders.Add(order);
+        seed.Customers.Add(customer);
+        await seed.SaveChangesAsync();
+
+        var options = new DbContextOptionsBuilder<Shop>().UseSqlite(seed.Database.GetDbConnection()).Options;
+        await seed.Database.ExecuteSqlRawAsync("UPDATE Orders SET State = 'paid' WHERE Id = {0}", order.Id);
+        Check.Equal("paid", await Memory.VerifyStateAsync(options, order.Id), "the persisted order state read from a fresh untracked context", "Memory.VerifyStateAsync");
+        Check.Equal(null, await Memory.VerifyStateAsync(options, order.Id + 999), "missing order state", "Memory.VerifyStateAsync");
+    }
+}

@@ -29,7 +29,10 @@
       "reason": {"question": "Why was the test with the in-memory provider green?", "model": "It stores objects and checks no relational rules, so a missing customer or a second equal email does not matter to it."} },
     { "title": "Clean up beside other tests", "file": "DataScope.cs", "challenge": true,
       "instruction": "Tests run in parallel against one database, and some leave customers behind. Write DataScope, which removes exactly its own data. The contract is at the top of the file.",
-      "hints": ["Remember the ids, not the objects.", "ExecuteDeleteAsync deletes with a condition. It loads nothing, and a missing row is no error.", "Delete by CustomerId: then the orders that the shop has added are included."] }
+      "hints": ["Remember the ids, not the objects.", "ExecuteDeleteAsync deletes with a condition. It loads nothing, and a missing row is no error.", "Delete by CustomerId: then the orders that the shop has added are included."] },
+    { "title": "Verify state from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "Write Memory.VerifyStateAsync(DbContextOptions<Shop> options, int orderId) returning Task<string?>. Open a fresh Shop context, query Orders with AsNoTracking(), and return the State for orderId (or null if missing).",
+      "hints": ["await using var verify = new Shop(options);", "return await verify.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.State).SingleOrDefaultAsync();"] }
   ],
   "mistakes": [
     { "step": 1, "file": "TestDb.cs", "find": "        connection.Open();\n", "replace": "", "says": "no such table" },
@@ -44,6 +47,7 @@
     { "step": 8, "file": "Invoices.cs", "find": "customer.Orders.Add(new Order { Cents = cents });", "replace": "shop.Orders.Add(new Order { Cents = cents });", "says": "FOREIGN KEY constraint failed" },
     { "step": 9, "file": "DataScope.cs", "find": "        await shop.Orders.Where(o => customers.Contains(o.CustomerId)).ExecuteDeleteAsync();\n", "replace": "", "says": "Orders go first" },
     { "step": 9, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "await shop.Customers.ExecuteDeleteAsync();", "says": "Orders go first" },
-    { "step": 9, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "foreach (var id in customers) shop.Remove(new Customer { Id = id, Name = \"\", Email = \"\" }); await shop.SaveChangesAsync();", "says": "a row that is already gone" }
+    { "step": 9, "file": "DataScope.cs", "find": "await shop.Customers.Where(c => customers.Contains(c.Id)).ExecuteDeleteAsync();", "replace": "foreach (var id in customers) shop.Remove(new Customer { Id = id, Name = \"\", Email = \"\" }); await shop.SaveChangesAsync();", "says": "a row that is already gone" },
+    { "step": 10, "file": "Memory.cs", "find": ".SingleOrDefaultAsync();", "replace": ".Select(_ => \"open\").SingleOrDefaultAsync();", "says": "persisted order state" }
   ]
 }

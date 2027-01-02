@@ -39,3 +39,15 @@ public static class Step7
         Check.Sequence(["import", "mail"], Suite.Ran.Order(), "the tests in the category Slow", "Suite: the name of the category, with a capital S");
     }
 }
+
+public static class Step8
+{
+    public static void Run()
+    {
+        Check.Equal(0, Suite.EmptyRunExitCode("VSTest"), "VSTest exit code when a filter matches zero tests", "EmptyRunExitCode");
+        Check.Equal(8, Suite.EmptyRunExitCode("Microsoft.Testing.Platform"), "Microsoft.Testing.Platform exit code when a filter matches zero tests", "EmptyRunExitCode");
+        Check.Equal("--logger trx", Suite.TrxOption("VSTest"), "the TRX report option for VSTest", "TrxOption");
+        Check.Equal("--report-trx", Suite.TrxOption("Microsoft.Testing.Platform"), "the TRX report option for Microsoft.Testing.Platform", "TrxOption");
+        Check.Throws<ArgumentOutOfRangeException>(() => Suite.EmptyRunExitCode("Other"), "an unknown platform name", "EmptyRunExitCode");
+    }
+}

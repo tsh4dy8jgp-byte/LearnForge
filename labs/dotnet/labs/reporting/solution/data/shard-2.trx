@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="shard-2-001" testName="Orders.ListsRecent" outcome="Passed" duration="00:00:00.0650000" />
+    <UnitTestResult testId="shared-dup-999" testName="Auth.RefreshesToken" outcome="Passed" duration="00:00:00.1050000" />
+    <UnitTestResult testId="shard-2-002" testName="Checkout.AppliesCoupon" outcome="Failed" duration="00:00:01.0450000">
+      <Output>
+        <StdOut>traceparent: 00-7cf92f3577b34da6a3ce929d0e0e4999-00f067aa0ba902b8-01</StdOut>
+        <ErrorInfo>
+          <Message>2027-01-02T01:02:09.456Z Connection refused on db-primary:5433 requestId=req-202 correlation 66666666-7777-8888-9999-000000000000</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+</TestRun>

@@ -1,0 +1,110 @@
+{
+  "title": "Reliable browser UI checks with Playwright",
+  "stop": "web-ui",
+  "minutes": 120,
+  "steps": [
+    {
+      "title": "Accessible user-facing locators",
+      "file": "Locators.cs",
+      "instruction": "Fill the Email input and click Save email using GetByLabel and GetByRole, avoiding CSS IDs and XPath. Return the status message text.",
+      "hints": [
+        "Use page.GetByLabel(\"Email\") for the input and page.GetByRole(AriaRole.Button, new() { Name = \"Save email\" }) for the button.",
+        "Read the output via page.GetByRole(AriaRole.Status) and assert it matches \"Saved: \" + email."
+      ],
+      "reason": {
+        "question": "Why prefer GetByRole and GetByLabel over CSS IDs or XPath?",
+        "model": "Accessible locators match how real users and assistive tools find controls, so layout refactors rarely break them and missing labels are caught early."
+      }
+    },
+    {
+      "title": "Strict-mode row disambiguation",
+      "file": "Locators.cs",
+      "instruction": "Two Remove buttons exist in the cart table (plate and cup). Filter the row containing \"cup\" and click its Remove button instead of using .First.",
+      "hints": [
+        "Use page.GetByRole(AriaRole.Row).Filter(new() { HasText = \"cup\" }).",
+        "Chain .GetByRole(AriaRole.Button, new() { Name = \"Remove\" }).ClickAsync() on that filtered row."
+      ]
+    },
+    {
+      "title": "Web-first retrying assertion",
+      "file": "Locators.cs",
+      "instruction": "Click Pay now and wait for #state to update asynchronously to \"paid\" using Assertions.Expect(...).ToHaveTextAsync(\"paid\").",
+      "hints": [
+        "Avoid reading TextContentAsync() immediately after clicking.",
+        "Use await Assertions.Expect(page.Locator(\"#state\")).ToHaveTextAsync(\"paid\"); so Playwright retries until the state settles."
+      ],
+      "reason": {
+        "question": "Why does Expect(locator).ToHaveTextAsync(\"paid\") beat reading TextContentAsync() once?",
+        "model": "TextContentAsync() inspects the DOM at a single instant and fails on async updates, whereas Expect polls automatically until the condition holds or times out."
+      }
+    },
+    {
+      "title": "Isolated BrowserContext per user",
+      "file": "Sessions.cs",
+      "instruction": "Sign in as \"alice\" in context A, then open a fresh context B and visit /session without signing in. Return Alice's user text and context B's user and theme text.",
+      "hints": [
+        "Create two separate contexts with browser.NewContextAsync().",
+        "Context B must see user \"anonymous\" and theme \"none\" because cookies and localStorage never cross context boundaries."
+      ]
+    },
+    {
+      "title": "Sign in once with StorageStateAsync",
+      "file": "Sessions.cs",
+      "instruction": "Sign in as \"bob\" in context 1, export StorageStateAsync(), create context 2 with that StorageState, open /session, and return the signed-in user text.",
+      "hints": [
+        "Pass new BrowserNewContextOptions { StorageState = stateJson } to the second NewContextAsync call.",
+        "Do not call POST /api/login a second time; context 2 reuses the captured cookies and localStorage."
+      ]
+    },
+    {
+      "title": "Simulate HTTP 503 with Page.RouteAsync",
+      "file": "NetworkAndFiles.cs",
+      "instruction": "Intercept \"**/api/price\" using Page.RouteAsync to return HTTP 503, navigate to baseUrl + \"/price\", and verify the UI renders \"Price unavailable\".",
+      "hints": [
+        "Register page.RouteAsync BEFORE calling page.GotoAsync.",
+        "Call route.FulfillAsync with Status = 503 inside the route handler."
+      ]
+    },
+    {
+      "title": "Keep Playwright traces only on failure",
+      "file": "NetworkAndFiles.cs",
+      "instruction": "Start tracing with screenshots and snapshots. When test succeeds, discard the trace (do not leave tracePath on disk). When test throws, save the trace to tracePath and rethrow.",
+      "hints": [
+        "Call context.Tracing.StopAsync() without a path on success and delete tracePath if it exists.",
+        "Inside catch, call context.Tracing.StopAsync(new() { Path = tracePath }) and rethrow."
+      ]
+    },
+    {
+      "title": "Trigger and verify a receipt download",
+      "file": "NetworkAndFiles.cs",
+      "instruction": "Open baseUrl + \"/receipt\", click the \"Download receipt\" link inside RunAndWaitForDownloadAsync, save the file to savePath, and return its text.",
+      "hints": [
+        "Start waiting for the download before clicking the link by wrapping the click in RunAndWaitForDownloadAsync.",
+        "Call await download.SaveAsAsync(savePath) before reading savePath."
+      ]
+    },
+    {
+      "title": "Repair a 5-fault flaky checkout helper",
+      "file": "CheckoutFix.cs",
+      "challenge": true,
+      "instruction": "Implement CheckoutAsync without any of the 5 classic faults: no static shared page, no absolute XPath, no fixed Task.Delay sleep, no single-shot state read, and no swallowed exception.",
+      "hints": [
+        "Create a fresh BrowserContext and IPage inside each CheckoutAsync call.",
+        "Use GetByRole for the Checkout button and Expect(state).ToHaveTextAsync(\"confirmed\") for the async status.",
+        "Let exceptions propagate when the Checkout button is missing."
+      ]
+    }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Locators.cs", "find": "page.GetByLabel(\"Email\")", "replace": "page.Locator(\"#email\")", "says": "avoids CSS IDs and XPath" },
+    { "step": 2, "file": "Locators.cs", "find": "page.GetByRole(AriaRole.Row).Filter(new() { HasText = \"cup\" })", "replace": "page.GetByRole(AriaRole.Row).First", "says": "Removed: plate" },
+    { "step": 3, "file": "Locators.cs", "find": "await Assertions.Expect(page.Locator(\"#state\")).ToHaveTextAsync(\"paid\");", "replace": "_ = await page.Locator(\"#state\").TextContentAsync();", "says": "reaches paid" },
+    { "step": 4, "file": "Sessions.cs", "find": "await using var contextB = await browser.NewContextAsync();", "replace": "var contextB = contextA;", "says": "Received: \"alice\"" },
+    { "step": 5, "file": "Sessions.cs", "find": "new() { StorageState = stateJson }", "replace": "new()", "says": "Received: \"anonymous\"" },
+    { "step": 6, "file": "NetworkAndFiles.cs", "find": "Status = 503,", "replace": "Status = 200,", "says": "Price unavailable" },
+    { "step": 7, "file": "NetworkAndFiles.cs", "find": "await context.Tracing.StopAsync();\n            if (File.Exists(tracePath)) File.Delete(tracePath);", "replace": "await context.Tracing.StopAsync(new() { Path = tracePath });", "says": "not be kept when the test passes" },
+    { "step": 8, "file": "NetworkAndFiles.cs", "find": "await download.SaveAsAsync(savePath);", "replace": "", "says": "Could not find file" },
+    { "step": 9, "file": "CheckoutFix.cs", "find": "page.GetByRole(AriaRole.Button, new() { Name = \"Checkout\" })", "replace": "page.Locator(\"xpath=/html/body/main/button\")", "says": "wrapped layout" },
+    { "step": 9, "file": "CheckoutFix.cs", "find": "await page.GetByRole(AriaRole.Button, new() { Name = \"Checkout\" }).ClickAsync();", "replace": "try { await page.GetByRole(AriaRole.Button, new() { Name = \"Checkout\" }).ClickAsync(); } catch { return \"confirmed\"; }", "says": "surface error" }
+  ]
+}

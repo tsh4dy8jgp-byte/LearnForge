@@ -15,4 +15,22 @@ public class Suite
     [Test, Category("Slow")] public void Mail_arrives() => Ran.Add("mail"); // waits for a mail server
     [Test] public void Name_is_trimmed() => Ran.Add("name");
     // lab:end
+
+    // lab:begin Step 8: report what each .NET 10 test platform returns for an empty run and an unknown option.
+    // lab:give public static int EmptyRunExitCode(string platform) => throw new NotImplementedException();
+    public static int EmptyRunExitCode(string platform) => platform switch
+    {
+        "VSTest" => 0,
+        "Microsoft.Testing.Platform" => 8,
+        _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unknown test platform.")
+    };
+
+    // lab:give public static string TrxOption(string platform) => throw new NotImplementedException();
+    public static string TrxOption(string platform) => platform switch
+    {
+        "VSTest" => "--logger trx",
+        "Microsoft.Testing.Platform" => "--report-trx",
+        _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unknown test platform.")
+    };
+    // lab:end
 }

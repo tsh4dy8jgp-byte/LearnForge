@@ -1,618 +1,631 @@
 {
- "api-testing-basics-no-throw": {
-  "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait Check(client);",
-  "prints": "True",
-  "after": "\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}"
- },
- "api-testing-basics-shared-token": {
-  "probe": "using var c = new HttpClient(); LoginAsAdmin(c, \"test\"); Console.WriteLine(c.DefaultRequestHeaders.Authorization!.Scheme);",
-  "prints": "Bearer"
- },
- "async-await-inline-sequential": {
-  "probe": "Console.WriteLine((await CreateUsers(i => Task.FromResult(i.ToString()))).Count);",
-  "prints": "20"
- },
- "async-await-missing-async": {
-  "error": "CS4032"
- },
- "async-await-result-and-reason": {
-  "prints": "together"
- },
- "async-await-semaphore": {
-  "probe": "try { await Limited<int>([() => Task.FromException<int>(new IOException())], 1); } catch(IOException) { Console.WriteLine(\"load failed\"); }",
-  "prints": "load failed"
- },
- "async-await-share-task": {
-  "probe": "var gate = new TaskCompletionSource<string>(); int calls = 0; var admins = new Admins(() => { calls++; return gate.Task; }); var all = Task.WhenAll(admins.Get(), admins.Get()); gate.SetResult(\"user\"); await all; Console.WriteLine(calls);",
-  "prints": "2"
- },
- "async-faults-inline-assert-throws": {
-  "prints": "True"
- },
- "async-faults-result-and-reason": {
-  "prints": "green"
- },
- "async-faults-timeout-kind": {
-  "probe": "Console.WriteLine(IsTransient(new TaskCanceledException()));",
-  "prints": "False"
- },
- "async-faults-worst-fault": {
-  "probe": "var target = new FailureContext();\nSynchronizationContext.SetSynchronizationContext(target);\nusing var client = new HttpClient();\nnew Helper(client).Upload(\"\\0\");\nSynchronizationContext.SetSynchronizationContext(null);\nConsole.WriteLine(target.Failure.Task.Wait(TimeSpan.FromSeconds(2)));",
-  "prints": "True",
-  "after": "\nclass FailureContext : SynchronizationContext\n{\n    public TaskCompletionSource Failure = new();\n    public override void Post(SendOrPostCallback callback, object? state)\n    {\n        try { callback(state); }\n        catch (ArgumentException) { Failure.TrySetResult(); }\n    }\n}"
- },
- "checkpoint-1-async-lambda": {
-  "probe": "var gate = new TaskCompletionSource(); var finished = new TaskCompletionSource(); Clean([\"a\"], async _ => { await gate.Task; finished.SetResult(); }); Console.WriteLine(finished.Task.IsCompleted); gate.SetResult(); await finished.Task;",
-  "prints": "False"
- },
- "checkpoint-1-captured-loop": {
-  "prints": "delete 3 delete 3 delete 3"
- },
- "checkpoint-1-discovery": {
-  "prints": "Adds"
- },
- "checkpoint-1-event-leak": {
-  "probe": "_ = new Page(); _ = new Page(); Driver.Click(\"pay\");",
-  "prints": "clicked pay\nclicked pay"
- },
- "checkpoint-1-finally-order": {
-  "prints": "A C B"
- },
- "checkpoint-1-group-flaky": {
-  "prints": "login pay"
- },
- "checkpoint-1-hash-stream": {
-  "probe": "Upload(new MemoryStream(\"data\"u8.ToArray()), f => Console.WriteLine(f.ReadByte()));",
-  "prints": "-1"
- },
- "checkpoint-1-mongo-race": {
-  "before": "using MongoDB.Driver; [MongoDB.Bson.Serialization.Attributes.BsonIgnoreExtraElements] class Product { public string Sku = \"\"; public int Stock; } class X { public async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
-  "after": "}}",
-  "probe": "using var client = new MongoClient(Labs.Checks.MongoContainer.Address());\nvar db = client.GetDatabase(\"lab_probe_\" + Guid.NewGuid().ToString(\"N\"));\ntry {\n    var products = db.GetCollection<Product>(\"items\");\n    await products.InsertOneAsync(new Product { Sku=\"A\", Stock=1 });\n    var service = new X();\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n} finally { await client.DropDatabaseAsync(db.DatabaseNamespace.DatabaseName); }",
-  "prints": "True\nFalse",
-  "docker": true
- },
- "checkpoint-1-null-chain": {
-  "prints": "nobody"
- },
- "checkpoint-1-readonly-view": {
-  "probe": "var r = new Results(); var view = r.Names; r.Add(\"pay\"); Console.WriteLine(view.Count);",
-  "prints": "1"
- },
- "checkpoint-1-ref-list": {
-  "prints": "1"
- },
- "checkpoint-1-rethrow": {
-  "probe": "try { Pay(() => throw new IOException()); } catch (IOException) { }",
-  "prints": "payment failed"
- },
- "checkpoint-1-tracking-check": {
-  "before": "using Microsoft.EntityFrameworkCore; using NUnit.Framework; class Order { public int Id { get; set; } public string State { get; set; } = \"\"; } class Shop : DbContext { protected override void OnConfiguring(DbContextOptionsBuilder b) => b.UseSqlite(\"Data Source=shop.db\"); public DbSet<Order> Orders => Set<Order>(); } class X { void ClickPay() { } public void Run(Shop test, int id) {",
-  "after": "}}",
-  "probe": "using var shop = new Shop(); shop.Database.EnsureCreated(); shop.Orders.Add(new Order { State=\"open\" }); shop.SaveChanges(); new X().Run(shop,1); Console.WriteLine(shop.Orders.AsNoTracking().Single().State);",
-  "prints": "open"
- },
- "checkpoint-2-async-local": {
-  "probe": "Session.User=\"a\"; await Task.Run(() => Session.User=\"b\"); Console.WriteLine(Session.User);",
-  "prints": "b"
- },
- "checkpoint-2-download-part": {
-  "before": "class X { public async Task R(HttpClient http) {",
-  "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
-  "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\ntry { await new X().R(client); } catch (HttpRequestException) { Console.WriteLine(new FileInfo(\"report.csv\").Length); }",
-  "prints": "0"
- },
- "checkpoint-2-exact-value": {
-  "before": "using System.Net; using PactNet; using PactNet.Matchers; class X { public void R(IPactBuilderV4 pact) {",
-  "after": "}}",
-  "probe": "var pact = Pact.V4(\"shop\",\"price-api\",new PactConfig { PactDir=Path.GetFullPath(\"pacts\"), Outputters=[] }).WithHttpInteractions(); new X().R(pact); await pact.VerifyAsync(async c => { using var http = new HttpClient { BaseAddress = c.MockServerUri }; Console.WriteLine(await http.GetStringAsync(\"/prices/tea\")); });",
-  "prints": "{\"cents\":450}"
- },
- "checkpoint-2-flush": {
-  "before": "class X { Task Upload(Stream s) { Console.WriteLine(s.ReadByte()); return Task.CompletedTask; } public async Task R() {",
-  "after": "}}",
-  "probe": "await new X().R();",
-  "prints": "-1"
- },
- "checkpoint-2-interface-field": {
-  "before": "public class SmtpMailServer(string h) { public string H => h; public void Send(string c) { } } ",
-  "probe": "new Checkout().Notify(\"customer\");",
-  "prints": ""
- },
- "checkpoint-2-leaking-field": {
-  "probe": "var suite = new PayTests(); suite.Pays(); try { suite.Starts_unpaid(); } catch (AssertionException) { Console.WriteLine(\"leak\"); }",
-  "prints": "leak"
- },
- "checkpoint-2-soft-lost": {
-  "before": "class Soft : IDisposable { List<string> f = []; public void Check(bool c, string t) { if (!c) f.Add(t); } public void Dispose() { if (f.Count > 0) throw new Exception(string.Join(\",\", f)); } } class X { public void R((int Total, string Currency) order) {",
-  "after": "}}",
-  "probe": "new X().R((0, \"USD\")); Console.WriteLine(\"returned\");",
-  "prints": "returned"
- },
- "checkpoint-2-struct-loop": {
-  "prints": "0"
- },
- "checkpoint-2-swallowed": {
-  "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait Clean(client, 7); Console.WriteLine(handler.Method);",
-  "prints": "DELETE",
-  "after": "\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}"
- },
- "checkpoint-2-teardown-after-red": {
-  "before": "using NUnit.Framework; static class Users { public static string Create() => \"\"; public static void Delete(string u) { } } static class Page { public static bool SignIn(string u) => false; } public class T { string user = \"\"; ",
-  "after": "}",
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "0/1"
- },
- "checkpoint-2-which-first": {
-  "before": "using Polly; using Polly.Timeout; class X { public void R() {",
-  "after": "}}",
-  "probe": "new X().R();",
-  "prints": ""
- },
- "checkpoint-2-wrong-number": {
-  "before": "class X { public void R(double seconds) {",
-  "after": "}}",
-  "probe": "File.WriteAllText(\"limit.txt\", \"1.5\"); System.Globalization.CultureInfo.CurrentCulture = new(\"de-DE\"); new X().R(2); Console.WriteLine(\"accepted\");",
-  "prints": "accepted"
- },
- "code-review-catch-place": {
-  "before": "class X { void EnterVoucher(string s) { } void Pay() { } public void R() {",
-  "after": "}}",
-  "probe": "new X().R();",
-  "prints": ""
- },
- "code-review-mock-itself": {
-  "before": "using NUnit.Framework; class FakePrices { public int Tea { get; set; } } class X { public void R() {",
-  "after": "}}",
-  "probe": "new X().R();",
-  "prints": ""
- },
- "code-review-result-and-reason": {
-  "prints": "green"
- },
- "csharp-language-as-or-cast": {
-  "probe": "try { Read(new() { [\"run\"] = 3 }, \"run\"); } catch (NullReferenceException) { Console.WriteLine(\"wrong type\"); }",
-  "prints": "wrong type"
- },
- "csharp-language-closure": {
-  "prints": "delete user 3\ndelete user 3\ndelete user 3"
- },
- "csharp-language-enum-range": {
-  "prints": "9"
- },
- "csharp-language-null-chain": {
-  "prints": "True"
- },
- "cultures-inline-strict": {
-  "prints": "150"
- },
- "cultures-midnight": {
-  "probe": "var output = Console.Out; using var capture = new StringWriter(); Console.SetOut(capture);",
-  "prints": "True",
-  "after": "\nConsole.SetOut(output); Console.WriteLine(capture.ToString().Trim() is \"ok\" or \"one day off\");"
- },
- "cultures-result-and-reason": {
-  "prints": "15"
- },
- "custom-assertions-eventually-catch": {
-  "probe": "int calls = 0; await Passes(() => { if (++calls == 1) throw new InvalidOperationException(); }, TimeSpan.FromSeconds(5)); Console.WriteLine(calls);",
-  "prints": "2"
- },
- "custom-assertions-result-and-reason": {
-  "prints": "total + 1 = 4"
- },
- "custom-attributes-inline-two-bugs": {
-  "prints": "AmbiguousMatchException: Multiple custom attributes of the same type 'BugAttribute' found."
- },
- "custom-attributes-result-and-reason": {
-  "prints": "1"
- },
- "delegates-collect-results": {
-  "probe": "Func<string,string> f = _ => \"bad\"; f += _ => \"ok\"; Console.WriteLine(Report(f,\"cart\").Single());",
-  "prints": "ok"
- },
- "delegates-inline-multicast-throw": {
-  "prints": "A"
- },
- "delegates-inline-retry-task": {
-  "prints": "1"
- },
- "delegates-method-group": {
-  "prints": "1"
- },
- "delegates-result-and-reason": {
-  "prints": "3"
- },
- "delegates-shared-closure": {
-  "probe": "var next = Names(\"run\"); Console.WriteLine(next() + next());",
-  "prints": "run-1run-2"
- },
- "ef-core-n-plus-one": {
-  "before": "using Microsoft.EntityFrameworkCore; class Customer { public int Id { get; set; } public string Name { get; set; } = \"\"; } class Order { public int Id { get; set; } public int CustomerId { get; set; } } class Shop : DbContext { protected override void OnConfiguring(DbContextOptionsBuilder b) => b.UseSqlite(\"Data Source=shop.db\"); public DbSet<Customer> Customers => Set<Customer>(); public DbSet<Order> Orders => Set<Order>(); } class X { public void Run(Shop shop, List<string> report) {",
-  "after": "}}",
-  "probe": "using var shop = new Shop(); shop.Database.EnsureCreated(); shop.Customers.Add(new Customer { Name=\"A\" }); shop.SaveChanges(); var lines = new List<string>(); new X().Run(shop, lines); Console.WriteLine(lines.Single());",
-  "prints": "A: 0"
- },
- "ef-core-result-and-reason": {
-  "prints": "2"
- },
- "errors-files-config-finally-replaces": {
-  "probe": "try { Pay(() => throw new Exception(\"payment refused\"), () => throw new IOException(\"locked\")); } catch (IOException e) { Console.WriteLine(e.Message); }",
-  "prints": "locked"
- },
- "errors-files-config-inline-open-both": {
-  "probe": "using var stream = new MemoryStream(); try { Create(() => stream, () => throw new IOException()); } catch (IOException) { Console.WriteLine(stream.CanRead); }",
-  "prints": "True"
- },
- "errors-files-config-inline-throw": {
-  "prints": "log\nTrue\nlog\nFalse"
- },
- "errors-files-config-live-log": {
-  "probe": "File.WriteAllText(\"run.log\",\"ERROR\"); Console.WriteLine(HasError(\"run.log\"));",
-  "prints": "True"
- },
- "errors-files-config-result-and-reason": {
-  "prints": "browser did not close"
- },
- "errors-files-config-silent-key": {
-  "probe": "var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { [\"TimoutSeconds\"] = \"5\" }).Build(); Console.WriteLine(Load(cfg).TimeoutSeconds);",
-  "prints": "30"
- },
- "events-event-keyword": {
-  "probe": "var runner = new Runner(); runner.Finished += Console.WriteLine; runner.Finished = null; runner.End(\"cart\");",
-  "prints": ""
- },
- "events-inline-who-holds": {
-  "probe": "var b = new Browser(); _ = new LoginPage(b); b.Go(\"cart\");",
-  "prints": ""
- },
- "events-lost-event": {
-  "probe": "_ = SendAndWait(new Mailbox());",
-  "prints": ""
- },
- "events-result-and-reason": {
-  "prints": "login"
- },
- "extending-nunit-inline-finally": {
-  "before": "using System.Globalization; using NUnit.Framework.Internal; using NUnit.Framework.Internal.Commands; class X(TestCommand c) : DelegatingTestCommand(c) { public override TestResult Execute(TestExecutionContext context) {",
-  "after": "}}\nclass Broken() : TestCommand(new NUnit.Framework.Internal.TestSuite(\"sample\")) { public override TestResult Execute(TestExecutionContext context) => throw new IOException(); }",
-  "probe": "try { new X(new Broken()).Execute(TestExecutionContext.CurrentContext); } catch (IOException) { Console.WriteLine(CultureInfo.CurrentCulture.Name); }",
-  "prints": "de-DE"
- },
- "extending-nunit-result-and-reason": {
-  "prints": "True"
- },
- "framework-waits-result-and-reason": {
-  "prints": "missing"
- },
- "framework-waits-which-layer": {
-  "before": "class B { public Task Click() => Task.CompletedTask; } class P { B pay = new();",
-  "after": "}",
-  "probe": "await new P().Pay();",
-  "prints": ""
- },
- "generics-and-linq-constraint": {
-  "error": "CS7036"
- },
- "generics-and-linq-inline-group-key": {
-  "prints": "2"
- },
- "generics-and-linq-inline-random": {
-  "prints": "False"
- },
- "generics-and-linq-join-loses": {
-  "probe": "Console.WriteLine(string.Join(\",\", Report([\"a\",\"b\"], [new Run(\"a\", true)])));",
-  "prints": "a: True"
- },
- "generics-and-linq-late-check": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "0/1"
- },
- "generics-and-linq-multiple-read": {
-  "prints": "1\nFAIL pay\n3"
- },
- "generics-and-linq-result-and-reason": {
-  "prints": "1"
- },
- "graphql-cursor": {
-  "before": "class X { record P(string EndCursor, bool HasNextPage); Task<P> Load(string? a) { Console.WriteLine(a ?? \"start\"); return Task.FromResult(new P(\"cursor\", a is null)); } public async Task Run() {",
-  "after": "}}",
-  "probe": "await new X().Run();",
-  "prints": "start\ncursor"
- },
- "graphql-injection": {
-  "before": "using System.Text.Json; class X { public ",
-  "after": "}",
-  "probe": "Console.WriteLine(JsonDocument.Parse(X.Body(\"a\\\"b\")).RootElement.GetProperty(\"query\").GetString()!.Contains(\"a\\\"b\"));",
-  "prints": "True"
- },
- "graphql-result-and-reason": {
-  "prints": "good"
- },
- "mongodb-elem-match": {
-  "after": "\nvar serializers = MongoDB.Bson.Serialization.BsonSerializer.SerializerRegistry; Console.WriteLine(filter.Render(new(serializers.GetSerializer<Order>(), serializers)).ElementCount);\nclass Order {}",
-  "before": "using MongoDB.Driver;",
-  "probe": "",
-  "prints": "2"
- },
- "mongodb-inline-atomic": {
-  "before": "using MongoDB.Driver; [MongoDB.Bson.Serialization.Attributes.BsonIgnoreExtraElements] class Product { public string Sku = \"\"; public int Stock; } class X { public async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
-  "after": "}}",
-  "probe": "using var client = new MongoClient(Labs.Checks.MongoContainer.Address());\nvar db = client.GetDatabase(\"lab_probe_\" + Guid.NewGuid().ToString(\"N\"));\ntry {\n    var products = db.GetCollection<Product>(\"items\");\n    await products.InsertOneAsync(new Product { Sku=\"A\", Stock=1 });\n    var service = new X();\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n} finally { await client.DropDatabaseAsync(db.DatabaseNamespace.DatabaseName); }",
-  "prints": "True\nFalse",
-  "docker": true
- },
- "mongodb-result-and-reason": {
-  "prints": "False"
- },
- "nunit-in-depth-evidence": {
-  "before": "using NUnit.Framework; public class X { string TakeScreenshot() => \"x.png\"; ",
-  "after": "}\npublic class Run : X { [Test] public void Capture() {} }",
-  "probe": "File.WriteAllText(\"x.png\", \"img\"); var result = Labs.Checks.NUnitSuite.Run(typeof(X).Assembly); Console.WriteLine(result.PassCount);",
-  "prints": "1"
- },
- "nunit-in-depth-inline-field": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/1"
- },
- "nunit-in-depth-result-and-reason": {
-  "prints": "read, test 99, test 100"
- },
- "objects-and-collections-access": {
-  "probe": "var client = new ApiClient(); client.Send(); Console.WriteLine(client.Token.Length);",
-  "prints": "0"
- },
- "objects-and-collections-json-case": {
-  "prints": "0 []"
- },
- "objects-and-collections-overload-static": {
-  "prints": "object"
- },
- "parallel-runs-driver": {
-  "before": "public interface IDriver; public static class Browsers { public static IDriver Start() => null!; } ",
-  "probe": "Console.WriteLine(Probe.Shared is null);",
-  "prints": "True",
-  "after": "\nclass Probe : UiTest { public static IDriver Shared => Driver; }"
- },
- "parallel-runs-result-and-reason": {
-  "prints": "ana"
- },
- "project-test-logger-crash-log": {
-  "probe": "new FileSink(\"a.log\").Write(\"pay\"); Console.WriteLine(new FileInfo(\"a.log\").Length);",
-  "prints": "0"
- },
- "project-test-logger-dispose-twice": {
-  "probe": "var r = new RunFolder(); r.Dispose(); try { r.Dispose(); } catch (DirectoryNotFoundException) { Console.WriteLine(\"deleted twice\"); }",
-  "prints": "deleted twice"
- },
- "project-test-logger-mixed-lines": {
-  "probe": "var lines = new List<string>(); var s = new SafeSink(lines); s.Write(\"A\"); s.Write(\"B\"); s.Write(\"A\"); Console.WriteLine(string.Join(\"\", lines));",
-  "prints": "ABA"
- },
- "project-test-logger-result-and-reason": {
-  "prints": "0"
- },
- "read-only-collections-broken-neighbour": {
-  "probe": "var t = new RoleTests(); t.A(); t.B();",
-  "prints": "1 False"
- },
- "read-only-collections-cast-back": {
-  "probe": "var r = new Report(); ((List<string>)r.Results).Clear(); Console.WriteLine(r.Results.Count);",
-  "prints": "0"
- },
- "read-only-collections-inline-default": {
-  "prints": "no array"
- },
- "read-only-collections-inline-view": {
-  "prints": "2"
- },
- "read-only-collections-result-and-reason": {
-  "prints": "2 1"
- },
- "read-only-collections-snapshot-lock": {
-  "probe": "var r = new Report(); r.Add(\"pay\"); var first = r.Snapshot(); r.Add(\"cart\"); Console.WriteLine(first.Count);",
-  "prints": "1"
- },
- "reflection-async-invoke": {
-  "prints": "passed"
- },
- "reflection-inline-wrapped": {
-  "before": "using NUnit.Framework; class X { void Report(string s) { } public void Run(System.Reflection.MethodInfo method, object test) {",
-  "after": "}}\npublic class T { public void Fail() => throw new AssertionException(\"red\"); }",
-  "probe": "try { new X().Run(typeof(T).GetMethod(\"Fail\")!, new T()); } catch (System.Reflection.TargetInvocationException e) { Console.WriteLine(e.InnerException!.GetType().Name); }",
-  "prints": "AssertionException"
- },
- "reflection-result-and-reason": {
-  "prints": "TargetInvocationException"
- },
- "resilience-inner": {
-  "before": "using Polly; using Polly.Retry; class X { public void R() {",
-  "after": "}}",
-  "probe": "new X().R();",
-  "prints": ""
- },
- "resilience-key-place": {
-  "before": "using Polly; class X { public async Task R(ResiliencePipeline pipeline, HttpClient http) {",
-  "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
-  "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait new X().R(ResiliencePipeline.Empty, client); Console.WriteLine(handler.Key);",
-  "prints": "True"
- },
- "resilience-result-and-reason": {
-  "prints": "2"
- },
- "rest-files-file-name": {
-  "before": "class X { public async Task U(HttpClient http, Stream file) {",
-  "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
-  "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait new X().U(client,new MemoryStream()); Console.WriteLine(handler.FileName ?? \"absent\");",
-  "prints": "absent"
- },
- "rest-files-result-and-reason": {
-  "prints": "http://shop.test/files"
- },
- "streams-broken-zip": {
-  "probe": "Console.WriteLine(Pack(\"hi\"u8.ToArray()).Length < 18);",
-  "prints": "True"
- },
- "streams-inline-read-once": {
-  "probe": "Console.WriteLine(IsPdf(new Short()));",
-  "prints": "False",
-  "after": "\nclass Short : MemoryStream { public Short() : base(\"%PDF\"u8.ToArray()) {} public override int Read(byte[] b, int at, int n) => base.Read(b,at,1); }"
- },
- "streams-leave-open": {
-  "probe": "var f = new MemoryStream(\"hi\"u8.ToArray()); Console.WriteLine(FirstLine(f)); Console.WriteLine(f.CanRead);",
-  "prints": "hi\nFalse"
- },
- "streams-result-and-reason": {
-  "prints": "[]"
- },
- "suite-trust-result-and-reason": {
-  "prints": "pay"
- },
- "test-runner-basics-shared-field": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/1"
- },
- "test-runner-basics-weak-assert": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0"
- },
- "test-strategy-result-and-reason": {
-  "prints": "8 3"
- },
- "tuples-and-records-inline-secret": {
-  "prints": "Login { User = ana, Password = tulip }"
- },
- "tuples-and-records-inline-with": {
-  "prints": "NL"
- },
- "tuples-and-records-record-list": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "0/1"
- },
- "tuples-and-records-result-and-reason": {
-  "prints": "True False"
- },
- "tuples-and-records-tuple-json": {
-  "prints": "[{}]"
- },
- "tuples-and-records-with-check": {
-  "probe": "Console.WriteLine((new RetryRule(3) with { Attempts = -1 }).Attempts);",
-  "prints": "-1"
- },
- "types-and-memory-boxing-places": {
-  "prints": "7"
- },
- "types-and-memory-defensive-copy": {
-  "prints": "0"
- },
- "types-and-memory-hash-mutable": {
-  "prints": "False"
- },
- "types-and-memory-inline-foreach": {
-  "error": "CS1654"
- },
- "types-and-memory-inline-struct-list": {
-  "prints": "1 2"
- },
- "types-and-memory-result-and-reason": {
-  "prints": "0"
- },
- "types-and-memory-unbox": {
-  "prints": "InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Int64'."
- },
- "wiremock-result-and-reason": {
-  "prints": "201"
- },
- "xunit-migration-inline-new-object": {
-  "before": "using Xunit;\nusing Labs.Checks;\nvar runs = await XunitSuite.Run(typeof(T).Assembly);\nforeach (var t in runs.OrderBy(t => t.Name)) Console.WriteLine(t.Outcome);\nclass Shop {\n    private readonly Dictionary<int,string> orders = new();\n    public int Create(string item) { orders[1] = \"open\"; return 1; }\n    public void Pay(int id) { if (!orders.ContainsKey(id)) throw new KeyNotFoundException(); orders[id] = \"paid\"; }\n    public string State(int id) => orders[id];\n}\npublic class T { private readonly Shop shop = new();\n",
-  "after": "\n}",
-  "prints": "Passed\nFailed"
- },
- "xunit-migration-result-and-reason": {
-  "prints": "0"
- },
- "delegates-trace-after-fault": {
-  "prints": "start/save/stop"
- },
- "tuples-and-records-depth/Does assignment isolate the next test?": {
-  "prints": "True\nFalse\ntimeout"
- },
- "tuples-and-records-three-identities": {
-  "prints": "False True False"
- },
- "custom-attributes-depth/Count the constructor calls": {
-  "prints": "0\nbilling\n0\nbilling\n1"
- },
- "custom-attributes-invocation-side-effects": {
-  "prints": "0 1"
- },
- "streams-dispose-after-return": {
-  "prints": "False"
- },
- "async-await-join-cancelled": {
-  "prints": "Faulted 1"
- },
- "reflection-overload-discovery": {
-  "prints": "ambiguous"
- },
- "test-runner-basics-summary/A test class": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "4/0"
- },
- "nunit-in-depth-guide/Cases with names": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "2/0"
- },
- "nunit-in-depth-guide/A new object for each test": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "2/0"
- },
- "nunit-in-depth-depth/Everything that is wrong": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0"
- },
- "nunit-in-depth-depth/Pass the token on": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0"
- },
- "custom-attributes-depth/A note on every slow test": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0",
-  "after": "\npublic class Sample { [Test, WarnAfter(-1)] public void Pay() {  } }"
- },
- "extending-nunit-guide/Around each test": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0",
-  "after": "\npublic class Sample { [Test, Trace] public void Pay() {  } }"
- },
- "extending-nunit-depth/Change and restore": {
-  "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
-  "prints": "1/0",
-  "after": "\npublic class Sample { [Test, InCulture(\"de-DE\")] public void Pay() { Assert.That(CultureInfo.CurrentCulture.Name, Is.EqualTo(\"de-DE\")); } }"
- },
- "xunit-migration-guide/Setup and teardown": {
-  "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
-  "prints": "3/3"
- },
- "xunit-migration-guide/A shared server": {
-  "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
-  "prints": "1/1"
- },
- "xunit-migration-depth/Two classes that must not meet": {
-  "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
-  "prints": "2/2"
- },
- "mongodb-guide/One server, many databases": {
-  "probe": "var server = new MongoServer();\ntry {\n    await server.Start();\n    var result = MongoServer.Client.GetDatabase(\"admin\").RunCommand<MongoDB.Bson.BsonDocument>(new MongoDB.Bson.BsonDocument(\"ping\",1));\n    Console.WriteLine(\"probe: \" + result[\"ok\"].ToDouble());\n} finally { await server.Stop(); }",
-  "prints": "probe: 1",
-  "docker": true
- },
- "rest-files-depth/The same request with RestSharp": {
-  "probe": "using var server = WireMock.Server.WireMockServer.Start();\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/products/tea\").UsingGet())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200).WithBody(\"tea\"));\nConsole.WriteLine(await Tea(new Uri(server.Url!)));",
-  "prints": "tea"
- },
- "pact-guide/In the build of price-api": {
-  "probe": "using var server = WireMock.Server.WireMockServer.Start();\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/prices/tea\").UsingGet())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200).WithHeader(\"Content-Type\",\"application/json\").WithBody(\"\"\"{\"cents\":450}\"\"\"));\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/provider-states\").UsingPost())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200));\nFile.WriteAllText(\"consumer.json\", \"\"\"{\"consumer\":{\"name\":\"shop\"},\"provider\":{\"name\":\"price-api\"},\"interactions\":[{\"description\":\"price\",\"providerState\":\"tea costs 450\",\"request\":{\"method\":\"GET\",\"path\":\"/prices/tea\"},\"response\":{\"status\":200,\"body\":{\"cents\":450}}}],\"metadata\":{\"pactSpecification\":{\"version\":\"2.0.0\"}}}\"\"\");\nvar output = Console.Out; Console.SetOut(TextWriter.Null);\ntry { Verify(new Uri(server.Url!), new FileInfo(\"consumer.json\")); } finally { Console.SetOut(output); }\nConsole.WriteLine(\"probe: \" + server.LogEntries.Any(entry => entry.RequestMessage.Path == \"/prices/tea\"));",
-  "prints": "probe: True"
- }
+  "api-testing-basics-no-throw": {
+    "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait Check(client);",
+    "prints": "True",
+    "after": "\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}"
+  },
+  "api-testing-basics-shared-token": {
+    "probe": "using var c = new HttpClient(); LoginAsAdmin(c, \"test\"); Console.WriteLine(c.DefaultRequestHeaders.Authorization!.Scheme);",
+    "prints": "Bearer"
+  },
+  "async-await-inline-sequential": {
+    "probe": "Console.WriteLine((await CreateUsers(i => Task.FromResult(i.ToString()))).Count);",
+    "prints": "20"
+  },
+  "async-await-missing-async": {
+    "error": "CS4032"
+  },
+  "async-await-result-and-reason": {
+    "prints": "together"
+  },
+  "async-await-semaphore": {
+    "probe": "try { await Limited<int>([() => Task.FromException<int>(new IOException())], 1); } catch(IOException) { Console.WriteLine(\"load failed\"); }",
+    "prints": "load failed"
+  },
+  "async-await-share-task": {
+    "probe": "var gate = new TaskCompletionSource<string>(); int calls = 0; var admins = new Admins(() => { calls++; return gate.Task; }); var all = Task.WhenAll(admins.Get(), admins.Get()); gate.SetResult(\"user\"); await all; Console.WriteLine(calls);",
+    "prints": "2"
+  },
+  "async-faults-inline-assert-throws": {
+    "prints": "True"
+  },
+  "async-faults-result-and-reason": {
+    "prints": "green"
+  },
+  "async-faults-timeout-kind": {
+    "probe": "Console.WriteLine(IsTransient(new TaskCanceledException()));",
+    "prints": "False"
+  },
+  "async-faults-worst-fault": {
+    "probe": "var target = new FailureContext();\nSynchronizationContext.SetSynchronizationContext(target);\nusing var client = new HttpClient();\nnew Helper(client).Upload(\"\\0\");\nSynchronizationContext.SetSynchronizationContext(null);\nConsole.WriteLine(target.Failure.Task.Wait(TimeSpan.FromSeconds(2)));",
+    "prints": "True",
+    "after": "\nclass FailureContext : SynchronizationContext\n{\n    public TaskCompletionSource Failure = new();\n    public override void Post(SendOrPostCallback callback, object? state)\n    {\n        try { callback(state); }\n        catch (ArgumentException) { Failure.TrySetResult(); }\n    }\n}"
+  },
+  "checkpoint-1-async-lambda": {
+    "probe": "var gate = new TaskCompletionSource(); var finished = new TaskCompletionSource(); Clean([\"a\"], async _ => { await gate.Task; finished.SetResult(); }); Console.WriteLine(finished.Task.IsCompleted); gate.SetResult(); await finished.Task;",
+    "prints": "False"
+  },
+  "checkpoint-1-captured-loop": {
+    "prints": "delete 3 delete 3 delete 3"
+  },
+  "checkpoint-1-discovery": {
+    "prints": "Adds"
+  },
+  "checkpoint-1-event-leak": {
+    "probe": "_ = new Page(); _ = new Page(); Driver.Click(\"pay\");",
+    "prints": "clicked pay\nclicked pay"
+  },
+  "checkpoint-1-finally-order": {
+    "prints": "A C B"
+  },
+  "checkpoint-1-group-flaky": {
+    "prints": "login pay"
+  },
+  "checkpoint-1-hash-stream": {
+    "probe": "Upload(new MemoryStream(\"data\"u8.ToArray()), f => Console.WriteLine(f.ReadByte()));",
+    "prints": "-1"
+  },
+  "checkpoint-1-mongo-race": {
+    "before": "using MongoDB.Driver; [MongoDB.Bson.Serialization.Attributes.BsonIgnoreExtraElements] class Product { public string Sku = \"\"; public int Stock; } class X { public async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
+    "after": "}}",
+    "probe": "using var client = new MongoClient(Labs.Checks.MongoContainer.Address());\nvar db = client.GetDatabase(\"lab_probe_\" + Guid.NewGuid().ToString(\"N\"));\ntry {\n    var products = db.GetCollection<Product>(\"items\");\n    await products.InsertOneAsync(new Product { Sku=\"A\", Stock=1 });\n    var service = new X();\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n} finally { await client.DropDatabaseAsync(db.DatabaseNamespace.DatabaseName); }",
+    "prints": "True\nFalse",
+    "docker": true
+  },
+  "checkpoint-1-null-chain": {
+    "prints": "nobody"
+  },
+  "checkpoint-1-readonly-view": {
+    "probe": "var r = new Results(); var view = r.Names; r.Add(\"pay\"); Console.WriteLine(view.Count);",
+    "prints": "1"
+  },
+  "checkpoint-1-ref-list": {
+    "prints": "1"
+  },
+  "checkpoint-1-rethrow": {
+    "probe": "try { Pay(() => throw new IOException()); } catch (IOException) { }",
+    "prints": "payment failed"
+  },
+  "checkpoint-1-tracking-check": {
+    "before": "using Microsoft.EntityFrameworkCore; using NUnit.Framework; class Order { public int Id { get; set; } public string State { get; set; } = \"\"; } class Shop : DbContext { protected override void OnConfiguring(DbContextOptionsBuilder b) => b.UseSqlite(\"Data Source=shop.db\"); public DbSet<Order> Orders => Set<Order>(); } class X { void ClickPay() { } public void Run(Shop test, int id) {",
+    "after": "}}",
+    "probe": "using var shop = new Shop(); shop.Database.EnsureCreated(); shop.Orders.Add(new Order { State=\"open\" }); shop.SaveChanges(); new X().Run(shop,1); Console.WriteLine(shop.Orders.AsNoTracking().Single().State);",
+    "prints": "open"
+  },
+  "checkpoint-2-async-local": {
+    "probe": "Session.User=\"a\"; await Task.Run(() => Session.User=\"b\"); Console.WriteLine(Session.User);",
+    "prints": "b"
+  },
+  "checkpoint-2-download-part": {
+    "before": "class X { public async Task R(HttpClient http) {",
+    "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
+    "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\ntry { await new X().R(client); } catch (HttpRequestException) { Console.WriteLine(new FileInfo(\"report.csv\").Length); }",
+    "prints": "0"
+  },
+  "checkpoint-2-exact-value": {
+    "before": "using System.Net; using PactNet; using PactNet.Matchers; class X { public void R(IPactBuilderV4 pact) {",
+    "after": "}}",
+    "probe": "var pact = Pact.V4(\"shop\",\"price-api\",new PactConfig { PactDir=Path.GetFullPath(\"pacts\"), Outputters=[] }).WithHttpInteractions(); new X().R(pact); await pact.VerifyAsync(async c => { using var http = new HttpClient { BaseAddress = c.MockServerUri }; Console.WriteLine(await http.GetStringAsync(\"/prices/tea\")); });",
+    "prints": "{\"cents\":450}"
+  },
+  "checkpoint-2-flush": {
+    "before": "class X { Task Upload(Stream s) { Console.WriteLine(s.ReadByte()); return Task.CompletedTask; } public async Task R() {",
+    "after": "}}",
+    "probe": "await new X().R();",
+    "prints": "-1"
+  },
+  "checkpoint-2-interface-field": {
+    "before": "public class SmtpMailServer(string h) { public string H => h; public void Send(string c) { } } ",
+    "probe": "new Checkout().Notify(\"customer\");",
+    "prints": ""
+  },
+  "checkpoint-2-leaking-field": {
+    "probe": "var suite = new PayTests(); suite.Pays(); try { suite.Starts_unpaid(); } catch (AssertionException) { Console.WriteLine(\"leak\"); }",
+    "prints": "leak"
+  },
+  "checkpoint-2-soft-lost": {
+    "before": "class Soft : IDisposable { List<string> f = []; public void Check(bool c, string t) { if (!c) f.Add(t); } public void Dispose() { if (f.Count > 0) throw new Exception(string.Join(\",\", f)); } } class X { public void R((int Total, string Currency) order) {",
+    "after": "}}",
+    "probe": "new X().R((0, \"USD\")); Console.WriteLine(\"returned\");",
+    "prints": "returned"
+  },
+  "checkpoint-2-struct-loop": {
+    "prints": "0"
+  },
+  "checkpoint-2-swallowed": {
+    "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait Clean(client, 7); Console.WriteLine(handler.Method);",
+    "prints": "DELETE",
+    "after": "\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}"
+  },
+  "checkpoint-2-teardown-after-red": {
+    "before": "using NUnit.Framework; static class Users { public static string Create() => \"\"; public static void Delete(string u) { } } static class Page { public static bool SignIn(string u) => false; } public class T { string user = \"\"; ",
+    "after": "}",
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "0/1"
+  },
+  "checkpoint-2-which-first": {
+    "before": "using Polly; using Polly.Timeout; class X { public void R() {",
+    "after": "}}",
+    "probe": "new X().R();",
+    "prints": ""
+  },
+  "checkpoint-2-wrong-number": {
+    "before": "class X { public void R(double seconds) {",
+    "after": "}}",
+    "probe": "File.WriteAllText(\"limit.txt\", \"1.5\"); System.Globalization.CultureInfo.CurrentCulture = new(\"de-DE\"); new X().R(2); Console.WriteLine(\"accepted\");",
+    "prints": "accepted"
+  },
+  "code-review-catch-place": {
+    "before": "class X { void EnterVoucher(string s) { } void Pay() { } public void R() {",
+    "after": "}}",
+    "probe": "new X().R();",
+    "prints": ""
+  },
+  "code-review-mock-itself": {
+    "before": "using NUnit.Framework; class FakePrices { public int Tea { get; set; } } class X { public void R() {",
+    "after": "}}",
+    "probe": "new X().R();",
+    "prints": ""
+  },
+  "code-review-result-and-reason": {
+    "prints": "green"
+  },
+  "csharp-language-as-or-cast": {
+    "probe": "try { Read(new() { [\"run\"] = 3 }, \"run\"); } catch (NullReferenceException) { Console.WriteLine(\"wrong type\"); }",
+    "prints": "wrong type"
+  },
+  "csharp-language-closure": {
+    "prints": "delete user 3\ndelete user 3\ndelete user 3"
+  },
+  "csharp-language-enum-range": {
+    "prints": "9"
+  },
+  "csharp-language-null-chain": {
+    "prints": "True"
+  },
+  "cultures-inline-strict": {
+    "prints": "150"
+  },
+  "cultures-midnight": {
+    "probe": "var output = Console.Out; using var capture = new StringWriter(); Console.SetOut(capture);",
+    "prints": "True",
+    "after": "\nConsole.SetOut(output); Console.WriteLine(capture.ToString().Trim() is \"ok\" or \"one day off\");"
+  },
+  "cultures-result-and-reason": {
+    "prints": "15"
+  },
+  "custom-assertions-eventually-catch": {
+    "probe": "int calls = 0; await Passes(() => { if (++calls == 1) throw new InvalidOperationException(); }, TimeSpan.FromSeconds(5)); Console.WriteLine(calls);",
+    "prints": "2"
+  },
+  "custom-assertions-result-and-reason": {
+    "prints": "total + 1 = 4"
+  },
+  "custom-attributes-inline-two-bugs": {
+    "prints": "AmbiguousMatchException: Multiple custom attributes of the same type 'BugAttribute' found."
+  },
+  "custom-attributes-result-and-reason": {
+    "prints": "1"
+  },
+  "delegates-collect-results": {
+    "probe": "Func<string,string> f = _ => \"bad\"; f += _ => \"ok\"; Console.WriteLine(Report(f,\"cart\").Single());",
+    "prints": "ok"
+  },
+  "delegates-inline-multicast-throw": {
+    "prints": "A"
+  },
+  "delegates-inline-retry-task": {
+    "prints": "1"
+  },
+  "delegates-method-group": {
+    "prints": "1"
+  },
+  "delegates-result-and-reason": {
+    "prints": "3"
+  },
+  "delegates-shared-closure": {
+    "probe": "var next = Names(\"run\"); Console.WriteLine(next() + next());",
+    "prints": "run-1run-2"
+  },
+  "ef-core-n-plus-one": {
+    "before": "using Microsoft.EntityFrameworkCore; class Customer { public int Id { get; set; } public string Name { get; set; } = \"\"; } class Order { public int Id { get; set; } public int CustomerId { get; set; } } class Shop : DbContext { protected override void OnConfiguring(DbContextOptionsBuilder b) => b.UseSqlite(\"Data Source=shop.db\"); public DbSet<Customer> Customers => Set<Customer>(); public DbSet<Order> Orders => Set<Order>(); } class X { public void Run(Shop shop, List<string> report) {",
+    "after": "}}",
+    "probe": "using var shop = new Shop(); shop.Database.EnsureCreated(); shop.Customers.Add(new Customer { Name=\"A\" }); shop.SaveChanges(); var lines = new List<string>(); new X().Run(shop, lines); Console.WriteLine(lines.Single());",
+    "prints": "A: 0"
+  },
+  "ef-core-result-and-reason": {
+    "prints": "2"
+  },
+  "errors-files-config-finally-replaces": {
+    "probe": "try { Pay(() => throw new Exception(\"payment refused\"), () => throw new IOException(\"locked\")); } catch (IOException e) { Console.WriteLine(e.Message); }",
+    "prints": "locked"
+  },
+  "errors-files-config-inline-open-both": {
+    "probe": "using var stream = new MemoryStream(); try { Create(() => stream, () => throw new IOException()); } catch (IOException) { Console.WriteLine(stream.CanRead); }",
+    "prints": "True"
+  },
+  "errors-files-config-inline-throw": {
+    "prints": "log\nTrue\nlog\nFalse"
+  },
+  "errors-files-config-live-log": {
+    "probe": "File.WriteAllText(\"run.log\",\"ERROR\"); Console.WriteLine(HasError(\"run.log\"));",
+    "prints": "True"
+  },
+  "errors-files-config-result-and-reason": {
+    "prints": "browser did not close"
+  },
+  "errors-files-config-silent-key": {
+    "probe": "var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { [\"TimoutSeconds\"] = \"5\" }).Build(); Console.WriteLine(Load(cfg).TimeoutSeconds);",
+    "prints": "30"
+  },
+  "events-event-keyword": {
+    "probe": "var runner = new Runner(); runner.Finished += Console.WriteLine; runner.Finished = null; runner.End(\"cart\");",
+    "prints": ""
+  },
+  "events-inline-who-holds": {
+    "probe": "var b = new Browser(); _ = new LoginPage(b); b.Go(\"cart\");",
+    "prints": ""
+  },
+  "events-lost-event": {
+    "probe": "_ = SendAndWait(new Mailbox());",
+    "prints": ""
+  },
+  "events-result-and-reason": {
+    "prints": "login"
+  },
+  "extending-nunit-inline-finally": {
+    "before": "using System.Globalization; using NUnit.Framework.Internal; using NUnit.Framework.Internal.Commands; class X(TestCommand c) : DelegatingTestCommand(c) { public override TestResult Execute(TestExecutionContext context) {",
+    "after": "}}\nclass Broken() : TestCommand(new NUnit.Framework.Internal.TestSuite(\"sample\")) { public override TestResult Execute(TestExecutionContext context) => throw new IOException(); }",
+    "probe": "try { new X(new Broken()).Execute(TestExecutionContext.CurrentContext); } catch (IOException) { Console.WriteLine(CultureInfo.CurrentCulture.Name); }",
+    "prints": "de-DE"
+  },
+  "extending-nunit-result-and-reason": {
+    "prints": "True"
+  },
+  "framework-waits-result-and-reason": {
+    "prints": "missing"
+  },
+  "framework-waits-which-layer": {
+    "before": "class B { public Task Click() => Task.CompletedTask; } class P { B pay = new();",
+    "after": "}",
+    "probe": "await new P().Pay();",
+    "prints": ""
+  },
+  "generics-and-linq-constraint": {
+    "error": "CS7036"
+  },
+  "generics-and-linq-inline-group-key": {
+    "prints": "2"
+  },
+  "generics-and-linq-inline-random": {
+    "prints": "False"
+  },
+  "generics-and-linq-join-loses": {
+    "probe": "Console.WriteLine(string.Join(\",\", Report([\"a\",\"b\"], [new Run(\"a\", true)])));",
+    "prints": "a: True"
+  },
+  "generics-and-linq-late-check": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "0/1"
+  },
+  "generics-and-linq-multiple-read": {
+    "prints": "1\nFAIL pay\n3"
+  },
+  "generics-and-linq-result-and-reason": {
+    "prints": "1"
+  },
+  "graphql-cursor": {
+    "before": "class X { record P(string EndCursor, bool HasNextPage); Task<P> Load(string? a) { Console.WriteLine(a ?? \"start\"); return Task.FromResult(new P(\"cursor\", a is null)); } public async Task Run() {",
+    "after": "}}",
+    "probe": "await new X().Run();",
+    "prints": "start\ncursor"
+  },
+  "graphql-injection": {
+    "before": "using System.Text.Json; class X { public ",
+    "after": "}",
+    "probe": "Console.WriteLine(JsonDocument.Parse(X.Body(\"a\\\"b\")).RootElement.GetProperty(\"query\").GetString()!.Contains(\"a\\\"b\"));",
+    "prints": "True"
+  },
+  "graphql-result-and-reason": {
+    "prints": "good"
+  },
+  "mongodb-elem-match": {
+    "after": "\nvar serializers = MongoDB.Bson.Serialization.BsonSerializer.SerializerRegistry; Console.WriteLine(filter.Render(new(serializers.GetSerializer<Order>(), serializers)).ElementCount);\nclass Order {}",
+    "before": "using MongoDB.Driver;",
+    "probe": "",
+    "prints": "2"
+  },
+  "mongodb-inline-atomic": {
+    "before": "using MongoDB.Driver; [MongoDB.Bson.Serialization.Attributes.BsonIgnoreExtraElements] class Product { public string Sku = \"\"; public int Stock; } class X { public async Task<bool> Reserve(IMongoCollection<Product> products, string sku) {",
+    "after": "}}",
+    "probe": "using var client = new MongoClient(Labs.Checks.MongoContainer.Address());\nvar db = client.GetDatabase(\"lab_probe_\" + Guid.NewGuid().ToString(\"N\"));\ntry {\n    var products = db.GetCollection<Product>(\"items\");\n    await products.InsertOneAsync(new Product { Sku=\"A\", Stock=1 });\n    var service = new X();\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n    Console.WriteLine(await service.Reserve(products,\"A\"));\n} finally { await client.DropDatabaseAsync(db.DatabaseNamespace.DatabaseName); }",
+    "prints": "True\nFalse",
+    "docker": true
+  },
+  "mongodb-result-and-reason": {
+    "prints": "False"
+  },
+  "nunit-in-depth-evidence": {
+    "before": "using NUnit.Framework; public class X { string TakeScreenshot() => \"x.png\"; ",
+    "after": "}\npublic class Run : X { [Test] public void Capture() {} }",
+    "probe": "File.WriteAllText(\"x.png\", \"img\"); var result = Labs.Checks.NUnitSuite.Run(typeof(X).Assembly); Console.WriteLine(result.PassCount);",
+    "prints": "1"
+  },
+  "nunit-in-depth-inline-field": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/1"
+  },
+  "nunit-in-depth-result-and-reason": {
+    "prints": "read, test 99, test 100"
+  },
+  "objects-and-collections-access": {
+    "probe": "var client = new ApiClient(); client.Send(); Console.WriteLine(client.Token.Length);",
+    "prints": "0"
+  },
+  "objects-and-collections-json-case": {
+    "prints": "0 []"
+  },
+  "objects-and-collections-overload-static": {
+    "prints": "object"
+  },
+  "parallel-runs-driver": {
+    "before": "public interface IDriver; public static class Browsers { public static IDriver Start() => null!; } ",
+    "probe": "Console.WriteLine(Probe.Shared is null);",
+    "prints": "True",
+    "after": "\nclass Probe : UiTest { public static IDriver Shared => Driver; }"
+  },
+  "parallel-runs-result-and-reason": {
+    "prints": "ana"
+  },
+  "project-test-logger-crash-log": {
+    "probe": "new FileSink(\"a.log\").Write(\"pay\"); Console.WriteLine(new FileInfo(\"a.log\").Length);",
+    "prints": "0"
+  },
+  "project-test-logger-dispose-twice": {
+    "probe": "var r = new RunFolder(); r.Dispose(); try { r.Dispose(); } catch (DirectoryNotFoundException) { Console.WriteLine(\"deleted twice\"); }",
+    "prints": "deleted twice"
+  },
+  "project-test-logger-mixed-lines": {
+    "probe": "var lines = new List<string>(); var s = new SafeSink(lines); s.Write(\"A\"); s.Write(\"B\"); s.Write(\"A\"); Console.WriteLine(string.Join(\"\", lines));",
+    "prints": "ABA"
+  },
+  "project-test-logger-result-and-reason": {
+    "prints": "0"
+  },
+  "read-only-collections-broken-neighbour": {
+    "probe": "var t = new RoleTests(); t.A(); t.B();",
+    "prints": "1 False"
+  },
+  "read-only-collections-cast-back": {
+    "probe": "var r = new Report(); ((List<string>)r.Results).Clear(); Console.WriteLine(r.Results.Count);",
+    "prints": "0"
+  },
+  "read-only-collections-inline-default": {
+    "prints": "no array"
+  },
+  "read-only-collections-inline-view": {
+    "prints": "2"
+  },
+  "read-only-collections-result-and-reason": {
+    "prints": "2 1"
+  },
+  "read-only-collections-snapshot-lock": {
+    "probe": "var r = new Report(); r.Add(\"pay\"); var first = r.Snapshot(); r.Add(\"cart\"); Console.WriteLine(first.Count);",
+    "prints": "1"
+  },
+  "reflection-async-invoke": {
+    "prints": "passed"
+  },
+  "reflection-inline-wrapped": {
+    "before": "using NUnit.Framework; class X { void Report(string s) { } public void Run(System.Reflection.MethodInfo method, object test) {",
+    "after": "}}\npublic class T { public void Fail() => throw new AssertionException(\"red\"); }",
+    "probe": "try { new X().Run(typeof(T).GetMethod(\"Fail\")!, new T()); } catch (System.Reflection.TargetInvocationException e) { Console.WriteLine(e.InnerException!.GetType().Name); }",
+    "prints": "AssertionException"
+  },
+  "reflection-result-and-reason": {
+    "prints": "TargetInvocationException"
+  },
+  "resilience-inner": {
+    "before": "using Polly; using Polly.Retry; class X { public void R() {",
+    "after": "}}",
+    "probe": "new X().R();",
+    "prints": ""
+  },
+  "resilience-key-place": {
+    "before": "using Polly; class X { public async Task R(ResiliencePipeline pipeline, HttpClient http) {",
+    "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
+    "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait new X().R(ResiliencePipeline.Empty, client); Console.WriteLine(handler.Key);",
+    "prints": "True"
+  },
+  "resilience-result-and-reason": {
+    "prints": "2"
+  },
+  "rest-files-file-name": {
+    "before": "class X { public async Task U(HttpClient http, Stream file) {",
+    "after": "}}\nclass Local : HttpMessageHandler\n{\n    public string? Method, FileName;\n    public bool Key;\n    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)\n    {\n        Method = request.Method.Method;\n        Key = request.Headers.Contains(\"Idempotency-Key\");\n        if (request.Content is MultipartFormDataContent form) FileName = form.Single().Headers.ContentDisposition?.FileName;\n        return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { Content = new StringContent(\"\"\"{\"id\":7}\"\"\") });\n    }\n}",
+    "probe": "var handler = new Local(); using var client = new HttpClient(handler) { BaseAddress = new Uri(\"http://shop.test\") };\nawait new X().U(client,new MemoryStream()); Console.WriteLine(handler.FileName ?? \"absent\");",
+    "prints": "absent"
+  },
+  "rest-files-result-and-reason": {
+    "prints": "http://shop.test/files"
+  },
+  "streams-broken-zip": {
+    "probe": "Console.WriteLine(Pack(\"hi\"u8.ToArray()).Length < 18);",
+    "prints": "True"
+  },
+  "streams-inline-read-once": {
+    "probe": "Console.WriteLine(IsPdf(new Short()));",
+    "prints": "False",
+    "after": "\nclass Short : MemoryStream { public Short() : base(\"%PDF\"u8.ToArray()) {} public override int Read(byte[] b, int at, int n) => base.Read(b,at,1); }"
+  },
+  "streams-leave-open": {
+    "probe": "var f = new MemoryStream(\"hi\"u8.ToArray()); Console.WriteLine(FirstLine(f)); Console.WriteLine(f.CanRead);",
+    "prints": "hi\nFalse"
+  },
+  "streams-result-and-reason": {
+    "prints": "[]"
+  },
+  "suite-trust-result-and-reason": {
+    "prints": "pay"
+  },
+  "test-runner-basics-shared-field": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/1"
+  },
+  "test-runner-basics-weak-assert": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0"
+  },
+  "test-strategy-result-and-reason": {
+    "prints": "8 3"
+  },
+  "tuples-and-records-inline-secret": {
+    "prints": "Login { User = ana, Password = tulip }"
+  },
+  "tuples-and-records-inline-with": {
+    "prints": "NL"
+  },
+  "tuples-and-records-record-list": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "0/1"
+  },
+  "tuples-and-records-result-and-reason": {
+    "prints": "True False"
+  },
+  "tuples-and-records-tuple-json": {
+    "prints": "[{}]"
+  },
+  "tuples-and-records-with-check": {
+    "probe": "Console.WriteLine((new RetryRule(3) with { Attempts = -1 }).Attempts);",
+    "prints": "-1"
+  },
+  "types-and-memory-boxing-places": {
+    "prints": "7"
+  },
+  "types-and-memory-defensive-copy": {
+    "prints": "0"
+  },
+  "types-and-memory-hash-mutable": {
+    "prints": "False"
+  },
+  "types-and-memory-inline-foreach": {
+    "error": "CS1654"
+  },
+  "types-and-memory-inline-struct-list": {
+    "prints": "1 2"
+  },
+  "types-and-memory-result-and-reason": {
+    "prints": "0"
+  },
+  "types-and-memory-unbox": {
+    "prints": "InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Int64'."
+  },
+  "wiremock-result-and-reason": {
+    "prints": "201"
+  },
+  "xunit-migration-inline-new-object": {
+    "before": "using Xunit;\nusing Labs.Checks;\nvar runs = await XunitSuite.Run(typeof(T).Assembly);\nforeach (var t in runs.OrderBy(t => t.Name)) Console.WriteLine(t.Outcome);\nclass Shop {\n    private readonly Dictionary<int,string> orders = new();\n    public int Create(string item) { orders[1] = \"open\"; return 1; }\n    public void Pay(int id) { if (!orders.ContainsKey(id)) throw new KeyNotFoundException(); orders[id] = \"paid\"; }\n    public string State(int id) => orders[id];\n}\npublic class T { private readonly Shop shop = new();\n",
+    "after": "\n}",
+    "prints": "Passed\nFailed"
+  },
+  "xunit-migration-result-and-reason": {
+    "prints": "0"
+  },
+  "delegates-trace-after-fault": {
+    "prints": "start/save/stop"
+  },
+  "tuples-and-records-depth/Does assignment isolate the next test?": {
+    "prints": "True\nFalse\ntimeout"
+  },
+  "tuples-and-records-three-identities": {
+    "prints": "False True False"
+  },
+  "custom-attributes-depth/Count the constructor calls": {
+    "prints": "0\nbilling\n0\nbilling\n1"
+  },
+  "custom-attributes-invocation-side-effects": {
+    "prints": "0 1"
+  },
+  "streams-dispose-after-return": {
+    "prints": "False"
+  },
+  "async-await-join-cancelled": {
+    "prints": "Faulted 1"
+  },
+  "reflection-overload-discovery": {
+    "prints": "ambiguous"
+  },
+  "test-runner-basics-summary/A test class": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "4/0"
+  },
+  "nunit-in-depth-guide/Cases with names": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "2/0"
+  },
+  "nunit-in-depth-guide/A new object for each test": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "2/0"
+  },
+  "nunit-in-depth-depth/Everything that is wrong": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0"
+  },
+  "nunit-in-depth-depth/Pass the token on": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0"
+  },
+  "custom-attributes-depth/A note on every slow test": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0",
+    "after": "\npublic class Sample { [Test, WarnAfter(-1)] public void Pay() {  } }"
+  },
+  "extending-nunit-guide/Around each test": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0",
+    "after": "\npublic class Sample { [Test, Trace] public void Pay() {  } }"
+  },
+  "extending-nunit-depth/Change and restore": {
+    "probe": "var suite = Labs.Checks.NUnitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{suite.PassCount}/{suite.FailCount}\");",
+    "prints": "1/0",
+    "after": "\npublic class Sample { [Test, InCulture(\"de-DE\")] public void Pay() { Assert.That(CultureInfo.CurrentCulture.Name, Is.EqualTo(\"de-DE\")); } }"
+  },
+  "xunit-migration-guide/Setup and teardown": {
+    "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
+    "prints": "3/3"
+  },
+  "xunit-migration-guide/A shared server": {
+    "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
+    "prints": "1/1"
+  },
+  "xunit-migration-depth/Two classes that must not meet": {
+    "probe": "var cases = await Labs.Checks.XunitSuite.Run(typeof(Program).Assembly);\nConsole.WriteLine($\"{cases.Count}/{cases.Count(t => t.Outcome == Labs.Checks.TestOutcome.Passed)}\");",
+    "prints": "2/2"
+  },
+  "mongodb-guide/One server, many databases": {
+    "probe": "var server = new MongoServer();\ntry {\n    await server.Start();\n    var result = MongoServer.Client.GetDatabase(\"admin\").RunCommand<MongoDB.Bson.BsonDocument>(new MongoDB.Bson.BsonDocument(\"ping\",1));\n    Console.WriteLine(\"probe: \" + result[\"ok\"].ToDouble());\n} finally { await server.Stop(); }",
+    "prints": "probe: 1",
+    "docker": true
+  },
+  "rest-files-depth/The same request with RestSharp": {
+    "probe": "using var server = WireMock.Server.WireMockServer.Start();\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/products/tea\").UsingGet())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200).WithBody(\"tea\"));\nConsole.WriteLine(await Tea(new Uri(server.Url!)));",
+    "prints": "tea"
+  },
+  "pact-guide/In the build of price-api": {
+    "probe": "using var server = WireMock.Server.WireMockServer.Start();\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/prices/tea\").UsingGet())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200).WithHeader(\"Content-Type\",\"application/json\").WithBody(\"\"\"{\"cents\":450}\"\"\"));\nserver.Given(WireMock.RequestBuilders.Request.Create().WithPath(\"/provider-states\").UsingPost())\n    .RespondWith(WireMock.ResponseBuilders.Response.Create().WithStatusCode(200));\nFile.WriteAllText(\"consumer.json\", \"\"\"{\"consumer\":{\"name\":\"shop\"},\"provider\":{\"name\":\"price-api\"},\"interactions\":[{\"description\":\"price\",\"providerState\":\"tea costs 450\",\"request\":{\"method\":\"GET\",\"path\":\"/prices/tea\"},\"response\":{\"status\":200,\"body\":{\"cents\":450}}}],\"metadata\":{\"pactSpecification\":{\"version\":\"2.0.0\"}}}\"\"\");\nvar output = Console.Out; Console.SetOut(TextWriter.Null);\ntry { Verify(new Uri(server.Url!), new FileInfo(\"consumer.json\")); } finally { Console.SetOut(output); }\nConsole.WriteLine(\"probe: \" + server.LogEntries.Any(entry => entry.RequestMessage.Path == \"/prices/tea\"));",
+    "prints": "probe: True"
+  },
+  "nunit-in-depth-depth/Retry ignores unexpected exceptions": {
+    "probe": "var r = Labs.Checks.NUnitSuite.Tests(Labs.Checks.NUnitSuite.Run(typeof(RetryDemo).Assembly, [typeof(RetryDemo)]));\nforeach (var t in r.OrderBy(x => x.Name)) Console.WriteLine($\"{t.Name}:{t.ResultState.Status}\");",
+    "prints": "Assertion:Passed\nException:Failed"
+  },
+  "xunit-migration-guide/NUnit fixture vs xUnit v3 per-test instance": {
+    "probe": "var t = new BasketTests(new ApiHost()); t.AddsOne(); t.Dispose(); var t2 = new BasketTests(new ApiHost()); t2.AddsTwo(); t2.Dispose(); Console.WriteLine(\"isolated\");",
+    "prints": "isolated"
+  },
+  "test-doubles-fake-vs-mock": {
+    "before": "var f = new FakeRates(new() { [\"gold\"] = 10 }); Console.WriteLine(f.Discount(\"gold\"));\n",
+    "after": "\ninterface IRates { int Discount(string k); }",
+    "prints": "10"
+  }
 }

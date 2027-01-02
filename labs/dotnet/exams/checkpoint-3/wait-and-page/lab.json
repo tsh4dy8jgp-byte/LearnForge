@@ -1,0 +1,65 @@
+{
+  "title": "Task 1: waits, locators, and deadlines",
+  "stop": "framework-waits",
+  "minutes": 15,
+  "steps": [
+    {
+      "title": "Repair the read-once race",
+      "file": "OrderPage.cs",
+      "instruction": "OrderPage.WaitForConfirmAsync reads the page only once and fails when the button appears late. Poll with SimWait.UntilAsync until the confirm element is visible and enabled.",
+      "hints": [],
+      "review": "framework-waits"
+    },
+    {
+      "title": "Disambiguate the locator",
+      "file": "OrderPage.cs",
+      "instruction": "OrderPage.ConfirmSelector uses 'button', which matches both Cancel and Confirm. Update it so SimPage.Locate matches exactly one element: the Confirm button.",
+      "hints": [],
+      "review": "web-ui"
+    },
+    {
+      "title": "Share one deadline across waits",
+      "file": "OrderPage.cs",
+      "instruction": "OrderPage.WaitForDraftAndReceiptAsync performs two sequential waits inside a single totalBudget. Compute the deadline once from time.GetTimestamp() and pass only the remaining budget to the second wait.",
+      "hints": [],
+      "review": "framework-waits"
+    },
+    {
+      "title": "Report the last observed state",
+      "file": "OrderPage.cs",
+      "instruction": "When SimWait.WaitClickableAsync times out, throw WaitTimeoutException naming the selector and the last observed state ('missing', 'hidden', 'disabled', or 'stale').",
+      "hints": [],
+      "review": "framework-waits"
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "OrderPage.cs",
+      "find": "return SimWait.WaitClickableAsync(page, ConfirmSelector, budget, time);",
+      "replace": "var el = page.Find(ConfirmSelector); if (el is not { Visible: true, Enabled: true }) throw new WaitTimeoutException($\"{ConfirmSelector} not ready\"); return Task.FromResult(el);",
+      "says": "eventually becomes clickable"
+    },
+    {
+      "step": 2,
+      "file": "OrderPage.cs",
+      "find": "public static string ConfirmSelector = \"role=button[name='Confirm']\";",
+      "replace": "public static string ConfirmSelector = \"button\";",
+      "says": "exactly 1 element"
+    },
+    {
+      "step": 3,
+      "file": "OrderPage.cs",
+      "find": "var remaining = totalBudget - time.GetElapsedTime(start);\n        if (remaining <= TimeSpan.Zero)\n            throw new WaitTimeoutException(\"#receipt budget exhausted\");\n        var receipt = await SimWait.WaitClickableAsync(page, \"#receipt\", remaining, time);",
+      "replace": "var receipt = await SimWait.WaitClickableAsync(page, \"#receipt\", totalBudget, time);",
+      "says": "shared total deadline"
+    },
+    {
+      "step": 4,
+      "file": "OrderPage.cs",
+      "find": "throw new WaitTimeoutException($\"{selector} was {lastState} for {budget.TotalSeconds} s\");",
+      "replace": "throw new WaitTimeoutException($\"{selector} timed out\");",
+      "says": "last observed state"
+    }
+  ]
+}

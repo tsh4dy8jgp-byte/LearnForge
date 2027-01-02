@@ -24,7 +24,10 @@
       "hints": ["OnRetry gets AttemptNumber, which starts at 0, RetryDelay and Outcome.", "For an exception, write the name of its type instead of the status."] },
     { "title": "The side of the server", "file": "IdempotentOrders.cs", "challenge": true,
       "instruction": "The key helps only when the server uses it correctly. Write IdempotentOrders. The contract is in the file.",
-      "hints": ["Keep a Lazy<Task<Answer>> for each key in a ConcurrentDictionary. Then two calls at the same time share one run.", "Keep the body next to it, to recognise a key that is used for another order.", "After a failure, remove the entry, so that the next attempt can work."] }
+      "hints": ["Keep a Lazy<Task<Answer>> for each key in a ConcurrentDictionary. Then two calls at the same time share one run.", "Keep the body next to it, to recognise a key that is used for another order.", "After a failure, remove the entry, so that the next attempt can work."] },
+    { "title": "Safe GET pipeline from memory", "file": "Memory.cs", "memory": true,
+      "instruction": "Write Memory.BuildSafeGetPipeline(TimeProvider time) returning ResiliencePipeline<HttpResponseMessage>: outer 10s timeout, 2 retries (1s delay) on HttpRequestException/TimeoutRejectedException/429/5xx, and inner 3s timeout.",
+      "hints": ["AddTimeout(10s), then AddRetry(...), then AddTimeout(3s).", "Pass TimeProvider = time to ResiliencePipelineBuilder<HttpResponseMessage> so tests run without real delays."] }
   ],
   "mistakes": [
     { "step": 1, "file": "Calls.cs", "find": "(int)r.StatusCode is 408 or 429 or >= 500", "replace": "(int)r.StatusCode >= 400", "says": "404" },
@@ -40,6 +43,7 @@
     { "step": 7, "file": "IdempotentOrders.cs", "find": "if (entry.Body != body)", "replace": "if (entry.Body.Length < 0)", "says": "another order" },
     { "step": 7, "file": "IdempotentOrders.cs", "find": "saved.TryRemove(new(key, entry));", "replace": "", "says": "after a failure" },
     { "step": 7, "file": "IdempotentOrders.cs", "find": "saved.GetOrAdd(key, _ => new(body, new(() => create(body))))", "replace": "saved.TryGetValue(key, out var old) && old.Work.Value.IsCompleted ? old : saved[key] = new(body, new(() => create(body)))", "says": "at the same time" },
-    {"step": 4, "file": "Orders.cs", "find": "new StringContent(item)", "replace": "new StringContent(item + Guid.NewGuid())", "says": "same payload"}
+    {"step": 4, "file": "Orders.cs", "find": "new StringContent(item)", "replace": "new StringContent(item + Guid.NewGuid())", "says": "same payload"},
+    { "step": 8, "file": "Memory.cs", "find": "MaxRetryAttempts = 2,", "replace": "MaxRetryAttempts = 1,", "says": "total attempts" }
   ]
 }

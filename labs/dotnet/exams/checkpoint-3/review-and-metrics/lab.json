@@ -1,0 +1,65 @@
+{
+  "title": "Task 3: review, metrics, and trace hygiene",
+  "stop": "code-review",
+  "minutes": 15,
+  "steps": [
+    {
+      "title": "Rank PR faults by silent-green severity",
+      "file": "ReviewAndMetrics.cs",
+      "instruction": "Rank all four FaultKind values in ReviewAndMetrics.RankedFaults from highest risk to lowest: faults that hide real failures first (AsyncVoid, SwallowedException), then shared-state flake (SharedState), then readability (WeakAssertionName).",
+      "hints": [],
+      "review": "code-review"
+    },
+    {
+      "title": "Compute flaky pair rate and median recovery",
+      "file": "ReviewAndMetrics.cs",
+      "instruction": "Compute FlakyMetrics from RunSample records grouped by (TestName, CommitSha). A pair is flaky when it has both Passed and Failed outcomes on the same commit. Return FlakyPairRate = flakyPairs / totalPairs and MedianRecoveryTime across flaky pairs (from first failure to first pass after it).",
+      "hints": [],
+      "review": "delivery-metrics"
+    },
+    {
+      "title": "Scrub auth tokens from a trace record",
+      "file": "ReviewAndMetrics.cs",
+      "instruction": "Scrub Authorization (Bearer ...), X-Api-Key, and Cookie headers plus JSON body fields token and access_token, replacing each secret value with '[REDACTED]' without changing non-secret headers or fields.",
+      "hints": [],
+      "review": "traffic-capture"
+    },
+    {
+      "title": "Detect a test-count drop against baseline",
+      "file": "ReviewAndMetrics.cs",
+      "instruction": "Compute DropReport(int Executed, int Baseline, double DropPercent, bool DropDetected). Flag DropDetected = true only when executed drops strictly more than 5% below baseline.",
+      "hints": [],
+      "review": "reporting"
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "ReviewAndMetrics.cs",
+      "find": "FaultKind.AsyncVoid, FaultKind.SwallowedException, FaultKind.SharedState, FaultKind.WeakAssertionName",
+      "replace": "FaultKind.SharedState, FaultKind.AsyncVoid, FaultKind.SwallowedException, FaultKind.WeakAssertionName",
+      "says": "silent-green"
+    },
+    {
+      "step": 2,
+      "file": "ReviewAndMetrics.cs",
+      "find": "var rate = totalPairs == 0 ? 0.0 : (double)flakyCount / totalPairs;",
+      "replace": "var rate = 0.0;",
+      "says": "flaky pair rate"
+    },
+    {
+      "step": 3,
+      "file": "ReviewAndMetrics.cs",
+      "find": "private static readonly HashSet<string> SecretHeaders = new(StringComparer.OrdinalIgnoreCase)\n    {\n        \"Authorization\",\n        \"X-Api-Key\",\n        \"Cookie\"\n    };",
+      "replace": "private static readonly HashSet<string> SecretHeaders = new(StringComparer.OrdinalIgnoreCase)\n    {\n        \"Authorization\"\n    };",
+      "says": "X-Api-Key"
+    },
+    {
+      "step": 4,
+      "file": "ReviewAndMetrics.cs",
+      "find": "var dropDetected = dropPercent > 5.0;",
+      "replace": "var dropDetected = dropPercent >= 5.0;",
+      "says": "exact 5%"
+    }
+  ]
+}
