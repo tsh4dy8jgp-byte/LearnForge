@@ -462,5 +462,20 @@
  },
  "tuples-and-records-three-identities": {
   "prints": "False True False"
+ },
+ "custom-attributes-depth/Count the constructor calls": {
+  "prints": "0\nbilling\n0\nbilling\n1"
+ },
+ "custom-attributes-invocation-side-effects": {
+  "prints": "0 1"
+ },
+ "streams-dispose-after-return": {
+  "prints": "False"
+ },
+ "async-await-join-cancelled": {
+  "prints": "Faulted 1"
+ },
+ "reflection-overload-discovery": {
+  "prints": "ambiguous"
  }
 }

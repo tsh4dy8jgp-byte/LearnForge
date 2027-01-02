@@ -28,7 +28,7 @@
       "instruction": "Twenty parallel tests need the same user, and each one creates it. Write SharedData, so that it is created once. The contract is at the top of the file.",
       "hints": ["Keep the Task in a ConcurrentDictionary, not the finished value. Then later callers can wait for it.", "GetOrAdd may run its function more than once. Put a Lazy around the task.", "task.WaitAsync(cancel) ends one wait without touching the task."] },
     { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
-      "instruction": "The static class Memory gets a generic method Both. await Memory.Both(first, second) starts two requests together and returns both results as a tuple. The results can have different types. When something fails, the caller gets one AggregateException with every failure. The file is empty, so you write the signature too.",
+      "instruction": "The static class Memory gets a generic method Both. await Memory.Both(first, second) starts two requests together and returns both results as a tuple. The results can have different types. Start both even when a factory throws before returning a task. Report every fault in one AggregateException. Propagate cancellation when neither call faults. The file is empty, so you write the signature too.",
       "hints": ["A method that contains await needs the word async and returns a Task: public static async Task<(A, B)> Both<A, B>(Func<Task<A>> first, Func<Task<B>> second)", "Call both functions before you await anything. Then await Task.WhenAll.", "await throws one failure only. Keep the task of WhenAll in a variable: its Exception has them all."] }
   ],
   "mistakes": [
@@ -43,7 +43,8 @@
     { "step": 8, "file": "SharedData.cs", "find": "                values.TryRemove(new(key, mine!));\n", "replace": "", "says": "do not remember a failure" },
     { "step": 8, "file": "SharedData.cs", "find": ".Value.WaitAsync(cancel)", "replace": ".Value", "says": "a cancelled caller stops waiting" },
     { "step": 8, "file": "SharedData.cs", "find": "return values.GetOrAdd(key, mine).Value", "replace": "return (values.TryGetValue(key, out var known) && known.IsValueCreated && known.Value.IsCompleted ? known : values[key] = mine).Value", "says": "50 callers get the same value" },
-    { "step": 9, "file": "Memory.cs", "find": "        var a = first();\n        var b = second();\n", "replace": "        var a = first();\n        await a;\n        var b = second();\n", "says": "start both before the first await" },
-    { "step": 9, "file": "Memory.cs", "find": "        catch when (all.Exception is not null) { throw all.Exception; }", "replace": "        finally { }", "says": "await shows one failure only" }
+    { "step": 9, "file": "Memory.cs", "find": "        var a = Start(first);\n        var b = Start(second);\n", "replace": "        var a = first();\n        await a;\n        var b = second();\n", "says": "start both before the first await" },
+    { "step": 9, "file": "Memory.cs", "find": "        catch when (all.Exception is not null) { throw all.Exception; }", "replace": "        finally { }", "says": "await shows one failure only" },
+    {"step": 9, "file": "Memory.cs", "find": "var a = Start(first);", "replace": "var a = first();", "says": "capture an immediate throw"}
   ]
 }

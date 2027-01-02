@@ -45,6 +45,7 @@
     { "step": 8, "file": "Conditions.cs", "find": "if (!reasons.Contains(null)) return reasons[0];", "replace": "if (reasons.Any(r => r is not null)) return reasons.First(r => r is not null);", "says": "one of several [OnlyOn] is enough" },
     { "step": 8, "file": "Conditions.cs", "find": "At(test, environment) ?? At(test.ReflectedType!, environment)", "replace": "At(test.ReflectedType!, environment) ?? At(test, environment)", "says": "the method first" },
     { "step": 9, "file": "Memory.cs", "find": "?.Name ?? \"none\"", "replace": "!.Name", "says": "the attribute can be missing" },
-    { "step": 9, "file": "Memory.cs", "find": "[AttributeUsage(AttributeTargets.Method)]\n", "replace": "", "says": "AttributeUsage" }
+    { "step": 9, "file": "Memory.cs", "find": "[AttributeUsage(AttributeTargets.Method)]\n", "replace": "", "says": "AttributeUsage" },
+    {"step": 9, "file": "Memory.cs", "find": "method.GetCustomAttribute<FeatureAttribute>()?.Name", "replace": "method.IsDefined(typeof(FeatureAttribute)) ? \"checkout\" : (string?)null", "says": "read the supplied method"}
   ]
 }

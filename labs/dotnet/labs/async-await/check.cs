@@ -215,5 +215,16 @@ public static class Step9
         static async Task<T> Fail<T>(string message) { await Task.Yield(); throw new IOException(message); }
         var error = await Check.ThrowsAsync<AggregateException>(() => Memory.Both(() => Fail<int>("user"), () => Fail<string>("order")), "two requests that fail", "Both: await shows one failure only");
         Check.Sequence(["order", "user"], error.InnerExceptions.Select(e => e.Message).Order(), "the failures", "Both: the task of WhenAll has all of them");
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        await Check.ThrowsAsync<OperationCanceledException>(() => Memory.Both(() => Task.FromCanceled<int>(stop.Token), () => Task.FromResult("done")), "cancellation with no faults", "Both: preserve cancellation");
+        var startedSecond = false;
+        var mixed = await Check.ThrowsAsync<AggregateException>(() => Memory.Both<int, string>(
+            () => throw new IOException("setup"),
+            () => { startedSecond = true; return Task.FromException<string>(new IOException("remote")); }),
+            "a factory that throws before it returns a task", "Both: capture an immediate throw");
+        Check.That(startedSecond, "both factories invoked", "the second never started", "Both: capture an immediate throw");
+        Check.Sequence(["remote", "setup"], mixed.InnerExceptions.Select(e => e.Message).Order(), "both failure paths", "Both: capture an immediate throw");
     }
 }

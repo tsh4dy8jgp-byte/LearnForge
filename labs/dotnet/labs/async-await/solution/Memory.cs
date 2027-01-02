@@ -3,8 +3,9 @@ public static class Memory
 {
     public static async Task<(A, B)> Both<A, B>(Func<Task<A>> first, Func<Task<B>> second)
     {
-        var a = first();
-        var b = second();
+        static async Task<T> Start<T>(Func<Task<T>> load) => await load();
+        var a = Start(first);
+        var b = Start(second);
         var all = Task.WhenAll(a, b);
         try { await all; }
         catch when (all.Exception is not null) { throw all.Exception; }

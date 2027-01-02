@@ -187,3 +187,19 @@ public static class Step10
         Check.That(Check.Source("EmptyReads.cs").Contains("using (") || Check.Source("EmptyReads.cs").Contains("using var"), "a using for the writer", "none", "Export: the writer should be closed");
     }
 }
+
+public static class Step12
+{
+    public static void Run()
+    {
+        foreach (var text in new[] { "érror", "", "line\n2" })
+        {
+            using MemoryStream body = Memory.Attachment(text);
+            Check.That(body.CanRead, "a readable attachment", "closed stream", "Attachment: who owns the result?");
+            Check.Equal(0L, body.Position, "first byte ready", "Attachment: check the cursor before returning");
+            using var copy = new MemoryStream();
+            body.CopyTo(copy);
+            Check.Sequence(Encoding.UTF8.GetBytes(text), copy.ToArray(), "exact UTF-8 payload", "Attachment: check encoding and preamble");
+        }
+    }
+}

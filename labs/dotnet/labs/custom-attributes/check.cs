@@ -141,9 +141,10 @@ public static class Step7
 
 public static class Step9
 {
-    public class Shop { [Feature("checkout")] public void Pays() { } public void Adds() { } }
+    public class Shop { [Feature("checkout")] public void Pays() { } [Feature("refund")] public void Returns() { } public void Adds() { } }
     public static void Run()
     {
+        Check.Equal("refund", Memory.FeatureOf(typeof(Shop).GetMethod("Returns")!), "a second feature on the same fixture", "FeatureOf: read the supplied method");
         Check.Equal("checkout", Memory.FeatureOf(typeof(Shop).GetMethod("Pays")!), "the feature of a method with [Feature]", "FeatureOf");
         string actual;
         try { actual = Memory.FeatureOf(typeof(Shop).GetMethod("Adds")!); } catch (NullReferenceException error) { actual = error.GetType().Name; }

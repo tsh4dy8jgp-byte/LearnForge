@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.5.0",
+ "version": "1.6.0",
  "title": ".NET test automation, senior level",
  "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
@@ -3434,6 +3434,11 @@
      ]
     },
     {
+     "kind": "example",
+     "title": "Why did discovery run production code?",
+     "text": "A build that lists integration cases suddenly needs a database. Run discovery with the network unavailable and count connection attempts separately from test invocations. Reading a property calls its getter. Constructing an attribute can run its constructor. Inspect the signature and raw metadata first. Defer building fixtures until after selection, and report the type and method that could not be loaded."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Reflection gives a framework its comfort: write a class, add an attribute, done. The price is paid by the person who searches for an error, because the connection is not in the code. So keep it in one place, validate everything at start, and report what was found and what was left out."
@@ -3646,6 +3651,44 @@
        "Far away from the test"
       ]
      ]
+    },
+    {
+     "kind": "beside",
+     "title": "Count the constructor calls",
+     "text": "",
+     "beside": {
+      "code": {
+       "language": "csharp",
+       "source": "using System.Reflection;\nvar m = typeof(Suite).GetMethod(nameof(Suite.Pay))!;\nnew Suite().Pay();\nConsole.WriteLine(Label.Created);\nConsole.WriteLine(m.CustomAttributes.Single().ConstructorArguments[0].Value);\nConsole.WriteLine(Label.Created);\nConsole.WriteLine(m.GetCustomAttribute<Label>()!.Name);\nConsole.WriteLine(Label.Created);\nclass Suite { [Label(\"billing\")] public void Pay() { } }\nclass Label : Attribute\n{\n    public static int Created;\n    public string Name { get; }\n    public Label(string name) { Created++; Name = name; }\n}"
+      },
+      "parts": [
+       {
+        "lines": 4,
+        "text": "A direct call prints 0. Decoration did not run the attribute constructor.",
+        "key": false
+       },
+       {
+        "lines": 2,
+        "text": "Reading the recorded argument gives billing with the count still at 0. A discovery tool can stop here.",
+        "key": false
+       },
+       {
+        "lines": 2,
+        "text": "Asking for the object constructs it. The same label now comes with a count of 1.",
+        "key": true
+       },
+       {
+        "lines": 7,
+        "text": "The counter is a probe for this experiment. Keep real attribute constructors free of side effects.",
+        "key": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "example",
+     "title": "From a label to a runner extension",
+     "text": "In the lab compare FeatureOf with Again. The first reader extracts a name. NUnit recognises the IRepeatTest interface on the second attribute and calls Wrap to build a command. Execute decides whether to run the inner command again. Call the test method directly and none of that wrapper runs. Prove the difference by counting invocations and inspecting failed-attempt output."
     },
     {
      "kind": "text",
@@ -3907,6 +3950,111 @@
      ]
     },
     {
+     "kind": "walk",
+     "title": "Who owns the failure report?",
+     "text": "",
+     "walk": {
+      "code": {
+       "language": "csharp",
+       "source": "using var bytes = new MemoryStream();\nvar writer = new StreamWriter(bytes, leaveOpen: true);\nwriter.Write(\"red\");\nConsole.WriteLine($\"{bytes.Length}/{bytes.Position}\");\nwriter.Flush();\nConsole.WriteLine($\"{bytes.Length}/{bytes.Position}\");\nbytes.Position = 0;\nwriter.Dispose();\nConsole.WriteLine(bytes.CanRead);\nif (bytes.CanRead) Console.WriteLine(bytes.ReadByte());"
+      },
+      "parts": [
+       "Buffer",
+       "Cursor",
+       "Lifetime"
+      ],
+      "outputLabel": "Console",
+      "cases": [
+       {
+        "title": "Caller owns it",
+        "steps": [
+         {
+          "line": 4,
+          "part": 0,
+          "title": "Before flushing",
+          "text": "Only the writer has the three characters. Both length and position are zero.",
+          "output": "0/0"
+         },
+         {
+          "line": 6,
+          "part": 1,
+          "title": "Inspect the cursor",
+          "text": "The stream now has three UTF-8 bytes. Reading here would return end of stream.",
+          "output": "0/0\n3/3"
+         },
+         {
+          "line": 7,
+          "part": 1,
+          "title": "Rewind once",
+          "text": "A reader should start at zero. On a network body check CanSeek before attempting this.",
+          "output": "0/0\n3/3"
+         },
+         {
+          "line": 9,
+          "part": 2,
+          "title": "Check ownership",
+          "text": "The caller still owns the stream and can read it after the writer closes.",
+          "output": "0/0\n3/3\nTrue"
+         },
+         {
+          "line": 10,
+          "part": 2,
+          "title": "Try the first byte",
+          "text": "114 is the UTF-8 byte for r. The caller now has readable evidence.",
+          "output": "0/0\n3/3\nTrue\n114"
+         }
+        ]
+       },
+       {
+        "title": "Writer owns it",
+        "steps": [
+         {
+          "line": 4,
+          "part": 0,
+          "title": "Before flushing",
+          "text": "Only the writer has the three characters. Both length and position are zero.",
+          "output": "0/0"
+         },
+         {
+          "line": 6,
+          "part": 1,
+          "title": "Inspect the cursor",
+          "text": "The stream now has three UTF-8 bytes. Reading here would return end of stream.",
+          "output": "0/0\n3/3"
+         },
+         {
+          "line": 7,
+          "part": 1,
+          "title": "Rewind once",
+          "text": "A reader should start at zero. On a network body check CanSeek before attempting this.",
+          "output": "0/0\n3/3"
+         },
+         {
+          "line": 9,
+          "part": 2,
+          "title": "Check ownership",
+          "text": "The writer closed its stream. Even a correct position cannot help.",
+          "output": "0/0\n3/3\nFalse"
+         },
+         {
+          "line": 10,
+          "part": 2,
+          "title": "Try the first byte",
+          "text": "The guard avoids an ObjectDisposedException. This is different from reaching the end.",
+          "output": "0/0\n3/3\nFalse"
+         }
+        ],
+        "source": "using var bytes = new MemoryStream();\nvar writer = new StreamWriter(bytes, leaveOpen: false);\nwriter.Write(\"red\");\nConsole.WriteLine($\"{bytes.Length}/{bytes.Position}\");\nwriter.Flush();\nConsole.WriteLine($\"{bytes.Length}/{bytes.Position}\");\nbytes.Position = 0;\nwriter.Dispose();\nConsole.WriteLine(bytes.CanRead);\nif (bytes.CanRead) Console.WriteLine(bytes.ReadByte());"
+       }
+      ]
+     }
+    },
+    {
+     "kind": "key",
+     "title": "Defend it",
+     "text": "Observe CanRead first. Inspect length and position only on a usable seekable stream. A closed stream can throw before you even read its length."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Streams save memory and cost clarity: an order of steps, an owner, a position. For a settings file of 2 KB, ReadAllText is the better code. Change to streams when the size is not in your hand: logs, downloads, videos, database exports. Then write down who closes, and test with a stream that gives small pieces."
@@ -3943,6 +4091,11 @@
      "text": "UnreliableStream gives small pieces and breaks off after some bytes. Afterwards, use it against your own step 3."
     },
     {
+     "kind": "example",
+     "title": "From an empty file",
+     "text": "Write Memory.Attachment(text). Return a readable MemoryStream at byte zero containing exactly the UTF-8 text without a preamble. The caller owns it."
+    },
+    {
      "kind": "callout",
      "title": "Then explain it",
      "text": "Your step 1 worked with a file and failed with the stream of the check. Explain to a colleague why both are right, and which test you would keep."
@@ -3976,12 +4129,12 @@
     {
      "kind": "code",
      "title": "Follow the order",
-     "text": "var task = Load();\nConsole.WriteLine(\"2 caller goes on\");\nConsole.WriteLine(\"4 \" + await task);\n\nstatic async Task<string> Load()\n{\n    Console.WriteLine(\"1 before the await\");\n    await Task.Delay(50);\n    Console.WriteLine(\"3 after the await\");\n    return \"done\";\n}\n\n// Output\n1 before the await\n2 caller goes on\n3 after the await\n4 done"
+     "text": "var gate = new TaskCompletionSource();\nvar task = Load();\nConsole.WriteLine(\"2 caller goes on\");\ngate.SetResult();\nConsole.WriteLine(\"4 \" + await task);\n\nasync Task<string> Load()\n{\n    Console.WriteLine(\"1 before the await\");\n    await gate.Task;\n    Console.WriteLine(\"3 after the await\");\n    return \"done\";\n}\n\n// Output\n1 before the await\n2 caller goes on\n3 after the await\n4 done"
     },
     {
      "kind": "text",
      "title": "The word async",
-     "text": "await is allowed only in a method with the word async. Such a method returns Task, or Task<T> when it has a result of type T. Inside, you write return value; and the compiler makes the task."
+     "text": "When you write a method that uses await, mark it async. Return Task for completion or Task<T> for a result of type T. Inside the method return a T. The compiler builds the task. Top-level statements can use await directly."
     },
     {
      "kind": "code",
@@ -4000,8 +4153,8 @@
     },
     {
      "kind": "code",
-     "title": "One after the other, and together",
-     "text": "using System.Diagnostics;\n\nvar clock = Stopwatch.StartNew();\nfor (var i = 1; i <= 5; i++) await Create(i);\nvar single = clock.ElapsedMilliseconds;\n\nclock.Restart();\nstring[] users = await Task.WhenAll(Enumerable.Range(1, 5).Select(Create));\nConsole.WriteLine($\"{users[0]} to {users[^1]}, together is faster: {clock.ElapsedMilliseconds < single / 2}\");\n\nstatic async Task<string> Create(int id) { await Task.Delay(100); return $\"user{id}\"; }\n\n// Output\nuser1 to user5, together is faster: True"
+     "title": "Prove overlap without timing the machine",
+     "text": "var gate = new TaskCompletionSource();\nint started = 0;\nvar batch = Enumerable.Range(1, 5).Select(Create);\nConsole.WriteLine(started);\nvar all = Task.WhenAll(batch);\nConsole.WriteLine($\"{started} started, finished = {all.IsCompleted}\");\ngate.SetResult();\nConsole.WriteLine(string.Join(\" \", await all));\n\nasync Task<string> Create(int id)\n{\n    started++;\n    await gate.Task;\n    return $\"user{id}\";\n}\n\n// Output\n0\n5 started, finished = False\nuser1 user2 user3 user4 user5"
     },
     {
      "kind": "callout",
@@ -4116,6 +4269,16 @@
        "A loop with Task.Delay and a deadline"
       ]
      ]
+    },
+    {
+     "kind": "code",
+     "title": "When the first factory never hands back a task",
+     "text": "Func<Task<int>> first = () => throw new IOException(\"setup\");\nFunc<Task<int>> second = () => Task.FromException<int>(new IOException(\"network\"));\nvar joined = Task.WhenAll(Start(first), Start(second));\ntry { await joined; }\ncatch (IOException)\n{\n    foreach (var e in joined.Exception!.InnerExceptions.OrderBy(e => e.Message))\n        Console.WriteLine(e.Message);\n}\nstatic async Task<T> Start<T>(Func<Task<T>> load) => await load();\n\n// Output\nnetwork\nsetup"
+    },
+    {
+     "kind": "example",
+     "title": "Which operations are independent?",
+     "text": "The async boundary converts a throw during invocation into a faulted task. The second factory still runs. Sort the messages for a repeatable report and keep the original exceptions for diagnosis. If the second call spends a token created by the first, starting it early would be a bug. When every operation cancels, the join has no Exception to inspect. Propagate cancellation."
     },
     {
      "kind": "text",
@@ -4317,6 +4480,11 @@
        "Work that was not cancelled"
       ]
      ]
+    },
+    {
+     "kind": "example",
+     "title": "Review the caller as well as the signature",
+     "text": "A helper now returns Task. The caller still passes an async lambda to List.ForEach, which expects Action<T>. The test can finish while cleanup is still using the fixture. Trace the returned task to the test boundary. For independent items collect tasks and join them. For a shared transaction await each operation in sequence. Prove the repair by holding the last deletion behind a gate and then making it fail."
     },
     {
      "kind": "text",
@@ -4577,6 +4745,11 @@
        "The tables change, often without notice"
       ]
      ]
+    },
+    {
+     "kind": "example",
+     "title": "Make one failing row do the work",
+     "text": "Insert an order whose customer does not exist. Keep the model, input and assertion fixed while switching providers. EF InMemory can store the orphan. SQLite with foreign keys enabled rejects it on SaveChanges. Repeat with a valid customer as a positive control. A failure on both inputs points at the harness. For the repaired path, open a fresh context and check the relationship as well as the count. Use the deployment engine for vendor SQL and collation decisions."
     },
     {
      "kind": "text",
@@ -5213,6 +5386,16 @@
        "One language with another number form, one with long words, one that is written from right to left"
       ]
      ]
+    },
+    {
+     "kind": "code",
+     "title": "Detect a silent tenfold increase",
+     "text": "using System.Globalization;\nvar de = CultureInfo.GetCultureInfo(\"de-DE\");\nvar wire = \"1.5\";\nConsole.WriteLine(double.Parse(wire, de));\nConsole.WriteLine(double.TryParse(wire, NumberStyles.Float, de, out _));\nConsole.WriteLine(double.Parse(wire, NumberStyles.Float, CultureInfo.InvariantCulture).ToString(\"F1\", CultureInfo.InvariantCulture));\n\n// Output\n15\nFalse\n1.5"
+    },
+    {
+     "kind": "example",
+     "title": "Separate syntax from policy",
+     "text": "Default floating-point parsing allows grouping. A period can disappear as a group separator. The tighter style refuses that input under German conventions. For a machine timeout, fix the wire culture and accepted syntax, then check finiteness and range. A successful parse alone cannot establish a sensible timeout."
     },
     {
      "kind": "text",
@@ -26639,6 +26822,262 @@
    "code": {
     "language": "csharp",
     "source": "Console.WriteLine($\"{new Session(7) == new Session(7)} {new Ticket(7) == new Ticket(7)} {typeof(Ticket).IsValueType}\");\nclass Session(int id) { public int Id => id; }\nrecord Ticket(int Id);"
+   }
+  },
+  {
+   "id": "custom-attributes-invocation-side-effects",
+   "familyId": "custom-attributes-invocation-side-effects",
+   "kind": "dropdown",
+   "prompt": "What does this discovery probe print?",
+   "objectiveIds": [
+    "custom-attributes"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o06f040d9",
+       "text": "0 0"
+      },
+      {
+       "id": "o75459869",
+       "text": "1 1"
+      },
+      {
+       "id": "o9e991d7c",
+       "text": "0 1"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o00e16f3d",
+       "text": "Only the typed lookup constructs the attribute"
+      },
+      {
+       "id": "o759abf39",
+       "text": "Both queries reuse cached annotation objects"
+      },
+      {
+       "id": "of3a0198c",
+       "text": "Method invocation activates its annotations"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o9e991d7c",
+     "reason": "o00e16f3d"
+    }
+   },
+   "explanation": "Invoking Save executes the method body. Reflection constructs an Audit when the reader requests an instance. Raw metadata would suffice for an inventory.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "using System.Reflection;\nvar method = typeof(Cases).GetMethod(\"Save\")!;\nmethod.Invoke(null, null);\nConsole.Write($\"{Audit.Count} \");\n_ = method.GetCustomAttribute<Audit>();\nConsole.WriteLine(Audit.Count);\nclass Cases { [Audit] public static void Save() { } }\nclass Audit : Attribute { public static int Count; public Audit() => Count++; }"
+   }
+  },
+  {
+   "id": "streams-dispose-after-return",
+   "familyId": "streams-dispose-after-return",
+   "kind": "dropdown",
+   "prompt": "What does the caller observe after the helper returns?",
+   "objectiveIds": [
+    "streams"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o30245acf",
+       "text": "False"
+      },
+      {
+       "id": "o7a288b8c",
+       "text": "True"
+      },
+      {
+       "id": "oe46145b9",
+       "text": "ObjectDisposedException"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o6782e955",
+       "text": "The return expression bypasses disposal"
+      },
+      {
+       "id": "oe899ebc9",
+       "text": "A flush transfers ownership to the caller"
+      },
+      {
+       "id": "oe919fb3c",
+       "text": "Scope exit closes the underlying stream"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o30245acf",
+     "reason": "oe919fb3c"
+    }
+   },
+   "explanation": "The return expression evaluates while the stream is open. The implicit finally then disposes the writer. CanRead reports false, while accessing Position would throw.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "using var body = Save();\nConsole.WriteLine(body.CanRead);\nstatic Stream Save()\n{\n    var s = new MemoryStream();\n    using var writer = new StreamWriter(s);\n    writer.Write(\"evidence\");\n    writer.Flush();\n    s.Position = 0;\n    return s;\n}"
+   }
+  },
+  {
+   "id": "async-await-join-cancelled",
+   "familyId": "async-await-join-cancelled",
+   "kind": "dropdown",
+   "prompt": "Predict the state of the joined cleanup.",
+   "objectiveIds": [
+    "async-await"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o24ab1f7e",
+       "text": "Faulted 1"
+      },
+      {
+       "id": "o33b8a574",
+       "text": "Faulted 2"
+      },
+      {
+       "id": "od3232d99",
+       "text": "Canceled 0"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o3a3bd410",
+       "text": "Cancellation suppresses sibling exceptions"
+      },
+      {
+       "id": "oa176af84",
+       "text": "A fault dominates cancellation in a join"
+      },
+      {
+       "id": "oec6fd4ed",
+       "text": "Cancellation contributes a second fault"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o24ab1f7e",
+     "reason": "oa176af84"
+    }
+   },
+   "explanation": "The joined task faults if any input faults. The cancelled task contributes no inner exception. When every input cancels the joined task is cancelled.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "var stop = Task.FromCanceled(new CancellationToken(true));\nvar bad = Task.FromException(new IOException());\nvar all = Task.WhenAll(stop, bad);\ntry { await all; } catch (Exception) { }\nConsole.WriteLine($\"{all.Status} {all.Exception?.InnerExceptions.Count ?? 0}\");"
+   }
+  },
+  {
+   "id": "reflection-overload-discovery",
+   "familyId": "reflection-overload-discovery",
+   "kind": "dropdown",
+   "prompt": "Which signal reaches the discovery log?",
+   "objectiveIds": [
+    "reflection"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "oa737dfea",
+       "text": "selected"
+      },
+      {
+       "id": "oc1db580c",
+       "text": "missing"
+      },
+      {
+       "id": "oda5f1ac3",
+       "text": "ambiguous"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "oc079cc22",
+       "text": "The binder prefers the shorter signature"
+      },
+      {
+       "id": "oe83c7903",
+       "text": "Overloads disappear from public metadata"
+      },
+      {
+       "id": "of29a8080",
+       "text": "A name alone fits two public methods"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "oda5f1ac3",
+     "reason": "of29a8080"
+    }
+   },
+   "explanation": "Resolve the full parameter list during discovery. GetMethod with a name alone can fail before any invocation takes place.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "using System.Reflection;\ntry { Console.WriteLine(typeof(Suite).GetMethod(\"Pay\") is null ? \"missing\" : \"selected\"); }\ncatch (AmbiguousMatchException) { Console.WriteLine(\"ambiguous\"); }\nclass Suite { public void Pay() { } public void Pay(int cents) { } }"
    }
   }
  ],

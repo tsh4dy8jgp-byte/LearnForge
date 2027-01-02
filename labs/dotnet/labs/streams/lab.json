@@ -36,7 +36,8 @@
       "reason": {"question": "When exactly does a using line close its object?", "model": "At the end of the block in which it stands, so in this method after the return value is fixed and before the caller reads it."} },
     { "title": "A bad network for your tests", "file": "UnreliableStream.cs", "challenge": true,
       "instruction": "Write a stream that delivers small pieces and breaks off after some bytes. With it you can test step 3 and any download. The contract is at the top of the file.",
-      "hints": ["Write one method that says how many bytes the next read may return, or throws.", "Override the versions with Span and Memory, and let the ones with an array call them.", "Before the failure only the rest may arrive: 4, 4 and then 2 of 10 bytes."] }
+      "hints": ["Write one method that says how many bytes the next read may return, or throws.", "Override the versions with Span and Memory, and let the ones with an array call them.", "Before the failure only the rest may arrive: 4, 4 and then 2 of 10 bytes."] },
+    {"title": "Rebuild an attachment from memory", "file": "Memory.cs", "memory": true, "instruction": "Write Memory.Attachment(text). Return a readable MemoryStream at byte zero containing exactly the UTF-8 text without a preamble. The caller owns it.", "hints": ["Check an empty string and a character that takes several bytes.", "A MemoryStream created over an array starts at zero. Encoding.UTF8.GetBytes returns just the payload."]}
   ],
   "mistakes": [
     { "step": 1, "file": "Logs.cs", "find": "new StreamReader(log, leaveOpen: true)", "replace": "new StreamReader(log)", "says": "unless you say leaveOpen" },
@@ -51,6 +52,8 @@
     { "step": 9, "file": "EmptyReads.cs", "find": "        copy.Position = 0;\n", "replace": "", "says": "where does a reader start?" },
     { "step": 10, "file": "EmptyReads.cs", "find": ", leaveOpen: true", "replace": "", "says": "Cannot access a closed Stream" },
     { "step": 11, "file": "UnreliableStream.cs", "find": "Math.Min(Math.Min(wanted, chunk), left)", "replace": "Math.Min(wanted, chunk)", "says": "and then only 2" },
-    { "step": 11, "file": "UnreliableStream.cs", "find": "wanted == 0 ? 0 : left", "replace": "left", "says": "zero bytes never fail" }
+    { "step": 11, "file": "UnreliableStream.cs", "find": "wanted == 0 ? 0 : left", "replace": "left", "says": "zero bytes never fail" },
+    {"step": 12, "file": "Memory.cs", "find": "Encoding.UTF8", "replace": "Encoding.ASCII", "says": "exact UTF-8 payload"},
+    {"step": 12, "file": "Memory.cs", "find": "=> new(System.Text.Encoding.UTF8.GetBytes(text));", "replace": "{ var b = new MemoryStream(); b.Write(System.Text.Encoding.UTF8.GetBytes(text)); return b; }", "says": "check the cursor"}
   ]
 }
