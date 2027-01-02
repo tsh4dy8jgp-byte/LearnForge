@@ -21,7 +21,7 @@
       "instruction": "WithLimit stops work that takes too long with a TimeoutException. A cancellation by the caller stays an OperationCanceledException.",
       "hints": ["CancellationTokenSource.CreateLinkedTokenSource(cancel) is cancelled when the caller cancels. CancelAfter adds the limit.", "An exception filter can ask cancel.IsCancellationRequested to tell both cases apart."] },
     { "title": "Wait for an event", "file": "Faults.cs",
-      "instruction": "Next returns the next message that contains a text. Do not ask in a loop, and leave no listener behind.",
+      "instruction": "Next returns the next message that contains a text. Two matching notifications may already be queued. Keep the first and handle the second without throwing. Do not ask in a loop, and leave no listener behind.",
       "hints": ["A TaskCompletionSource<string> has a Task that you can await, and TrySetResult, which ends it.", "Subscribe, await in try, unsubscribe in finally.", "found.Task.WaitAsync(cancel) also ends when the token is cancelled."] },
     { "title": "Three faults in one review", "file": "Exporter.cs",
       "instruction": "Nobody complained about Exporter in the review. Yet it loses failures, blocks its thread and ignores the stop button. Find the three faults and repair them.",
@@ -31,7 +31,7 @@
       "instruction": "A test reads a log in the background with _ = ReadLog(). When that fails, nobody notices. Write BackgroundJobs. The contract is at the top of the file.",
       "hints": ["Wrap each job in an async method that catches its exception and returns it. Then no task ever fails.", "catch (OperationCanceledException) when (stop.IsCancellationRequested) leaves other cancellations as failures.", "In DisposeAsync: mark as closed, cancel, wait for all, then throw."] },
     { "title": "Write a small method from memory", "file": "Memory.cs", "memory": true,
-      "instruction": "The static class Memory gets an async generic method Retry. await Memory.Retry(action, attempts) repeats an asynchronous action that returns a value, until it works or until the attempts are used up. Then the caller gets the last exception itself. The file is empty, so you write the signature too.",
+      "instruction": "The static class Memory gets an async generic method Retry. await Memory.Retry(action, attempts) repeats an asynchronous action that returns a value, until it works or until the attempts are used up. Then the caller gets the last exception itself. An OperationCanceledException ends the operation immediately, even with attempts left. The file is empty, so you write the signature too.",
       "hints": ["The action is a Func<Task<T>>, and the method returns Task<T>.", "The compiler refuses a method in which one path ends without a value. A loop without an end, for (var attempt = 1; ; attempt++), has no such path.", "catch when (attempt < attempts) { } lets the last exception pass."] }
   ],
   "mistakes": [
@@ -44,7 +44,7 @@
     { "step": 5, "file": "Faults.cs", "find": "await ask(cancel)", "replace": "await ask(default)", "says": "during the question" },
     { "step": 6, "file": "Faults.cs", "find": "return await work(both.Token);", "replace": "return await work(cancel).WaitAsync(both.Token);", "says": "it goes on in the background" },
     { "step": 6, "file": "Faults.cs", "find": " && !cancel.IsCancellationRequested", "replace": "", "says": "only the limit is a timeout" },
-    { "step": 7, "file": "Faults.cs", "find": "found.TrySetResult(message)", "replace": "found.SetResult(message)", "says": "InvalidOperationException" },
+    { "step": 7, "file": "Faults.cs", "find": "found.TrySetResult(message)", "replace": "found.SetResult(message)", "says": "a second queued match is harmless" },
     { "step": 7, "file": "Faults.cs", "find": "        finally { feed.Received -= Look; }", "replace": "        finally { }", "says": "unsubscribe" },
     { "step": 8, "file": "Exporter.cs", "find": "await load(name, cancel)", "replace": "load(name, cancel).Result", "says": "what blocks the thread?" },
     { "step": 8, "file": "Exporter.cs", "find": "            await Save(text);", "replace": "            _ = Save(text);", "says": "nobody waits for it" },
@@ -53,6 +53,7 @@
     { "step": 9, "file": "BackgroundJobs.cs", "find": " when (stop.IsCancellationRequested)", "replace": "", "says": "only a cancellation of your token is no failure" },
     { "step": 9, "file": "BackgroundJobs.cs", "find": "jobs.Add(Task.Run(() => Watch(job)));", "replace": "var task = job(stop.Token); jobs.Add(Watch(_ => task));", "says": "Start throws the exception of the job" },
     { "step": 10, "file": "Memory.cs", "find": "catch when (attempt < attempts) { }", "replace": "catch when (attempt <= attempts) { }", "says": "count the attempts" },
-    { "step": 10, "file": "Memory.cs", "find": "for (var attempt = 1; ; attempt++)", "replace": "for (var attempt = 1; attempt <= attempts; attempt++)", "says": "without a return" }
+    { "step": 10, "file": "Memory.cs", "find": "for (var attempt = 1; ; attempt++)", "replace": "for (var attempt = 1; attempt <= attempts; attempt++)", "says": "without a return" },
+    {"step": 10, "file": "Memory.cs", "find": "catch (OperationCanceledException) { throw; }", "replace": "", "says": "cancellation ends the operation"}
   ]
 }

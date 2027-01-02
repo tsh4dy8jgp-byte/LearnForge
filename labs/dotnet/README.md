@@ -1,6 +1,6 @@
 # Labs for the .NET test automation course
 
-Every stop of the [course](../../packs/dotnet-test-automation.json) has a lab here. You write C# in your own editor, and the kit checks it step by step on your own computer.
+The [course](../../packs/dotnet-test-automation.json) has 36 local labs and two practical exams. You write C# in your own editor, and the kit checks it step by step on your own computer.
 
 **LearnForge never runs your code.** The result of a lab stays on your computer and does not change your mastery in the app. The questions in the app do that.
 
@@ -19,6 +19,10 @@ You need the .NET SDK 10 or newer. Run everything in this folder.
 `setup` downloads the packages and builds the kit, so it needs the internet. After that the labs work offline. Only the MongoDB lab needs more, see below. Pact would report anonymous numbers about its use to its makers. The kit turns this off with `PACT_DO_NOT_TRACK`.
 
 Then open the folder `work/csharp-refresher` in your editor. It contains a project file, so completion and debugging work.
+
+Take the diagnostic in LearnForge first. Plan both week 1 refreshers unless you get at least four of five in the relevant group. For a quick check, use `./lab check csharp-refresher --skip-ahead` after writing the final steps. Start `errors-files-config` to practise a selective fallback or `delegates` to trace a chain of release checks.
+
+**Returning after an update?** Run setup again, then `./lab start NAME` to add missing files such as `Memory.cs`. It keeps existing files. Run `./lab check NAME` to see any new work. Only use `--again` for a fresh starter. It moves the previous work to a folder with an `.old` suffix and adds a timestamp if necessary.
 
 ## Commands
 
@@ -70,7 +74,7 @@ Set `LAB_CONTAINERS` to the full path when the program is not on your `PATH`, or
 
 ## The Git lab
 
-`delivery-and-git` needs the command `git`. Each check builds a repository in a temporary folder and deletes it afterwards. It never touches your own repositories, and it ignores your settings of Git. Without Git, six steps report `skip`.
+`delivery-and-git` needs the command `git`. Each check builds a repository in a temporary folder and deletes it afterwards. It never touches your own repositories, and it ignores your settings of Git. Without Git, the steps that need a repository report `skip`.
 
 ## Install the .NET SDK
 
@@ -106,9 +110,13 @@ A lab is a folder in `labs/` with three parts:
 ```sh
 ./lab verify              # solutions pass, starters fail, each planted mistake gives its message
 ./lab verify NAME         # a lab, or a practical exam
-./lab verify-course       # runs every code sample of the course and compares it with the text
+./lab verify-course       # checks course outputs and diagnostics, skipping Docker examples by default
 dotnet test Labs.slnx     # tests of the kit itself
 ```
+
+For all course examples, run `LAB_VERIFY_MONGO=1 ./lab verify-course` with Docker running. In PowerShell, first set `$env:LAB_VERIFY_MONGO = "1"`, then run `.\lab verify-course`. The three provider checks need a local MongoDB container and Testcontainers, which can download its helper image on first use. Author verification can require network access for these images. A skipped check is incomplete.
+
+The course checker runs all cases of a walk, checks the annotated code beside its explanation and compares the measured retry table with every combination. In `course-evidence.json`, use `prints` for the measured output, `error` for an intended compiler diagnostic or `probe` alongside `prints` to exercise a declaration. A probe is inserted after imports. It should call the code in the lesson and report the observation. For noisy native tools, prefix the measured line and the expected result with `probe: `.
 
 A step can have a `reason` with a question and a model sentence. Each lab needs at least two. A step with `memory` is the last one, and its file starts with comments only.
 

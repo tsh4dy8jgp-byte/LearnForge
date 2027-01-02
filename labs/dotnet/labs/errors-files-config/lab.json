@@ -32,7 +32,8 @@
       "hints": ["The sections are RunConfiguration, NUnit and TestRunParameters, directly inside RunSettings.", "TestSessionTimeout counts milliseconds. A parameter looks like <Parameter name=\"...\" value=\"...\" />."] },
     { "title": "Keep artifacts only for failures", "file": "ArtifactFolder.cs", "challenge": true,
       "instruction": "Screenshots and logs fill the disk, but nobody needs those of tests that passed. Write ArtifactFolder so that it fulfils the contract at the top of the file.",
-      "hints": ["Two fields are enough: whether to keep the files, and whether Dispose has run.", "Path.GetFileName treats a backslash differently on Windows and Linux. Look for both separators yourself.", "ObjectDisposedException.ThrowIf(disposed, this)"] }
+      "hints": ["Two fields are enough: whether to keep the files, and whether Dispose has run.", "Path.GetFileName treats a backslash differently on Windows and Linux. Look for both separators yourself.", "ObjectDisposedException.ThrowIf(disposed, this)"] },
+    {"title": "Read settings without hiding a fault", "file": "Memory.cs", "memory": true, "instruction": "Write Memory.Optional(load, fallback) for a parameterless loader and fallback of any result type. Invoke the loader once. Use the fallback for FileNotFoundException and let every other error reach the caller unchanged.", "hints": ["Which failure means the optional file is absent?", "Accept a Func<T> and a T. Catch the most specific exception."]}
   ],
   "mistakes": [
     { "step": 1, "file": "Errors.cs", "find": "catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.ServiceUnavailable)", "replace": "catch (HttpRequestException)", "says": "which exceptions does your catch take?" },
@@ -48,6 +49,8 @@
     { "step": 8, "file": "Settings.cs", "find": " || url.Scheme is not (\"http\" or \"https\")", "replace": " && settings.BaseUrl != \"shop.test\"", "says": "check the value before the first test uses it" },
     { "step": 9, "file": "ci.runsettings", "find": "600000", "replace": "600", "says": "the unit is milliseconds" },
     { "step": 10, "file": "ArtifactFolder.cs", "find": "        if (disposed) return;\n", "replace": "        keep = false;\n", "says": "DirectoryNotFoundException" },
-    { "step": 10, "file": "ArtifactFolder.cs", "find": "name.AsSpan().IndexOfAny('/', '\\\\') >= 0", "replace": "name.Contains('/')", "says": "on any system" }
+    { "step": 10, "file": "ArtifactFolder.cs", "find": "name.AsSpan().IndexOfAny('/', '\\\\') >= 0", "replace": "name.Contains('/')", "says": "on any system" },
+    {"step": 11, "file": "Memory.cs", "find": "catch (FileNotFoundException)", "replace": "catch (IOException)", "says": "distinguish missing files"},
+    {"step": 11, "file": "Memory.cs", "find": "try { return load(); }", "replace": "try { _ = load(); return load(); }", "says": "invoke the loader once"}
   ]
 }

@@ -38,9 +38,9 @@ public static class Step4
         Result Green(string t) => new(t, true);
         var many = Enumerable.Range(1, 99).Select(i => Green("t" + i)).ToArray();
         foreach (var (results, expected, what) in new (Result[], string, string)[] {
-            ([.. many.Take(95), new("tax", false, Cause.Product, Accepted: true), new("grid", false, Cause.Environment), new("text", false, Cause.Test), new("logo", false, Cause.Test), new("charge", false, Accepted: true)], "no-go: nobody knows why charge is red", "an unexplained failure cannot be waived"),
             ([], "no-go: nothing ran", "a run without results"), (many, "go", "99 green tests"),
             ([.. many, new("pay", false)], "no-go: nobody knows why pay is red", "99 green tests and a failure without a cause"),
+            ([.. many.Take(95), new("tax", false, Cause.Product, Accepted: true), new("grid", false, Cause.Environment), new("text", false, Cause.Test), new("logo", false, Cause.Test), new("charge", false, Accepted: true)], "no-go: nobody knows why charge is red", "an unexplained failure cannot be waived"),
             ([.. many, new("pay", false, Cause.Product)], "no-go: pay found a fault of the product", "a fault of the product"),
             ([.. many, new("logo", false, Cause.Product, Accepted: true)], "go", "a fault of the product that has been accepted"),
             ([Green("a"), new("b", false, Cause.Environment), new("c", false, Cause.Test)], "go", "two failures of three, with known causes outside of the product"),

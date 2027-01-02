@@ -144,8 +144,18 @@ public static class Step7
         var next = Faults.Next(feed, "paid", default);
         feed.Publish("order 1 created");
         Check.Equal(false, next.IsCompleted, "whether a message without the text ends the wait", "Next");
-        feed.Publish("order 1 paid");
-        feed.Publish("order 2 paid");
+        // Two publishers have already captured the same subscriber before either invokes it.
+        // Snapshot the supplied Feed fixture, including in workspaces created before this check.
+        var received = typeof(Feed).GetField(nameof(Feed.Received),
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var queued = (Action<string>?)received?.GetValue(feed);
+        Check.That(queued is not null, "a listener waiting for a matching event", "no subscriber", "Next: subscribe before waiting");
+        queued!("order 1 paid");
+        try { queued("order 2 paid"); }
+        catch (InvalidOperationException error)
+        {
+            Check.Fail("a second queued match is harmless", error.GetType().Name, "Next: the first message may have completed the wait already");
+        }
         Check.Equal("order 1 paid", await next.WaitAsync(TimeSpan.FromSeconds(3)), "the message, although a second one fits as well", "Next: TrySetResult");
         Check.Equal(0, feed.Listeners, "the listeners after the message", "Next: unsubscribe");
         using var cancel = new CancellationTokenSource();
@@ -233,6 +243,13 @@ public static class Step10
         calls = 0;
         var error = await Check.ThrowsAsync<IOException>(() => Memory.Retry(() => calls > 50 ? throw new InvalidOperationException("endless") : Work(99), 3), "an action that never works", "Retry: count the attempts, and keep the last exception itself");
         Check.Equal(("call 3", 3), (error.Message, calls), "the exception, and the number of calls with 3 attempts", "Retry: count the attempts");
+        calls = 0;
+        await Check.ThrowsAsync<OperationCanceledException>(() => Memory.Retry<int>(() =>
+        {
+            calls++;
+            return Task.FromCanceled<int>(new CancellationToken(true));
+        }, 3), "caller cancellation", "Retry: propagate cancellation");
+        Check.Equal(1, calls, "one attempt after cancellation", "Retry: cancellation ends the operation");
         Check.Equal("ok", await Memory.Retry(() => Task.FromResult("ok"), 1), "the value of an action that returns a text", "Retry: the type must stay open");
     }
 }

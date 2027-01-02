@@ -125,3 +125,19 @@ public static class Step7
         }
     }
 }
+
+public static class Step8
+{
+    public static void Run()
+    {
+        foreach (var culture in new[] { "de-DE", "en-US" })
+            On.Computer(culture, () =>
+            {
+                Check.Equal(1.5, Memory.Seconds("1.5"), "a fractional timeout", "Seconds: use the wire culture");
+                Check.Equal(20.0, Memory.Seconds("2e1"), "scientific notation", "Seconds");
+                foreach (var bad in new[] { "1,500", "0", "-1", "1e999", "NaN", "late" })
+                    Check.Throws<FormatException>(() => Memory.Seconds(bad), $"invalid timeout {bad}", "Seconds: reject grouping and non-finite values");
+                Check.Equal(culture, CultureInfo.CurrentCulture.Name, "the caller’s culture", "Seconds");
+            });
+    }
+}

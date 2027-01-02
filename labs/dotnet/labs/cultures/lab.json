@@ -23,7 +23,8 @@
       "hints": ["French uses a narrow space that does not break, \\u202F, and \\u00A0 before the symbol. char.IsWhiteSpace is true for both.", "text.Normalize(NormalizationForm.FormC) joins a letter and its accent."] },
     { "title": "Read a price strictly", "file": "PriceReader.cs", "challenge": true,
       "instruction": "A German shop showed \"1.50 €\", and the test read 150 and passed. Write PriceReader, which refuses such a text. The contract is at the top of the file.",
-      "hints": ["Separate the symbol, the sign, the groups and the decimals before you convert anything.", "CultureInfo.GetCultureInfo(culture).NumberFormat has NumberGroupSeparator and NumberDecimalSeparator.", "Split by the group separator. With more than one group, every one after the first has three digits."] }
+      "hints": ["Separate the symbol, the sign, the groups and the decimals before you convert anything.", "CultureInfo.GetCultureInfo(culture).NumberFormat has NumberGroupSeparator and NumberDecimalSeparator.", "Split by the group separator. With more than one group, every one after the first has three digits."] },
+    {"title": "Parse a timeout from memory", "file": "Memory.cs", "memory": true, "instruction": "Write Memory.Seconds(text) returning a double. Accept a positive finite invariant number with NumberStyles.Float syntax. Reject grouping, malformed input, zero, negative and non-finite values with FormatException. Leave the caller’s culture unchanged.", "hints": ["A successful parse can still return infinity.", "Use double.TryParse with NumberStyles.Float and CultureInfo.InvariantCulture, then check double.IsFinite."]}
   ],
   "mistakes": [
     { "step": 1, "file": "Texts.cs", "find": "decimal.Parse(text, NumberStyles.Number, CultureInfo.GetCultureInfo(\"de-DE\"))", "replace": "decimal.Parse(text, NumberStyles.Number)", "says": "on a computer with en-US" },
@@ -34,6 +35,8 @@
     { "step": 5, "file": "Texts.cs", "find": "CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo", "replace": "CultureInfo.CurrentCulture = CultureInfo", "says": "set both cultures" },
     { "step": 6, "file": "Texts.cs", "find": ".Select(c => char.IsWhiteSpace(c) ? ' ' : c)", "replace": ".Where(c => !char.IsWhiteSpace(c))", "says": "do not remove spaces" },
     { "step": 7, "file": "PriceReader.cs", "find": "if (groups.Length > 1 && (groups[0].Length > 3 || groups[1..].Any(g => g.Length != 3))) throw Wrong();", "replace": "", "says": "groups have three digits" },
-    { "step": 7, "file": "PriceReader.cs", "find": "var group = Space(format.NumberGroupSeparator);", "replace": "var group = format.NumberGroupSeparator;", "says": "in fr-FR" }
+    { "step": 7, "file": "PriceReader.cs", "find": "var group = Space(format.NumberGroupSeparator);", "replace": "var group = format.NumberGroupSeparator;", "says": "in fr-FR" },
+    {"step": 8, "file": "Memory.cs", "find": "NumberStyles.Float", "replace": "NumberStyles.Float | NumberStyles.AllowThousands", "says": "invalid timeout 1,500"},
+    {"step": 8, "file": "Memory.cs", "find": "double.IsFinite(value) && ", "replace": "", "says": "invalid timeout 1e999"}
   ]
 }

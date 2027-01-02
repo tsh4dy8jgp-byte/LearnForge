@@ -269,24 +269,26 @@ public sealed class CommandLine(Kit kit, TextWriter output)
         var labs = names.Length > 0 ? names.SelectMany(n => exams.FirstOrDefault(e => e.Name == n)?.Tasks ?? [kit.Find(n)]).ToArray() : [.. kit.All(), .. exams.SelectMany(e => e.Tasks)];
         var verifier = new LabVerifier(desk.Checker);
         var failed = 0;
+        var incomplete = 0;
         foreach (var lab in labs)
         {
             var (problems, skipped) = await verifier.Verify(lab, cancel, exam: lab.Folder.StartsWith(kit.ExamsFolder));
-            output.WriteLine($"{(problems.Count == 0 ? "ok  " : "FAIL")} {lab.Name}: {lab.Definition.Steps.Length} steps, {lab.Definition.Mistakes.Length} planted mistakes" + (skipped.Count > 0 ? $", {skipped.Count} steps skipped" : ""));
+            output.WriteLine($"{(problems.Count > 0 ? "FAIL" : skipped.Count > 0 ? "skip" : "ok  ")} {lab.Name}: {lab.Definition.Steps.Length} steps, {lab.Definition.Mistakes.Length} planted mistakes" + (skipped.Count > 0 ? $", {skipped.Count} steps skipped" : ""));
             foreach (var reason in skipped) output.WriteLine($"     skip {reason}");
             foreach (var problem in problems) output.WriteLine($"     {problem}");
-            failed += problems.Count > 0 ? 1 : 0;
+            if (problems.Count > 0) failed++;
+            else if (skipped.Count > 0) incomplete++;
         }
-        output.WriteLine($"{labs.Length - failed} of {labs.Length} labs verified");
+        output.WriteLine($"{labs.Length - failed - incomplete} of {labs.Length} labs verified, {incomplete} incomplete");
         return failed == 0 ? 0 : 1;
     }
 
     private async Task<int> VerifyCourse()
     {
         var pack = Path.GetFullPath(Path.Combine(kit.Root, "..", "..", "packs", "dotnet-test-automation.json"));
-        var (count, compiledOnly, fragments, problems) = await new CourseVerifier(kit).Verify(pack, Path.Combine(kit.Root, "course-evidence.json"));
+        var (count, diagnostics, fragments, problems) = await new CourseVerifier(kit).Verify(pack, Path.Combine(kit.Root, "course-evidence.json"));
         foreach (var problem in problems) output.WriteLine(problem + "\n");
-        output.WriteLine($"{count} checks ({compiledOnly} compile only), {problems.Count} problems, {fragments} fragments not run");
+        output.WriteLine($"{count} checks ({diagnostics} expected compiler errors), {problems.Count} problems, {fragments} skipped" + (fragments > 0 ? " (set LAB_VERIFY_MONGO=1 for Docker examples)" : ""));
         return problems.Count == 0 ? 0 : 1;
     }
 }

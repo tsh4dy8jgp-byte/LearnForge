@@ -101,6 +101,8 @@ jobs:
       - run: ./lab verify
       - run: ./lab verify-course
         if: runner.os == 'Linux'
+        env:
+          LAB_VERIFY_MONGO: '1'
       - name: Start a lab through the Windows launcher
         if: runner.os == 'Windows'
         shell: cmd

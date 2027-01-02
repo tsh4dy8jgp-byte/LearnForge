@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.8.0",
+ "version": "1.8.1",
  "title": ".NET test automation, senior level",
  "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
@@ -390,7 +390,7 @@
     {
      "kind": "text",
      "title": "How this course works",
-     "text": "Each stop has a short guide, a lesson about what goes wrong in real projects, a lab, practice questions and flashcards. Plan about seven hours a week. Lessons and questions live in LearnForge. Labs run in a folder on your own computer, in your own editor."
+     "text": "Allow about 46 hours for six weeks, including the checkpoints, and up to six hours for refreshers. Reserve four extra hours in January within that 46 for Delegates, Custom attributes, Streams and Async and await. For each problem, predict the result, fix the fault and defend the choice. Use your editor for the local lab and LearnForge for questions."
     },
     {
      "kind": "callout",
@@ -2090,6 +2090,11 @@
      "text": "An artifact folder that collects screenshots for each test and deletes itself unless the test failed. Two tests may have the same name, and a file name may try to leave the folder."
     },
     {
+     "kind": "example",
+     "title": "From an empty file",
+     "text": "Write Memory.Optional(load, fallback) for a parameterless loader and fallback of any result type. Invoke the loader once. Use the fallback for FileNotFoundException and let every other error reach the caller unchanged."
+    },
+    {
      "kind": "callout",
      "title": "Then explain it",
      "text": "Say aloud what your folder does when deleting fails because a browser still holds a file, and why you chose that."
@@ -3505,7 +3510,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start reflection\n./lab watch\n\n# Windows\n.\\lab start reflection\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start reflection\n./lab watch\n\n# Windows\n.\\lab start reflection\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -3758,7 +3763,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start custom-attributes\n./lab watch\n\n# Windows\n.\\lab start custom-attributes\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start custom-attributes\n./lab watch\n\n# Windows\n.\\lab start custom-attributes\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -4123,7 +4128,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start streams\n./lab watch\n\n# Windows\n.\\lab start streams\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start streams\n./lab watch\n\n# Windows\n.\\lab start streams\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -4350,7 +4355,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start async-await\n./lab watch\n\n# Windows\n.\\lab start async-await\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start async-await\n./lab watch\n\n# Windows\n.\\lab start async-await\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -4557,7 +4562,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start async-faults\n./lab watch\n\n# Windows\n.\\lab start async-faults\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start async-faults\n./lab watch\n\n# Windows\n.\\lab start async-faults\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -4573,6 +4578,11 @@
      "kind": "text",
      "title": "The challenge",
      "text": "BackgroundJobs keeps hold of work beside a test. No failure may get lost, and a job that was only cancelled has not failed."
+    },
+    {
+     "kind": "example",
+     "title": "Before adding a retry",
+     "text": "Cancel the first attempt. If the call count grows, your handler treats a stop request as a transient fault. In a service client, also restrict retries to known transient failures and require safe replay."
     },
     {
      "kind": "callout",
@@ -4823,7 +4833,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start ef-core\n./lab watch\n\n# Windows\n.\\lab start ef-core\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start ef-core\n./lab watch\n\n# Windows\n.\\lab start ef-core\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -5022,7 +5032,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start mongodb\n./lab watch\n\n# Windows\n.\\lab start mongodb\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start mongodb\n./lab watch\n\n# Windows\n.\\lab start mongodb\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -5246,7 +5256,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start libraries\n./lab watch\n\n# Windows\n.\\lab start libraries\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start libraries\n./lab watch\n\n# Windows\n.\\lab start libraries\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -5472,7 +5482,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start cultures\n./lab watch\n\n# Windows\n.\\lab start cultures\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start cultures\n./lab watch\n\n# Windows\n.\\lab start cultures\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -5488,6 +5498,11 @@
      "kind": "text",
      "title": "The challenge",
      "text": "PriceReader turns \"1.234,50 €\" into a number and a currency, and refuses \"1.50 €\" in a German shop."
+    },
+    {
+     "kind": "example",
+     "title": "From an empty file",
+     "text": "Write Memory.Seconds(text) returning a double. Accept a positive finite invariant number with NumberStyles.Float syntax. Reject grouping, malformed input, zero, negative and non-finite values with FormatException. Leave the caller’s culture unchanged."
     },
     {
      "kind": "callout",
@@ -5796,7 +5811,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start nunit\n./lab watch\n\n# Windows\n.\\lab start nunit\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start nunit\n./lab watch\n\n# Windows\n.\\lab start nunit\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -5991,7 +6006,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start nunit-extensions\n./lab watch\n\n# Windows\n.\\lab start nunit-extensions\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start nunit-extensions\n./lab watch\n\n# Windows\n.\\lab start nunit-extensions\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -6159,7 +6174,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start assertions\n./lab watch\n\n# Windows\n.\\lab start assertions\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start assertions\n./lab watch\n\n# Windows\n.\\lab start assertions\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -6389,7 +6404,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start xunit-migration\n./lab watch\n\n# Windows\n.\\lab start xunit-migration\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start xunit-migration\n./lab watch\n\n# Windows\n.\\lab start xunit-migration\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -6569,7 +6584,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start parallel-runs\n./lab watch\n\n# Windows\n.\\lab start parallel-runs\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start parallel-runs\n./lab watch\n\n# Windows\n.\\lab start parallel-runs\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -6752,7 +6767,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start rest-and-files\n./lab watch\n\n# Windows\n.\\lab start rest-and-files\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start rest-and-files\n./lab watch\n\n# Windows\n.\\lab start rest-and-files\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -6920,7 +6935,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start graphql\n./lab watch\n\n# Windows\n.\\lab start graphql\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start graphql\n./lab watch\n\n# Windows\n.\\lab start graphql\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -7207,7 +7222,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start resilience\n./lab watch\n\n# Windows\n.\\lab start resilience\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start resilience\n./lab watch\n\n# Windows\n.\\lab start resilience\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -7385,7 +7400,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start stubs\n./lab watch\n\n# Windows\n.\\lab start stubs\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start stubs\n./lab watch\n\n# Windows\n.\\lab start stubs\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -7712,7 +7727,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start contracts\n./lab watch\n\n# Windows\n.\\lab start contracts\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start contracts\n./lab watch\n\n# Windows\n.\\lab start contracts\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -8100,7 +8115,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start framework-waits\n./lab watch\n\n# Windows\n.\\lab start framework-waits\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start framework-waits\n./lab watch\n\n# Windows\n.\\lab start framework-waits\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -8319,7 +8334,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start code-review\n./lab watch\n\n# Windows\n.\\lab start code-review\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start code-review\n./lab watch\n\n# Windows\n.\\lab start code-review\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -8413,8 +8428,8 @@
     },
     {
      "kind": "code",
-     "title": "The commands",
-     "text": "# what is on main, and not in production?\ngit log --oneline v1.4.0..main\n\n# start from production\ngit switch -c hotfix/1.4.1 v1.4.0\ngit commit -am \"Round prices half up\"\ngit tag -a v1.4.1 -m \"Round prices half up\"\n\n# and back to main\ngit switch main\ngit merge hotfix/1.4.1"
+     "title": "Inside a disposable copy of the lab repository · Bash",
+     "text": "# what is on main, and not in production?\ngit log --oneline v1.4.0..main\n\n# start from production\ngit switch -c hotfix/1.4.1 v1.4.0\nprintf 'round=half-up\\n' > price.txt\ngit commit -am \"Round prices half up\"\ngit tag -a v1.4.1 -m \"Round prices half up\"\n\n# and back to main\ngit switch main\ngit merge hotfix/1.4.1"
     },
     {
      "kind": "text",
@@ -8575,7 +8590,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start delivery-and-git\n./lab watch\n\n# Windows\n.\\lab start delivery-and-git\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start delivery-and-git\n./lab watch\n\n# Windows\n.\\lab start delivery-and-git\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -8752,7 +8767,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start suite-trust\n./lab watch\n\n# Windows\n.\\lab start suite-trust\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start suite-trust\n./lab watch\n\n# Windows\n.\\lab start suite-trust\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",
@@ -9013,7 +9028,7 @@
     {
      "kind": "code",
      "title": "Start, in the folder labs/dotnet",
-     "text": "# Linux and macOS\n./lab start estimate-and-strategy\n./lab watch\n\n# Windows\n.\\lab start estimate-and-strategy\n.\\lab watch\n\n# Or in the browser, on every system\nlab serve"
+     "text": "# Linux and macOS\n./lab start estimate-and-strategy\n./lab watch\n\n# Windows\n.\\lab start estimate-and-strategy\n.\\lab watch\n\n# Browser on Linux or macOS\n./lab serve\n# Browser on Windows\n.\\lab serve"
     },
     {
      "kind": "text",

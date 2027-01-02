@@ -50,7 +50,7 @@ make check-content
 docker compose build
 ~~~
 
-The labs of the .NET course have a solution of their own, `labs/dotnet/Labs.slnx`, which is not part of `LearnForge.slnx`. This runs the tests of the lab engine, every code sample of the course, and every lab with its planted mistakes:
+The labs of the .NET course have a solution of their own, `labs/dotnet/Labs.slnx`, which is not part of `LearnForge.slnx`. Run the lab engine tests, course examples and planted mistakes with the following command. Set `LAB_VERIFY_MONGO=1` with Docker running to include the three MongoDB course examples. See the [kit instructions](../labs/dotnet/README.md) for image setup.
 
 ~~~sh
 make check-dotnet-labs

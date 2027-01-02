@@ -1,6 +1,6 @@
 # .NET test automation: subject brief
 
-Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.4.0. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
+Source: [`packs/dotnet-test-automation.json`](../../packs/dotnet-test-automation.json), version 1.8.1. Map: [`packs/dotnet-test-automation.design.json`](../../packs/dotnet-test-automation.design.json). Labs: [`labs/dotnet`](../../labs/dotnet/README.md).
 
 The first half is ready: six weeks, all refreshers, the diagnostic and two checkpoints. Five stops of the second half are open too: waits, code review, delivery and Git, a trusted suite, and strategy. The map shows the rest as planned.
 
@@ -10,7 +10,7 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | --- | --- |
 | Outcome | Explain, write and defend test automation code at senior level |
 | Starting point | An experienced test automation engineer whose C# is rusty |
-| Time | About 46 hours in six weeks: 7 hours a week, and about four more, and up to 6 hours of refreshers that can be skipped. The five open stops of the second half take about 8 hours more |
+| Time | 46 h 22 min over six weeks including exams, up to 6 h of optional refreshers and 8 h for the five open follow-ons |
 | Goal type | Mastery: a stop is finished by answering practice questions, not by reading |
 | After each topic | Write it without help, find the fault in a broken version, defend the trade-off aloud |
 | Target | .NET 10 and C# 14 |
@@ -51,22 +51,53 @@ The first half is ready: six weeks, all refreshers, the diagnostic and two check
 | Resilience | 20 | 20 | 60 | 100 min |
 | Stubs with WireMock.Net | 15 | 15 | 45 | 75 min |
 | Contract tests with Pact | 25 | 25 | 75 | 125 min |
-| A safe retry | 30 |  |  | 30 min |
+| A safe retry (5 guide, 25 experiment) | 30 |  |  | 30 min |
 | Waits that belong in the framework | 20 | 20 | 50 | 90 min |
-| Review test code | 25 | 25 | 60 | 110 min |
-| Delivery, Git and hotfixes | 25 | 25 | 60 | 110 min |
+| Review test code | 25 | 35 | 60 | 120 min |
+| Delivery, Git and hotfixes | 25 | 35 | 60 | 120 min |
 | A suite that people trust | 12 | 13 | 35 | 60 min |
-| Estimate and defend a strategy | 20 | 45 | 40 | 105 min |
+| Estimate and defend a strategy | 20 | 30 | 40 | 90 min |
 | Checkpoint 1: written 50, practical 45, spoken 15 | | | | 110 min |
 | Checkpoint 2: written 50, practical 45, spoken 15 | | | | 110 min |
 
-Each refresher leaves 15 minutes for practice. Week 1 takes 6 h 55 min. Week 2 takes 7 h 13 min. Week 3 takes 8 h 18 min. Week 4 takes 7 h 11 min. Week 5 takes 7 h 18 min. Week 6 takes 9 h 47 min. The five stops of the second half take 7 h 55 min. Exams are included, practice questions and flashcards are not. The six weeks have about 47 hours: seven a week, and about five more, mainly for delegates, async code, attributes, streams and contract tests. Week 6 is the longest. Leave its checkpoint for the weekend after it, if you need to. These are estimates from the size of the tasks. No learner has measured them.
+Allow 15 minutes of practice on top of each refresher, bringing it to 90 minutes. For the core stops, use a few practice questions and an oral defence within the study blocks. Completing the entire question bank and revisiting every flashcard takes additional time. These are estimates, pending a timed learner pilot.
+
+| Week in 2027 | Main work | Core time | Optional |
+| --- | --- | --- | --- |
+| 4–10 Jan | Setup, diagnostic, types, LINQ, configuration | 6 h 35 min | 3 h |
+| 11–17 Jan | Delegates through the logger project | 7 h 13 min | |
+| 18–24 Jan | Reflection through async faults | 8 h 18 min | |
+| 25–31 Jan | Data, packages, cultures and checkpoint 1 | 7 h 11 min | |
+| 1–7 Feb | Runners, migration and shared state | 7 h 18 min | 1 h 30 min |
+| 8–14 Feb | HTTP, resilience, contracts, cross-check and checkpoint 2 | 9 h 47 min | 1 h 30 min |
+
+The totals include an hour each for extra work on delegates, attributes, streams and async in January. The 125 minutes for Pact include 30 minutes on the consumer and provider roles. Week 6 is heavy. To stay inside the calendar, reserve the final weekend for the two checkpoint papers and the oral review. If a refresher is waived, use that slot to bring the HTTP and GraphQL guides forward.
+
+## Where to spend a second attempt
+
+The previous edition covered the topic names. The largest gaps appeared when an answer could be right for the wrong reason, when a declaration compiled without its behaviour being exercised, or when a failure looked like a successful test. Version 1.8.1 preserves all prior objective, lesson, question and family IDs. The 38 open stops include the diagnostic and the retry experiment. There are 108 lessons, 398 questions and 288 flashcard notes.
+
+| Observed difficulty | Repeat this experiment | Evidence for a spoken answer |
+| --- | --- | --- |
+| A green last delegate hides an earlier veto | Trace a multicast Func, insert a throwing check, then collect each outcome in invocation order | Distinguish calls made, values retained and the first fault. Carry the distinction into the event logger. |
+| Assuming equal records are independent | Compare identity, equality and mutation for a class, record and record struct. Mutate a list behind a view and a snapshot. | Explain what the assignment copies and which nested data still has aliases. |
+| Treating every file failure as optional | Rebuild the generic fallback loader. Fail it with a missing file and with an unreadable one. | Name the one exception the caller agreed to recover from. |
+| Metadata appears to run by itself | Inspect a method, read its attributes, count constructor calls and change a run through NUnit | Locate the reader and explain who acts on the metadata. |
+| An empty attachment has several causes | Repair buffering, an advanced cursor and premature disposal independently | Predict length, next read and ownership at each boundary. |
+| Seeing only one failed task | Start both calls, await the join, inspect every fault and separately test cancellation. Find an async void helper during review. | Identify the task the runner owns and what it can actually observe. |
+| A passing test hides a data error | Compare EF InMemory and SQLite enforcement. Parse the same decimal under two cultures and reject invalid timeout input. | Separate a database constraint from an object check, and a valid parse from the intended number. |
+| Migration changes fixture lifetimes | Move setup and disposal, run two test instances, then share only the expensive resource | Explain the isolation boundary and why serialising a shared driver is temporary. |
+| A client timeout hides a committed write | Count orders and attempts, reuse a key, open a breaker, then vary retry, timeout and replay choices | Explain which component prevents duplication and which limits pressure. |
+| A healthy provider breaks a client | Generate a Pact as the consumer and verify a compatible addition and an incompatible change | Distinguish a consumer obligation from business correctness. |
+| Release advice lacks evidence | Put waits in a wrapper, rank review faults, break generated tests, inspect the hotfix ancestry and classify every failure | Give the numerator, denominator, release condition and owner of the remaining risk. |
+| A single estimate looks precise | Turn ten observations into a range, vary the work mix and defend omitted coverage | State fixed effort, uncertainty, basic access checks and the observation that would change the plan. |
+
+For a later expansion, carry the same checkout from the wait exercise to a real browser, use a redacted request trace to explain a duplicate write, then publish first-attempt failures and retry counts separately in a pipeline report. These are ideas for the planned line. They carry no mastery credit today.
 
 ## Assumptions
 
-Nobody confirmed these:
-
 - The course is in English, and the learner has an editor with C# support.
+- Plan both week 1 refreshers unless the diagnostic shows at least four of five correct in each relevant group. With three, read the summary and try the final steps. Below three, do the full lab. The five questions in each group use separate families.
 - **All four refreshers are in the first part**, although two belong to weeks 5 and 6. The diagnostic in week 1 asks about all of them.
 - **The diagnostic is a stop of its own.** Its 30 questions count for their real topic first and for this stop second. A blueprint that draws only on this stop therefore always gives the same 30 questions. After a bad result the stop stays open until the missed questions are answered in practice. It blocks no other stop.
 - **Refreshers depend on each other** on the map, because a line needs an order. No senior stop depends on a refresher. The lessons name them in a list "You should already know".
@@ -75,12 +106,12 @@ Nobody confirmed these:
 - **A right result needs a reason.** Each senior stop has one question that asks for both. The labs ask why a step works, and the language labs end with a method from an empty file. The sentences stay on the learner's computer, and nobody grades them.
 - **Common mistakes are in the material on purpose**: as tempting options, and as planted faults in the labs.
 - **Each checkpoint hangs on a stop**: checkpoint 1 on Cultures and formatting, and checkpoint 2 on Contract tests with Pact. Their questions count for the stop that each one tests.
-- **A checkpoint has 30 fixed questions and passes with 23**, because 75% of 30 is 22.5. Its six easier questions count for refreshers only.
+- **Each checkpoint reserves its 30 questions** with `reserveFixedPapers`. The 50-minute paper passes at 22.5 points out of 30 (75%). Partial credit makes this different from rounding up to 23. Six questions target refresher objectives. The papers contain 19 and 16 questions with code respectively.
 - **Checkpoint 2 has 20 questions from weeks 5 and 6**, easier ones included, and 10 from weeks 1 to 4. More than a third ask for a cause or a trade-off.
 - **The cross-check is a stop of its own** without practice questions, because its one question covers three skills.
 - **Polly 8 is taught with its own words**, pipelines and strategies. The course says once that older code calls them policies.
 - **Estimates and strategy are not graded.** The lab checks the arithmetic and the lists. For the rest there is a model answer with a scoring guide.
-- **The Git lab checks the history, not the commands.** It builds a repository in a temporary folder, without the settings of the learner.
+- **The Git lab checks the resulting history.** It builds a temporary repository with a production tag and unfinished commits, isolated from the learner’s Git settings.
 - **Waits are taught without a browser.** The lab has a small page on a clock that the check moves. Real browsers belong to the planned stop Web UI.
 - **"Unseen" tasks are a matter of trust.** The practical tasks are in the public repository.
 
@@ -104,39 +135,30 @@ The kit compiles the learner's files in memory and runs each step in a process w
 | Shouldly | 4.3.0 | Available in the labs |
 | Microsoft.EntityFrameworkCore.Sqlite and .InMemory | 10.0.16 | Labs and lessons. InMemory only to show what it cannot find |
 | MongoDB.Driver | 3.14.2 | Labs and lessons |
-| Testcontainers.MongoDb | 4.17.0 | One lesson sample, which is compiled and not run |
+| Testcontainers.MongoDb | 4.17.0 | Live container example in the author checks |
 | xunit.v3.assert, .extensibility.core and .runner.inproc.console | 4.0.4 | Labs and lessons. The kit runs xUnit tests in its own process |
 | Polly | 8.9.1 | Labs, lessons and the cross-check |
 | WireMock.Net | 2.39.0 | Labs and lessons |
 | PactNet | 5.1.0 | Labs and lessons, with files and without a broker |
-| RestSharp | 114.1.0 | One lesson sample, which is compiled and not run |
+| RestSharp | 114.1.0 | Lesson sample exercised by a local probe |
 | Microsoft.Extensions.TimeProvider.Testing | 11.1.0 | Checks that need no real time |
 | MongoDB image | 8.0 | MongoDB lab |
 | Microsoft.CodeAnalysis.CSharp | 5.13.0 | The lab kit |
 
-All were the latest stable versions on nuget.org on 2027-01-02. They are pinned only in `labs/dotnet/Directory.Packages.props`. FluentAssertions 8 and later needs a paid licence for commercial use, so the course names Shouldly and AwesomeAssertions instead.
+The kit pins NuGet dependencies in [Directory.Packages.props](../../labs/dotnet/Directory.Packages.props). Package listings checked on 2027-01-02 support the selected pins for [NUnit](https://www.nuget.org/packages/NUnit/5.1.0), [xunit.v3](https://www.nuget.org/packages/xunit.v3/4.0.4), [Polly](https://www.nuget.org/packages/Polly/8.9.1), [WireMock.Net](https://www.nuget.org/packages/WireMock.Net/2.39.0), [PactNet](https://www.nuget.org/packages/PactNet/5.1.0), [RestSharp](https://www.nuget.org/packages/RestSharp/114.1.0), [MongoDB.Driver](https://www.nuget.org/packages/MongoDB.Driver/3.14.2), [Testcontainers](https://www.nuget.org/packages/Testcontainers/4.17.0) and [EF Core SQLite](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite/10.0.16). Keep EF Core on the 10 line for this target. The assertion exercises use Shouldly and avoid a commercial Fluent Assertions 8 dependency.
 
 ## Checks and limits
 
-What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
+Verified on macOS with .NET SDK 10.0.400 on 2027-01-02 for the 1.8.1 pack.
 
-- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 440 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
-- `lab verify-course`: all 346 code samples, "What does this print?" keys and results in questions.
-- The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
-- One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.
-- Both checkpoints in the app with a fresh database: no key reaches the browser, and no practice session contains one of their questions.
-- The tests of the lab kit: time limits, processes that are left behind, compiler errors, skipped steps, and files that must not be overwritten.
-- The statements about the life cycle of NUnit, and about runs without tests, in a separate project with the packages above.
-- `learnforge lint --strict` for the pack and `learnforge check` for its map.
+- `make check-content` included strict lint and the network design check. The repository .NET tests, web tests and production web build ran separately.
+- In `labs/dotnet`, `dotnet test Labs.slnx -c Release` covers the checker, compilation, timeouts, child processes, skipped steps, file preservation, local page access, session tokens and interactive example outputs.
+- `./lab verify` checked 36 labs (287 steps) and six practical tasks (25 steps). Solutions passed, starters failed and all 462 planted mistakes produced their intended feedback. MongoDB ran in Docker. The Git lab used disposable repositories.
+- `LAB_VERIFY_MONGO=1 ./lab verify-course` completed 367 checks with zero skips. Of these, 358 ran code and nine checked intended compiler errors. The checks include 39 output questions, all walk cases, annotated examples and 27 retry combinations each measured in four situations. Declarations have executable probes. Pact and Testcontainers checks compare the measured result separately from variable service logs.
+- The Git lesson and log question ran against a separate tagged repository. The project and central versions examples restored from NuGet.org, restored again in locked mode and packed Shop.TestKit 1.2.0. NuGet listed both mapped feeds. The example company endpoint was never contacted. Five verifier tests ran with the lesson’s runsettings.
+- A scripted run completed Delegates through both the CLI and the local page in headless Chromium. The browser used keyboard input, including hints, cancelling reset and comparing a reason. File edits happened outside the browser.
 
-What was not:
-
-- CI is set up to run the labs on Linux, macOS and Windows, but it had not run on this date. Nothing was tried on Linux or macOS.
-- The life cycle of xUnit and NUnit, the faults of WireMock.Net and the errors of PactNet come from runs with the versions above. Other versions may differ.
-- A Pact broker and GraphQL servers of real products were not used. The labs have small servers of their own.
-- Selenium, Playwright and Stryker.NET are described from their documentation. The course has no code that uses them.
-- No person has used the page with a screen reader.
-- No subject expert has reviewed the content.
+This run did not test the Windows and Linux launchers locally. The CI matrix covers all three platforms and opts into the Docker lesson probes on Linux. Earlier Windows results belong to the earlier edition. The current checks do not include a screen reader session, a human panel, a real Pact broker, a production GraphQL server or a timed learner pilot. Waits use a controlled clock. The browser smoke test exercises the lab page, separate from the planned browser automation topic.
 
 ## Sources
 

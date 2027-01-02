@@ -49,8 +49,18 @@ public class DotnetCourseTests
     }
 
     [Fact]
+    public void Checkpoint_two_devotes_twenty_questions_to_runners_and_apis()
+    {
+        string[] topics = ["test-runner-basics", "nunit-in-depth", "extending-nunit", "custom-assertions",
+            "xunit-migration", "parallel-runs", "api-testing-basics", "rest-files", "graphql", "resilience", "wiremock", "pact"];
+        var ids = Course.Blueprints.Single(b => b.Id == "checkpoint-2").QuestionIds!;
+        Assert.Equal(20, Course.Questions.Count(q => ids.Contains(q.Id) && topics.Contains(q.ObjectiveIds[0])));
+    }
+
+    [Fact]
     public void Practice_never_shows_a_question_of_a_checkpoint()
     {
+        Assert.True(Course.ReserveFixedPapers);
         var reserved = Course.Blueprints.Where(b => b.QuestionIds is { Length: > 0 }).SelectMany(b => b.QuestionIds!).ToHashSet();
         Assert.NotEmpty(reserved);
         foreach (var practice in Course.Blueprints.Where(b => b.QuestionIds is not { Length: > 0 }))

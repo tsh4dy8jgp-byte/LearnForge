@@ -6,6 +6,7 @@ public static class Memory
         for (var attempt = 1; ; attempt++)
         {
             try { return await action(); }
+            catch (OperationCanceledException) { throw; }
             catch when (attempt < attempts) { }
         }
     }

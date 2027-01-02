@@ -167,3 +167,17 @@ public static class Step10
         Check.Equal(("pay-2", "pay-3"), (Path.GetFileName(second.Path), Path.GetFileName(third.Path)), "the names of the next two folders for the same test", "ArtifactFolder: a folder that already exists");
     }
 }
+
+public static class Step11
+{
+    public static void Run()
+    {
+        var calls = 0;
+        Check.Equal(1, Memory.Optional(() => ++calls, 9), "one successful read", "Optional: invoke the loader once");
+        Check.Equal(1, calls, "calls", "Optional");
+        Check.Equal("local", Memory.Optional(() => throw new FileNotFoundException(), "local"), "the missing file fallback", "Optional");
+        var failure = new IOException("storage unavailable");
+        var caught = Check.Throws<IOException>(() => Memory.Optional(() => throw failure, 7), "a storage error", "Optional: distinguish missing files from other I/O errors");
+        Check.That(ReferenceEquals(caught, failure), "the original error", "a replacement", "Optional: keep the cause");
+    }
+}
