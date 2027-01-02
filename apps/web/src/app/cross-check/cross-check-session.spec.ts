@@ -74,14 +74,14 @@ const outcome = (passed: boolean, run: number): RunResult => ({
   ],
 });
 
-async function render() {
+async function render(value = attempt()) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   vi.spyOn(TestBed.inject(ActivatedRoute).snapshot.paramMap, 'get').mockReturnValue('attempt-1');
   const fixture = TestBed.createComponent(AttemptPage);
   const http = TestBed.inject(HttpTestingController);
-  http.expectOne('/api/me/attempts/attempt-1').flush(attempt());
+  http.expectOne('/api/me/attempts/attempt-1').flush(value);
   await vi.waitFor(() => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="status"], h1, h2')).not.toBeNull();
@@ -112,6 +112,16 @@ async function render() {
 
 describe('cross-check session', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('names the file when two parts come from the same line', async () => {
+    const value = attempt();
+    value.questions[0].crossCheck!.parts[0].objectiveIds = ['b1'];
+    const { element, choose, run, settle } = await render(value);
+    choose(['good', 'bad']);
+    (await run()).flush(outcome(false, 1));
+    await settle();
+    expect(element.querySelector('#verdict')?.textContent).toBe('right.txt let you down');
+  });
 
   it('names the skill that broke and links back to its stop', async () => {
     const { element, choose, run, settle } = await render();

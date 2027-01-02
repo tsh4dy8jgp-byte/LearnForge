@@ -70,6 +70,7 @@ async function render(attempt: Attempt) {
   const course = http.match('/api/catalog/' + attempt.packId);
   expect(course).toHaveLength(attempt.mode === 'learn' ? 1 : 0);
   course.forEach((r) => r.flush(null, { status: 404, statusText: 'Not found' }));
+  http.match('/api/catalog').forEach((r) => r.flush([]));
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
@@ -180,5 +181,43 @@ describe('attempt timer and mock result', () => {
   it('keeps line breaks in the prompt of an active question', async () => {
     const element = await render(view());
     expect(element.querySelector('.question-card h2')?.classList).toContain('prompt-text');
+  });
+
+  it('shows a long prompt and its case as text to read, and the case again in the results', async () => {
+    const attempt = view();
+    const prompt = 'One fact of many. '.repeat(40);
+    attempt.questions[0] = { ...attempt.questions[0], prompt, scenarioId: 'case' };
+    attempt.scenarios = [{ id: 'case', title: 'A harbour', background: 'It is busy. '.repeat(50) }];
+    const active = await render(attempt);
+    expect(active.querySelector('.question-card h2')?.textContent).toBe('Question 1');
+    expect(active.querySelector('.question-card .prompt-long')?.textContent).toBe(prompt);
+    expect(active.querySelector<HTMLDetailsElement>('.scenario .case-text')?.open).toBe(true);
+    TestBed.resetTestingModule();
+    const finished = await render({
+      ...attempt,
+      status: 'completed',
+      completedAt: attempt.serverTime,
+      results: {
+        q1: {
+          earned: 0,
+          possible: 1,
+          fullyCorrect: false,
+          correct: ['o2'],
+          matches: null,
+          explanation: '',
+        },
+      },
+      summary: {
+        earned: 0,
+        possible: 1,
+        score: 0,
+        correctPercent: 0,
+        eligible: false,
+        freshPercent: 100,
+        passPoints: null,
+        passed: null,
+      },
+    });
+    expect(finished.querySelector('.review-body .case-text')?.textContent).toContain('A harbour');
   });
 });

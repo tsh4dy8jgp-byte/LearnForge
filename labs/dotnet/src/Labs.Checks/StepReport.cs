@@ -5,4 +5,5 @@ public sealed record StepReport(
     StepOutcome Outcome,
     string? Expected = null,
     string? Actual = null,
-    string? Look = null);
+    string? Look = null,
+    bool TestFailed = false);

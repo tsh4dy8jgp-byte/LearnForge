@@ -153,3 +153,22 @@ public static class Step7
         Check.Equal(199, changes, "how often the lines change from one test to another", "Complete: two tests can finish at the same moment");
     }
 }
+
+public static class Step8
+{
+    public static void Run()
+    {
+        int reads = 0;
+        IEnumerable<LogEntry> Rows()
+        {
+            reads++;
+            yield return new(TimeSpan.Zero, LogLevel.Warning, "tax", "late");
+            foreach (var name in new[] { "pay", "Pay", "pay", "cart" })
+                yield return new(TimeSpan.Zero, LogLevel.Error, name, "red");
+        }
+        string[] names = Memory.Failures(Rows());
+        Check.Sequence(["pay", "Pay", "cart"], names, "first error per exact name", "Failures: preserve order and case");
+        Check.Equal(1, reads, "enumerations of a log", "Failures: read once");
+        Check.Sequence(Array.Empty<string>(), Memory.Failures([]), "a clean run", "Failures");
+    }
+}

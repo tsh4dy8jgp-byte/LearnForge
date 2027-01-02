@@ -107,9 +107,14 @@ public sealed class LabChecker(Kit kit)
         foreach (var (broken, index) in tests.Broken.Select((b, i) => (b, i + 1)))
         {
             if (!correct.Contains(broken.Find)) throw new LabException($"The lab itself is broken: {lab.Name} step {number} cannot find \"{broken.Find}\".");
-            var (caught, _) = await Against(correct.Replace(broken.Find, broken.Replace), $"broken{index}");
-            if (caught is { Outcome: StepOutcome.Passed or StepOutcome.Todo })
+            var (caught, execution) = await Against(correct.Replace(broken.Find, broken.Replace), $"broken{index}");
+            // A crash, timeout or build error gives no evidence that a test detected the fault.
+            if (caught is null || execution.TimedOut || execution.ExitCode != 0)
+                return Result(number, step, null, execution);
+            if (caught.Outcome == StepOutcome.Missed && caught.TestFailed) continue;
+            if (caught.Outcome == StepOutcome.Passed)
                 return new(number, step.Title, StepStatus.Missed, $"your tests fail against broken version {index} of {tests.Broken.Length}", "They all pass. " + broken.Clue, tests.Files[0]);
+            return Result(number, step, caught, execution);
         }
         return new(number, step.Title, StepStatus.Passed);
     }

@@ -12,14 +12,15 @@ public static class NextStepPlanner
         // One cross-check can't reach "proficient", so a stop also counts once it is done or tested out.
         var met = (stops ?? []).Where(s => StopEvaluator.Satisfied(s.State)).Select(s => s.ObjectiveId).ToHashSet();
         bool Met(string id) => met.Contains(id) || Proficient(id);
-        var available = pack.AvailableObjectives();
+        // Optional objectives are never suggested; the learner chooses them.
+        var available = pack.RequiredObjectives();
         var crossChecks = pack.CrossCheckObjectives();
-        var byId = pack.Objectives.ToDictionary(o => o.Id);
+        var needs = pack.Needs();
         var canPractice = PaperReservation.AllowsPractice(pack);
         var depths = new Dictionary<string, int>();
         // Prerequisites are validated to be acyclic, so this recursion terminates.
         int Depth(string id) => depths.TryGetValue(id, out var d) ? d
-            : depths[id] = byId[id].Prerequisites.Length == 0 ? 0 : byId[id].Prerequisites.Max(Depth) + 1;
+            : depths[id] = needs[id].Length == 0 ? 0 : needs[id].Max(Depth) + 1;
 
         // Objectives whose questions all sit in case studies cannot be practised alone; point at a session that includes them.
         string? SessionBlueprint(string objectiveId) =>
@@ -32,10 +33,10 @@ public static class NextStepPlanner
         var steps = new List<NextStep>();
         // A completion goal is met by reading, so unread lessons come first in pack order, whatever the mastery.
         if (pack.Goal == CourseGoal.Completion)
-            steps.AddRange(pack.Lessons.Where(l => !completedLessons.Contains(l.Id))
+            steps.AddRange(pack.RequiredLessons().Where(l => !completedLessons.Contains(l.Id))
                 .Select(l => new NextStep(NextStepKind.ReadLesson, ReadingReason(l.ObjectiveIds[0]), l.ObjectiveIds[0], l.Id)));
         var frontier = available.Select((objective, index) => (Objective: objective, Index: index))
-            .Where(x => !Met(x.Objective.Id) && x.Objective.Prerequisites.All(Met))
+            .Where(x => !Met(x.Objective.Id) && needs[x.Objective.Id].All(Met))
             .OrderBy(x => Depth(x.Objective.Id)).ThenBy(x => x.Index);
         foreach (var (objective, _) in frontier)
         {

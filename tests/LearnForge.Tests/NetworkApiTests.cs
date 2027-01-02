@@ -196,6 +196,50 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(HttpStatusCode.Forbidden, (await learner.PostAsync("/api/authoring/designs/publish", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode);
     }
 
+    private static CourseDesign DesignFor(Pack pack) =>
+        DesignEngine.Compile(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "packs", PackId + ".design.json"))).Design! with { PackId = pack.Id };
+
+    private static Task<HttpResponseMessage> PublishDesign(HttpClient client, CourseDesign design) =>
+        client.PostAsync("/api/authoring/designs/publish", new StringContent(Json.Write(design), System.Text.Encoding.UTF8, "application/json"));
+
+    [Theory]
+    [InlineData("""{ "format": "design/1", "fromANewerBuild": true }""")]
+    [InlineData("not json")]
+    public async Task A_stored_design_this_build_cannot_read_only_costs_its_own_pack_the_look(string stored)
+    {
+        var client = await TestApi.Publisher(factory);
+        var pack = await PublishMockPack(client);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+            db.Designs.Add(new() { PackId = pack.Id, Revision = 5, DesignJson = stored, Hash = "newer-build" });
+            await db.SaveChangesAsync();
+        }
+
+        var cards = (await client.GetFromJsonAsync<JsonElement>("/api/catalog")).EnumerateArray().ToDictionary(c => c.GetProperty("id").GetString()!);
+        Assert.Equal(JsonValueKind.Null, cards[pack.Id].GetProperty("design").ValueKind);
+        Assert.Equal("signage", cards[PackId].GetProperty("design").GetProperty("type").GetString());
+        var course = await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + pack.Id);
+        Assert.Equal(JsonValueKind.Null, course.GetProperty("design").ValueKind);
+
+        // The next revision replaces it.
+        (await PublishDesign(client, DesignFor(pack) with { Revision = 6 })).EnsureSuccessStatusCode();
+        Assert.Equal("signage", (await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + pack.Id)).GetProperty("design").GetProperty("type").GetString());
+    }
+
+    [Fact] public async Task A_design_revision_always_leaves_room_for_the_next_one()
+    {
+        var client = await TestApi.Publisher(factory);
+        var design = DesignFor(await PublishMockPack(client));
+        var refused = await PublishDesign(client, design with { Revision = int.MaxValue });
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Contains("from 1 to 1000", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Conflict, (await PublishDesign(client, design with { Revision = 1001 })).StatusCode);
+        (await PublishDesign(client, design with { Revision = 1000 })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Conflict, (await PublishDesign(client, design with { Revision = 2001 })).StatusCode);
+        (await PublishDesign(client, design with { Revision = 2000 })).EnsureSuccessStatusCode();
+    }
+
     [Fact] public async Task Listings_install_a_design_with_the_pack_and_later_designs_alone()
     {
         var root = Directory.CreateTempSubdirectory("learnforge-design-").FullName;
@@ -227,6 +271,10 @@ public sealed class NetworkApiTests(ApiFactory factory) : IClassFixture<ApiFacto
             Assert.Equal("updateAvailable", (await Listing()).GetProperty("state").GetString());
             (await client.PostAsync($"/api/marketplace/{id}/install", null)).EnsureSuccessStatusCode();
             Assert.Equal("soft", (await client.GetFromJsonAsync<JsonElement>("/api/catalog/" + id)).GetProperty("design").GetProperty("corners").GetString());
+            // A revision that could never be followed is not offered, so the listing does not ask for an update that fails.
+            Write(design with { Revision = int.MaxValue }, 15);
+            Assert.Equal("installed", (await Listing()).GetProperty("state").GetString());
+            Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"/api/marketplace/{id}/install", null)).StatusCode);
         }
         finally { Directory.Delete(root, true); }
     }

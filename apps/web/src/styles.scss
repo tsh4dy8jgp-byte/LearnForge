@@ -287,6 +287,16 @@ footer {
   gap: 14px;
 }
 /* Course facts (lesson, question and flashcard counts plus the enrolment button) wrap instead of widening the page. */
+.study-time {
+  margin: 0.75rem 0 0;
+
+  strong {
+    font-size: 1.15em;
+  }
+  span {
+    display: block;
+  }
+}
 .course-facts {
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -1006,6 +1016,32 @@ td {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A long prompt or case is read like a page, not like a heading. */
+.prompt-long,
+.case-text .scenario-background {
+  max-width: 68ch;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.question-card .prompt-long {
+  margin: 24px 0 28px;
+}
+.scenario-background {
+  white-space: pre-wrap;
+}
+.case-text summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review-item:not([open]) .prompt-long {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .choices {
   display: grid;
   gap: 11px;
@@ -1188,6 +1224,18 @@ td {
 .review-number {
   font-size: 0.8rem;
   color: var(--muted);
+}
+.review-item .prompt-long {
+  max-width: none;
+  margin: 0;
+}
+.review-item .case-text {
+  margin-bottom: 16px;
+}
+.review-item .case-text summary {
+  display: list-item;
+  padding: 6px 0;
+  list-style: revert;
 }
 .review-body {
   padding: 0 24px 24px;
@@ -1583,4 +1631,8 @@ lf-mastery-badge {
 @include meta.load-css('modern');
 @include meta.load-css('packs');
 @include meta.load-css('network');
+@include meta.load-css('topics');
+@include meta.load-css('blocks');
 @include meta.load-css('activities');
+@include meta.load-css('frame');
+@include meta.load-css('steps');

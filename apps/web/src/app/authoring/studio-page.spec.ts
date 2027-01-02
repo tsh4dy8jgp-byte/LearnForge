@@ -142,4 +142,47 @@ describe('StudioPage', () => {
     http.expectNone((request) => request.url.startsWith('/api/me/attempts'));
     http.verify();
   });
+
+  async function openStudio() {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    TestBed.inject(Session).user.set({
+      id: 'u1',
+      displayName: 'Author',
+      email: 'author@example.test',
+      publisher: true,
+    });
+    const fixture = TestBed.createComponent(StudioPage);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    TestBed.tick();
+    http.expectOne('/api/authoring/drafts').flush([]);
+    fixture.detectChanges();
+    return { fixture, element: fixture.nativeElement as HTMLElement };
+  }
+  const pick = async (fixture: { whenStable(): Promise<unknown> }, element: HTMLElement, size: number) => {
+    const file = new File(['{}'], 'big.json', { type: 'application/json' });
+    Object.defineProperty(file, 'size', { value: size });
+    const input = element.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+
+  it('accepts a source file of four megabytes', async () => {
+    const { fixture, element } = await openStudio();
+    await pick(fixture, element, 4_000_000);
+    fixture.detectChanges();
+    expect(element.querySelector('.alert.error')).toBeNull();
+  });
+
+  it('rejects a source file over five megabytes', async () => {
+    const { fixture, element } = await openStudio();
+    await pick(fixture, element, 5_000_001);
+    fixture.detectChanges();
+    expect(element.querySelector('.alert.error')?.textContent).toContain(
+      'Source files must be under 5 MB.',
+    );
+  });
 });

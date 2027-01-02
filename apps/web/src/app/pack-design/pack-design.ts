@@ -11,6 +11,7 @@ import { PackLooks } from './pack-look';
     '[class.pack-colors]': '!!colors()',
     '[attr.data-pack-type]': 'look()?.type',
     '[attr.data-pack-corners]': 'look()?.corners',
+    '[attr.data-pack-lessons]': 'look()?.lessons',
     '[attr.data-color-scheme]': "colors() ? (look()?.dark ? 'midnight' : 'pack') : null",
     '[style.--paper]': 'colors()?.paper',
     '[style.--white]': 'colors()?.surface',
@@ -22,6 +23,10 @@ import { PackLooks } from './pack-look';
     '[style.--on-primary]': 'colors()?.onPrimary',
     // --orange is also a text colour, and a pack's accent only has to be readable behind its own text.
     '[style.--orange]': 'colors()?.primary',
+    '[style.--deep-fill]': 'colors()?.deep',
+    // Stays strong in the dark, where the primary colour turns pale.
+    '[style.--strong-fill]': 'look()?.strong?.primary',
+    '[style.--on-strong-fill]': 'look()?.strong?.onPrimary',
     '[style.--accent-fill]': 'colors()?.accent',
     '[style.--on-accent]': 'colors()?.onAccent',
   },

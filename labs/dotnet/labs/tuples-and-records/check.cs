@@ -96,6 +96,11 @@ public static class Step7
         Check.Equal(false, typeof(RunClass).IsValueType, "RunClass: whether an assignment copies", "RunClass");
         Check.Equal(false, typeof(RunRecord).IsValueType, "RunRecord: whether an assignment copies", "RunRecord: an assignment must share the object");
         Check.Equal(true, typeof(RunValue).IsValueType, "RunValue: whether an assignment copies", "RunValue: a record alone is a class");
+        var baseline = new RunRecord("pay", 1.5);
+        var alias = baseline;
+        Check.That(ReferenceEquals(baseline, alias), "shared identity after assignment", "distinct objects", "RunRecord");
+        Check.Equal(false, baseline.Equals(new RunRecord("pay", 2)), "different durations compare unequal", "RunRecord: include Seconds in equality");
+        Check.Equal(false, new RunValue("pay", 1.5).Equals(new RunValue("cart", 1.5)), "different names compare unequal", "RunValue: include Name in equality");
         foreach (var type in new[] { typeof(RunClass), typeof(RunRecord), typeof(RunValue) })
             foreach (var property in type.GetProperties())
                 Check.That(property.SetMethod is not { IsPublic: true } set || set.ReturnParameter.GetRequiredCustomModifiers().Length > 0, $"{type.Name}.{property.Name} without a public set", "it can be set from outside", type.Name);

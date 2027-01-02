@@ -14,4 +14,6 @@ public sealed record CourseProgressDto(
     DateTime? LastActivityAt,
     PackCapabilities Capabilities,
     FlashcardSummaryDto? Flashcards = null,
-    StopProgress[]? Stops = null);
+    StopProgress[]? Stops = null,
+    // Blueprints finished as a mock exam. Only on the course page, not on the dashboard.
+    string[]? FinishedExams = null);

@@ -13,7 +13,7 @@ dotnet run --project tools/cli -- init packs/my-subject.json
 dotnet run --project tools/cli -- check packs/my-subject.json
 ~~~
 
-Use lowercase IDs with letters, numbers, dots, underscores or hyphens. IDs are stable API and analytics identifiers. Increase the semantic version whenever published content changes.
+Use lowercase IDs with letters, numbers, dots, underscores or hyphens. IDs are stable API and analytics identifiers. Increase the semantic version whenever published content changes. The major version may be at most 10,000 above the live release (or above 0 for a new pack), so there is always room for the next one; year-based versions such as `2026.12.27` fit.
 
 Every objective needs at least one lesson and one question. Every lesson and question must link to existing objectives. Every question needs an explanation and a familyId. Use the same family ID for genuinely equivalent variants; use a new family for a new competency or prompt pattern.
 
@@ -54,6 +54,36 @@ A block holds only an ID. Lessons are public, so an answer key never belongs in 
 - Any question kind works except `crossCheck` and case-study questions. The pack needs the `practice` capability.
 - A question used in a lesson never appears in a composed session or a fixed paper, and cannot share its `familyId` with a question that does. Reading a lesson therefore never uses up fresh exam questions. Practice focused on an objective or on mistakes may bring it back.
 - See [`packs/activity-sampler.json`](../packs/activity-sampler.json) for a complete pack.
+
+#### Step-by-step blocks
+
+These blocks join an explanation to the exact line, message or sentence that it explains. They work in every course. Courses with `"lessons": "steps"` in their [design](#designs) use the same look for the whole lesson.
+
+| Kind | Contents | Use |
+| --- | --- | --- |
+| `key` | `title` (a short label, at most 60 characters) and `text` (at most 240) | The one sentence to remember in a section |
+| `walk` | `walk` | A program explained line by line, in up to six cases |
+| `flow` | `flow` | Who sends what to whom, message by message |
+| `beside` | `beside` | Text beside one long program |
+| `stages` | `rows`: a header row and 2–5 rows of name, text and an optional note | The stages something passes through |
+| `timeline` | `timeline` | One run as bars in time, with questions to ask of it |
+| `levels` | `levels` | A setting to switch, and what each level does |
+
+```json
+{ "kind": "walk", "title": "Pay every refund once", "text": "", "walk": {
+  "code": { "language": "python", "source": "paid = {}\nprint(len(paid))" },
+  "parts": ["Start", "Result"], "outputLabel": "Printed",
+  "cases": [{ "title": "Nothing paid", "steps": [
+    { "line": 1, "part": 0, "title": "Start with an empty list", "text": "Nobody has asked yet." },
+    { "line": 2, "part": 1, "title": "Count", "text": "The list is empty.", "output": "0", "questionId": "guess-count" }] }] } }
+```
+
+- **Nothing runs.** Work out `values`, `output` and `total` yourself, best by running the program on your own computer. Lines count from 1. `skipped` strikes lines out, and `wrong` marks a total that should not be.
+- **A step with a `questionId` asks first.** It must be a `single` question without code that no other block shows. The learner's guess is checked by the server and never counts as evidence. The next step is part of the public lesson, so a guess is a pause to think and not a test.
+- **`beside` parts** say how many `lines` they cover, and together they must cover the whole program. `"key": true` marks a part as the sentence to remember.
+- **Code blocks** can have a `plain` view, `{ "text": "…", "bars": [{ "title": "Search", "percent": 50 }] }`, for readers who choose to read without code. Everything after a line `# Result` is shown as what the program prints.
+- **Lines to put in order:** a `sequence` question with `"order": { "before": "def run():", "mistakes": { "<option ID>": { "title": "…", "text": "…" } } }`. A mistake explains what is missing where that line belongs. The texts leave the server only with a verdict, and the solution only when the order is right.
+- **`role`** on a lesson, `lab` or `exercises`, places it after the lessons that teach.
 
 All block content is rendered as text. Blocks cannot contain HTML or Markdown.
 
@@ -110,7 +140,7 @@ In a `writing` question the learner writes one character stroke by stroke. The b
 
 ## Networks
 
-A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan.
+A pack can put its objectives on lines. Where two lines share an objective, learners use both skills together; that stop is an interchange. The course page then opens on a map with routes, and every stop has its own page. [`packs/data-engineering.json`](../packs/data-engineering.json) is a complete example; its [subject brief](subjects/data-engineering.md) records the scope and study plan. [`packs/microsoft-foundry.json`](../packs/microsoft-foundry.json) is a second one ([brief](subjects/microsoft-foundry.md)); its design replaces the map with a [block map](#block-maps).
 
 ```json
 "network": {
@@ -124,8 +154,9 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 ```
 
 - A line lists its objectives in order. Each one must depend, directly or not, on the one before it. The compiler reports what is missing; it never adds prerequisites.
-- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none.
+- A lesson can state `minutes`. Routes add them up and show no time when any stop on the route has none. When every lesson and cross-check has an estimate, the course page also shows the time for the whole course (`StudyTime`): lessons by `role`, cross-checks, and each practice question once. A question of a fixed paper takes the pace of its paper, and the others take the average pace of the blueprints that draw from the bank, or two minutes when there are none. Flashcard reviews are not counted.
 - **Planned lines** (`"planned": true`) show what is coming. A stop that only planned lines reach has no lessons or questions, needs a `summary` on its objective, and cannot be a prerequisite of an available stop. It never counts toward the goal, next steps or routes.
+- **Optional objectives** (`"optional": true` on the objective, in any pack) are open to everyone and required of nobody. Goals, next steps and routes leave them out. An objective that names one as a prerequisite asks for the prerequisites of the optional one instead, so skipping it never holds anything up. At least one objective must be required. Leave optional objectives out of blueprints, or an exam asks about them.
 - To open a planned line, write its lessons and questions, remove `planned`, and publish a new version.
 - Adding a network to an existing pack needs a new version, so it restarts release-scoped readiness once. Mastery and lesson progress carry over.
 
@@ -133,7 +164,7 @@ A pack can put its objectives on lines. Where two lines share an objective, lear
 
 `crossCheck` is a question kind for an interchange. The learner chooses one part per skill, runs several situations, and sees a results table with a verdict for each part. Nothing runs: the author writes the outcome of every combination, and the server looks it up.
 
-- Each part names its slot, the objectives it tests, the text before and after the gap, and feedback for every option. `afterByOption` replaces the text after the gap for one option.
+- Each part names its slot, the objectives it tests, the text before and after the gap, and feedback for every option. `afterByOption` replaces the text after the gap for one option. The result names the line that brings each skill; two parts from the same line are named by their slot text.
 - `outcomes` must cover every combination exactly once, with a result (`right`, `wrong` or `crashed`) for every situation. Only the combination that matches the key may be all `right`, and it must be.
 - Never publish guessed results. Run the real code for every combination, or work each one out by hand and have it checked.
 
@@ -141,20 +172,83 @@ To print literal double braces in a pack, for example in a code sample, write `\
 
 ## Designs
 
-A design is a separate file, `<pack>.design.json`, so a look can change without a new release or any effect on readiness. It has a `revision` that only goes up; publishing a different file under the same revision is refused.
+A design is a separate file, `<pack>.design.json`, so a look can change without a new release or any effect on readiness. It has a `revision` that only goes up, by at most 1000 at a time and starting at 1000 or below, so there is always room for the next one. Publishing a different file under the same revision is refused. If an older build finds a stored design it cannot read, that course keeps the site's look and the others are unaffected.
 
 | Field | Values |
 | --- | --- |
-| `view` | `path`, `network`, `workbook`, `cards` |
-| `type` | `system`, `serif`, `signage`, `condensed`, `rounded` (bundled fonts) |
+| `view` | `path`, `network`, `workbook`, `cards`, `tree`, `blocks` |
+| `type` | `system`, `serif`, `signage`, `condensed`, `rounded`, `grotesque` (bundled fonts) |
 | `corners` | `square`, `soft`, `round` |
-| `palette` | `light`, and optionally `dark`: nine six-digit hex colours each |
+| `palette` | `light`, and optionally `dark`: nine six-digit hex colours each, and optionally `deep`, a stronger background for some parts of a block map |
 | `cover` | a short `mark` and two palette colour names |
+| `lessons` | optional: `steps` shows stops and lessons step by step, with key sentences as bands across the page |
 | `map` | optional: size, one drawn path per line, label sides |
+| `tree` | for the `tree` and `blocks` views: the outline of the course, see [Topic trees](#topic-trees) |
+| `blocks` | for the `blocks` view: the parts of the map, see [Block maps](#block-maps) |
 
 Text pairs need 4.5:1 contrast. Line colours need 4.5:1 against white, because line codes are white text. Designs hold no CSS, fonts, images or links. Every network line, planned ones included, needs a map line that visits its stops in order. Without a `map`, the app draws parallel lines.
 
 A design with an error (`LF120`) never blocks its pack: the course keeps the site's look. `POST /api/authoring/designs/validate` and `learnforge check <pack>.design.json` (next to its pack) explain what is wrong.
+
+### Topic trees
+
+With `"view": "tree"` a course opens on an outline instead of a map. The learner opens a branch, chooses a group, and sees its topics as cards joined by arrows.
+
+```json
+"tree": [
+  { "title": "Agents", "topics": [
+    { "title": "Tools and approval", "objectiveIds": ["function-tools", "mcp-servers"] }
+  ] },
+  { "title": "Final projects", "objectiveIds": ["ship-the-desk"] }
+]
+```
+
+- An entry has either `topics` (a branch) or `objectiveIds` (a group of 1–12 cards). A tree is at most four levels deep, and a branch has at most 20 entries.
+- Every objective of the pack is in the tree exactly once. If a later release no longer fits, the course falls back to its network until the design is updated.
+- The arrows come from the prerequisites. One that another prerequisite already brings is not drawn. Needs in other groups are listed under **Topics you need first** and **Dependent topics**. Put the objectives of a group in learning order, so arrows run from left to right.
+- The pack still needs a `network`: its lines decide which topics are planned and carry skills into cross-checks. The learner does not see them, and pages say topic where a network course says stop. Learners who turn pack designs off see the network.
+
+### Block maps
+
+With `"view": "blocks"` a course opens on one map of the whole course: coloured parts with a block for every topic and exam. Each subject also has a page of its own with large cards. The design needs `blocks`, a `tree` with screens, and a pack with a `network`. [`packs/microsoft-foundry.design.json`](../packs/microsoft-foundry.design.json) is a complete example.
+
+```json
+"blocks": [
+  { "id": "start", "short": "Foundations", "title": "Foundations", "rule": "One after another.",
+    "ground": "paper", "inOneRow": 2, "blocks": [
+      { "column": 0, "row": 0, "objectiveId": "a-first-call",
+        "picture": { "line": "M4 8h40", "accentFill": "M50 8h20v20h-20z" } },
+      { "column": 1, "row": 0, "objectiveId": "choose-a-model" },
+      { "column": 2, "row": 0, "blueprintId": "build", "title": "Build practice", "after": ["choose-a-model"] }
+    ] }
+]
+```
+
+- A part has a `ground`: `paper`, `surface`, `deep`, `ink` or `primary`. The colours come from the palette. The app works out how a done, next, ready, later or exam block looks on each ground.
+- Blocks stand on eight columns. `width` makes one wider; a wide topic is shown as a project. `inOneRow` joins the first blocks of the first row.
+- Every objective of the pack is on the map exactly once. Exams are blueprints, and only open as timed exams when the pack's `assessments` capability is on.
+- Lines come from the prerequisites and join blocks of the same part. `lines` replaces them for one block. An exam names what is best done first in `after`. Lines and "Best after" are advice: every block opens at any time.
+- A `picture` is SVG path data in a box of 96 by 48, as `line`, `fill`, `accentLine` and `accentFill`. Nothing else is accepted.
+- A picture stays in its box. Every point counts, also the control points of curves and the parts of an arc between its ends, and may be at most 2 units outside, for the width of a stroke. An arc has radii of at most 96 and turns by at most 360 degrees. Every command needs all its values. The app also cuts off what is drawn outside the box.
+- Optional objectives get a dashed outline and the word "optional". A switch above the map hides them, and the count and **Next** leave them out.
+- With a `light` palette the course fills the window: a bar in its colours replaces the site's navigation, and its timed mocks have its design as well. See [Appearance](appearance.md#pack-designs).
+- Below about 1060 pixels the lines disappear and the blocks stand in fewer columns, in the order of the file. Put them in learning order.
+
+Each way down the tree has exactly one `screen`, on a branch or on a group. It is the page for everything below that entry:
+
+```json
+"screen": { "title": "Tools and approval", "summary": "Let the agent act.", "ground": "surface",
+  "opening": { "requests": [
+    { "title": "Find booking A17", "text": "Reads only.", "tone": "soft" },
+    { "title": "Pay back 48 euros", "text": "A person decides first.", "tone": "accent" } ] },
+  "cards": [
+    { "column": 0, "row": 0, "objectiveId": "function-tools" },
+    { "column": 1, "row": 0, "width": 2, "crossCheckId": "ask-before-acting", "title": "Pay each refund once" } ] }
+```
+
+- Cards stand on four columns. A card names an objective, a cross-check (by its objective) or a blueprint. Every objective below the entry needs a card. `title` and `summary` replace the pack's words, and `code` shows a few lines of code instead of the picture.
+- `joined` joins the cards of a row. `code` on the screen sets its title in a typewriter face.
+- `opening` is optional and is one of eight pictures: `answer`, `requests`, `source`, `comparison`, `curves`, `terminal`, `form` or `network`. The app draws it and the design gives only the words, so do not put an answer to a question of the course there.
 
 ## Templates
 
@@ -218,7 +312,7 @@ Authors never write option IDs. Each option ID is `o` plus eight hex digits of a
 | LF201 | A key that is the longest option and at least 1.3× (and 10 characters) longer than the mean distractor (single, multiple, each dropdown blank) |
 | LF202 | Across 20+ single-choice questions, the key is the longest (or the shortest) option in more than 40% of them |
 | LF203 | Absolutes (always, never, only, …) only in distractors, or hedges (usually, may, …) only in the key |
-| LF204 | A prompt word of five or more letters repeated in the key but in no distractor |
+| LF204 | A prompt word of five or more letters repeated in the key but in no distractor. In a prompt of 100 words or more, a key that repeats clearly more of its words than every distractor |
 | LF205 | The key's wording appears in the stem (or blank text) while no distractor's does |
 | LF206 | A stem ending in "a" or "an" that only some options fit |
 | LF207 | "All/none of the above", "both A and B" or references to option letters; options are shuffled for every attempt, so positions and letters change |

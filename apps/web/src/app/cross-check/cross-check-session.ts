@@ -4,7 +4,7 @@ import type { CourseCatalogDto, RunResult } from '../api-contracts';
 import { AttemptState } from '../attempts/attempt-state';
 import { lineColors } from '../network/network-geometry';
 import { list, plural } from '../network/stop-words';
-import { PackLooks } from '../pack-design/pack-look';
+import { PackLooks, showsTopics } from '../pack-design/pack-look';
 
 // One part from each skill, several situations, and a verdict for each skill. The server decides every result.
 @Component({
@@ -33,22 +33,31 @@ export class CrossCheckSession {
   });
   protected readonly result = signal<RunResult | null>(null);
   private readonly ran = signal<Record<string, string>>({});
+  protected readonly topics = computed(() =>
+    showsTopics(this.looks.resolve(this.course()?.design)),
+  );
   protected readonly parts = computed(() => {
     const course = this.course();
-    const network = course?.network;
+    // Beside a topic tree, parts go by their files, because lines are not shown there.
+    const network = this.topics() ? undefined : course?.network;
     const colors = network
-      ? lineColors(network, this.looks.resolve(course.design) ? course.design?.map : null)
+      ? lineColors(network, this.looks.resolve(course?.design) ? course?.design?.map : null)
       : undefined;
     const objectives = this.state.attempt()!.objectives;
     const here = this.state.attempt()!.focusObjectiveId ?? '';
-    return this.check().parts.map((part) => {
-      const slot = this.question().slots.find((s) => s.id === part.slotId)!;
-      // The line that carries this part's skill into the interchange.
-      const line = network?.lines.find(
+    // The line that carries each part's skill into the interchange.
+    const lines = this.check().parts.map((part) =>
+      network?.lines.find(
         (l) =>
           l.objectiveIds.includes(here) &&
           part.objectiveIds.some((id) => l.objectiveIds.includes(id)),
-      );
+      ),
+    );
+    return this.check().parts.map((part, i) => {
+      const slot = this.question().slots.find((s) => s.id === part.slotId)!;
+      const line = lines[i];
+      // Two parts on one line would read "Tools held" and "Tools broke", so they go by their files.
+      const shared = lines.filter((l) => l === line).length > 1;
       const chosen = this.choices()[part.slotId] ?? '';
       const option = slot.options.find((o) => o.id === chosen);
       return {
@@ -58,7 +67,8 @@ export class CrossCheckSession {
         chosen,
         chosenText: option?.text,
         after: part.afterByOption?.[chosen] ?? part.after,
-        skill: line?.title ?? slot.text,
+        skill: line && !shared ? line.title : slot.text,
+        label: line ? `${line.title}, ${slot.text}` : slot.text,
         code: line?.code,
         color: line && colors?.get(line.id),
         revisit: part.objectiveIds.map((id) => ({

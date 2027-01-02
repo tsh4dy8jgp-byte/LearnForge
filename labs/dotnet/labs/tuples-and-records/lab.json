@@ -45,6 +45,7 @@
     { "step": 8, "file": "Comparison.cs", "find": "Math.Abs(expected.Total - actual.Total) <= tolerance", "replace": "actual.Total - expected.Total <= tolerance", "says": "the differences of a bad answer" },
     { "step": 8, "file": "Comparison.cs", "find": "        if (ignore.FirstOrDefault(name => !fields.Any(f => f.Field == name)) is { } unknown)\n            throw new ArgumentException($\"Expectation has no field \\\"{unknown}\\\".\", nameof(ignore));\n", "replace": "", "says": "a typo in ignore" },
     { "step": 9, "file": "Memory.cs", "find": "(all.MinBy(r => r.Ms)!, all.MaxBy(r => r.Ms)!)", "replace": "(all.MaxBy(r => r.Ms)!, all.MinBy(r => r.Ms)!)", "says": "the fastest of three runs" },
-    { "step": 9, "file": "Memory.cs", "find": "        if (all.Length == 0) throw new ArgumentException(\"There are no runs.\", nameof(runs));\n", "replace": "", "says": "no runs" }
+    { "step": 9, "file": "Memory.cs", "find": "        if (all.Length == 0) throw new ArgumentException(\"There are no runs.\", nameof(runs));\n", "replace": "", "says": "no runs" },
+    {"step": 7, "file": "Kinds.cs", "find": "record RunRecord(string Name, double Seconds);", "replace": "record RunRecord(string Name, double Seconds) { public bool Equals(RunRecord? other) => Name == other?.Name; }", "says": "include Seconds in equality"}
   ]
 }

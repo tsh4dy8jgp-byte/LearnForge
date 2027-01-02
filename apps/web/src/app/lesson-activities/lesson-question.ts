@@ -8,6 +8,7 @@ import { GradeDetails } from '../assessment/grade-details';
 import { QuestionInput } from '../assessment/question-input';
 import { ApiClient } from '../http/api-client';
 import { ApiError, message } from '../http/api-error';
+import { LineOrder } from '../step-lessons/line-order';
 import { LessonActivityStore, LessonPlace } from './lesson-activity-store';
 
 const empty: Answer = { selected: [], slots: {} };
@@ -15,7 +16,7 @@ const empty: Answer = { selected: [], slots: {} };
 // A question inside a lesson. The server grades it at once; only the first try counts.
 @Component({
   selector: 'lf-lesson-question',
-  imports: [RouterLink, DecimalPipe, QuestionInput, ConfidencePicker, GradeDetails],
+  imports: [RouterLink, DecimalPipe, QuestionInput, ConfidencePicker, GradeDetails, LineOrder],
   template: `
     @if (!store.signedIn()) {
       <p class="muted">
@@ -24,6 +25,12 @@ const empty: Answer = { selected: [], slots: {} };
     } @else if (store.activities.error(); as e) {
       <p class="alert error" role="alert">{{ errorText(e) }}</p>
       <button class="button secondary" (click)="store.activities.reload()">Try again</button>
+    } @else if (question()?.order && question(); as q) {
+      <p class="prompt-text lesson-prompt">{{ q.prompt }}</p>
+      <lf-line-order [question]="q" [result]="result()" [busy]="busy()" (run)="check($event)" />
+      @if (error()) {
+        <p class="alert error" role="alert">{{ error() }}</p>
+      }
     } @else if (question(); as q) {
       <p class="prompt-text lesson-prompt">{{ q.prompt }}</p>
       <lf-question-input

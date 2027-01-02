@@ -118,14 +118,21 @@
     @if (a.results?.[q.id]; as g) {
       <details class="panel review-item">
         <summary>
-          <span class="review-number">{{ i + 1 }}</span><span class="prompt-text">{{
-            q.prompt
-          }}</span
+          <span class="review-number">{{ i + 1 }}</span><span
+            class="prompt-text"
+            [class.prompt-long]="isLong(q.prompt)"
+            >{{ q.prompt }}</span
           ><span class="pill" [class.success]="g.fullyCorrect"
             >{{ g.earned | number: '1.0-2' }} / {{ g.possible }}</span
           >
         </summary>
         <div class="review-body">
+          @if (caseOf(q.scenarioId); as s) {
+            <details class="case-text">
+              <summary>Case study: {{ s.title }}</summary>
+              <p class="scenario-background">{{ s.background }}</p>
+            </details>
+          }
           @if (q.code; as code) {
             <figure class="code-sample">
               <figcaption class="muted small">{{ code.language }}</figcaption>

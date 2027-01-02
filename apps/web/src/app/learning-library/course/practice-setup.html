@@ -70,20 +70,47 @@
       <a routerLink="/sign-in" class="button">Sign in to practise</a>
     }
   </form>
-  <aside class="recommendation">
-    <p class="eyebrow">PRACTICE WITH PURPOSE</p>
-    <h2>Understanding comes<br />from doing.</h2>
-    <p>
-      Every session draws from this course's question bank. You will see different ways to
-      demonstrate the same ideas.
-    </p>
-    <div class="feature-list">
-      <p>Single and multiple choice</p>
-      <p>Matching and dropdown blanks</p>
-      <p>Sequences and case studies</p>
-    </div>
-    <p class="small">
-      Focused practice may be shorter when your history contains fewer relevant questions.
-    </p>
-  </aside>
+  @if (facts()) {
+    @if (chosen(); as b) {
+      <aside class="session-facts" aria-label="The chosen session">
+        <lf-block-picture [exam]="true" />
+        <h2>{{ b.title }}</h2>
+        <p class="session-marks" aria-hidden="true">
+          @for (mark of marks(); track $index) {
+            <i></i>
+          }
+        </p>
+        <ul role="list">
+          <li>{{ b.count }} questions</li>
+          @if (setup().mode === 'mock') {
+            <li>{{ b.minutes }} minutes</li>
+            <li>Answers after you submit</li>
+          } @else {
+            <li>No time limit</li>
+            <li>Answers after each question</li>
+          }
+        </ul>
+        @if (setup().mode === 'learn' && setup().focus) {
+          <p>Focused practice may be shorter when your history has fewer questions that fit.</p>
+        }
+      </aside>
+    }
+  } @else {
+    <aside class="recommendation">
+      <p class="eyebrow">PRACTICE WITH PURPOSE</p>
+      <h2>Understanding comes<br />from doing.</h2>
+      <p>
+        Every session draws from this course's question bank. You will see different ways to
+        demonstrate the same ideas.
+      </p>
+      <div class="feature-list">
+        <p>Single and multiple choice</p>
+        <p>Matching and dropdown blanks</p>
+        <p>Sequences and case studies</p>
+      </div>
+      <p class="small">
+        Focused practice may be shorter when your history contains fewer relevant questions.
+      </p>
+    </aside>
+  }
 </div>

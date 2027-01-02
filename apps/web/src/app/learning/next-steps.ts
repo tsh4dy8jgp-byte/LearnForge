@@ -23,11 +23,16 @@ import { describeStep, stepLink, stepActions } from './next-step-description';
 export class NextSteps {
   readonly packId = input.required<string>();
   readonly steps = input.required<NextStepDto[]>();
+  /** Whether the course opens on a topic tree, which has no interchanges. */
+  readonly topics = input(false);
   protected readonly entries = computed(() =>
     this.steps().map((step) => ({
       description: describeStep(step),
       link: stepLink(this.packId(), step),
-      action: stepActions[step.kind],
+      action:
+        this.topics() && step.kind === 'takeCrossCheck'
+          ? 'Open the cross-check'
+          : stepActions[step.kind],
     })),
   );
 }

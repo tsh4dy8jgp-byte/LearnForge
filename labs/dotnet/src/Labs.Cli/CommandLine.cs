@@ -284,9 +284,9 @@ public sealed class CommandLine(Kit kit, TextWriter output)
     private async Task<int> VerifyCourse()
     {
         var pack = Path.GetFullPath(Path.Combine(kit.Root, "..", "..", "packs", "dotnet-test-automation.json"));
-        var (count, fragments, problems) = await new CourseVerifier(kit).Verify(pack, Path.Combine(kit.Root, "course-evidence.json"));
+        var (count, compiledOnly, fragments, problems) = await new CourseVerifier(kit).Verify(pack, Path.Combine(kit.Root, "course-evidence.json"));
         foreach (var problem in problems) output.WriteLine(problem + "\n");
-        output.WriteLine($"{count} samples and keys run, {problems.Count} problems, {fragments} fragments not run");
+        output.WriteLine($"{count} checks ({compiledOnly} compile only), {problems.Count} problems, {fragments} fragments not run");
         return problems.Count == 0 ? 0 : 1;
     }
 }

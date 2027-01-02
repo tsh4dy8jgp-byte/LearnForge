@@ -39,7 +39,7 @@ The current engine does not fetch files or URLs, execute expressions, interpret 
 
 ## Validation
 
-The compiler checks schema/version and size limits, stable identifiers, uniqueness and references, objective prerequisites and cycles, lesson blocks, question keys and slots, scenario IDs, HTTPS source links, readiness bounds and blueprint feasibility. It uses strict JSON options, a 2 MB source cap, depth 32, template depth 24, 100,000 expanded nodes and a four-million-character expansion budget.
+The compiler checks schema/version and size limits, stable identifiers, uniqueness and references, objective prerequisites and cycles, lesson blocks, question keys and slots, scenario IDs, HTTPS source links, readiness bounds and blueprint feasibility. It uses strict JSON options, a 5 MB source cap, depth 32, template depth 24, 100,000 expanded nodes and a four-million-character expansion budget.
 
 Diagnostics carry a code and a path: LF001 for parse, shape and template errors; LF100 for pack validation; LF110 for compact exam sources that cannot be expanded (the path is the question ID). Quality warnings (LF2xx) come from a separate lint pass and never fail a compile; see [quality lint](authoring.md#quality-lint).
 

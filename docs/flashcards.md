@@ -23,7 +23,7 @@ See [the complete example](examples/flashcards-sample.json). Full packs and comp
 
 Notes require ID, kind, objective IDs, and explanation. Basic/reversible use `front` and `back`; cloze uses `text` with `{{c1::answer}}` or `{{c1::answer::hint}}`. Repeated numbers hide deletions together; different numbers create separate cards. Nested deletions are unsupported. Reverse directions must make sense independently. Text is plain text with line breaks, not executable HTML.
 
-Supported languages: en, ru, kk, uk, de, fr, es, it, pt, tr, nl, pl, zh. PDF font coverage is checked. Packs allow 2 MB of source, 2,000 notes, and 5,000 expanded cards. IDs/tags use lowercase letters, numbers, dots, underscores and hyphens; source links require titles and HTTP(S) URLs.
+Supported languages: en, ru, kk, uk, de, fr, es, it, pt, tr, nl, pl, zh. PDF font coverage is checked. Packs allow 5 MB of source, 2,000 notes, and 5,000 expanded cards. IDs/tags use lowercase letters, numbers, dots, underscores and hyphens; source links require titles and HTTP(S) URLs.
 
 Preserve deck/note IDs and cloze numbers for corrections; use new IDs for new targets or changed note kinds. Edited card content, including explanation/metadata, becomes new in LearnForge. Removed cards disappear from queues while history remains. Anki does not automatically delete previously imported notes absent from a later export.
 

@@ -23,7 +23,8 @@
       "reason": {"question": "Why does the order of cleaning up matter?", "model": "First stop listening and then close the sinks, or a late event writes into a closed file."} },
     { "title": "Keep parallel tests apart", "file": "GroupingSink.cs", "challenge": true,
       "instruction": "With parallel tests, the lines of ten tests are mixed in the log. Write GroupingSink, which keeps the lines of one test together. The contract is at the top of the file.",
-      "hints": ["Keep a list of groups, because a dictionary does not promise an order.", "Protect the groups with a lock. Think about what happens when two tests complete at the same moment.", "If the lock ends before the target has written everything, two groups can mix in the target."] }
+      "hints": ["Keep a list of groups, because a dictionary does not promise an order.", "Protect the groups with a lock. Think about what happens when two tests complete at the same moment.", "If the lock ends before the target has written everything, two groups can mix in the target."] },
+    {"title": "Write a failure index from memory", "file": "Memory.cs", "memory": true, "instruction": "Write Memory.Failures(entries) for an IEnumerable<LogEntry>. Return a string array of distinct test names at Error level in first-seen order. Preserve case. Read the input once.", "hints": ["Which field separates warnings from failures?", "Filter before keeping a name. A HashSet can tell you whether you have already seen it."]}
   ],
   "mistakes": [
     { "step": 1, "file": "Events.cs", "find": "                Raise(LogLevel.Error, name, \"failed: \" + error.Message);", "replace": "                Raise(LogLevel.Error, name, \"failed: \" + error.Message);\n                break;", "says": "what happens after a failure?" },
@@ -34,6 +35,8 @@
     { "step": 5, "file": "Logger.cs", "find": "        foreach (var sink in sinks)\n        {\n            try { sink.Write(line); }\n            catch (Exception error) { problems.Add($\"{error.GetType().Name}: {error.Message}\"); }\n        }", "replace": "        try { foreach (var sink in sinks) sink.Write(line); }\n        catch (Exception error) { problems.Add($\"{error.GetType().Name}: {error.Message}\"); }", "says": "one try for each sink" },
     { "step": 6, "file": "Logger.cs", "find": "AutoFlush = true, ", "replace": "", "says": "until it is flushed" },
     { "step": 6, "file": "Logger.cs", "find": "        runner.RunFinished -= OnFinished;\n", "replace": "", "says": "Dispose: both events" },
-    { "step": 7, "file": "GroupingSink.cs", "find": "            groups.RemoveAt(index);\n", "replace": "", "says": "forget what was passed on" }
+    { "step": 7, "file": "GroupingSink.cs", "find": "            groups.RemoveAt(index);\n", "replace": "", "says": "forget what was passed on" },
+    {"step": 8, "file": "Memory.cs", "find": "new HashSet<string>()", "replace": "new HashSet<string>(StringComparer.OrdinalIgnoreCase)", "says": "preserve order and case"},
+    {"step": 8, "file": "Memory.cs", "find": "e.Level == LogLevel.Error && ", "replace": "", "says": "first error per exact name"}
   ]
 }

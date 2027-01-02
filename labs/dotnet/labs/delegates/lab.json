@@ -44,6 +44,7 @@
     { "step": 7, "file": "Answers.cs", "find": "catch (Exception error) { answers.Add($\"{error.GetType().Name}: {error.Message}\"); }", "replace": "catch (Exception error) { answers.Add($\"{error.GetType().Name}: {error.Message}\"); break; }", "says": "the checks after a failure" },
     { "step": 8, "file": "StepPipeline.cs", "find": "wrappers.AsEnumerable().Reverse().ToArray()", "replace": "wrappers.ToArray()", "says": "the order of the wrappers" },
     { "step": 9, "file": "Memory.cs", "find": "        try { return work(); }\n        finally { report(clock.Elapsed); }", "replace": "        var value = work();\n        report(clock.Elapsed);\n        return value;", "says": "report in every case" },
-    { "step": 9, "file": "Memory.cs", "find": "T Timed<T>(Func<T> work", "replace": "int Timed(Func<int> work", "says": "a name, type or parameter is different" }
+    { "step": 9, "file": "Memory.cs", "find": "T Timed<T>(Func<T> work", "replace": "int Timed(Func<int> work", "says": "a name, type or parameter is different" },
+    {"step": 7, "file": "Answers.cs", "find": "checks.GetInvocationList()", "replace": "checks.GetInvocationList().Distinct()", "says": "preserve duplicate registrations"}
   ]
 }

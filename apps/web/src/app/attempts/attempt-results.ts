@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Attempt, CourseCatalogDto } from '../api-contracts';
 import { describeAnswer, describeExpected } from '../assessment/answer-description';
 import { confidenceWords } from '../assessment/confidence';
+import { isLongText } from '../assessment/long-text';
 import { GradeDetails } from '../assessment/grade-details';
 import { Icon } from '../icons/icon';
 
@@ -38,4 +39,9 @@ export class AttemptResults {
   });
   protected readonly describe = describeAnswer;
   protected readonly expected = describeExpected;
+  protected readonly isLong = isLongText;
+
+  protected caseOf(id?: string | null) {
+    return id ? this.attempt().scenarios.find((s) => s.id === id) : undefined;
+  }
 }

@@ -66,6 +66,18 @@ public sealed class MarketplaceApiTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
+    public async Task A_listing_whose_version_would_leave_no_room_is_not_offered_as_an_update()
+    {
+        var publisher = await TestApi.Publisher(Market());
+        (await publisher.PostAsync($"/api/marketplace/{FreeId}/install", null)).EnsureSuccessStatusCode();
+        publisher = await TestApi.Publisher(Market("2147483647.0.0"));
+        Assert.Equal("installed", (await Listing(publisher, FreeId)).GetProperty("state").GetString());
+        var refused = await publisher.PostAsync($"/api/marketplace/{FreeId}/install", null);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Contains("major version up to 10001", await refused.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Publishers_install_free_listings_once_and_updates_when_the_listing_is_newer()
     {
         var market = Market();
