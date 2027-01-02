@@ -1,0 +1,128 @@
+@let p = picture();
+@if (p.answer; as a) {
+  <div class="opening-answer">
+    <p class="asked">{{ a.question }}</p>
+    <ng-container [ngTemplateOutlet]="arrow" />
+    <div class="outer">
+      {{ a.outer }}<b>{{ a.inner }}</b>
+    </div>
+    <ng-container [ngTemplateOutlet]="arrow" />
+    <p class="said">{{ a.reply }}</p>
+    <p class="note">{{ a.note }}</p>
+  </div>
+} @else if (p.requests; as requests) {
+  <ul class="opening-requests" role="list">
+    @for (r of requests; track r.title) {
+      <li [attr.data-tone]="r.tone">
+        <strong>{{ r.title }}</strong>
+        <p>{{ r.text }}</p>
+      </li>
+    }
+  </ul>
+} @else if (p.source; as s) {
+  <div class="opening-source">
+    <div class="page">
+      <strong>{{ s.title }}</strong>
+      <p>
+        {{ s.before }} <mark>{{ s.marked }}</mark> {{ s.after }}
+      </p>
+    </div>
+    <ng-container [ngTemplateOutlet]="arrow" />
+    <div class="reply">
+      <span>{{ s.question }}</span>
+      <p>
+        {{ s.reply }} <mark>{{ s.reference }}</mark>
+      </p>
+    </div>
+  </div>
+} @else if (p.comparison; as c) {
+  <div class="opening-comparison">
+    @for (v of versions(); track v.title) {
+      <div>
+        <strong>{{ v.title }}</strong>
+        <span class="cells" aria-hidden="true">
+          @for (right of v.results; track $index) {
+            <i [class.wrong]="!right"></i>
+          }
+        </span>
+        <strong>{{ v.right }} of {{ v.results.length }}</strong>
+      </div>
+    }
+    <p>{{ c.note }}</p>
+  </div>
+} @else if (p.curves; as c) {
+  <div class="opening-curves">
+    <svg
+      role="img"
+      [attr.aria-label]="c.description"
+      viewBox="0 0 1044 250"
+      preserveAspectRatio="none"
+      focusable="false"
+    >
+      <rect width="520" height="250" rx="16" />
+      <path class="falling" d="M20 24C120 170 300 205 1024 222" />
+      <path class="rising" d="M20 14C130 130 300 158 520 158S800 120 1024 62" />
+    </svg>
+    <div aria-hidden="true">
+      <i></i><strong>{{ c.stop }}</strong
+      ><span class="rising">{{ c.rising }}</span
+      ><span class="falling">{{ c.falling }}</span>
+    </div>
+  </div>
+} @else if (p.terminal; as lines) {
+  <!-- Wide on a phone, so the keyboard has to be able to scroll it. -->
+  <pre class="opening-terminal" tabindex="0" role="region" aria-label="Terminal">@for (
+    l of lines;
+    track $index
+  ) {<span>@if (l.command) {<b>$</b> {{ l.command }}} @else {<em>{{ l.marked }}</em> {{ l.text }}}</span>}</pre>
+} @else if (p.form; as f) {
+  <div class="opening-form">
+    <div>
+      <div class="voice" aria-hidden="true">
+        @for (height of voice; track $index) {
+          <i [style.height.%]="height" [class.quiet]="$index > 45"></i>
+        }
+      </div>
+      <p>
+        “{{ f.before }} <mark>{{ f.marked }}</mark>{{ f.after ? ' ' + f.after : '' }}”
+      </p>
+    </div>
+    <dl>
+      @for (field of f.fields; track field.name) {
+        <div [class.doubtful]="field.doubtful">
+          <dt>{{ field.name }}</dt>
+          <dd>{{ field.value }}</dd>
+          <dd>{{ field.result }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+} @else if (p.network; as n) {
+  <div class="opening-network">
+    <strong>{{ n.title }}</strong>
+    <div>
+      <ul role="list">
+        @for (team of n.teams; track team) {
+          <li>{{ team }}</li>
+        }
+      </ul>
+      <div class="door">
+        <strong>{{ n.door }}</strong>{{ n.doorNote }}
+      </div>
+      <div class="resource">
+        <strong>{{ n.resource }}</strong>
+        <ul role="list">
+          @for (part of n.parts; track part) {
+            <li>{{ part }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+}
+
+<ng-template #arrow>
+  <svg class="arrow" aria-hidden="true" focusable="false" viewBox="0 0 46 16">
+    <path d="M1 8h42M36 1l7 7-7 7" />
+  </svg>
+</ng-template>

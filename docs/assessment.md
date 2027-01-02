@@ -67,6 +67,10 @@ In a network course each stop is `done`, `testedOut`, `open`, `ahead` or `planne
 - Everything before a passed interchange is `testedOut`. This does not change mastery. If the first run showed a weak skill, its stop is also marked as worth another look.
 - A route lists the unfinished stops before a destination and stays on a line while it can. The same progress always gives the same route.
 
+## Optional objectives
+
+An objective with `"optional": true` does not count for a goal and is never suggested as a next step or put on a route. Where another objective asks for it, its own prerequisites count instead. Its lessons, practice and evidence work like any other.
+
 ## Mastery
 
 Each objective shows one of four states: not started, getting started (fewer than `minimumEvidence` question families), developing, or proficient. The rule looks at the learner's latest answer in each question family, keeps the latest `window` families (default 5), and requires at least `proficientPercent` (default 80%) fully correct: 4 of the last 5 qualifies.

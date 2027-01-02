@@ -7,12 +7,12 @@ public static class RoutePlanner
     // The destination and every direct or indirect prerequisite that is not met yet. A met stop hides what is behind it.
     public static HashSet<string> Needed(Pack pack, string destination, Func<string, bool> met)
     {
-        var byId = pack.Objectives.ToDictionary(o => o.Id);
+        var needs = pack.Needs();
         var needed = new HashSet<string>();
         void Visit(string id)
         {
             if (met(id) || !needed.Add(id)) return;
-            foreach (var prerequisite in byId[id].Prerequisites) Visit(prerequisite);
+            foreach (var prerequisite in needs[id]) Visit(prerequisite);
         }
         Visit(destination);
         return needed;
@@ -21,12 +21,12 @@ public static class RoutePlanner
     public static CourseRoute Plan(Pack pack, string destination, IReadOnlySet<string> met)
     {
         var network = pack.Network ?? throw new InvalidOperationException("This pack has no network.");
-        var byId = pack.Objectives.ToDictionary(o => o.Id);
+        var needs = pack.Needs();
         var remaining = Needed(pack, destination, met.Contains);
         var lines = network.Lines.Where(l => !l.Planned).ToArray();
         var taken = new HashSet<string>();
         bool Ready(string id, HashSet<string> also) =>
-            byId[id].Prerequisites.All(p => !remaining.Contains(p) || also.Contains(p));
+            needs[id].All(p => !remaining.Contains(p) || also.Contains(p));
         // Stops this line can offer one after another from here, without changing.
         string[] Run(NetworkLine line)
         {

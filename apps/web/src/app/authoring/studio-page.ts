@@ -96,8 +96,8 @@ export class StudioPage {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (file.size > 2_000_000) {
-      this.error.set('Source files must be under 2 MB.');
+    if (file.size > 5_000_000) {
+      this.error.set('Source files must be under 5 MB.');
       return;
     }
     if (!(await this.editor.canLeave())) return;

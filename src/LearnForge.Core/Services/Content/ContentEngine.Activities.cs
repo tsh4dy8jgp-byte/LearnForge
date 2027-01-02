@@ -19,7 +19,10 @@ public static partial class ContentEngine
                 else if (question.Kind == QuestionKind.CrossCheck) error(lesson.Id, "A cross-check opens from its interchange, not inside a lesson.");
                 else if (question.ScenarioId is not null) error(lesson.Id, "A case-study question cannot sit inside a lesson without its scenario.");
             }
-            var activities = lesson.Blocks.Select(b => b.QuestionId ?? b.CardId).Where(id => id is not null).ToArray();
+            foreach (var id in lesson.Blocks.SelectMany(b => b.Predictions()))
+                if (!questions.TryGetValue(id, out var guess) || guess.Kind != QuestionKind.Single || guess.ScenarioId is not null || guess.Code is not null)
+                    error(lesson.Id, "A step asks a single-choice question of this pack, without code or a scenario.");
+            var activities = lesson.Blocks.Select(b => b.QuestionId ?? b.CardId).Concat(lesson.Blocks.SelectMany(b => b.Predictions())).Where(id => id is not null).ToArray();
             if (activities.Length > 20 || activities.Distinct().Count() != activities.Length) error(lesson.Id, "A lesson has at most 20 questions and cards, each once.");
         }
         // Lesson questions never appear in a composed session, so reading a lesson cannot use up an exam's fresh questions.

@@ -2429,6 +2429,34 @@
           }
         }
       },
+      "BesidePart": {
+        "required": [
+          "lines",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "key": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "Blueprint": {
         "required": [
           "id",
@@ -2777,6 +2805,66 @@
               "null",
               "string"
             ]
+          },
+          "walk": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonWalk"
+              }
+            ]
+          },
+          "flow": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonFlow"
+              }
+            ]
+          },
+          "beside": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonBeside"
+              }
+            ]
+          },
+          "timeline": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonTimeline"
+              }
+            ]
+          },
+          "levels": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonLevels"
+              }
+            ]
+          },
+          "plain": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlainView"
+              }
+            ]
           }
         }
       },
@@ -2788,7 +2876,14 @@
           "code",
           "table",
           "question",
-          "recall"
+          "recall",
+          "key",
+          "walk",
+          "flow",
+          "beside",
+          "stages",
+          "timeline",
+          "levels"
         ]
       },
       "CourseCatalogDto": {
@@ -2939,6 +3034,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "studyTime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyTime"
+              }
+            ]
           }
         }
       },
@@ -2989,6 +3094,34 @@
                 "$ref": "#/components/schemas/DesignMap"
               }
             ]
+          },
+          "lessons": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignLessons"
+              }
+            ]
+          },
+          "tree": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DesignTopic"
+            }
+          },
+          "blocks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DesignStage"
+            }
           }
         }
       },
@@ -3154,6 +3287,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/StopProgress"
+            }
+          },
+          "finishedExams": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -3556,6 +3698,142 @@
                 "$ref": "#/components/schemas/WritingView"
               }
             ]
+          },
+          "order": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LineOrderView"
+              }
+            ]
+          }
+        }
+      },
+      "DesignBlock": {
+        "required": [
+          "column",
+          "row"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "objectiveId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "blueprintId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "after": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "picture": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignPicture"
+              }
+            ]
+          }
+        }
+      },
+      "DesignCard": {
+        "required": [
+          "column",
+          "row"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "objectiveId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "crossCheckId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "blueprintId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3599,6 +3877,12 @@
           },
           "onAccent": {
             "type": "string"
+          },
+          "deep": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3627,6 +3911,22 @@
             "$ref": "#/components/schemas/PaletteColor"
           }
         }
+      },
+      "DesignGround": {
+        "enum": [
+          "paper",
+          "surface",
+          "deep",
+          "ink",
+          "primary"
+        ]
+      },
+      "DesignLessons": {
+        "enum": [
+          "standard",
+          "steps",
+          null
+        ]
       },
       "DesignMap": {
         "required": [
@@ -3661,6 +3961,89 @@
           }
         }
       },
+      "DesignOpening": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningAnswer"
+              }
+            ]
+          },
+          "requests": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OpeningRequest"
+            }
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningSource"
+              }
+            ]
+          },
+          "comparison": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningComparison"
+              }
+            ]
+          },
+          "curves": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningCurves"
+              }
+            ]
+          },
+          "terminal": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OpeningTerminal"
+            }
+          },
+          "form": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningForm"
+              }
+            ]
+          },
+          "network": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpeningNetwork"
+              }
+            ]
+          }
+        }
+      },
       "DesignPalette": {
         "required": [
           "light"
@@ -3682,6 +4065,35 @@
           }
         }
       },
+      "DesignPicture": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fill": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accentLine": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accentFill": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DesignPublishedDto": {
         "required": [
           "packId",
@@ -3695,6 +4107,89 @@
           "revision": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DesignScreen": {
+        "required": [
+          "title",
+          "summary",
+          "ground",
+          "cards"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "ground": {
+            "$ref": "#/components/schemas/DesignGround"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignCard"
+            }
+          },
+          "joined": {
+            "type": "boolean",
+            "default": false
+          },
+          "code": {
+            "type": "boolean",
+            "default": false
+          },
+          "opening": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignOpening"
+              }
+            ]
+          }
+        }
+      },
+      "DesignStage": {
+        "required": [
+          "id",
+          "short",
+          "title",
+          "rule",
+          "ground",
+          "blocks"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "ground": {
+            "$ref": "#/components/schemas/DesignGround"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignBlock"
+            }
+          },
+          "inOneRow": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -3722,6 +4217,55 @@
           },
           "cover": {
             "$ref": "#/components/schemas/DesignCover"
+          },
+          "lessons": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignLessons"
+              }
+            ]
+          }
+        }
+      },
+      "DesignTopic": {
+        "required": [
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "topics": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DesignTopic"
+            }
+          },
+          "objectiveIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "screen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignScreen"
+              }
+            ]
           }
         }
       },
@@ -3731,7 +4275,8 @@
           "serif",
           "signage",
           "condensed",
-          "rounded"
+          "rounded",
+          "grotesque"
         ]
       },
       "DesignValidationDto": {
@@ -3772,7 +4317,9 @@
           "path",
           "network",
           "workbook",
-          "cards"
+          "cards",
+          "tree",
+          "blocks"
         ]
       },
       "Diagnostic": {
@@ -4404,6 +4951,99 @@
           }
         }
       },
+      "FlowCard": {
+        "required": [
+          "title",
+          "text",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "FlowCase": {
+        "required": [
+          "title",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowStep"
+            }
+          }
+        }
+      },
+      "FlowStep": {
+        "required": [
+          "from",
+          "to",
+          "message",
+          "part",
+          "title",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "to": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "part": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "card": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowCard"
+              }
+            ]
+          },
+          "questionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "GitHubAuthorizationRequest": {
         "required": [
           "code",
@@ -4707,6 +5347,16 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LessonRole"
+              }
+            ]
           }
         }
       },
@@ -4742,6 +5392,24 @@
           }
         }
       },
+      "LessonBeside": {
+        "required": [
+          "code",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CodeSample"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BesidePart"
+            }
+          }
+        }
+      },
       "LessonCompletionRequest": {
         "required": [
           "contentHash"
@@ -4753,6 +5421,227 @@
             "minLength": 64,
             "pattern": "[a-f0-9]{64}",
             "type": "string"
+          }
+        }
+      },
+      "LessonFlow": {
+        "required": [
+          "actors",
+          "parts",
+          "cases"
+        ],
+        "type": "object",
+        "properties": {
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowCase"
+            }
+          },
+          "casesLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "codeLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cardLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LessonLevels": {
+        "required": [
+          "label",
+          "options"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelOption"
+            }
+          }
+        }
+      },
+      "LessonRole": {
+        "enum": [
+          "lab",
+          "exercises",
+          null
+        ]
+      },
+      "LessonTimeline": {
+        "required": [
+          "spans",
+          "asks"
+        ],
+        "type": "object",
+        "properties": {
+          "spans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineSpan"
+            }
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineAsk"
+            }
+          },
+          "asksLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "noteLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LessonWalk": {
+        "required": [
+          "code",
+          "parts",
+          "cases"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CodeSample"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalkCase"
+            }
+          },
+          "casesLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "valuesLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outputLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "totalLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LevelCell": {
+        "required": [
+          "title",
+          "text",
+          "on"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LevelOption": {
+        "required": [
+          "title",
+          "cells"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCell"
+            }
+          }
+        }
+      },
+      "LineOrder": {
+        "required": [
+          "mistakes"
+        ],
+        "type": "object",
+        "properties": {
+          "mistakes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OrderMistake"
+            }
+          },
+          "before": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LineOrderView": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5150,6 +6039,10 @@
               "null",
               "string"
             ]
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -5217,6 +6110,259 @@
           }
         }
       },
+      "OpeningAnswer": {
+        "required": [
+          "question",
+          "outer",
+          "inner",
+          "reply",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "outer": {
+            "type": "string"
+          },
+          "inner": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "OpeningComparison": {
+        "required": [
+          "versions",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningVersion"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "OpeningCurves": {
+        "required": [
+          "stop",
+          "rising",
+          "falling",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "stop": {
+            "type": "string"
+          },
+          "rising": {
+            "type": "string"
+          },
+          "falling": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "OpeningField": {
+        "required": [
+          "name",
+          "value",
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "doubtful": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "OpeningForm": {
+        "required": [
+          "before",
+          "marked",
+          "after",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string"
+          },
+          "marked": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningField"
+            }
+          }
+        }
+      },
+      "OpeningNetwork": {
+        "required": [
+          "title",
+          "teams",
+          "door",
+          "doorNote",
+          "resource",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "door": {
+            "type": "string"
+          },
+          "doorNote": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "OpeningRequest": {
+        "required": [
+          "title",
+          "text",
+          "tone"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/OpeningTone"
+          }
+        }
+      },
+      "OpeningSource": {
+        "required": [
+          "title",
+          "before",
+          "marked",
+          "after",
+          "question",
+          "reply",
+          "reference"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "marked": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        }
+      },
+      "OpeningTerminal": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marked": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OpeningTone": {
+        "enum": [
+          "soft",
+          "accent",
+          "ink"
+        ]
+      },
+      "OpeningVersion": {
+        "required": [
+          "title",
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "results": {
+            "type": "string"
+          }
+        }
+      },
       "Option": {
         "required": [
           "id",
@@ -5225,6 +6371,21 @@
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderMistake": {
+        "required": [
+          "title",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
             "type": "string"
           },
           "text": {
@@ -5421,6 +6582,42 @@
           "accent",
           "onAccent"
         ]
+      },
+      "PlainBar": {
+        "required": [
+          "title",
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PlainView": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bars": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlainBar"
+            }
+          }
+        }
       },
       "PlantedFault": {
         "required": [
@@ -5701,6 +6898,16 @@
               },
               {
                 "$ref": "#/components/schemas/WritingTask"
+              }
+            ]
+          },
+          "order": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LineOrder"
               }
             ]
           }
@@ -6298,6 +7505,43 @@
           }
         }
       },
+      "StudyTime": {
+        "required": [
+          "total",
+          "lessons",
+          "labs",
+          "exercises",
+          "crossChecks",
+          "practice"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lessons": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "labs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exercises": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "crossChecks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "practice": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "TestCase": {
         "required": [
           "input",
@@ -6310,6 +7554,62 @@
           },
           "expected": {
             "type": "string"
+          }
+        }
+      },
+      "TimelineAsk": {
+        "required": [
+          "title",
+          "spans",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "TimelineSpan": {
+        "required": [
+          "title",
+          "start",
+          "seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "format": "double"
+          },
+          "seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6367,6 +7667,119 @@
             "items": {
               "$ref": "#/components/schemas/Diagnostic"
             }
+          }
+        }
+      },
+      "WalkCase": {
+        "required": [
+          "title",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalkStep"
+            }
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WalkStep": {
+        "required": [
+          "line",
+          "part",
+          "title",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "part": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "skipped": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "values": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WalkValue"
+            }
+          },
+          "output": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wrong": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "questionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WalkValue": {
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "changed": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },

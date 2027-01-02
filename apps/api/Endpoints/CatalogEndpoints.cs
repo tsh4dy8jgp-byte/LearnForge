@@ -14,9 +14,9 @@ public static class CatalogEndpoints
             {
                 var looks = await designs.Summaries();
                 var courses = new List<CatalogSummaryDto>();
-                foreach (var releaseId in await releases.LatestIds(db))
+                foreach (var release in await releases.Latest(db))
                 {
-                    var p = (await releases.Get(releaseId)).Pack;
+                    var p = release.Pack;
                     courses.Add(new(p.Id, p.Title, p.Description, p.Version, p.Lessons.Length, p.Questions.Length, p.AvailableObjectives().Length, p.Profile, p.Features, looks.GetValueOrDefault(p.Id)));
                 }
                 return courses.ToArray();

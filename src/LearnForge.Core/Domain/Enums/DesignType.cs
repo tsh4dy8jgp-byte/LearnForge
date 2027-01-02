@@ -6,5 +6,6 @@ public enum DesignType
     Serif,
     Signage,
     Condensed,
-    Rounded
+    Rounded,
+    Grotesque
 }

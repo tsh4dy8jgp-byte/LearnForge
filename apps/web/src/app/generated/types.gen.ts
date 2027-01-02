@@ -107,6 +107,13 @@ export type AuthoringPreviewDto = {
     warnings: Array<Diagnostic>;
 };
 
+export type BesidePart = {
+    lines: number;
+    text: string;
+    title?: null | string;
+    key?: null | boolean;
+};
+
 export type Blueprint = {
     id: string;
     title: string;
@@ -190,9 +197,15 @@ export type ContentBlock = {
     rows?: null | Array<Array<string>>;
     questionId?: null | string;
     cardId?: null | string;
+    walk?: null | LessonWalk;
+    flow?: null | LessonFlow;
+    beside?: null | LessonBeside;
+    timeline?: null | LessonTimeline;
+    levels?: null | LessonLevels;
+    plain?: null | PlainView;
 };
 
-export type ContentBlockKind = 'text' | 'callout' | 'example' | 'code' | 'table' | 'question' | 'recall';
+export type ContentBlockKind = 'text' | 'callout' | 'example' | 'code' | 'table' | 'question' | 'recall' | 'key' | 'walk' | 'flow' | 'beside' | 'stages' | 'timeline' | 'levels';
 
 export type CourseCatalogDto = {
     id: string;
@@ -219,6 +232,7 @@ export type CourseCatalogDto = {
     network?: null | CourseNetwork;
     design?: null | CourseDesign;
     crossCheckObjectiveIds?: null | Array<string>;
+    studyTime?: null | StudyTime;
 };
 
 export type CourseDesign = {
@@ -231,6 +245,9 @@ export type CourseDesign = {
     palette: DesignPalette;
     cover: DesignCover;
     map?: null | DesignMap;
+    lessons?: null | DesignLessons;
+    tree?: null | Array<DesignTopic>;
+    blocks?: null | Array<DesignStage>;
 };
 
 export type CourseGoal = 'readiness' | 'mastery' | 'completion' | 'review';
@@ -264,6 +281,7 @@ export type CourseProgressDto = {
     capabilities: PackCapabilities;
     flashcards?: null | FlashcardSummaryDto;
     stops?: null | Array<StopProgress>;
+    finishedExams?: null | Array<string>;
 };
 
 export type CourseRoute = {
@@ -358,6 +376,31 @@ export type DeliveryQuestion = {
     crossCheck?: null | CrossCheckView;
     lab?: null | CaseLabView;
     writing?: null | WritingView;
+    order?: null | LineOrderView;
+};
+
+export type DesignBlock = {
+    column: number;
+    row: number;
+    objectiveId?: null | string;
+    blueprintId?: null | string;
+    title?: null | string;
+    width?: number;
+    after?: null | Array<string>;
+    lines?: null | Array<string>;
+    picture?: null | DesignPicture;
+};
+
+export type DesignCard = {
+    column: number;
+    row: number;
+    objectiveId?: null | string;
+    crossCheckId?: null | string;
+    blueprintId?: null | string;
+    title?: null | string;
+    summary?: null | string;
+    width?: number;
+    code?: null | string;
 };
 
 export type DesignColors = {
@@ -370,6 +413,7 @@ export type DesignColors = {
     onPrimary: string;
     accent: string;
     onAccent: string;
+    deep?: null | string;
 };
 
 export type DesignCorners = 'square' | 'soft' | 'round';
@@ -380,6 +424,10 @@ export type DesignCover = {
     foreground: PaletteColor;
 };
 
+export type DesignGround = 'paper' | 'surface' | 'deep' | 'ink' | 'primary';
+
+export type DesignLessons = 'standard' | 'steps';
+
 export type DesignMap = {
     width: number;
     height: number;
@@ -389,14 +437,52 @@ export type DesignMap = {
     };
 };
 
+export type DesignOpening = {
+    answer?: null | OpeningAnswer;
+    requests?: null | Array<OpeningRequest>;
+    source?: null | OpeningSource;
+    comparison?: null | OpeningComparison;
+    curves?: null | OpeningCurves;
+    terminal?: null | Array<OpeningTerminal>;
+    form?: null | OpeningForm;
+    network?: null | OpeningNetwork;
+};
+
 export type DesignPalette = {
     light: DesignColors;
     dark?: null | DesignColors;
 };
 
+export type DesignPicture = {
+    line?: null | string;
+    fill?: null | string;
+    accentLine?: null | string;
+    accentFill?: null | string;
+};
+
 export type DesignPublishedDto = {
     packId: string;
     revision: number;
+};
+
+export type DesignScreen = {
+    title: string;
+    summary: string;
+    ground: DesignGround;
+    cards: Array<DesignCard>;
+    joined?: boolean;
+    code?: boolean;
+    opening?: null | DesignOpening;
+};
+
+export type DesignStage = {
+    id: string;
+    short: string;
+    title: string;
+    rule: string;
+    ground: DesignGround;
+    blocks: Array<DesignBlock>;
+    inOneRow?: number;
 };
 
 export type DesignSummary = {
@@ -405,9 +491,17 @@ export type DesignSummary = {
     corners: DesignCorners;
     palette: DesignPalette;
     cover: DesignCover;
+    lessons?: null | DesignLessons;
 };
 
-export type DesignType = 'system' | 'serif' | 'signage' | 'condensed' | 'rounded';
+export type DesignTopic = {
+    title: string;
+    topics?: null | Array<DesignTopic>;
+    objectiveIds?: null | Array<string>;
+    screen?: null | DesignScreen;
+};
+
+export type DesignType = 'system' | 'serif' | 'signage' | 'condensed' | 'rounded' | 'grotesque';
 
 export type DesignValidationDto = {
     success: boolean;
@@ -416,7 +510,7 @@ export type DesignValidationDto = {
     summary: null | DesignSummary;
 };
 
-export type DesignView = 'path' | 'network' | 'workbook' | 'cards';
+export type DesignView = 'path' | 'network' | 'workbook' | 'cards' | 'tree' | 'blocks';
 
 export type Diagnostic = {
     code: string;
@@ -575,6 +669,29 @@ export type FlashcardUnit = {
     contentHash: string;
 };
 
+export type FlowCard = {
+    title: string;
+    text: string;
+    status: string;
+};
+
+export type FlowCase = {
+    title: string;
+    steps: Array<FlowStep>;
+};
+
+export type FlowStep = {
+    from: number;
+    to: number;
+    message: string;
+    part: number;
+    title: string;
+    text: string;
+    code?: null | string;
+    card?: null | FlowCard;
+    questionId?: null | string;
+};
+
 export type GitHubAuthorizationRequest = {
     code: string;
     state: string;
@@ -657,6 +774,7 @@ export type Lesson = {
     objectiveIds: Array<string>;
     blocks: Array<ContentBlock>;
     minutes?: null | number;
+    role?: null | LessonRole;
 };
 
 export type LessonActivitiesDto = {
@@ -668,8 +786,68 @@ export type LessonActivitiesDto = {
     cards: Array<FlashcardStatusDto>;
 };
 
+export type LessonBeside = {
+    code: CodeSample;
+    parts: Array<BesidePart>;
+};
+
 export type LessonCompletionRequest = {
     contentHash: string;
+};
+
+export type LessonFlow = {
+    actors: Array<string>;
+    parts: Array<string>;
+    cases: Array<FlowCase>;
+    casesLabel?: null | string;
+    codeLabel?: null | string;
+    cardLabel?: null | string;
+};
+
+export type LessonLevels = {
+    label: string;
+    options: Array<LevelOption>;
+};
+
+export type LessonRole = 'lab' | 'exercises';
+
+export type LessonTimeline = {
+    spans: Array<TimelineSpan>;
+    asks: Array<TimelineAsk>;
+    asksLabel?: null | string;
+    noteLabel?: null | string;
+};
+
+export type LessonWalk = {
+    code: CodeSample;
+    parts: Array<string>;
+    cases: Array<WalkCase>;
+    casesLabel?: null | string;
+    valuesLabel?: null | string;
+    outputLabel?: null | string;
+    totalLabel?: null | string;
+};
+
+export type LevelCell = {
+    title: string;
+    text: string;
+    on: boolean;
+};
+
+export type LevelOption = {
+    title: string;
+    cells: Array<LevelCell>;
+};
+
+export type LineOrder = {
+    mistakes: {
+        [key: string]: OrderMistake;
+    };
+    before?: null | string;
+};
+
+export type LineOrderView = {
+    before?: null | string;
 };
 
 export type ListingBilling = 'oneTime' | 'monthly';
@@ -765,6 +943,7 @@ export type Objective = {
     title: string;
     prerequisites: Array<string>;
     summary?: null | string;
+    optional?: boolean;
 };
 
 export type ObjectiveMasteryDto = {
@@ -781,8 +960,85 @@ export type ObjectiveMasteryDto = {
     standalonePractice: boolean;
 };
 
+export type OpeningAnswer = {
+    question: string;
+    outer: string;
+    inner: string;
+    reply: string;
+    note: string;
+};
+
+export type OpeningComparison = {
+    versions: Array<OpeningVersion>;
+    note: string;
+};
+
+export type OpeningCurves = {
+    stop: string;
+    rising: string;
+    falling: string;
+    description: string;
+};
+
+export type OpeningField = {
+    name: string;
+    value: string;
+    result: string;
+    doubtful?: boolean;
+};
+
+export type OpeningForm = {
+    before: string;
+    marked: string;
+    after: string;
+    fields: Array<OpeningField>;
+};
+
+export type OpeningNetwork = {
+    title: string;
+    teams: Array<string>;
+    door: string;
+    doorNote: string;
+    resource: string;
+    parts: Array<string>;
+};
+
+export type OpeningRequest = {
+    title: string;
+    text: string;
+    tone: OpeningTone;
+};
+
+export type OpeningSource = {
+    title: string;
+    before: string;
+    marked: string;
+    after: string;
+    question: string;
+    reply: string;
+    reference: string;
+};
+
+export type OpeningTerminal = {
+    command?: null | string;
+    marked?: null | string;
+    text?: null | string;
+};
+
+export type OpeningTone = 'soft' | 'accent' | 'ink';
+
+export type OpeningVersion = {
+    title: string;
+    results: string;
+};
+
 export type Option = {
     id: string;
+    text: string;
+};
+
+export type OrderMistake = {
+    title: string;
     text: string;
 };
 
@@ -824,6 +1080,16 @@ export type PackCapabilities = {
 };
 
 export type PaletteColor = 'paper' | 'surface' | 'ink' | 'muted' | 'line' | 'primary' | 'onPrimary' | 'accent' | 'onAccent';
+
+export type PlainBar = {
+    title: string;
+    percent: number;
+};
+
+export type PlainView = {
+    text?: null | string;
+    bars?: null | Array<PlainBar>;
+};
 
 export type PlantedFault = {
     id: string;
@@ -886,6 +1152,7 @@ export type Question = {
     crossCheck?: null | CrossCheck;
     lab?: null | CaseLab;
     writing?: null | WritingTask;
+    order?: null | LineOrder;
 };
 
 export type QuestionKind = 'single' | 'multiple' | 'matching' | 'dropdown' | 'sequence' | 'numeric' | 'codeOutput' | 'shortAnswer' | 'crossCheck' | 'caseLab' | 'writing';
@@ -1054,9 +1321,32 @@ export type StrokePoint = {
     y: number;
 };
 
+export type StudyTime = {
+    total: number;
+    lessons: number;
+    labs: number;
+    exercises: number;
+    crossChecks: number;
+    practice: number;
+};
+
 export type TestCase = {
     input: string;
     expected: string;
+};
+
+export type TimelineAsk = {
+    title: string;
+    spans: Array<number>;
+    answer: string;
+};
+
+export type TimelineSpan = {
+    title: string;
+    start: number;
+    seconds: number;
+    code?: null | string;
+    note?: null | string;
 };
 
 export type TransitionRequest = {
@@ -1070,6 +1360,31 @@ export type ValidationResponseDto = {
     questionCount: null | number;
     lessonCount: null | number;
     warnings: Array<Diagnostic>;
+};
+
+export type WalkCase = {
+    title: string;
+    steps: Array<WalkStep>;
+    source?: null | string;
+};
+
+export type WalkStep = {
+    line: number;
+    part: number;
+    title: string;
+    text: string;
+    skipped?: null | Array<number>;
+    values?: null | Array<WalkValue>;
+    output?: null | string;
+    total?: null | string;
+    wrong?: null | boolean;
+    questionId?: null | string;
+};
+
+export type WalkValue = {
+    name: string;
+    value: string;
+    changed?: null | boolean;
 };
 
 export type WritingTask = {

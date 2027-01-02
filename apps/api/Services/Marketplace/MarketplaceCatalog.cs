@@ -70,7 +70,7 @@ public sealed partial class MarketplaceCatalog(IConfiguration configuration, IHo
             var path = Resolve(root, entry.File);
             if (problem is null && path is null) problem = "the file must be a relative path inside the marketplace folder";
             if (problem is null && !File.Exists(path)) problem = "the file does not exist";
-            if (problem is null && new FileInfo(path!).Length > ContentEngine.MaxSourceBytes + 3) problem = "the pack source exceeds 2 MB";
+            if (problem is null && new FileInfo(path!).Length > ContentEngine.MaxSourceBytes + 3) problem = "the pack source exceeds 5 MB";
             Compilation? compiled = null;
             if (problem is null)
             {

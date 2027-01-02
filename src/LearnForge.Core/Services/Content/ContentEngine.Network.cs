@@ -4,7 +4,7 @@ public static partial class ContentEngine
 {
     private static void ValidateNetwork(Pack pack, CourseNetwork network, Action<string, string> error)
     {
-        if (network.Lines.Length is < 2 or > 12) error("network", "A network has 2–12 lines.");
+        if (network.Lines.Length is < 2 or > 14) error("network", "A network has 2–14 lines.");
         if (network.Lines.Length > 0 && network.Lines.All(l => l.Planned)) error("network", "At least one line must be available.");
         var lineIds = new HashSet<string>();
         var codes = new HashSet<string>();

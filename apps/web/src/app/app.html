@@ -1,72 +1,84 @@
-<a class="skip" href="#main">Skip to content</a>
-<div class="shell">
-  <aside class="sidebar">
-    <a [routerLink]="'/' + site.settings().homePage" class="brand">
-      @if (site.settings().logoPath; as logo) {
-        <img class="brand-logo" [src]="logo" alt="" />
-      } @else {
-        <span class="brand-mark" aria-hidden="true">{{
-          (site.settings().name ?? 'L').slice(0, 1)
-        }}</span>
-      }
-      <span
-        >{{ site.settings().name }}<small>{{ site.settings().tagline }}</small></span
-      >
-    </a>
-    <div class="nav-label">YOUR WORKSPACE</div>
-    <nav aria-label="Main navigation">
-      <a routerLink="/dashboard" routerLinkActive="active"
-        ><lf-icon name="overview" />{{ site.settings().overviewLabel }}</a
-      >
-      <a routerLink="/courses" routerLinkActive="active"
-        ><lf-icon name="library" />{{ site.settings().libraryLabel }}</a
-      >
-      <a routerLink="/attempts" routerLinkActive="active"
-        ><lf-icon name="history" />{{ site.settings().historyLabel }}</a
-      >
-      @if (session.user()) {
-        <a routerLink="/marketplace" routerLinkActive="active"
-          ><lf-icon name="marketplace" />Marketplace</a
+<div
+  class="shell"
+  [class.bare]="frame.around() !== 'site'"
+  [class.framed]="frame.around() === 'course'"
+  [lfPackDesign]="frame.page()?.course?.design"
+>
+  <a class="skip" href="#main">Skip to content</a>
+  @if (frame.around() === 'site') {
+    <aside class="sidebar">
+      <a [routerLink]="'/' + site.settings().homePage" class="brand">
+        @if (site.settings().logoPath; as logo) {
+          <img class="brand-logo" [src]="logo" alt="" />
+        } @else {
+          <span class="brand-mark" aria-hidden="true">{{
+            (site.settings().name ?? 'L').slice(0, 1)
+          }}</span>
+        }
+        <span
+          >{{ site.settings().name }}<small>{{ site.settings().tagline }}</small></span
         >
-      }
-      @if (session.user()?.publisher) {
-        <a routerLink="/studio" routerLinkActive="active"
-          ><lf-icon name="studio" />{{ site.settings().studioLabel }}</a
+      </a>
+      <div class="nav-label">YOUR WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a routerLink="/dashboard" routerLinkActive="active"
+          ><lf-icon name="overview" />{{ site.settings().overviewLabel }}</a
         >
-      }
-      <a routerLink="/settings" routerLinkActive="active"><lf-icon name="account" />Account</a>
-    </nav>
-    <div class="sidebar-note">
-      <span class="tiny-label">BUILT FOR UNDERSTANDING</span>
-      <p>{{ site.settings().description }}</p>
-      <div class="note-line"></div>
-    </div>
-    <div class="profile">
-      @if (session.user(); as user) {
-        <div class="avatar">{{ user.displayName.slice(0, 1).toUpperCase() }}</div>
-        <div>
-          <strong>{{ user.displayName }}</strong
-          ><button class="text-button" (click)="logout()">Sign out</button>
-        </div>
-      } @else {
-        <a routerLink="/sign-in" class="button">Sign in</a>
-      }
-    </div>
-  </aside>
-  <div class="workspace">
-    <header class="topbar">
-      <span>YOUR SPACE TO GROW</span>
-      <div class="topbar-actions">
-        <span class="status-dot">Learning, connected.</span>
-        <a
-          routerLink="/appearance"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          class="appearance-link"
-          ><lf-icon name="appearance" />Appearance</a
+        <a routerLink="/courses" routerLinkActive="active"
+          ><lf-icon name="library" />{{ site.settings().libraryLabel }}</a
         >
+        <a routerLink="/attempts" routerLinkActive="active"
+          ><lf-icon name="history" />{{ site.settings().historyLabel }}</a
+        >
+        @if (session.user()) {
+          <a routerLink="/marketplace" routerLinkActive="active"
+            ><lf-icon name="marketplace" />Marketplace</a
+          >
+        }
+        @if (session.user()?.publisher) {
+          <a routerLink="/studio" routerLinkActive="active"
+            ><lf-icon name="studio" />{{ site.settings().studioLabel }}</a
+          >
+        }
+        <a routerLink="/settings" routerLinkActive="active"><lf-icon name="account" />Account</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="tiny-label">BUILT FOR UNDERSTANDING</span>
+        <p>{{ site.settings().description }}</p>
+        <div class="note-line"></div>
       </div>
-    </header>
+      <div class="profile">
+        @if (session.user(); as user) {
+          <div class="avatar">{{ user.displayName.slice(0, 1).toUpperCase() }}</div>
+          <div>
+            <strong>{{ user.displayName }}</strong><button class="text-button" (click)="logout()">
+              Sign out
+            </button>
+          </div>
+        } @else {
+          <a routerLink="/sign-in" class="button">Sign in</a>
+        }
+      </div>
+    </aside>
+  }
+  <div class="workspace">
+    @if (frame.page(); as page) {
+      <lf-course-bar [page]="page" (signOut)="logout()" />
+    } @else if (frame.around() === 'site') {
+      <header class="topbar">
+        <span>YOUR SPACE TO GROW</span>
+        <div class="topbar-actions">
+          <span class="status-dot">Learning, connected.</span>
+          <a
+            routerLink="/appearance"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            class="appearance-link"
+            ><lf-icon name="appearance" />Appearance</a
+          >
+        </div>
+      </header>
+    }
     <main id="main" tabindex="-1">
       @if (site.error()) {
         <p class="alert error" role="alert">{{ site.error() }}</p>
@@ -79,8 +91,10 @@
       }
       <router-outlet />
     </main>
-    <footer>
-      {{ site.settings().name }} <span>{{ site.settings().description }}</span>
-    </footer>
+    @if (frame.around() === 'site') {
+      <footer>
+        {{ site.settings().name }} <span>{{ site.settings().description }}</span>
+      </footer>
+    }
   </div>
 </div>

@@ -45,6 +45,8 @@ Explicit choices are saved under `learnforge.appearance.v1` in localStorage for 
 
 A course can bring its own colours, type, corners and view (see [Designs](authoring.md#designs)). They apply inside that course only: its page, its stops and its learning-mode sessions. Navigation, account pages, Content Studio and timed mocks keep the site's design, and so do success, warning, error and focus colours.
 
+A course with a [block map](authoring.md#block-maps) and colours of its own fills the window. One bar in the colours of the course takes the place of the site's navigation and footer, and the timed mocks and results of that course have its design too. The bar leads back to the library, to the sections of the course, to Appearance and to the account; on narrow windows these are in its menu. During a timed mock the bar has no sections. The clock, the question numbers and every control stay in the same place as in any other mock, and success, warning and error colours stay the site's. Learners who turn pack designs off, and Midnight without a `dark` palette, keep the site around the course.
+
 The learner decides first, then the pack, then the site:
 
 - **Use pack designs** on the Appearance page is on by default and saved with the other preferences. Turning it off shows every course in the learner's chosen look.
@@ -57,6 +59,7 @@ The learner decides first, then the pack, then the site:
 - `apps/web/src/_layouts.scss`: responsive shell variants. Navigation and the router outlet are shared.
 - `apps/web/src/_modern.scss`: the Modern style, scoped to `html[data-style='modern']` and layered over the shared base rules, which are the Classic look. `index.html` sets `data-style="modern"` so the first paint already uses it.
 - `apps/web/src/_packs.scss` and `apps/web/src/app/pack-design`: pack type, corners, covers and the directive that sets a pack's tokens on its own element.
+- `apps/web/src/_frame.scss` and `apps/web/src/app/course-frame`: the bar and the look of a course that fills the window. A page says which course it belongs to with `CourseFrame.follow`.
 - `apps/web/src/_network.scss`: the map, routes, stops and cross-checks.
 - `apps/web/src/_activities.scss`: lesson activities, test-case labs, the writing square and confidence.
 - `apps/web/src/app/appearance/appearance-preferences.ts`: typed preset descriptions and preference persistence.

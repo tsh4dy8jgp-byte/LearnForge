@@ -23,7 +23,7 @@ public static class PackSeeder
     {
         // The same release can appear twice in one pass (for example the bundled copy and a watched source folder); add it once.
         var pass = new Dictionary<(string Id, string Version), (string Hash, string Path)>();
-        var added = new List<(Version Version, PackRelease Release)>();
+        var added = new List<(Version Version, PackRelease Release, string Path)>();
         foreach (var path in files)
         {
             Compilation compiled;
@@ -31,7 +31,7 @@ public static class PackSeeder
             {
                 // A file larger than the compiler's limit (plus a byte-order mark) cannot compile, so do not read it into memory.
                 compiled = new FileInfo(path).Length > ContentEngine.MaxSourceBytes + 3
-                    ? new(null, [new("LF001", "$", "Pack source exceeds 2 MB.")], "")
+                    ? new(null, [new("LF001", "$", "Pack source exceeds 5 MB.")], "")
                     : ContentEngine.Compile(await File.ReadAllTextAsync(path, cancellationToken));
             }
             catch (Exception e) when (!strict && e is IOException or UnauthorizedAccessException)
@@ -56,23 +56,30 @@ public static class PackSeeder
             pass[(p.Id, p.Version)] = (compiled.Hash, path);
             var stored = await db.Packs.Where(x => x.PackId == p.Id && x.Version == p.Version).Select(x => x.Hash).FirstOrDefaultAsync(cancellationToken);
             if (stored is null)
-            {
-                added.Add((Version.Parse(p.Version), new() { PackId = p.Id, Version = p.Version, ContentJson = Json.Write(p), Hash = compiled.Hash }));
-                logger.LogInformation("Publishing {PackId}@{Version} from {Path}.", p.Id, p.Version, path);
-            }
+                added.Add((Version.Parse(p.Version), new() { PackId = p.Id, Version = p.Version, ContentJson = Json.Write(p), Hash = compiled.Hash }, path));
             // Releases are immutable, so changed content under a stored version is ignored until the version is bumped.
             else if (stored != compiled.Hash)
                 logger.LogWarning("Seed pack {PackId}@{Version} in {Path} differs from the stored release and was not applied. Bump its version to publish the change.", p.Id, p.Version, path);
         }
         // Give versions imported in the same pass a stable publication order for the catalog.
         var now = DateTime.UtcNow;
-        var ordered = added.OrderBy(a => a.Release.PackId, StringComparer.Ordinal).ThenBy(a => a.Version).Select(a => a.Release).ToArray();
-        for (var i = 0; i < ordered.Length; i++)
+        var published = 0;
+        var live = (await ReleaseCache.ActiveReleases(db, added.Select(a => a.Release.PackId).Distinct().ToArray())).ToDictionary(r => r.PackId, r => r.Version);
+        foreach (var (version, release, path) in added.OrderBy(a => a.Release.PackId, StringComparer.Ordinal).ThenBy(a => a.Version))
         {
-            ordered[i].PublishedAt = now.AddMilliseconds(i);
-            db.Packs.Add(ordered[i]);
+            var current = live.GetValueOrDefault(release.PackId);
+            // This depends on what is stored, not on the file alone, so it never stops the API.
+            if (ReleaseVersion.Problem(current, release.Version) is { } problem)
+            {
+                logger.LogWarning("Pack {PackId}@{Version} in {Path} was not published: {Problem}", release.PackId, release.Version, path, problem);
+                continue;
+            }
+            if (current is null || Version.Parse(current) < version) live[release.PackId] = release.Version;
+            logger.LogInformation("Publishing {PackId}@{Version} from {Path}.", release.PackId, release.Version, path);
+            release.PublishedAt = now.AddMilliseconds(published++);
+            db.Packs.Add(release);
         }
         await db.SaveChangesAsync(cancellationToken);
-        return ordered.Length;
+        return published;
     }
 }

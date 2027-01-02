@@ -21,7 +21,7 @@ Learners can filter by search text, price (any, free, paid) and whether to inclu
 
 `POST /api/marketplace/{packId}/install` requires the Publisher role. It stores the compiled pack as a new immutable release, records a `pack.installed` audit event and returns the updated listing. The rules match publishing:
 
-- A version that is already stored, or older than the newest stored release, is refused (409). A newer listing version installs as an update; sessions in progress keep the release they started with.
+- A version that is already stored, older than the newest stored release, or more than 10,000 major versions above it, is refused (409). A newer listing version installs as an update; sessions in progress keep the release they started with.
 - Paid listings are refused (409) until purchasing exists. Their price is still shown.
 
 ## Ratings

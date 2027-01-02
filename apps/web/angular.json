@@ -52,7 +52,9 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/bricolage-grotesque/opsz.css",
               "@fontsource-variable/geist/wght.css",
+              "@fontsource-variable/jetbrains-mono/wght.css",
               "@fontsource-variable/overpass/wght.css",
               "@fontsource-variable/rubik/wght.css",
               "@fontsource-variable/sofia-sans-extra-condensed/wght.css",

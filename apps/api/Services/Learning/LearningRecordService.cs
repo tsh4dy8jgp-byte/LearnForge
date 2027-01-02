@@ -42,7 +42,15 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
     }
 
     public async Task<CourseProgressDto> CourseProgress(string user, string packId) =>
-        await Build(user, await Release(packId), await db.Enrollments.AsNoTracking().SingleOrDefaultAsync(e => e.UserId == user && e.PackId == packId));
+        await Build(user, await Release(packId), await db.Enrollments.AsNoTracking().SingleOrDefaultAsync(e => e.UserId == user && e.PackId == packId))
+            with { FinishedExams = await FinishedExams(user, packId) };
+
+    // Blueprints the learner has finished as a mock exam, whatever the score. The blueprint is part of the attempt's snapshot.
+    private async Task<string[]> FinishedExams(string user, string packId) =>
+        (await db.Attempts.AsNoTracking()
+            .Where(a => a.UserId == user && a.PackId == packId && a.Mode == AssessmentMode.Mock && a.Status == AttemptStatus.Completed)
+            .OrderByDescending(a => a.StartedAt).Take(50).Select(a => a.SnapshotJson).ToListAsync())
+        .Select(json => Json.Read<AttemptSnapshot>(json).Blueprint.Id).Distinct().Order(StringComparer.Ordinal).ToArray();
 
     public async Task<DashboardDto> Dashboard(string user)
     {
@@ -92,13 +100,14 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         }
         // A passed cross-check, or passing a later one, counts for the goal just as it opens the next stops.
         var met = (stops ?? []).Where(s => StopEvaluator.Satisfied(s.State)).Select(s => s.ObjectiveId).ToHashSet();
-        var available = pack.AvailableObjectives().Select(o => o.Id).ToHashSet();
+        // Optional objectives do not count for the goal.
+        var available = pack.RequiredObjectives().Select(o => o.Id).ToHashSet();
         var proficient = mastery.Count(m => available.Contains(m.ObjectiveId) && (m.State == MasteryState.Proficient || (pack.Goal != CourseGoal.Completion && met.Contains(m.ObjectiveId))));
         var flashcards = pack.Features.Flashcards ? await new FlashcardService(db, releases, this, clock).Summary(user, pack) : null;
         var goalMet = pack.Goal switch
         {
             CourseGoal.Mastery => proficient == available.Count,
-            CourseGoal.Completion => completed.Count == pack.Lessons.Length,
+            CourseGoal.Completion => pack.RequiredLessons().All(l => completed.Contains(l.Id)),
             CourseGoal.Review => flashcards?.UpToDate == true,
             _ => readiness?.Ready == true,
         };
@@ -113,13 +122,14 @@ public sealed class LearningRecordService(AppDb db, ReleaseCache releases, TimeP
         if (flashcards is { Due: > 0 } || flashcards?.ActiveSessionId is not null)
             steps.Insert(0, new(NextStepKind.ReviewFlashcards, NextStepReason.CardsDue, null, null, null, null, null));
         else if (flashcards is { New: > 0 }) steps.Add(new(NextStepKind.ReviewFlashcards, NextStepReason.NewCards, null, null, null, null, null));
+        var predictions = pack.Predictions();
         var canPractice = PaperReservation.AllowsPractice(pack);
         return new CourseProgressDto(pack.Id, pack.Title, pack.Version, enrollment?.Status, pack.Lessons.Length,
             completed.ToArray(), revised,
             mastery.Select(m => new ObjectiveMasteryDto(m.ObjectiveId, objectives[m.ObjectiveId].Title, objectives[m.ObjectiveId].Prerequisites,
                 m.State, m.Correct, m.Considered, m.Independent, m.LastEvidenceAt, m.ReviewDue,
                 pack.Lessons.Where(l => l.ObjectiveIds.Contains(m.ObjectiveId)).Select(l => l.Id).ToArray(),
-                canPractice && pack.Questions.Any(q => q.ScenarioId is null && q.Kind != QuestionKind.CrossCheck && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
+                canPractice && pack.Questions.Any(q => q.ScenarioId is null && q.Kind != QuestionKind.CrossCheck && !predictions.Contains(q.Id) && q.ObjectiveIds.Contains(m.ObjectiveId)))).ToArray(),
             steps.Take(3).ToArray(),
             new CourseGoalStatusDto(pack.Goal, goalMet, proficient, available.Count, completed.Count, pack.Lessons.Length, readiness),
             enrollment?.LastActivityAt, pack.Features, flashcards, pack.Network is null ? null : stops);

@@ -19,6 +19,38 @@ Some lessons ask a question as you read. Sign in to answer it: the result appear
 
 A lesson can also show a flashcard. Say the answer to yourself, show it, then rate your recall. The lesson tells you when the card comes back; after that you find it under **Flashcards**.
 
+### How long a course takes
+
+When the author has given a time for every lesson, the course page shows an estimate for the whole course and what it is made of: reading, labs, exercises, cross-checks, and each practice question once. Flashcard reviews are not included. After your first completed lesson it also shows how much lesson time is left.
+
+### Lessons that go step by step
+
+Some courses explain a program or a conversation one step at a time. A yellow band joins the explanation to the line it is about. **Next step**, **Back** and **Play it for me** move the band, and the marks above it jump to any step. Sometimes the lesson asks what happens next. Your guess is checked if you are signed in, and it never counts toward your progress. **Show me** goes on without a guess.
+
+Where lines of a program are mixed up, move them with the arrow buttons and choose **Run it**. The first line in the wrong place lights up. Your code is not run: the server compares the order.
+
+Longer lessons have a list of sections and a switch to show **Only the main points**. The place where you stopped is remembered in this browser only.
+
+### Courses with a topic tree
+
+Some courses open on an outline of their topics. Open a branch with its triangle, then choose a group to see its topics as cards. On a phone, the outline is behind **All topics**.
+
+- An arrow leads from a topic to the one that builds on it. The order is advice: you can open every card.
+- The small bar beside a name fills up as you finish its topics, and **Next for you** marks where to go on.
+- **Topics you need first** and **Dependent topics** list topics of other groups.
+- With the keyboard, the up and down arrows move through the outline, and the left and right arrows close and open a branch.
+
+### Courses with a block map
+
+Some courses open on one map of everything: a block for each topic, project and exam.
+
+- The yellow block is a good next step, and **Next** above the map goes to it. Filled blocks are done, outlined ones are ready, and pale ones are best done later.
+- Choose a block to see what it is about and what is best done first, then open it. This is only advice: you can open every block at any time.
+- Blocks with a dashed outline are optional. They never hold up another block. **Optional blocks** hides them, and the number of topics follows.
+- **See all of …** opens the page of a subject, with its topics as large cards and an outline of the course beside them. On a phone, the outline is behind **All topics**.
+- An exam block sets up a timed exam. It counts as done when you have finished the exam, whatever the score.
+- With the keyboard, Tab moves from block to block, Enter opens the details and Escape closes them.
+
 ### Courses with a map
 
 Some courses open on a network map. Each line is a skill, and the places where lines meet are interchanges, where you use those skills together.
