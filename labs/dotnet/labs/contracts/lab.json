@@ -22,6 +22,10 @@
     { "title": "A change that its own tests miss", "file": "PriceApiChecks.cs", "seconds": 120,
       "instruction": "price-api renames a field or changes a type, adapts its own tests, and all of them are green. Three versions of the service wait in PriceApi. SafeToRelease says for each one whether it keeps the contract. A contract file that is missing is an exception, and not an answer.",
       "hints": ["Call Verify, and catch PactVerificationFailedException.", "Pact reports a missing file as a failed verification too. Look at contract.Exists first."] },
+    { "title": "Can the shop consume a compatible addition?", "file": "PriceContract.cs",
+      "instruction": "Repair PriceClient.Cents. Read a required integer cents and ignore unrelated fields. Return null on 404. Reject missing or quoted cents with JsonException. A successful HTTP response can still break the shop.",
+      "hints": ["A dictionary of integers constrains every field in the response.", "Inspect cents with JsonDocument, check its ValueKind before TryGetInt32 and reject a missing property."],
+      "reason": {"question": "Why could the provider pass verification while the shop fails?", "model": "The matcher permits extra fields but the original client tried to parse even currency as an integer."} },
     { "title": "May I release this version?", "file": "Release.cs", "challenge": true,
       "instruction": "Each team releases on its own. Write Release.MayDeploy, the question before each release. The contract is in the file.",
       "hints": ["Look at both roles: the version can be the consumer in some contracts and the provider in others.", "Only what runs in the target environment counts, and not the newest version.", "A missing result is not a good result."] }
@@ -33,8 +37,10 @@
     { "step": 4, "file": "PriceContract.cs", "find": ".Given(\"there is no milk\")", "replace": "", "says": "there is no milk" },
     { "step": 5, "file": "PriceApiChecks.cs", "find": ".WithProviderStateUrl(new Uri(service, \"/provider-states\"))\n", "replace": "\n", "says": "a service that keeps the contract" },
     { "step": 6, "file": "PriceApiChecks.cs", "find": "if (!contract.Exists) throw new FileNotFoundException(\"There is no contract to check.\", contract.FullName);\n", "replace": "\n", "says": "a contract file that is missing" },
-    { "step": 7, "file": "Release.cs", "find": "if (result is null)", "replace": "if (result is null && version.Length == 0) { } else if (result is null) reasons.Add(\"\"); else if (version.Length == 0)", "says": "not verified" },
-    { "step": 7, "file": "Release.cs", "find": "running.TryGetValue(contract.Provider, out var provider)", "replace": "contracts.Max(c => c.ProviderVersion) is { } provider", "says": "the version that runs already" },
-    { "step": 7, "file": "Release.cs", "find": "foreach (var contract in contracts.Where(c => c.Provider == name", "replace": "foreach (var contract in contracts.Where(c => c.Provider == name && name.Length == 0", "says": "the role of the provider" }
+    { "step": 8, "file": "Release.cs", "find": "if (result is null)", "replace": "if (result is null && version.Length == 0) { } else if (result is null) reasons.Add(\"\"); else if (version.Length == 0)", "says": "not verified" },
+    { "step": 8, "file": "Release.cs", "find": "running.TryGetValue(contract.Provider, out var provider)", "replace": "contracts.Max(c => c.ProviderVersion) is { } provider", "says": "the version that runs already" },
+    { "step": 8, "file": "Release.cs", "find": "foreach (var contract in contracts.Where(c => c.Provider == name", "replace": "foreach (var contract in contracts.Where(c => c.Provider == name && name.Length == 0", "says": "the role of the provider" },
+    {"step": 7, "file": "PriceContract.cs", "find": "return cents;", "replace": "return 450;", "says": "price in an extended response"},
+    {"step": 7, "file": "PriceContract.cs", "find": "throw new System.Text.Json.JsonException(\"Expected an integer cents field.\");", "replace": "return null;", "says": "enforce the required field"}
   ]
 }

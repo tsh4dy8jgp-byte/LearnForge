@@ -39,6 +39,7 @@
     { "step": 6, "file": "Calls.cs", "find": "args.AttemptNumber + 1", "replace": "args.AttemptNumber", "says": "the notes" },
     { "step": 7, "file": "IdempotentOrders.cs", "find": "if (entry.Body != body)", "replace": "if (entry.Body.Length < 0)", "says": "another order" },
     { "step": 7, "file": "IdempotentOrders.cs", "find": "saved.TryRemove(new(key, entry));", "replace": "", "says": "after a failure" },
-    { "step": 7, "file": "IdempotentOrders.cs", "find": "saved.GetOrAdd(key, _ => new(body, new(() => create(body))))", "replace": "saved.TryGetValue(key, out var old) && old.Work.Value.IsCompleted ? old : saved[key] = new(body, new(() => create(body)))", "says": "at the same time" }
+    { "step": 7, "file": "IdempotentOrders.cs", "find": "saved.GetOrAdd(key, _ => new(body, new(() => create(body))))", "replace": "saved.TryGetValue(key, out var old) && old.Work.Value.IsCompleted ? old : saved[key] = new(body, new(() => create(body)))", "says": "at the same time" },
+    {"step": 4, "file": "Orders.cs", "find": "new StringContent(item)", "replace": "new StringContent(item + Guid.NewGuid())", "says": "same payload"}
   ]
 }

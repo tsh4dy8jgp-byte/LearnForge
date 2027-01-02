@@ -87,12 +87,14 @@ public static class Step4
 {
     private sealed class Shop(FakeTimeProvider time) : HttpMessageHandler
     {
+        public readonly List<string> Payloads = [];
         public readonly List<string> Orders = []; public readonly ConcurrentDictionary<string, bool> Keys = new(); public int Requests;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
         {
             var first = Interlocked.Increment(ref Requests) % 2 == 1;
             var body = await request.Content!.ReadAsStringAsync(CancellationToken.None);
             var key = request.Headers.TryGetValues("Idempotency-Key", out var values) ? values.Single() : Guid.NewGuid().ToString();
+            Payloads.Add(body);
             if (Keys.TryAdd(key, true)) Orders.Add(body);           // the order is saved
             if (first) await Task.Delay(TimeSpan.FromMinutes(1), time, cancel);     // and the answer comes too late
             return Calls1.Answer(201);
@@ -107,6 +109,7 @@ public static class Step4
         Check.Equal(2, shop.Requests, "the number of requests, because the first answer came too late", "Place");
         Check.Equal(1, shop.Orders.Count, "the number of orders in the shop", "Place: how does the server recognise the second request?");
         await Calls1.Timed(time, async () => (int)await Orders.Place(http, "tea", time));
+        Check.Sequence(["tea", "tea", "tea", "tea"], shop.Payloads, "the same payload on each attempt", "Place: rebuild the request without changing its body");
         Check.Equal(2, shop.Orders.Count, "the number of orders after the customer really orders again", "Place: a new order needs a new key");
     }
 }

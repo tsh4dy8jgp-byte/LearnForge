@@ -11,7 +11,15 @@ public sealed class PriceClient(HttpClient http)
         using var response = await http.GetAsync($"/prices/{item}");
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["cents"];
+        // lab:begin Step 7: accept additional fields without weakening the cents check.
+        // lab:give return (await response.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["cents"];
+        using var document = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonDocument>();
+        if (document is null || document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object ||
+            !document.RootElement.TryGetProperty("cents", out var value) ||
+            value.ValueKind != System.Text.Json.JsonValueKind.Number || !value.TryGetInt32(out var cents))
+            throw new System.Text.Json.JsonException("Expected an integer cents field.");
+        return cents;
+        // lab:end
     }
 }
 

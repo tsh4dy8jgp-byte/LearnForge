@@ -138,6 +138,26 @@ public static class Step6
 
 public static class Step7
 {
+    public static async Task Run()
+    {
+        await Server.With(app => PriceApi.Version2(app, new() { ["tea"] = 480 }), async http =>
+        {
+            var client = new PriceClient(http);
+            try { Check.Equal<int?>(480, await client.Cents("tea"), "the price in an extended response", "PriceClient.Cents"); }
+            catch (JsonException) { Check.Fail("extra fields accepted", "the client rejected currency or item", "PriceClient: constrain the fields you consume"); }
+            Check.Equal<int?>(null, await client.Cents("milk"), "a missing product", "PriceClient: preserve 404 handling");
+        });
+        foreach (var version in new Action<WebApplication, Dictionary<string, int>>[] { PriceApi.Version3, PriceApi.Version4 })
+            await Server.With(app => version(app, new() { ["tea"] = 480 }), async http =>
+            {
+                await Check.ThrowsAsync<JsonException>(() => new PriceClient(http).Cents("tea"),
+                    "a missing or quoted price", "PriceClient: enforce the required field and its type");
+            });
+    }
+}
+
+public static class Step8
+{
     public static void Run()
     {
         ContractResult[] contracts = [new("shop", "5", "price-api", "1", true), new("shop", "6", "price-api", "1", false), new("shop", "6", "price-api", "2", true), new("app", "3", "price-api", "1", true), new("price-api", "2", "tax", "9", true)];

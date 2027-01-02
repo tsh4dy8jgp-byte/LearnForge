@@ -34,7 +34,10 @@ public static class Step2
 {
     public static async Task Run()
     {
-        await Suite.Green(2, "OrderTests: Pays needs its own order", typeof(OrderTests));
+        var tests = await Suite.Green(2, "OrderTests: Pays needs its own order", typeof(OrderTests));
+        foreach (var name in new[] { "Creates", "Pays" })
+            Check.That(tests.Any(t => t.Name.EndsWith("." + name, StringComparison.Ordinal)),
+                $"a discovered {name} case", "the run lost a scenario", "OrderTests: compare test names as well as counts");
         Check.That(!typeof(OrderTests).GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public).Any(), "no static field", "the tests still depend on each other", "OrderTests");
     }
 }

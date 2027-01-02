@@ -447,9 +447,9 @@
   "prints": "201"
  },
  "xunit-migration-inline-new-object": {
-  "before": "using Xunit; public interface IShop { int Create(string s); void Pay(int id); string State(int id); } public class T { private IShop shop = null!; ",
-  "after": "}",
-  "compiles": true
+  "before": "using Xunit;\nusing Labs.Checks;\nvar runs = await XunitSuite.Run(typeof(T).Assembly);\nforeach (var t in runs.OrderBy(t => t.Name)) Console.WriteLine(t.Outcome);\nclass Shop {\n    private readonly Dictionary<int,string> orders = new();\n    public int Create(string item) { orders[1] = \"open\"; return 1; }\n    public void Pay(int id) { if (!orders.ContainsKey(id)) throw new KeyNotFoundException(); orders[id] = \"paid\"; }\n    public string State(int id) => orders[id];\n}\npublic class T { private readonly Shop shop = new();\n",
+  "after": "\n}",
+  "prints": "Passed\nFailed"
  },
  "xunit-migration-result-and-reason": {
   "prints": "0"

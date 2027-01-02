@@ -6,7 +6,7 @@
       "hints": ["xUnit creates a new object of the class for each test.", "What runs before the test belongs into the constructor. For the end, implement IDisposable."],
       "reason": {"question": "Why does xUnit need no [SetUp]?", "model": "Each test gets a new object of its class, so the constructor already runs before each test, and Dispose after it."} },
     { "title": "A field is not shared", "file": "OrderTests.cs",
-      "instruction": "In NUnit, Pays used the order number that Creates had left in a field. In xUnit the field is empty again. Repair Pays, without a static field.",
+      "instruction": "In NUnit, Pays used the order number that Creates had left in a field. In xUnit the field is empty again. Repair Pays, without a static field. Keep both case names, Creates and Pays.",
       "hints": ["Each test should create what it needs.", "Let Pays call shop.Create itself."],
       "reason": {"question": "Would a static field repair this too?", "model": "It would make the test green, but the tests would still depend on their order, and on each other when one fails."} },
     { "title": "Cases", "file": "PriceTests.cs",
@@ -37,6 +37,7 @@
     { "step": 6, "file": "WordTests.cs", "find": "tolerance: 0.01", "replace": "tolerance: 0.5", "says": "still finds" },
     { "step": 7, "file": "Migration.cs", "find": "before[name] > now", "replace": "before[name] > now && now == 0", "says": "fewer cases" },
     { "step": 7, "file": "Migration.cs", "find": ".OrderBy(m => m, StringComparer.Ordinal)", "replace": ".OrderByDescending(m => m, StringComparer.Ordinal)", "says": "sorted" },
-    { "step": 7, "file": "Migration.cs", "find": "Replace('+', '.')", "replace": "Trim()", "says": "nested" }
+    { "step": 7, "file": "Migration.cs", "find": "Replace('+', '.')", "replace": "Trim()", "says": "nested" },
+    {"step": 2, "file": "OrderTests.cs", "find": "public void Pays()\n", "replace": "public void CreatesAgain()\n", "says": "compare test names"}
   ]
 }

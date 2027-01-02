@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.6.0",
+ "version": "1.7.0",
  "title": ".NET test automation, senior level",
  "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
@@ -6301,6 +6301,16 @@
      "text": "Both runners are good. One runner for all teams saves knowledge and tools. A nicer syntax alone does not pay for weeks of work. A useful answer can also be: new tests in xUnit, old ones stay."
     },
     {
+     "kind": "code",
+     "title": "Measure lifetime with the kit’s xUnit runner",
+     "text": "using Xunit;\nusing Labs.Checks;\nvar cases = await XunitSuite.Run(typeof(Checkout).Assembly);\nConsole.WriteLine($\"{cases.Count} cases, {Checkout.Open} created, {Checkout.Closed} disposed\");\nConsole.WriteLine(cases.All(c => c.Outcome == TestOutcome.Passed));\npublic class Checkout : IDisposable\n{\n    public static int Open, Closed;\n    private int count;\n    public Checkout() => Interlocked.Increment(ref Open);\n    [Fact] public void Pay() => Assert.Equal(1, ++count);\n    [Fact] public void Refund() => Assert.Equal(1, ++count);\n    public void Dispose() => Interlocked.Increment(ref Closed);\n}\n\n// Output\n2 cases, 2 created, 2 disposed\nTrue"
+    },
+    {
+     "kind": "example",
+     "title": "Move one resource at a time",
+     "text": "Use a class fixture for a costly service and create a fresh order per case. The fixture can outlive several instances of the test class. Two different collections can overlap, so partition database keys even with separate test instances. Record discovered case names before and after migration. Two green runs with different test counts prove very little."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "xUnit makes isolation the default, and sharing is something you write down. NUnit gives you more attributes and lets you decide. The first prevents faults, and the second is easier for suites with heavy setup."
@@ -6473,6 +6483,11 @@
        "Clean up, or do not share"
       ]
      ]
+    },
+    {
+     "kind": "key",
+     "title": "Defend it",
+     "text": "A static driver outlives one test. A lock can serialize calls while leaving the wrong cookies behind. Give each case a driver and teardown. Put an owner and removal date on any temporary NonParallelizable exception."
     },
     {
      "kind": "text",
@@ -6819,6 +6834,11 @@
      "questionId": "graphql-inline-schema"
     },
     {
+     "kind": "example",
+     "title": "A successful transport with a failed field",
+     "text": "Request the basket total and a shipping quote. The service returns HTTP 200, a valid total and a null quote with an error path at shipping. Assert the error path and the retained total independently. If shipping is required for payment, block checkout. If the page is an estimate, show the total and mark delivery unavailable. Write both expectations before choosing the stub response."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "The client gets what it needs in one request. The price is paid on the server and in tests: the number of possible queries has no end. Test the fields and their rights once, and then the real queries of your clients."
@@ -6989,6 +7009,120 @@
      "kind": "text",
      "title": "Retries multiply",
      "text": "The browser repeats three times, the gateway three times, and the service three times. One click becomes 27 calls to a database that is already in trouble. Repeat in one layer only, as near to the failure as possible."
+    },
+    {
+     "kind": "flow",
+     "title": "One checkout, two attempts",
+     "text": "",
+     "flow": {
+      "actors": [
+       "Client",
+       "Order service",
+       "Store"
+      ],
+      "parts": [
+       "Commit",
+       "Lost response",
+       "Retry"
+      ],
+      "cases": [
+       {
+        "title": "Reuse K",
+        "steps": [
+         {
+          "from": 0,
+          "to": 1,
+          "part": 0,
+          "message": "POST tea, key K",
+          "title": "Start one logical purchase",
+          "text": "Create a request for this attempt. Keep the operation key outside the retry callback."
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 0,
+          "message": "Save order 41 and key K",
+          "title": "Commit before the reply",
+          "text": "Persist the key and the result atomically. A successful commit can outlive the connection."
+         },
+         {
+          "from": 0,
+          "to": 0,
+          "part": 1,
+          "message": "Timeout waiting for 201",
+          "title": "The outcome is unknown",
+          "text": "A timeout limits waiting. It cannot tell the client whether the service committed."
+         },
+         {
+          "from": 0,
+          "to": 1,
+          "part": 2,
+          "message": "POST tea, key K",
+          "title": "Build a fresh request",
+          "text": "The customer clicked once. Which part of the request must survive the retry?"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 2,
+          "message": "Replay order 41",
+          "title": "Count business effects",
+          "text": "One order exists. The store must reject reuse of K with a different payload."
+         }
+        ]
+       },
+       {
+        "title": "Generate another key",
+        "steps": [
+         {
+          "from": 0,
+          "to": 1,
+          "part": 0,
+          "message": "POST tea, key K",
+          "title": "Start one logical purchase",
+          "text": "Create a request for this attempt. Keep the operation key outside the retry callback."
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 0,
+          "message": "Save order 41 and key K",
+          "title": "Commit before the reply",
+          "text": "Persist the key and the result atomically. A successful commit can outlive the connection."
+         },
+         {
+          "from": 0,
+          "to": 0,
+          "part": 1,
+          "message": "Timeout waiting for 201",
+          "title": "The outcome is unknown",
+          "text": "A timeout limits waiting. It cannot tell the client whether the service committed."
+         },
+         {
+          "from": 0,
+          "to": 1,
+          "part": 2,
+          "message": "POST tea, key L",
+          "title": "Build a fresh request",
+          "text": "The customer clicked once. Which part of the request must survive the retry?"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 2,
+          "message": "Create order 42",
+          "title": "Count business effects",
+          "text": "Both requests look new. A circuit breaker might reduce later traffic but cannot undo this purchase."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "example",
+     "title": "What happens after a restart?",
+     "text": "The lab caches a task in one process. Crash after the order commits and before the cache is updated, then replay on another replica. The second replica knows nothing about the key. Persist a unique key scoped to the caller, a payload fingerprint and the response in the same transaction as the order. Retain them through the retry window. For an external charge, carry the same operation identity to the payment provider."
     },
     {
      "kind": "text",
@@ -7163,6 +7297,11 @@
      "text": "Delays, 503 and rubbish in the body are one line each. These are the tests that nobody can do with the real service. They are the best reason for a stub."
     },
     {
+     "kind": "example",
+     "title": "Keep an honest negative control",
+     "text": "Stub one method, path and customer header. Send a request with a different customer and verify that it misses. A broad default mapping can hide a client that lost the header. Inspect the journal before resetting it and keep each parallel case on a distinct route or server."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "A stub makes tests fast, stable and independent of other teams. In return you own a copy of somebody else's behaviour. Keep the copies few and small, and let contract tests prove them."
@@ -7306,6 +7445,71 @@
      "kind": "code",
      "title": "In the build of price-api",
      "text": "using PactNet.Verifier;\n\nstatic void Verify(Uri service, FileInfo contract)\n{\n    using var verifier = new PactVerifier(\"price-api\");\n    verifier.WithHttpEndpoint(service)\n        .WithFileSource(contract)\n        .WithProviderStateUrl(new Uri(service, \"/provider-states\"))     // exists only in this test\n        .Verify();                                                      // throws when a promise is broken\n}"
+    },
+    {
+     "kind": "flow",
+     "title": "Follow the contract file",
+     "text": "",
+     "flow": {
+      "actors": [
+       "Shop build",
+       "Pact mock",
+       "Contract file",
+       "Provider build",
+       "Price API"
+      ],
+      "parts": [
+       "Consumer test",
+       "Verification"
+      ],
+      "cases": [
+       {
+        "title": "A field disappears",
+        "steps": [
+         {
+          "from": 0,
+          "to": 1,
+          "part": 0,
+          "message": "GET /prices/tea",
+          "title": "Exercise the shipping client",
+          "text": "The shop describes an integer cents field and reads the example response with its own client. A passing stub alone says nothing about the live provider."
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 0,
+          "message": "Write the verified interaction",
+          "title": "Keep only consumed promises",
+          "text": "The file names both parties, the provider state, request and required response. Publish it with the consumer version."
+         },
+         {
+          "from": 3,
+          "to": 2,
+          "part": 1,
+          "message": "Read the shop’s pact",
+          "title": "Pick the relevant version",
+          "text": "A provider test fetches the pact used by the target consumer. The provider cannot silently amend that expectation."
+         },
+         {
+          "from": 3,
+          "to": 4,
+          "part": 1,
+          "message": "Prepare tea, then GET /prices/tea",
+          "title": "Arrange a known state",
+          "text": "Run against the provider with controlled data. Its own tests now expect amount and can pass."
+         },
+         {
+          "from": 4,
+          "to": 3,
+          "part": 1,
+          "message": "200 with amount instead of cents",
+          "title": "Reject the incompatible change",
+          "text": "Verification fails because cents is absent. Add amount alongside cents, migrate readers, and verify deployed versions before removal."
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -7414,6 +7618,16 @@
      ]
     },
     {
+     "kind": "code",
+     "title": "A compatible addition can still break a client",
+     "text": "using System.Text.Json;\nvar body = \"\"\"{\"cents\":480,\"currency\":\"EUR\"}\"\"\";\ntry { _ = JsonSerializer.Deserialize<Dictionary<string,int>>(body); }\ncatch (JsonException) { Console.WriteLine(\"extra field rejected\"); }\nusing var doc = JsonDocument.Parse(body);\nConsole.WriteLine(doc.RootElement.GetProperty(\"cents\").GetInt32());\n\n// Output\nextra field rejected\n480"
+    },
+    {
+     "kind": "example",
+     "title": "Three checks for one release",
+     "text": "A matcher can require integer cents and accept extra fields. A dictionary of integers silently adds a stronger requirement on every field. Run the actual shop client against an extended response. Then remove cents and confirm it fails. Finally use a separate price-rule test to catch an integer that is ten cents too high. These checks expose different failures."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "You win early and exact feedback without a shared environment. You pay with work in two teams, and with an agreement: a red contract stops the release of the provider. Without this agreement, Pact is only a complicated stub."
@@ -7448,6 +7662,11 @@
      "kind": "text",
      "title": "The challenge",
      "text": "Release answers the question before each release: does this version fit everything that runs there?"
+    },
+    {
+     "kind": "example",
+     "title": "Prove the reader matches the agreement",
+     "text": "Step 7 sends the real client to a local provider. Preserve missing-product handling. Compare a harmless extra field with a missing or mistyped required field. Tell a colleague which failure belongs to which team."
     },
     {
      "kind": "callout",
@@ -27079,6 +27298,246 @@
     "language": "csharp",
     "source": "using System.Reflection;\ntry { Console.WriteLine(typeof(Suite).GetMethod(\"Pay\") is null ? \"missing\" : \"selected\"); }\ncatch (AmbiguousMatchException) { Console.WriteLine(\"ambiguous\"); }\nclass Suite { public void Pay() { } public void Pay(int cents) { } }"
    }
+  },
+  {
+   "id": "xunit-migration-instance-probe",
+   "familyId": "xunit-migration-instance-probe",
+   "kind": "dropdown",
+   "prompt": "Two xUnit facts each increment a private instance counter from zero. Both use one IClassFixture server. What pair of values can the facts observe?",
+   "objectiveIds": [
+    "xunit-migration"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o18f32a5f",
+       "text": "2 and 2"
+      },
+      {
+       "id": "o1c536ac2",
+       "text": "1 and 1"
+      },
+      {
+       "id": "o4241e09f",
+       "text": "1 and 2"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o0a3df8f0",
+       "text": "The class instance survives between cases"
+      },
+      {
+       "id": "o2c6cc08d",
+       "text": "The fixture outlives both test objects"
+      },
+      {
+       "id": "o9c93043a",
+       "text": "The runner locks each shared resource"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o1c536ac2",
+     "reason": "o2c6cc08d"
+    }
+   },
+   "explanation": "xUnit constructs a separate test object for each case. An instance field starts fresh even while a server fixture is reused. Data on that server still needs isolation.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "resilience-ambiguous-commit",
+   "familyId": "resilience-ambiguous-commit",
+   "kind": "dropdown",
+   "prompt": "The first request commits, the response is lost, and a retry reuses the key but changes the amount. Under the lab server contract, what happens?",
+   "objectiveIds": [
+    "resilience"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o1998bf50",
+       "text": "201 and one order"
+      },
+      {
+       "id": "ob154d9c5",
+       "text": "201 and two orders"
+      },
+      {
+       "id": "ofefa8620",
+       "text": "422 and one order"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o081a7c8f",
+       "text": "A new amount starts a new purchase"
+      },
+      {
+       "id": "o220c2bc5",
+       "text": "A repeated key ignores the body"
+      },
+      {
+       "id": "o749d301d",
+       "text": "A key binds to one payload"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "ofefa8620",
+     "reason": "o749d301d"
+    }
+   },
+   "explanation": "Returning the original receipt for a different purchase would also be wrong. The service rejects a payload mismatch and keeps the original result.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "pact-additive-client",
+   "familyId": "pact-additive-client",
+   "kind": "dropdown",
+   "prompt": "The provider adds a text currency to an integer price. The pact requires integer cents. The shop decodes every entry as an integer. Choose the outcome.",
+   "objectiveIds": [
+    "pact"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o2080c735",
+       "text": "Pact passes, shop fails"
+      },
+      {
+       "id": "o29e61fff",
+       "text": "Pact and shop both pass"
+      },
+      {
+       "id": "o415b1e67",
+       "text": "Pact fails, shop passes"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o3badffd2",
+       "text": "The verifier rejects new fields"
+      },
+      {
+       "id": "ob0973b75",
+       "text": "The client skips unknown keys"
+      },
+      {
+       "id": "od4382065",
+       "text": "The client constrains extra fields"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o2080c735",
+     "reason": "od4382065"
+    }
+   },
+   "explanation": "The provider meets the written promise. Deserializing the whole map forces the currency into an integer. Read the required property and test tolerance of additions.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "pact-business-rule",
+   "familyId": "pact-business-rule",
+   "kind": "dropdown",
+   "prompt": "A provider returns 901 cents for a basket whose business rule requires 900. The response matcher accepts any integer. Which signal should catch this?",
+   "objectiveIds": [
+    "pact"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o339e8bdf",
+       "text": "The pricing test fails"
+      },
+      {
+       "id": "o466324dd",
+       "text": "The HTTP status changes"
+      },
+      {
+       "id": "oe010f602",
+       "text": "The contract check fails"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o0f4a16b0",
+       "text": "The example fixes the production amount"
+      },
+      {
+       "id": "ob7d7ba5a",
+       "text": "The matcher checks representation"
+      },
+      {
+       "id": "oc15369be",
+       "text": "A state name enforces a numeric range"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o339e8bdf",
+     "reason": "ob7d7ba5a"
+    }
+   },
+   "explanation": "Matching integer shape cannot prove a discount calculation. Use a business assertion with known inputs to distinguish an incorrect integer from a missing property.",
+   "knowledgeLevel": "k3"
   }
  ],
  "scenarios": [],
