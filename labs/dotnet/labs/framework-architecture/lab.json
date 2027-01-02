@@ -1,0 +1,154 @@
+{
+  "title": "Framework architecture and DI",
+  "stop": "framework-architecture",
+  "minutes": 100,
+  "steps": [
+    {
+      "title": "Extract browser session creation",
+      "file": "Architecture.cs",
+      "instruction": "Implement BrowserSessionFactory.Create so each call creates a fresh Drivers.LegacyDriver and wraps it in a BrowserSession.",
+      "hints": [
+        "Instantiate new Drivers.LegacyDriver() inside Create instead of storing a shared field.",
+        "Return new BrowserSession(config, driver)."
+      ]
+    },
+    {
+      "title": "Register exact DI lifetimes",
+      "file": "Architecture.cs",
+      "instruction": "Implement FrameworkContainer.RegisterCore registering FrameworkConfig and IBrowserSessionFactory as singletons, IBrowserSession as scoped, OrderFlowHelper as transient, IOrdersApiClient as singleton RealOrdersApiClient, and OrdersService as transient.",
+      "hints": [
+        "Use AddScoped<IBrowserSession>(sp => sp.GetRequiredService<IBrowserSessionFactory>().Create(sp.GetRequiredService<FrameworkConfig>())).",
+        "Use AddTransient<OrderFlowHelper>() so each request receives a fresh helper instance."
+      ]
+    },
+    {
+      "title": "Fail loudly on captive dependencies",
+      "file": "Architecture.cs",
+      "instruction": "Implement FrameworkContainer.BuildStrictProvider with both ValidateScopes and ValidateOnBuild set to true.",
+      "hints": [
+        "Pass new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true } to services.BuildServiceProvider(...).",
+        "With both flags enabled, resolving a scoped service from the root or registering a captive singleton throws immediately."
+      ],
+      "reason": {
+        "question": "Why should a test framework enable both ValidateScopes and ValidateOnBuild?",
+        "model": "Without them, a singleton holding a scoped browser session silently shares state across tests and only fails with flaky behavior or disposed-object errors later."
+      }
+    },
+    {
+      "title": "Swap a service client cleanly",
+      "file": "Architecture.cs",
+      "instruction": "Implement FrameworkContainer.OverrideOrdersClient so existing IOrdersApiClient registrations are removed and replaced with a single singleton registration for fake.",
+      "hints": [
+        "Find all descriptors in services where d.ServiceType == typeof(IOrdersApiClient) and remove them first.",
+        "Then call services.AddSingleton<IOrdersApiClient>(fake)."
+      ]
+    },
+    {
+      "title": "Open/closed channel registry",
+      "file": "Architecture.cs",
+      "instruction": "Implement ChannelRouter.Dispatch to select the matching IChannelAdapter case-insensitively without a switch statement, throwing KeyNotFoundException if none matches.",
+      "hints": [
+        "Use adapters.FirstOrDefault(a => string.Equals(a.Channel, channel, StringComparison.OrdinalIgnoreCase)).",
+        "Throw KeyNotFoundException when FirstOrDefault returns null."
+      ]
+    },
+    {
+      "title": "Architecture layering check",
+      "file": "Architecture.cs",
+      "instruction": "Implement ArchitectureRules.FindDriverViolations to inspect fields, properties, constructors, and methods of types in Tests.* and report any reference (including array and generic arguments) to Drivers.*.",
+      "hints": [
+        "Use BindingFlags.Public | NonPublic | Instance | Static | DeclaredOnly so private injected fields are caught.",
+        "Recursively inspect array element types and generic type arguments like Task<Drivers.LegacyDriver>."
+      ],
+      "reason": {
+        "question": "Why enforce layering with a reflection rule instead of relying on code review alone?",
+        "model": "A reflection rule fails automatically on every build the moment a test imports a driver type directly, preventing gradual coupling back into a bloated BaseTest."
+      }
+    },
+    {
+      "title": "Deterministic async scope disposal",
+      "file": "Architecture.cs",
+      "instruction": "Implement TestScopeRunner.RunInScopeAsync so each test executes inside an AsyncServiceScope that always disposes even if the test throws.",
+      "hints": [
+        "Use await using var scope = root.CreateAsyncScope();.",
+        "Await test(scope.ServiceProvider) inside the scope; the original exception propagates after DisposeAsync completes."
+      ]
+    },
+    {
+      "title": "Refactor the monolithic suite",
+      "file": "RefactoredSuite.cs",
+      "challenge": true,
+      "instruction": "Implement RefactoredSuite.Create and RunCheckoutAsync using strict DI, default email/sms adapters plus any extraChannels, optional IOrdersApiClient override, and deterministic AsyncServiceScope execution.",
+      "hints": [
+        "Reuse FrameworkContainer.RegisterCore, OverrideOrdersClient, BuildStrictProvider, and TestScopeRunner.RunInScopeAsync.",
+        "Register EmailChannelAdapter, SmsChannelAdapter, and every adapter in extraChannels as IChannelAdapter singletons, plus ChannelRouter and CheckoutFlow as transient.",
+        "Keep Tests.Refactored free of any direct Drivers.* dependencies."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 2,
+      "file": "Architecture.cs",
+      "find": "services.AddScoped<IBrowserSession>(",
+      "replace": "services.AddSingleton<IBrowserSession>(",
+      "says": "distinct scoped IBrowserSession across scopes"
+    },
+    {
+      "step": 2,
+      "file": "Architecture.cs",
+      "find": "services.AddTransient<OrderFlowHelper>();",
+      "replace": "services.AddSingleton<OrderFlowHelper>();",
+      "says": "transient OrderFlowHelper"
+    },
+    {
+      "step": 3,
+      "file": "Architecture.cs",
+      "find": "ValidateScopes = true,",
+      "replace": "ValidateScopes = false,",
+      "says": "ValidateScopes"
+    },
+    {
+      "step": 3,
+      "file": "Architecture.cs",
+      "find": "ValidateOnBuild = true,",
+      "replace": "ValidateOnBuild = false,",
+      "says": "ValidateOnBuild"
+    },
+    {
+      "step": 4,
+      "file": "Architecture.cs",
+      "find": "        foreach (var descriptor in existing)\n            services.Remove(descriptor);\n",
+      "replace": "",
+      "says": "exactly one IOrdersApiClient descriptor"
+    },
+    {
+      "step": 5,
+      "file": "Architecture.cs",
+      "find": "StringComparison.OrdinalIgnoreCase",
+      "replace": "StringComparison.Ordinal",
+      "says": "No channel adapter registered for 'SMS'."
+    },
+    {
+      "step": 6,
+      "file": "Architecture.cs",
+      "find": "            if (candidate.IsGenericType)\n            {\n                foreach (var arg in candidate.GetGenericArguments())\n                    CheckType(owner, arg, violations);\n            }",
+      "replace": "",
+      "says": "unwrap generic args"
+    },
+    {
+      "step": 7,
+      "file": "Architecture.cs",
+      "find": "        await using var scope = root.CreateAsyncScope();\n        await test(scope.ServiceProvider);",
+      "replace": "        var scope = root.CreateAsyncScope();\n        await test(scope.ServiceProvider);\n        await scope.DisposeAsync();",
+      "says": "disposed even after test throws"
+    },
+    {
+      "step": 8,
+      "file": "RefactoredSuite.cs",
+      "find": "        var provider = FrameworkContainer.BuildStrictProvider(services);",
+      "replace": "        var provider = services.BuildServiceProvider();",
+      "says": "strict provider"
+    }
+  ]
+}

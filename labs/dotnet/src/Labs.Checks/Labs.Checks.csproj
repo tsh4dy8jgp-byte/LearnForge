@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="xunit.v3.runner.inproc.console" />
+  </ItemGroup>
+</Project>

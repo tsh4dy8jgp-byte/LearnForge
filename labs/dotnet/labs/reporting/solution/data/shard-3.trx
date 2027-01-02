@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="shard-3-001" testName="Inventory.ReservesStock" outcome="Passed" duration="00:00:00.0880000" />
+    <UnitTestResult testId="shard-3-002" testName="Shipping.LegacyCarrier" outcome="NotExecuted" duration="00:00:00.0000000" />
+  </Results>
+</TestRun>

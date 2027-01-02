@@ -1,0 +1,24 @@
+{
+  "title": "Task 1: tests and their messages", "stop": "custom-assertions", "minutes": 13,
+  "steps": [
+    { "title": "Tests that find faults", "file": "DeliveryTests.cs",
+      "instruction": "Write tests for Delivery.Cents. They must pass against the correct class, and fail against each of four broken versions. Use NUnit or xUnit.",
+      "hints": [],
+      "review": "xunit-migration",
+      "tests": {"files": ["DeliveryTests.cs"], "subject": "Delivery.cs", "broken": [{"find": "total >= 5000", "replace": "total > 5000", "clue": "Look at the total that is exactly at the limit."}, {"find": "express ? 990", "replace": "express && total < 5000 ? 990", "clue": "Express is never free."}, {"find": "total < 0", "replace": "total < -1", "clue": "The smallest total that is not allowed."}, {"find": ": 490", "replace": ": 499", "clue": "The normal price, in cents."}]} },
+    { "title": "A failure that explains itself", "file": "PriceAssert.cs",
+      "instruction": "Write PriceAssert.Equal. The contract is in the file.",
+      "hints": [],
+      "review": "custom-assertions" },
+    { "title": "One user for each test", "file": "Current.cs",
+      "instruction": "Tests run in parallel, and Current.User mixes them up. Repair it without changing the callers.",
+      "hints": [],
+      "review": "parallel-runs" }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "DeliveryTests.cs", "find": "[TestCase(5000, false, 0)]\n", "replace": "\n", "says": "exactly at the limit" },
+    { "step": 2, "file": "PriceAssert.cs", "find": "{text} ", "replace": "", "says": "total + delivery" },
+    { "step": 2, "file": "PriceAssert.cs", "find": "actual - expected:+0;-0", "replace": "actual - expected", "says": "+90" },
+    { "step": 3, "file": "Current.cs", "find": "private static readonly AsyncLocal<string?> user = new();\n    public static string? User { get => user.Value; set => user.Value = value; }", "replace": "public static string? User { get; set; }", "says": "the user of each test" }
+  ]
+}

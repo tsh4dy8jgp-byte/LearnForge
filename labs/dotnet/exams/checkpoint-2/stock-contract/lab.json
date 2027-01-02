@@ -1,0 +1,28 @@
+{
+  "title": "Task 2: a contract test", "stop": "pact", "minutes": 16,
+  "steps": [
+    { "title": "What the shop needs", "file": "StockContract.cs", "seconds": 60,
+      "instruction": "The shop (consumer \"shop\") asks \"stock-api\": GET /stock/tea gives 200 and {\"pieces\":12}. Describe the interaction \"pieces of tea\". Any whole number of pieces is fine.",
+      "hints": [],
+      "review": "pact" },
+    { "title": "A product that is unknown", "file": "StockContract.cs", "seconds": 60,
+      "instruction": "Describe the second interaction, \"pieces of milk\": GET /stock/milk gives 404.",
+      "hints": [],
+      "review": "pact" },
+    { "title": "States", "file": "StockContract.cs", "seconds": 60,
+      "instruction": "Name the states for the provider: \"tea is in stock\" and \"milk is unknown\".",
+      "hints": [],
+      "review": "pact" },
+    { "title": "Keeps its promise, or not", "file": "StockChecks.cs", "seconds": 120,
+      "instruction": "KeepsContract runs the contract against a service, with its states at /provider-states. It returns false when the service breaks the contract. A missing contract file is a FileNotFoundException.",
+      "hints": [],
+      "review": "pact" }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "StockContract.cs", "find": "Match.Integer(12)", "replace": "12", "says": "any whole number" },
+    { "step": 2, "file": "StockContract.cs", "find": ".WithStatus(HttpStatusCode.NotFound)", "replace": ".WithStatus(HttpStatusCode.OK)", "says": "GET /stock/milk" },
+    { "step": 3, "file": "StockContract.cs", "find": ".Given(\"milk is unknown\")", "replace": "", "says": "the state for milk" },
+    { "step": 4, "file": "StockChecks.cs", "find": "if (!contract.Exists) throw new FileNotFoundException(\"No contract.\", contract.FullName);\n", "replace": "\n", "says": "a missing contract file" },
+    { "step": 4, "file": "StockChecks.cs", "find": "catch (PactVerificationFailedException) { return false; }", "replace": "catch (PactVerificationFailedException) { return true; }", "says": "pieces as a text" }
+  ]
+}

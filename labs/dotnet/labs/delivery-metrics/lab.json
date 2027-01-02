@@ -1,0 +1,85 @@
+{
+  "title": "Delivery metrics that hold up under scrutiny",
+  "stop": "delivery-metrics",
+  "minutes": 60,
+  "steps": [
+    {
+      "title": "Lead time median and P85",
+      "file": "Metrics.cs",
+      "instruction": "Compute median and nearest-rank P85 lead time in minutes from commit-to-deployment timestamps. Return null for empty input and throw ArgumentException if DeployedAt precedes CommittedAt.",
+      "hints": [
+        "Sort the elapsed durations in ascending order before indexing.",
+        "Nearest-rank P85 uses sorted[(int)Math.Ceiling(0.85 * sorted.Length) - 1]."
+      ],
+      "reason": {
+        "question": "Why report P85 alongside median for lead time?",
+        "model": "Median shows the typical change while P85 exposes the slow tail that causes bottlenecks and missed release expectations."
+      }
+    },
+    {
+      "title": "Change fail rate with empty guard",
+      "file": "Metrics.cs",
+      "instruction": "Compute failed deployments divided by total deployments as a double. Return null when there are zero deployments.",
+      "hints": [
+        "Check all.Length == 0 before dividing.",
+        "Cast the numerator to double so integer division does not truncate to zero."
+      ]
+    },
+    {
+      "title": "Recovery time mean vs median",
+      "file": "Metrics.cs",
+      "instruction": "Compute both mean and median recovery minutes for a sequence of incidents, returning null for empty input and throwing ArgumentException for negative durations.",
+      "hints": [
+        "Sort a copy of the durations for the median while using Average() for the mean.",
+        "On [10, 12, 15, 18, 600], mean is 131 while median is 15."
+      ],
+      "reason": {
+        "question": "Why do [10, 12, 15, 18, 600] produce a mean of 131 and a median of 15?",
+        "model": "One 10-hour outage pulls the arithmetic mean nearly nine times higher than the typical incident, whereas the median stays anchored at the middle value."
+      }
+    },
+    {
+      "title": "Three flake rates from one history",
+      "file": "Quality.cs",
+      "instruction": "From a test-run history, return failure rate per run, flaky tests out of distinct tests, and flaky rate per (test, commit) pair. Return null when empty.",
+      "hints": [
+        "Group by (r.Test, r.Commit) so only flips on the same commit count as flaky.",
+        "Count distinct flaky test names separately from the total count of flaky (test, commit) pairs."
+      ]
+    },
+    {
+      "title": "100% line coverage vs surviving mutants",
+      "file": "Quality.cs",
+      "instruction": "Compute line coverage rate, mutation score, and surviving mutant count. Implement IsLineCoverageMisleading to return true when line coverage is 1.0 and at least one mutant survived.",
+      "hints": [
+        "Mutation score is killed / total, distinct from line coverage.",
+        "A mutant on a covered line can still survive when assertions do not check the mutated behavior."
+      ],
+      "reason": {
+        "question": "How can line coverage be 100% while mutants still survive?",
+        "model": "Line coverage only proves code ran during a test; surviving mutants prove the test assertions would not notice if that code behaved wrongly."
+      }
+    },
+    {
+      "title": "Validate a 4-metric monthly release report",
+      "file": "ReleaseReport.cs",
+      "challenge": true,
+      "instruction": "Validate that a monthly release report contains all four required metrics and reject missing or non-positive denominators, missing start/end clock definitions, and mixed mean/median labels.",
+      "hints": [
+        "Compare case-insensitively against ReleaseReport.RequiredMetrics.",
+        "Check Denominator is null or <= 0, StartClock/EndClock are non-whitespace, and ReportedAs == ComputedAs.",
+        "Return IsValid = true only when Issues is empty."
+      ]
+    }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Metrics.cs", "find": "var median = PercentileMedian(sorted);\n        var p85 = sorted[(int)Math.Ceiling(0.85 * sorted.Length) - 1];", "replace": "var median = sorted.Average();\n        var p85 = sorted[(int)Math.Ceiling(0.85 * sorted.Length) - 1];", "says": "median lead time" },
+    { "step": 1, "file": "Metrics.cs", "find": "Math.Ceiling(0.85 * sorted.Length) - 1", "replace": "Math.Floor(0.85 * sorted.Length) - 1", "says": "P85 lead time" },
+    { "step": 2, "file": "Metrics.cs", "find": "if (all.Length == 0) return null;\n        var failed = all.Count(d => d.Failed);", "replace": "if (all.Length == -1) return null;\n        var failed = all.Count(d => d.Failed);", "says": "zero deployments" },
+    { "step": 2, "file": "Metrics.cs", "find": "return (double)failed / all.Length;", "replace": "return failed / all.Length;", "says": "1 failed of 4" },
+    { "step": 3, "file": "Metrics.cs", "find": "var mean = sorted.Average();", "replace": "var mean = PercentileMedian(sorted);", "says": "mean recovery time" },
+    { "step": 4, "file": "Quality.cs", "find": "all.GroupBy(r => (r.Test, r.Commit)).ToArray()", "replace": "all.GroupBy(r => (r.Test, \"all\")).ToArray()", "says": "on the same commit" },
+    { "step": 5, "file": "Quality.cs", "find": "var mutationScore = (double)killed / all.Length;", "replace": "var mutationScore = lineCoverageRate;", "says": "mutation score" },
+    { "step": 6, "file": "ReleaseReport.cs", "find": "if (claim.ReportedAs != claim.ComputedAs)", "replace": "if (false)", "says": "label mismatch" }
+  ]
+}

@@ -1,0 +1,11 @@
+<Project>
+  <!-- lab:begin Step 2: switch on central versions, and give OpenAssertions 2.1.0 and OpenAnalyzers 1.0.0. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="OpenAssertions" Version="2.1.0" />
+    <PackageVersion Include="OpenAnalyzers" Version="1.0.0" />
+  </ItemGroup>
+  <!-- lab:end -->
+</Project>

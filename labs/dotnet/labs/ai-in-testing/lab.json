@@ -1,0 +1,131 @@
+{
+  "title": "Review and verify AI-generated tests",
+  "stop": "ai-in-testing",
+  "minutes": 90,
+  "steps": [
+    {
+      "title": "Derive test inputs from the spec first",
+      "file": "SpecInputs.cs",
+      "instruction": "Read spec/ShippingRule.txt before looking at any implementation. Return ShippingCase[] covering every equivalence class and boundary: invalid negative total, 0, 4999, 5000, 14999, 15000, standard vs express, and hazardous flag.",
+      "hints": [
+        "Include at least one negative order total with ExpectedError = true (no fee returned).",
+        "Cover both sides of every threshold: 0, 4999, 5000, 14999, 15000, plus an express order at >= 15000 and a hazardous order."
+      ],
+      "reason": {
+        "question": "Why should you derive boundary inputs from the written spec before reading the implementation?",
+        "model": "Reading the implementation first biases tests toward whatever the code already does, including off-by-one bugs or missing rules."
+      }
+    },
+    {
+      "title": "Catch hallucinated API calls",
+      "file": "ApiGuard.cs",
+      "instruction": "Parse a C# test snippet and return every method name called via member access (obj.Method(...) or Type.Method(...)) that is not in allowedMembers. Ignore comments and string literals, and return distinct names sorted ascending.",
+      "hints": [
+        "Strip // line comments, /* */ block comments, and double-quoted string literals before matching method calls.",
+        "Match member calls with a regex like \\.([A-Za-z_][A-Za-z0-9_]*)\\s*\\( and filter out names contained in allowedMembers."
+      ]
+    },
+    {
+      "title": "Detect tautological and hollow assertions",
+      "file": "AssertionAudit.cs",
+      "instruction": "Inspect a C# test snippet and return AssertionIssue[] covering: AlwaysPass (Assert.Pass or Assert.That(true, Is.True)), SelfComparison (Assert.That(x, Is.EqualTo(x)) or Assert.AreEqual(x, x) or x == x), MissingAssertion (no Assert. call at all), and CopiedBuggyConstant (an Is.EqualTo(<n>) or Assert.AreEqual(<n>, ...) matching any value in buggyConstants).",
+      "hints": [
+        "Strip comments first, then check if the snippet contains any Assert. call at all.",
+        "Use regex backreferences like \\b([A-Za-z_][A-Za-z0-9_]*)\\b to detect identical left/right operands in self-comparisons."
+      ]
+    },
+    {
+      "title": "Run tests against five product mutants",
+      "file": "MutantHarness.cs",
+      "instruction": "Run every test against the correct spec function first (throw InvalidOperationException naming the test if it fails). Then run every test against the 5 planted mutants and return Killed, Survivors, and IdleTests (sorted or in input order as specified in MutantHarness.cs).",
+      "hints": [
+        "A test kills a mutant when invoking it throws any exception.",
+        "Collect Survivors in the order of mutants and IdleTests (tests killing 0 mutants) in the order of tests."
+      ],
+      "reason": {
+        "question": "Why can a green test suite still be untrustworthy if mutants survive?",
+        "model": "Passing against working code proves nothing about fault detection; surviving mutants expose concrete bugs the suite would silently ship."
+      }
+    },
+    {
+      "title": "Detect weakened assertions in a PR diff",
+      "file": "DiffGuard.cs",
+      "instruction": "Inspect a unified diff where an AI assistant repaired a red test. Detect weakened assertions: replacing Is.EqualTo(...) with Is.GreaterThan(...), Is.GreaterThanOrEqualTo(...), Is.Not.Null, or Is.InstanceOf<...>; replacing an Assert.That(...) with Assert.Pass(...); or deleting an Assert. line without adding a replacement Assert. line.",
+      "hints": [
+        "Split the diff into removed lines (starting with '-' but not '---') and added lines (starting with '+' but not '+++').",
+        "Compare removed Is.EqualTo(...) calls against added weaker matchers or Assert.Pass calls, and flag removed assertions that have no added assertion at all."
+      ]
+    },
+    {
+      "title": "Score model outputs across N recorded runs",
+      "file": "RunEvaluator.cs",
+      "instruction": "Given recorded runs for each prompt across N attempts, compute PassRate = (double)passed / total and mark MeetsThreshold = passRate >= threshold. Return PromptScore[] ordered by PromptId ascending. Never treat 1 lucky pass out of N runs as reliable.",
+      "hints": [
+        "Group runs by PromptId and handle empty groups safely with PassRate = 0 and MeetsThreshold = false.",
+        "Compare passRate >= threshold using the exact double ratio (double)passed / total."
+      ]
+    },
+    {
+      "title": "Triage twelve recorded AI-generated tests",
+      "file": "Triage.cs",
+      "challenge": true,
+      "instruction": "Classify all 12 recorded AI-generated test records (data/ai-tests.json) as Keep, Strengthen, or Reject with the exact ReasonCode defined in Triage.cs. Apply ApiGuard, AssertionAudit, DiffGuard, and RunEvaluator rules together.",
+      "hints": [
+        "Reject fatal defects first: HallucinatedApi, SelfComparison, AlwaysPass, MissingAssertion, CopiedBuggyConstant, WeakenedInDiff, or FlakyAcrossRuns.",
+        "Mark tests that are valid but miss a boundary or use a coarse matcher as Strengthen (BoundaryMissing or WeakAssertion).",
+        "Only tests that pass every check with strong assertions and stable runs earn Keep with ReasonCode.Valid."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "SpecInputs.cs",
+      "find": "new(5_000, false, false, 450, false),",
+      "replace": "",
+      "says": "5000"
+    },
+    {
+      "step": 2,
+      "file": "ApiGuard.cs",
+      "find": "clean = StringLiteral.Replace(clean, \"\\\"\\\"\");",
+      "replace": "clean = clean;",
+      "says": "string literal"
+    },
+    {
+      "step": 3,
+      "file": "AssertionAudit.cs",
+      "find": "if (SelfComparisonPattern.IsMatch(clean))",
+      "replace": "if (false && SelfComparisonPattern().IsMatch(clean))",
+      "says": "SelfComparison"
+    },
+    {
+      "step": 4,
+      "file": "MutantHarness.cs",
+      "find": "if (Fails(test.Value, spec))",
+      "replace": "if (false && Fails(test.Value, spec))",
+      "says": "spec"
+    },
+    {
+      "step": 5,
+      "file": "DiffGuard.cs",
+      "find": "if (WeakerMatcher.IsMatch(added))",
+      "replace": "if (false && WeakerMatcher.IsMatch(added))",
+      "says": "weakened"
+    },
+    {
+      "step": 6,
+      "file": "RunEvaluator.cs",
+      "find": "var meets = total > 0 && passRate >= threshold;",
+      "replace": "var meets = passed >= 1;",
+      "says": "lucky"
+    },
+    {
+      "step": 7,
+      "file": "Triage.cs",
+      "find": "if (candidate.PassRate < 0.80) return new(candidate.Id, Verdict.Reject, ReasonCode.FlakyAcrossRuns);",
+      "replace": "if (candidate.PassRate < 0.10) return new(candidate.Id, Verdict.Reject, ReasonCode.FlakyAcrossRuns);",
+      "says": "FlakyAcrossRuns"
+    }
+  ]
+}

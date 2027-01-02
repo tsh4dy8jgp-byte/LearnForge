@@ -1,0 +1,91 @@
+{
+  "title": "Project stories that survive panel questioning",
+  "stop": "project-stories",
+  "minutes": 90,
+  "steps": [
+    {
+      "title": "Five canonical STAR+M slots",
+      "file": "Story.cs",
+      "instruction": "Return the canonical slots (flaky-suite, hard-bug, technical-conflict, coached-colleague, decision-changed) that do not yet have a complete story with all five STAR+M fields filled in.",
+      "hints": [
+        "Match slot names case-insensitively and trim surrounding spaces.",
+        "A story only counts when Situation, Task, Action, Result, and Metric are all non-whitespace."
+      ]
+    },
+    {
+      "title": "Mechanism vs symptom classifier",
+      "file": "Story.cs",
+      "instruction": "Classify claims as ConcreteMechanism when they name a real failure mechanism (such as static driver, shared DB user, missing await, or race condition), and VagueSymptom otherwise.",
+      "hints": [
+        "Check for concrete mechanism markers case-insensitively before falling back to VagueSymptom.",
+        "Even if a sentence says 'made it stable', naming the mechanism makes it ConcreteMechanism."
+      ],
+      "reason": {
+        "question": "Why do interviewers reject phrases like 'made it stable' even when the outcome is true?",
+        "model": "Outcomes without a mechanism sound lucky or copied; naming the exact cause proves you diagnosed the fault and could prevent it again."
+      }
+    },
+    {
+      "title": "I vs we ownership check",
+      "file": "Story.cs",
+      "instruction": "Count whole-word singular pronouns (I, my, me) and plural pronouns (we, our, us) case-insensitively. Set HasPersonalDecision only when ICount > 0 and a concrete decision or action verb appears.",
+      "hints": [
+        "Use word boundaries (\\b) so letters inside words like 'isolated' do not count as 'I'.",
+        "Check DecisionVerbs with word boundaries too, alongside ICount > 0."
+      ]
+    },
+    {
+      "title": "Comparable before/after denominators",
+      "file": "Evidence.cs",
+      "instruction": "For a failure rate, require a baseline and positive sample sizes. Match environment, population, retry policy and window definition. Return a reason containing 'denominator' for a change to any of the last three.",
+      "hints": [
+        "Reject null baseline and non-positive run counts before comparing environments.",
+        "Compare Environment case-insensitively. Different sample sizes change precision but can still support a comparison."
+      ],
+      "reason": {
+        "question": "Why can't you quote a drop in failures when 'before' was 50 staging runs and 'after' was 200 PR runs?",
+        "model": "The environment changed, so the test mix may have shifted. Report both sample sizes and uncertainty even when the populations match."
+      }
+    },
+    {
+      "title": "Rejected alternative and trade-off price",
+      "file": "Evidence.cs",
+      "instruction": "Return issues for a missing chosen approach, missing rejected alternative, a rejected alternative that matches the chosen approach, or a missing trade-off/price.",
+      "hints": [
+        "Compare Chosen and RejectedAlternative trimmed and case-insensitively.",
+        "Return an empty array when every part of the trade-off record is present and distinct."
+      ]
+    },
+    {
+      "title": "2-minute vs 30-second pitch compressor",
+      "file": "Pitch.cs",
+      "instruction": "Check word budgets (75 words for 30 seconds, 300 words for 2 minutes) and implement Compress so over-budget drafts shrink to Cause, OwnAction, and MeasuredDelta without dropping any of those three.",
+      "hints": [
+        "Return draft.Text unchanged when it is already within maxWords and contains all three elements.",
+        "Throw ArgumentException when even the three core phrases exceed maxWords."
+      ]
+    },
+    {
+      "title": "Adversarial panel follow-up audit",
+      "file": "PanelDefense.cs",
+      "challenge": true,
+      "instruction": "Audit answers to all three adversarial probes (MissingMetricHonesty, PersonalRoleScope, FailureLesson) for completeness, word-budget compliance, and each probe's evidence rule.",
+      "hints": [
+        "Verify every value of Enum.GetValues<ProbeKind>() is present before validating individual answers.",
+        "Use pitch word counting (Pitch.CountWords) to enforce MaxWords.",
+        "Follow the exact probe rules documented in PanelDefense.cs."
+      ]
+    }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Story.cs", "find": "!string.IsNullOrWhiteSpace(s.Metric)", "replace": "true", "says": "empty Metric" },
+    { "step": 2, "file": "Story.cs", "find": "if (MechanismMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal)))", "replace": "if (lower.Contains(\"made it stable\", StringComparison.Ordinal)) return ClaimKind.VagueSymptom; if (MechanismMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal)))", "says": "mentions stability" },
+    { "step": 3, "file": "Story.cs", "find": "var iCount = SingularPronouns.Count(text);", "replace": "var iCount = text.Count(c => c is 'i' or 'I');", "says": "ignores 'i' inside 'isolated'" },
+    { "step": 3, "file": "Story.cs", "find": "iCount > 0 && hasVerb", "replace": "hasVerb", "says": "we-only story" },
+    { "step": 4, "file": "Evidence.cs", "find": "if (!string.Equals(before.Value.Environment, after.Environment, StringComparison.OrdinalIgnoreCase))", "replace": "if (false)", "says": "environment mismatch" },
+    { "step": 4, "file": "Evidence.cs", "find": "before.Value.Policy != after.Policy", "replace": "false", "says": "denominator mismatch" },
+    { "step": 5, "file": "Evidence.cs", "find": "string.Equals(decision.Chosen.Trim(), decision.RejectedAlternative.Trim(), StringComparison.OrdinalIgnoreCase)", "replace": "false", "says": "equal to chosen" },
+    { "step": 6, "file": "Pitch.cs", "find": "var budget = thirtySecond ? ThirtySecondBudget : TwoMinuteBudget;", "replace": "var budget = TwoMinuteBudget;", "says": "30-second pitch over 75 words" },
+    { "step": 7, "file": "PanelDefense.cs", "find": "if (!all.Any(a => a.Kind == kind))", "replace": "if (false)", "says": "missing FailureLesson probe" }
+  ]
+}

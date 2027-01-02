@@ -78,6 +78,36 @@ jobs:
         if: matrix.python == '3.13'
       - run: python lab.py verify
 
+  dotnet-labs:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: labs/dotnet
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Get MongoDB for its lab. Elsewhere the lab reports skip.
+        if: runner.os == 'Linux'
+        run: docker pull docker.io/library/mongo:8.0
+      - run: dotnet test Labs.slnx -c Release
+      - run: ./lab verify
+      - run: ./lab verify-course
+        if: runner.os == 'Linux'
+        env:
+          LAB_VERIFY_MONGO: '1'
+      - name: Start a lab through the Windows launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call lab.cmd start csharp-refresher && call lab.cmd next
+
   installer:
     strategy:
       fail-fast: false

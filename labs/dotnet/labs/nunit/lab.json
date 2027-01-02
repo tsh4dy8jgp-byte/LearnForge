@@ -1,0 +1,43 @@
+{
+  "title": "NUnit in depth", "stop": "nunit-in-depth", "minutes": 50,
+  "steps": [
+    { "title": "Cases from a method", "file": "Prices.cs",
+      "instruction": "The test Parses takes a text and a number of cents. Cases() delivers three cases with TestCaseData: \"4.50\" gives 450, \"0.99\" gives 99, \"12\" gives 1200. Name them \"price 4.50\", \"price 0.99\" and \"price 12\".",
+      "hints": ["[TestCaseSource(nameof(Cases))] reads a static method of the same class.", "yield return new TestCaseData(\"4.50\", 450).SetName(\"price 4.50\");"],
+      "reason": {"question": "Why give generated cases a name of their own?", "model": "The name is what you see in a report and use in a filter, so it must tell the cases apart and stay the same from run to run."} },
+    { "title": "Every pair, not every combination", "file": "Pairs.cs",
+      "instruction": "Four browsers, three languages and three roles give 36 tests. Reduce them, but let every pair of two values still meet in at least one test.",
+      "hints": ["[Values] on each parameter gives all combinations by default.", "[Pairwise] on the method picks a smaller set that contains every pair."],
+      "reason": {"question": "What do you give up with [Pairwise]?", "model": "A fault that needs three certain values together can slip through, while faults of two values are still found."} },
+    { "title": "A field that remembers", "file": "Basket.cs",
+      "instruction": "The second test fails, because the first one has filled the field. NUnit uses one object for all tests of a class. Change the life cycle of the class, and not the tests.",
+      "hints": ["An attribute on the class controls the life cycle.", "[FixtureLifeCycle(LifeCycle.InstancePerTestCase)] creates a new object for each test."],
+      "reason": {"question": "Why does a private field not protect a test here?", "model": "By default, NUnit runs all tests of a class with the same object, so each test sees what the one before has left in the field."} },
+    { "title": "Evidence only after a failure", "file": "Evidence.cs",
+      "instruction": "After a failed test, AfterEach puts \"screenshot of NAME\" into the list Shots, with the name of the test. After a green test it does nothing.",
+      "hints": ["TestContext.CurrentContext knows the test and its result.", "Compare TestContext.CurrentContext.Result.Outcome.Status with TestStatus.Failed. The name is in TestContext.CurrentContext.Test.Name."] },
+    { "title": "All findings at once", "file": "Receipt.cs",
+      "instruction": "The test stops at the first wrong field. Report all wrong fields of the receipt in one run.",
+      "hints": ["Assertions in a multiple scope are collected, and reported at its end.", "using (Assert.EnterMultipleScope()) { ... }"] },
+    { "title": "A limit that stops the work", "file": "Limits.cs",
+      "instruction": "The export never ends. Give the test a limit of 200 ms, and pass the token on, so that the export really stops.",
+      "hints": ["[CancelAfter(200)] cancels a token after 200 ms. It does not stop the test by force.", "NUnit gives the token to a parameter of type CancellationToken."] },
+    { "title": "Cases from a table", "file": "CaseTable.cs", "challenge": true,
+      "instruction": "Testers keep cases in a table. Write CaseTable.Read, which turns its text into test cases. The contract is in the file.",
+      "hints": ["Split into lines, skip the first one, and split each line at the vertical bar. Trim every cell.", "TestCaseData has SetName and Ignore. Ignore(reason).Until(day) notes the day, but ask yourself first whether the day is still to come.", "Look for repeated names before you return the first case: a method with yield starts only when somebody reads from it."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Prices.cs", "find": ".SetName(\"price 12\")", "replace": "", "says": "name" },
+    { "step": 1, "file": "Prices.cs", "find": "(\"0.99\", 99)", "replace": "(\"0.99\", 990)", "says": "three green tests" },
+    { "step": 2, "file": "Pairs.cs", "find": "[Test, Pairwise]", "replace": "[Test, Sequential]", "says": "every pair" },
+    { "step": 2, "file": "Pairs.cs", "find": "[Test, Pairwise]", "replace": "[Test]", "says": "fewer than 36" },
+    { "step": 3, "file": "Basket.cs", "find": "LifeCycle.InstancePerTestCase", "replace": "LifeCycle.SingleInstance", "says": "both tests are green" },
+    { "step": 4, "file": "Evidence.cs", "find": "== TestStatus.Failed", "replace": "!= TestStatus.Passed || true", "says": "only of the failed test" },
+    { "step": 5, "file": "Receipt.cs", "find": "using (Assert.EnterMultipleScope())\n", "replace": "", "says": "all three" },
+    { "step": 6, "file": "Limits.cs", "find": "Export.Run(cancel)", "replace": "Export.Run(CancellationToken.None)", "says": "an answer within" },
+    { "step": 7, "file": "CaseTable.cs", "find": "if (number == 1 || string.IsNullOrWhiteSpace(line)) continue;", "replace": "if (string.IsNullOrWhiteSpace(line)) continue; if (number == 1) continue; if (line.Split('|').Length < 4) continue;", "says": "a line with a missing cell" },
+    { "step": 7, "file": "CaseTable.cs", "find": " && day > DateTimeOffset.UtcNow", "replace": "", "says": "whose day has passed" },
+    { "step": 7, "file": "CaseTable.cs", "find": ".Until(day);", "replace": ";", "says": "the date of the column Until" },
+    { "step": 7, "file": "CaseTable.cs", "find": "            number++;\n            if (number == 1 || string.IsNullOrWhiteSpace(line)) continue;", "replace": "            if (string.IsNullOrWhiteSpace(line)) continue;\n            if (++number == 1) continue;", "says": "the number of the line in the file" }
+  ]
+}

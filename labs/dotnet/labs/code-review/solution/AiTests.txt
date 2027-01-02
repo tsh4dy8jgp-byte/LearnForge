@@ -1,0 +1,8 @@
+// Written by an assistant. All four tests are green.
+public class AiTests
+{
+    [Test] public void Guest_gets_no_discount() => Assert.That(Discount.Percent(5_000, false), Is.EqualTo(0));
+    [Test] public void Member_gets_5_percent() => Assert.That(Discount.Percent(15_000, true), Is.EqualTo(5));
+    [Test] public void Member_gets_10_percent() => Assert.That(Discount.Percent(50_000, true), Is.EqualTo(10));
+    [Test] public void Discount_is_never_negative() => Assert.That(Discount.Percent(50_000, true), Is.GreaterThanOrEqualTo(0));
+}

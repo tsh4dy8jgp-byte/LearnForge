@@ -1,0 +1,28 @@
+public class CheckoutTests
+{
+    private const string Url = "https://shop.test/checkout";
+
+    [Test]
+    public void A_guest_can_pay_with_a_card_and_sees_the_number_of_the_order()
+    {
+        Browser.Driver.Navigate().GoToUrl(Url);
+
+        Browser.Driver.FindElement(By.Id("email")).SendKeys("guest@shop.test");
+        Browser.Driver.FindElement(By.XPath("/html/body/div[2]/div/form/div[7]/button[1]")).Click();
+
+        try
+        {
+            Browser.Driver.FindElement(By.Id("voucher")).SendKeys("SPRING");
+            Browser.Driver.FindElement(By.Id("pay")).Click();
+        }
+        catch (Exception)
+        {
+        }
+
+        var title = Browser.Driver.FindElement(By.Id("title")).Text;
+        Assert.That(title == "Thank you", Is.True);
+    }
+
+    [TearDown]
+    public void AfterEach() => Browser.Driver.Manage().Cookies.DeleteAllCookies();
+}

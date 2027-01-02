@@ -1,0 +1,33 @@
+{
+  "title": "Task 3: repair the nightly job", "stop": "errors-files-config", "minutes": 15,
+  "steps": [
+    { "title": "The file that stays open", "file": "Nightly.cs",
+      "instruction": "ReadNames must close the stream in every case.",
+      "hints": [],
+      "review": "errors-files-config" },
+    { "title": "Numbers that stay 0", "file": "Nightly.cs",
+      "instruction": "Count must count. Counter stays a struct.",
+      "hints": [],
+      "review": "types-and-memory" },
+    { "title": "Failures that get lost", "file": "Nightly.cs",
+      "instruction": "SendAll must report every failure.",
+      "hints": [],
+      "review": "async-await" },
+    { "title": "Lines that appear twice", "file": "Nightly.cs",
+      "instruction": "Listen must stop listening, also when the work fails.",
+      "hints": [],
+      "review": "events" },
+    { "title": "The empty attachment", "file": "Nightly.cs",
+      "instruction": "Attachment must return a stream that can be read from the start.",
+      "hints": [],
+      "review": "streams" }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Nightly.cs", "find": "using var reader", "replace": "var reader", "says": "whether the stream is closed" },
+    { "step": 2, "file": "Nightly.cs", "find": "            counters[name] = counter;\n", "replace": "            counters.TryAdd(name, counter);\n", "says": "the numbers for a, b, a" },
+    { "step": 3, "file": "Nightly.cs", "find": "if (failures.Count > 0) throw new AggregateException(failures);", "replace": "if (failures.Count > 0) throw failures[0];", "says": "AggregateException" },
+    { "step": 4, "file": "Nightly.cs", "find": "        try { work(); }\n        finally { runner.Finished -= log; }", "replace": "        work();\n        runner.Finished -= log;", "says": "the log after work that failed" },
+    { "step": 5, "file": "Nightly.cs", "find": ", leaveOpen: true", "replace": "", "says": "Cannot access a closed Stream" },
+    { "step": 5, "file": "Nightly.cs", "find": "        report.Position = 0;\n        return report;\n    ", "replace": "        return report;\n    ", "says": "the text of the attachment" }
+  ]
+}

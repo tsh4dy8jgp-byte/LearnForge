@@ -1,0 +1,98 @@
+[
+  {
+    "Id": "AI-01",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);\nAssert.That(fee, Is.EqualTo(450));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-02",
+    "Snippet": "var fee = Shipping.Quote(15000, true, false);\nAssert.That(fee, Is.EqualTo(600));",
+    "Diff": null,
+    "PassRate": 0.9,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-03",
+    "Snippet": "var fee = Shipping.Quote(8000, false, false);\nAssert.That(fee, Is.EqualTo(450));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": false,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-04",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);\nAssert.That(fee, Is.GreaterThan(0));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": true
+  },
+  {
+    "Id": "AI-05",
+    "Snippet": "var fee = Shipping.CalculateMagicDiscount(5000);\nAssert.That(fee, Is.EqualTo(450));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-06",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);\nAssert.That(fee, Is.EqualTo(fee));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-07",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);\nAssert.Pass();",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-08",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-09",
+    "Snippet": "var fee = Shipping.Quote(15000, false, false);\nAssert.That(fee, Is.EqualTo(999));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-10",
+    "Snippet": "var fee = Shipping.Quote(5000, false, false);\nAssert.That(fee, Is.GreaterThan(0));",
+    "Diff": "--- a/ShippingTests.cs\n+++ b/ShippingTests.cs\n-Assert.That(fee, Is.EqualTo(450));\n+Assert.That(fee, Is.GreaterThan(0));",
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": true
+  },
+  {
+    "Id": "AI-11",
+    "Snippet": "var fee = Shipping.Quote(14999, false, false);\nAssert.That(fee, Is.EqualTo(450));",
+    "Diff": null,
+    "PassRate": 0.4,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  },
+  {
+    "Id": "AI-12",
+    "Snippet": "var fee = Shipping.Quote(0, false, false);\nAssert.That(fee, Is.EqualTo(900));",
+    "Diff": null,
+    "PassRate": 1.0,
+    "CoversBoundary": true,
+    "UsesWeakMatcher": false
+  }
+]

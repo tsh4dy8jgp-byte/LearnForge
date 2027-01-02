@@ -1,0 +1,65 @@
+{
+  "title": "Task 2: session lifetime and boundaries",
+  "stop": "framework-architecture",
+  "minutes": 15,
+  "steps": [
+    {
+      "title": "Fix the captive scoped dependency",
+      "file": "SessionFactory.cs",
+      "instruction": "OrderDriver depends on scoped TestSession, so registering OrderDriver as singleton fails ValidateScopes/ValidateOnBuild. Change its lifetime so the provider builds cleanly and each scope gets its own TestSession and OrderDriver.",
+      "hints": [],
+      "review": "framework-architecture"
+    },
+    {
+      "title": "Swap the API client for a fake",
+      "file": "SessionFactory.cs",
+      "instruction": "In SessionFactory.Build(bool useFake), register FakeApiClient as IApiClient when useFake is true and LiveApiClient otherwise.",
+      "hints": [],
+      "review": "in-process-api"
+    },
+    {
+      "title": "Enforce the Tests -> Drivers boundary",
+      "file": "ArchitectureCheck.cs",
+      "instruction": "ArchitectureCheck.Violations inspects types whose names end with 'Tests' and flags any constructor parameter or field referencing raw transport/storage types (HttpTransport or RawStore). Return 'TypeName->DependencyName' sorted ascending.",
+      "hints": [],
+      "review": "framework-architecture"
+    },
+    {
+      "title": "Dispose AsyncServiceScope deterministically",
+      "file": "SessionFactory.cs",
+      "instruction": "In SessionRunner.RunAsync, create an AsyncServiceScope with await using so scoped IAsyncDisposable resources are always disposed even when the test action throws.",
+      "hints": [],
+      "review": "framework-architecture"
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "SessionFactory.cs",
+      "find": "services.AddScoped<OrderDriver>();",
+      "replace": "services.AddSingleton<OrderDriver>();",
+      "says": "Cannot consume scoped service"
+    },
+    {
+      "step": 2,
+      "file": "SessionFactory.cs",
+      "find": "if (useFake)\n            services.AddScoped<IApiClient, FakeApiClient>();\n        else\n            services.AddScoped<IApiClient, LiveApiClient>();",
+      "replace": "services.AddScoped<IApiClient, LiveApiClient>();",
+      "says": "FakeApiClient"
+    },
+    {
+      "step": 3,
+      "file": "ArchitectureCheck.cs",
+      "find": "private static bool IsForbidden(string memberType) => Forbidden.Contains(memberType);",
+      "replace": "private static bool IsForbidden(string memberType) => false;",
+      "says": "violation"
+    },
+    {
+      "step": 4,
+      "file": "SessionFactory.cs",
+      "find": "await using var scope = provider.CreateAsyncScope();",
+      "replace": "var scope = provider.CreateAsyncScope();",
+      "says": "disposed"
+    }
+  ]
+}

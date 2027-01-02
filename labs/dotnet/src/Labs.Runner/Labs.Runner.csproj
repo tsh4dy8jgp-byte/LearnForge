@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RollForward>Major</RollForward>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="../LabPackages.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Labs.Checks/Labs.Checks.csproj" />
+  </ItemGroup>
+  <!-- The engine compiles labs against exactly what the runner can load. -->
+  <Target Name="WriteReferences" AfterTargets="Build" DependsOnTargets="FindReferenceAssembliesForReferences">
+    <WriteLinesToFile File="$(OutDir)references.txt" Lines="@(ReferencePathWithRefAssemblies)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>

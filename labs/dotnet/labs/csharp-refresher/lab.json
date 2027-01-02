@@ -1,0 +1,148 @@
+{
+  "title": "C# language",
+  "stop": "csharp-language",
+  "minutes": 35,
+  "refresher": true,
+  "steps": [
+    {
+      "title": "An enum and a switch",
+      "file": "Basics.cs",
+      "instruction": "Turn the codes P, F and S of the nightly report into an Outcome. Any other code throws an ArgumentException whose ParamName is the name of the parameter.",
+      "hints": [
+        "A switch expression needs one arm for each code and one for the rest.",
+        "The arm for the rest is _ => throw new ArgumentException(message, nameof(code))."
+      ]
+    },
+    {
+      "title": "Divide without losing the decimals",
+      "file": "Basics.cs",
+      "instruction": "PassRate(2, 3) is 66.7. A run without tests has a rate of 0.",
+      "hints": [
+        "2 / 3 is 0, because both sides are int.",
+        "Make one side a double before you divide: 100.0 * passed / total. Math.Round takes the number of decimals as its second argument."
+      ]
+    },
+    {
+      "title": "Optional and named arguments",
+      "file": "Basics.cs",
+      "instruction": "Label(\"login\") gives \"login [chrome, headless]\", and Label(\"login\", headless: false) gives \"login [chrome, headed]\". Change the signature and write the body.",
+      "hints": [
+        "A parameter is optional when it has a default value in the signature.",
+        "string browser = \"chrome\", bool headless = true. The conditional operator ?: picks the second word."
+      ]
+    },
+    {
+      "title": "Walk past null safely",
+      "file": "Basics.cs",
+      "instruction": "Return the owner's name in capitals. When the test, the owner or the name is missing, return UNASSIGNED.",
+      "hints": [
+        "?. stops and gives null as soon as the part before it is null.",
+        "Put ?. before every member, and ?? \"UNASSIGNED\" at the end."
+      ]
+    },
+    {
+      "title": "Log the end in every case",
+      "file": "Basics.cs",
+      "instruction": "RunStep logs \"start\", runs the step and logs \"end\" even when the step throws. A failure is logged as \"failed: \" and the message, in between. The method returns whether the step passed.",
+      "hints": [
+        "finally runs after try and after catch, also when they return.",
+        "Return true at the end of try and false at the end of catch. Only \"end\" belongs in finally."
+      ]
+    },
+    {
+      "title": "An extension method",
+      "file": "Basics.cs",
+      "final": true,
+      "instruction": "Make title.Shorten(20) work for any string. Text longer than max is cut and ends with …, and the result has exactly max characters. null gives an empty text.",
+      "hints": [
+        "The keyword this in front of the first parameter makes it an extension method.",
+        "text[..n] takes the first n characters. Leave room for the …"
+      ]
+    },
+    {
+      "title": "Ask for the type with patterns",
+      "file": "Basics.cs",
+      "final": true,
+      "instruction": "Describe returns \"nothing\", \"number 5\", \"empty text\", \"text abc\", or the name of the type for anything else.",
+      "hints": [
+        "A switch expression on value can mix null, constants and types.",
+        "The first arm that fits wins, so \"\" must come before string text."
+      ]
+    },
+    {
+      "title": "Functions that remember",
+      "file": "Basics.cs",
+      "final": true,
+      "instruction": "Attempts(3) returns three functions. Called after the loop, they return 1, 2 and 3.",
+      "hints": [
+        "A lambda remembers the variable, not the value it had.",
+        "The variable of a for loop is shared by all turns. Copy it into a new variable inside the loop."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "Basics.cs",
+      "find": ", nameof(code))",
+      "replace": ")",
+      "says": "the parameter name second"
+    },
+    {
+      "step": 2,
+      "file": "Basics.cs",
+      "find": "100.0 * passed / total",
+      "replace": "100.0 * (passed / total)",
+      "says": "after the decimal point"
+    },
+    {
+      "step": 2,
+      "file": "Basics.cs",
+      "find": "total == 0 ? 0 : ",
+      "replace": "",
+      "says": "a run without tests"
+    },
+    {
+      "step": 3,
+      "file": "Basics.cs",
+      "find": ", bool headless = true",
+      "replace": ", bool headless",
+      "says": "code that compiles"
+    },
+    {
+      "step": 4,
+      "file": "Basics.cs",
+      "find": "Name?.ToUpper",
+      "replace": "Name!.ToUpper",
+      "says": "NullReferenceException"
+    },
+    {
+      "step": 5,
+      "file": "Basics.cs",
+      "find": "        finally\n        {\n            log.Add(\"end\");\n        }\n",
+      "replace": "        log.Add(\"end\");\n",
+      "says": "the log of a step that passes"
+    },
+    {
+      "step": 6,
+      "file": "Basics.cs",
+      "find": "text[..(max - 1)]",
+      "replace": "text[..max]",
+      "says": "counts as one of the characters"
+    },
+    {
+      "step": 7,
+      "file": "Basics.cs",
+      "find": "            \"\" => \"empty text\",\n",
+      "replace": "",
+      "says": "special cases first"
+    },
+    {
+      "step": 8,
+      "file": "Basics.cs",
+      "find": "() => number",
+      "replace": "() => i",
+      "says": "how many variables do the functions share?"
+    }
+  ]
+}

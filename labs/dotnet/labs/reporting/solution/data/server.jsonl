@@ -1,0 +1,4 @@
+{"ts":"2027-01-02T01:02:03.100Z","traceId":"4bf92f3577b34da6a3ce929d0e0e4736","level":"INFO","msg":"POST /checkout started"}
+{"ts":"2027-01-02T01:02:03.123Z","traceId":"4bf92f3577b34da6a3ce929d0e0e4736","level":"ERROR","msg":"db-primary connection pool refused"}
+{"ts":"2027-01-02T01:02:09.400Z","traceId":"7cf92f3577b34da6a3ce929d0e0e4999","level":"ERROR","msg":"db-primary connection pool refused"}
+{"ts":"2027-01-02T01:02:10.000Z","traceId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","level":"INFO","msg":"GET /health 200"}

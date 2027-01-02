@@ -1,0 +1,137 @@
+{
+  "title": "In-process API tests",
+  "stop": "in-process-api",
+  "minutes": 90,
+  "steps": [
+    {
+      "title": "Boot the API in memory",
+      "file": "ApiTests.cs",
+      "instruction": "StartClient creates the ShopApp WebApplication with UseTestServer(), maps ShopApp endpoints, starts it in memory (no TCP ports), and returns new TestApi(app, app.GetTestClient()).",
+      "hints": [
+        "Call builder.WebHost.UseTestServer() before builder.Build().",
+        "After await app.StartAsync(), call app.GetTestClient() from Microsoft.AspNetCore.TestHost."
+      ]
+    },
+    {
+      "title": "Override a service in DI",
+      "file": "ApiTests.cs",
+      "instruction": "WithRates starts the API in memory with IRates overridden by customRates via ShopApp.CreateBuilder(configureTestServices), without modifying DefaultRates or endpoint code.",
+      "hints": [
+        "Pass a delegate to ShopApp.CreateBuilder(services => { ... }).",
+        "Register services.AddSingleton(customRates) so ASP.NET Core resolves customRates for IRates."
+      ],
+      "reason": {
+        "question": "Why override IRates through DI instead of editing DefaultRates or using a static field?",
+        "model": "Each test server gets its own service container, so parallel tests cannot leak discount overrides into each other or into production defaults."
+      }
+    },
+    {
+      "title": "Fake auth handler for tests",
+      "file": "TestAuth.cs",
+      "instruction": "Implement TestAuthHandler.HandleAuthenticateAsync: if X-Test-User is missing or whitespace, return AuthenticateResult.NoResult(); otherwise authenticate with ClaimTypes.Name and optional ClaimTypes.Role from X-Test-Role.",
+      "hints": [
+        "Check Request.Headers.TryGetValue(UserHeader, out var users) and string.IsNullOrWhiteSpace.",
+        "Build a ClaimsIdentity(claims, Scheme) and wrap it in new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme)."
+      ]
+    },
+    {
+      "title": "Isolate SQLite per test server",
+      "file": "ApiTests.cs",
+      "instruction": "IsolatedApi starts an authenticated API where every instance owns a separate in-memory SQLite NoteDb so parallel servers share zero rows.",
+      "hints": [
+        "Register services.AddSingleton(_ => new NoteDb()) inside CreateBuilder's callback so each host builds and disposes its own connection.",
+        "Call UseTestAuth(services) so /notes accepts X-Test-User."
+      ],
+      "reason": {
+        "question": "Why must each test server create its own in-memory SQLite NoteDb?",
+        "model": "Sharing one connection or database file lets parallel tests see, mutate, and break each other's rows; per-host :memory: connections stay completely isolated."
+      }
+    },
+    {
+      "title": "Verify the access matrix",
+      "file": "ApiTests.cs",
+      "instruction": "AccessMatrix calls GET /notes/{noteId} for owner (\"ana\"), stranger (\"bob\"), and anonymous (no header) using separate HttpRequestMessage instances, returning AccessReport(owner, stranger, anonymous).",
+      "hints": [
+        "Create a fresh HttpRequestMessage for each call instead of mutating client.DefaultRequestHeaders.",
+        "Only add the X-Test-User header when user is not null."
+      ]
+    },
+    {
+      "title": "Freeze time with FakeTimeProvider",
+      "file": "ApiTests.cs",
+      "instruction": "WithClock starts the API in memory with TimeProvider replaced by clock so advancing FakeTimeProvider flips /quotes/q-1 from 200 to 410 immediately.",
+      "hints": [
+        "Register services.AddSingleton<TimeProvider>(clock) inside ShopApp.CreateBuilder.",
+        "Do not omit the generic <TimeProvider> type argument, otherwise DI registers FakeTimeProvider instead of overriding TimeProvider."
+      ]
+    },
+    {
+      "title": "Catch captive dependencies",
+      "file": "DiVerifier.cs",
+      "challenge": true,
+      "instruction": "HasCaptiveDependency registers services with the callback and returns true when a singleton depends on a scoped service, using ServiceProviderOptions with ValidateScopes = true and ValidateOnBuild = true.",
+      "hints": [
+        "Pass new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true } to services.BuildServiceProvider(...).",
+        "Catch AggregateException or InvalidOperationException and return true when the error mentions \"scoped\"."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "ApiTests.cs",
+      "find": "        var builder = ShopApp.CreateBuilder();\n        builder.WebHost.UseTestServer();",
+      "replace": "        var builder = ShopApp.CreateBuilder();",
+      "says": "InvalidCastException"
+    },
+    {
+      "step": 2,
+      "file": "ApiTests.cs",
+      "find": "            services.AddSingleton(customRates);\n",
+      "replace": "",
+      "says": "custom DI IRates discount"
+    },
+    {
+      "step": 3,
+      "file": "TestAuth.cs",
+      "find": "        if (!Request.Headers.TryGetValue(UserHeader, out var users) || string.IsNullOrWhiteSpace(users.ToString()))\n            return Task.FromResult(AuthenticateResult.NoResult());",
+      "replace": "        Request.Headers.TryGetValue(UserHeader, out var users);",
+      "says": "anonymous request to /me"
+    },
+    {
+      "step": 4,
+      "file": "ApiTests.cs",
+      "find": "            services.AddSingleton(_ => new NoteDb());\n",
+      "replace": "",
+      "says": "note count in second isolated server"
+    },
+    {
+      "step": 5,
+      "file": "ApiTests.cs",
+      "find": "            if (user is not null)\n                req.Headers.Add(TestAuthHandler.UserHeader, user);",
+      "replace": "            if (user is not null)\n            {\n                client.DefaultRequestHeaders.Remove(TestAuthHandler.UserHeader);\n                client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeader, user);\n            }",
+      "says": "access matrix (owner, stranger, anonymous)"
+    },
+    {
+      "step": 6,
+      "file": "ApiTests.cs",
+      "find": "            services.AddSingleton<TimeProvider>(clock);\n",
+      "replace": "",
+      "says": "quote status after advancing FakeTimeProvider 6 minutes"
+    },
+    {
+      "step": 7,
+      "file": "DiVerifier.cs",
+      "find": "ValidateScopes = true,",
+      "replace": "ValidateScopes = false,",
+      "says": "singleton depending on scoped service is detected"
+    },
+    {
+      "step": 7,
+      "file": "DiVerifier.cs",
+      "find": "ValidateOnBuild = true,",
+      "replace": "ValidateOnBuild = false,",
+      "says": "singleton depending on scoped service is detected"
+    }
+  ]
+}

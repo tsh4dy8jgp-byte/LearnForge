@@ -1,0 +1,36 @@
+{
+  "title": "API testing basics", "stop": "api-testing-basics", "minutes": 35, "refresher": true,
+  "steps": [
+    { "title": "Read a status code", "file": "ShopClient.cs",
+      "instruction": "Return the status code of a GET request as a number. 404 and 500 are answers too, so they must not throw.",
+      "hints": ["GetStringAsync throws for errors. GetAsync gives you the whole answer.", "(int)response.StatusCode"] },
+    { "title": "Map JSON to an object", "file": "ShopClient.cs",
+      "instruction": "Find(5) returns the order. Find returns null for 404, and throws an HttpRequestException for any other error.",
+      "hints": ["Test for HttpStatusCode.NotFound first, then call EnsureSuccessStatusCode.", "response.Content.ReadFromJsonAsync<Order>() ignores the case of property names."] },
+    { "title": "Create something", "file": "ShopClient.cs",
+      "instruction": "POST the order as JSON. The server answers 201 and says in the Location header where the new order is. Return that address.",
+      "hints": ["PostAsJsonAsync turns the record into JSON.", "response.Headers.Location"] },
+    { "title": "Basic authentication", "file": "ShopClient.cs",
+      "instruction": "Build the Authorization header for a user and a password. The password in the check contains ä and a colon.",
+      "hints": ["Join user and password with a colon, turn the text into UTF-8 bytes, then into Base64.", "new AuthenticationHeaderValue(\"Basic\", ...). Base64 is not encryption, so this needs HTTPS."] },
+    { "title": "A token for one request", "file": "ShopClient.cs", "final": true,
+      "instruction": "GET me with the bearer token and return the text of the answer. Twenty tests with different users share one client at the same time.",
+      "hints": ["DefaultRequestHeaders belongs to the client, so the users would overwrite each other's token.", "Create an HttpRequestMessage, set request.Headers.Authorization and send it with SendAsync."] },
+    { "title": "Cookies and an API key", "file": "ShopClient.cs", "final": true,
+      "instruction": "Create a client that sends the header X-Api-Key: lab-key with every request and keeps the session cookie after the login. Two clients must not share a session.",
+      "hints": ["Cookies are the job of the handler: HttpClientHandler has a CookieContainer.", "The key never changes, so here DefaultRequestHeaders is the right place."] },
+    { "title": "Replace the server", "file": "ShopClient.cs", "final": true,
+      "instruction": "Write FakeServer, so that ShopClient can be tested without a network. It remembers each request as \"GET /orders/5\" and always gives the prepared answer.",
+      "hints": ["HttpClient sends everything through its handler. Your handler answers itself and never calls a base method.", "Return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(json, Encoding.UTF8, \"application/json\") })."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "ShopClient.cs", "find": "        return (int)response.StatusCode;", "replace": "        response.EnsureSuccessStatusCode();\n        return (int)response.StatusCode;", "says": "HttpRequestException" },
+    { "step": 2, "file": "ShopClient.cs", "find": "if (response.StatusCode == HttpStatusCode.NotFound) return null;", "replace": "if (!response.IsSuccessStatusCode) return null;", "says": "must not look like a missing order" },
+    { "step": 3, "file": "ShopClient.cs", "find": "return response.Headers.Location;", "replace": "return response.RequestMessage!.RequestUri;", "says": "where does a 201 answer say" },
+    { "step": 4, "file": "ShopClient.cs", "find": "Encoding.UTF8.GetBytes(", "replace": "Encoding.ASCII.GetBytes(", "says": "the encoding of the text" },
+    { "step": 5, "file": "ShopClient.cs", "find": "        request.Headers.Authorization = new", "replace": "        http.DefaultRequestHeaders.Authorization = new", "says": "shared by all its requests" },
+    { "step": 6, "file": "ShopClient.cs", "find": "        client.DefaultRequestHeaders.Add(\"X-Api-Key\", \"lab-key\");\n", "replace": "", "says": "the header X-Api-Key" },
+    { "step": 6, "file": "ShopClient.cs", "find": "{ CookieContainer = new CookieContainer() }", "replace": "{ UseCookies = false }", "says": "does the client send the cookie back?" },
+    { "step": 7, "file": "ShopClient.cs", "find": "new HttpResponseMessage(status)", "replace": "new HttpResponseMessage(HttpStatusCode.OK)", "says": "JsonException" }
+  ]
+}

@@ -1,0 +1,16 @@
+using System.Net.Http;
+
+// Used by 60 UI tests to prepare pictures.
+public class UploadHelper(HttpClient client)
+{
+    private const int MaxSize = 5_000_000;
+
+    // Sends a picture to the shop.
+    public async void Upload(string path)
+    {
+        var bytes = await File.ReadAllBytesAsync(path);
+        if (bytes.Length > MaxSize) throw new ArgumentException("The picture is too large.");
+        var answer = await client.PostAsync("pictures", new ByteArrayContent(bytes));
+        answer.EnsureSuccessStatusCode();
+    }
+}

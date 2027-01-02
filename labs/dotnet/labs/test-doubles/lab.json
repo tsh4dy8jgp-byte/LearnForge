@@ -1,0 +1,129 @@
+{
+  "title": "Test doubles with NSubstitute",
+  "stop": "test-doubles",
+  "minutes": 60,
+  "steps": [
+    {
+      "title": "Stub a discount lookup",
+      "file": "Doubles.cs",
+      "instruction": "StubGoldDiscount returns an IDiscountLookup substitute where PercentFor(\"gold\") returns 20.",
+      "hints": [
+        "Create the double with Substitute.For<IDiscountLookup>().",
+        "Configure the return value with discounts.PercentFor(\"gold\").Returns(20)."
+      ]
+    },
+    {
+      "title": "Guard against silent defaults",
+      "file": "Doubles.cs",
+      "instruction": "StrictDiscount returns percent for the exact tier (case-sensitive) and throws InvalidOperationException for any unconfigured or mismatched tier such as \"Gold\" when \"gold\" was configured.",
+      "hints": [
+        "Match Arg.Any<string>() in Returns(call => ...) and check string.Equals(call.Arg<string>(), tier, StringComparison.Ordinal).",
+        "If you register a throwing Arg.Any<string>() setup first and then call PercentFor(tier).Returns(percent), NSubstitute triggers the throwing callback during setup itself."
+      ],
+      "reason": {
+        "question": "Why is NSubstitute's default return value dangerous in a test?",
+        "model": "An unmatched call such as \"Gold\" instead of \"gold\" silently returns 0 instead of failing, hiding a wrong stub setup or caller bug."
+      }
+    },
+    {
+      "title": "Verify a side effect happened once",
+      "file": "Doubles.cs",
+      "instruction": "VerifyChargedOnce asserts that payments.Charge(orderId, cents) was called exactly once.",
+      "hints": [
+        "Use payments.Received(1).Charge(orderId, cents).",
+        "Received() without a count accepts 1 or more calls, which misses duplicate charges."
+      ]
+    },
+    {
+      "title": "Capture outbound arguments",
+      "file": "Doubles.cs",
+      "instruction": "CaptureCharges records every Charge(orderId, cents) call on payments into the returned List<PaymentAttempt> in order.",
+      "hints": [
+        "Use payments.When(p => p.Charge(Arg.Any<string>(), Arg.Any<int>())).Do(call => ...).",
+        "Read arguments from call.ArgAt<string>(0) and call.ArgAt<int>(1) and add a new PaymentAttempt."
+      ]
+    },
+    {
+      "title": "Transient failure then success",
+      "file": "Doubles.cs",
+      "instruction": "TransientThenRate returns an IRateFeed substitute whose first RateFor(\"EUR\") call throws TimeoutException and subsequent calls return rate.",
+      "hints": [
+        "Pass two lambdas to Returns: _ => throw new TimeoutException(\"transient\"), _ => rate.",
+        "NSubstitute runs the first callback on call 1 and repeats the last callback for all later calls."
+      ],
+      "reason": {
+        "question": "Why does TransientThenRate pass lambdas instead of throwing directly?",
+        "model": "A lambda defers execution until RateFor is actually invoked, and lets NSubstitute step from the failure on the first call to the success value on later calls."
+      }
+    },
+    {
+      "title": "Replace brittle mocks with fakes",
+      "file": "FakeCheckoutTest.cs",
+      "challenge": true,
+      "instruction": "Implement FakeDiscountLookup (case-insensitive dictionary fake, default 0), FakePaymentGateway (records Charges), and CheckoutVerifier.VerifyGoldOrder so valid refactors (different casing, repeated reads) pass while missing-discount, double-discount, and wrong-order-id bugs fail.",
+      "hints": [
+        "Initialize the fake lookup dictionary with StringComparer.OrdinalIgnoreCase.",
+        "Have FakePaymentGateway.Charge append new PaymentAttempt(orderId, cents) to Charges.",
+        "Assert only the observable output: exactly one charge with OrderId \"ord-1\" and Cents 800."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "Doubles.cs",
+      "find": "discounts.PercentFor(\"gold\").Returns(20);",
+      "replace": "discounts.PercentFor(\"gold\").Returns(0);",
+      "says": "discount percent for gold"
+    },
+    {
+      "step": 2,
+      "file": "Doubles.cs",
+      "find": "        discounts.PercentFor(Arg.Any<string>()).Returns(call =>\n            string.Equals(call.Arg<string>(), tier, StringComparison.Ordinal)\n                ? percent\n                : throw new InvalidOperationException($\"Unconfigured tier: {call.Arg<string>()}\"));",
+      "replace": "        discounts.PercentFor(tier).Returns(percent);",
+      "says": "case-mismatch tier Gold should fail loudly"
+    },
+    {
+      "step": 2,
+      "file": "Doubles.cs",
+      "find": "StringComparison.Ordinal",
+      "replace": "StringComparison.OrdinalIgnoreCase",
+      "says": "case-mismatch tier Gold should fail loudly"
+    },
+    {
+      "step": 3,
+      "file": "Doubles.cs",
+      "find": "payments.Received(1).Charge(orderId, cents);",
+      "replace": "payments.Received().Charge(orderId, cents);",
+      "says": "duplicate charge must fail"
+    },
+    {
+      "step": 4,
+      "file": "Doubles.cs",
+      "find": "call.ArgAt<int>(1)",
+      "replace": "0",
+      "says": "captured payment attempts"
+    },
+    {
+      "step": 5,
+      "file": "Doubles.cs",
+      "find": "feed.RateFor(\"EUR\").Returns(_ => throw new TimeoutException(\"transient\"), _ => rate);",
+      "replace": "feed.RateFor(\"EUR\").Returns(rate);",
+      "says": "first call throws TimeoutException"
+    },
+    {
+      "step": 6,
+      "file": "FakeCheckoutTest.cs",
+      "find": "new(rates, StringComparer.OrdinalIgnoreCase)",
+      "replace": "new(rates)",
+      "says": "valid refactored checkout passes"
+    },
+    {
+      "step": 6,
+      "file": "FakeCheckoutTest.cs",
+      "find": "if (charge.OrderId != \"ord-1\" || charge.Cents != 800)",
+      "replace": "if (charge.OrderId != \"ord-1\")",
+      "says": "missing-discount bug must be caught"
+    }
+  ]
+}

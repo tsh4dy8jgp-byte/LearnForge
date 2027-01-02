@@ -1,0 +1,155 @@
+{
+  "title": "SQL for tests",
+  "stop": "sql-for-tests",
+  "minutes": 75,
+  "steps": [
+    {
+      "title": "Newest result per test",
+      "file": "Queries.cs",
+      "instruction": "LatestResults returns (test, status) for the newest row per test, ordered by test. Break run_at ties using the highest id.",
+      "hints": [
+        "Use ROW_NUMBER() OVER (PARTITION BY test ORDER BY run_at DESC, id DESC) AS rn in a subquery.",
+        "Select test and status where rn = 1, then ORDER BY test."
+      ]
+    },
+    {
+      "title": "Flaky tests on a commit",
+      "file": "Queries.cs",
+      "instruction": "FlakyTests returns sorted test names that have both a 'green' and a 'red' run on the given commit. A 'green' plus 'skip' pair is not flaky.",
+      "hints": [
+        "Filter commit_sha = @commit in WHERE, then GROUP BY test.",
+        "Check both statuses explicitly in HAVING with SUM(CASE WHEN status = 'green' THEN 1 ELSE 0 END) > 0 AND SUM(CASE WHEN status = 'red' THEN 1 ELSE 0 END) > 0."
+      ]
+    },
+    {
+      "title": "Planned tests never run",
+      "file": "Queries.cs",
+      "instruction": "NeverRunOnCommit returns sorted test names from plan that have no row in run for the given commit.",
+      "hints": [
+        "LEFT JOIN run r ON r.test = p.test AND r.commit_sha = @commit keeps planned tests that never ran on that commit.",
+        "Putting r.commit_sha = @commit in WHERE discards the NULL rows from the LEFT JOIN."
+      ],
+      "reason": {
+        "question": "Why does putting r.commit_sha = @commit in WHERE drop unrun tests?",
+        "model": "Unmatched rows from the LEFT JOIN have NULL for r.commit_sha, and NULL = @commit is unknown, so WHERE filters them out like an INNER JOIN."
+      }
+    },
+    {
+      "title": "Keep NULL rows",
+      "file": "Queries.cs",
+      "instruction": "UnflaggedOrders returns sorted order ids whose note is not 'flagged', including rows where note IS NULL.",
+      "hints": [
+        "In SQL, NULL <> 'flagged' evaluates to unknown, so those rows disappear.",
+        "Use WHERE COALESCE(note, '') <> 'flagged' or WHERE note IS NULL OR note <> 'flagged'."
+      ],
+      "reason": {
+        "question": "Why did WHERE note <> 'flagged' miss rows with a NULL note?",
+        "model": "Comparisons with NULL evaluate to unknown rather than true, so SQL excludes NULL rows unless you check IS NULL or wrap with COALESCE."
+      }
+    },
+    {
+      "title": "Orphan orders",
+      "file": "Queries.cs",
+      "instruction": "OrphanOrders returns sorted order ids whose customer_id has no matching row in customer.",
+      "hints": [
+        "Start from orders o and LEFT JOIN customer c ON c.id = o.customer_id.",
+        "Keep only rows where c.id IS NULL, ordered by o.id."
+      ]
+    },
+    {
+      "title": "Parameterize user input",
+      "file": "Queries.cs",
+      "instruction": "OrdersForCustomer returns sorted order ids for the customer matching customerName exactly. Handle names like \"O'Brien\" and injection payloads safely.",
+      "hints": [
+        "Never interpolate customerName directly into CommandText.",
+        "Use WHERE c.name = @name and bind it with cmd.Parameters.AddWithValue(\"@name\", customerName)."
+      ]
+    },
+    {
+      "title": "Data-integrity audit",
+      "file": "Audit.cs",
+      "challenge": true,
+      "instruction": "FindBroken returns sorted labels for every broken row across three checks: \"orphan:order:{id}\" (orders without a customer), \"duplicate:email:{email}\" (non-null emails appearing more than once), and \"null:customer:{id}\" (customers where email IS NULL).",
+      "hints": [
+        "Use UNION ALL to combine the three SELECT statements into a single column named label.",
+        "In the duplicate check, filter WHERE email IS NOT NULL before GROUP BY email HAVING COUNT(*) > 1.",
+        "Put ORDER BY label at the very end after the final UNION ALL."
+      ]
+    },
+    {
+      "title": "Unrun tests by build from memory",
+      "file": "Memory.cs",
+      "memory": true,
+      "instruction": "Write Memory.UnrunByBuild(SqliteConnection db, int build) returning sorted test names from plan(test) with no row in run(id, test, build, status) for build.",
+      "hints": [
+        "LEFT JOIN run r ON r.test = p.test AND r.build = @build",
+        "Filter WHERE r.id IS NULL and ORDER BY p.test."
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "Queries.cs",
+      "find": "ORDER BY run_at DESC, id DESC",
+      "replace": "ORDER BY run_at ASC, id ASC",
+      "says": "newest status per test"
+    },
+    {
+      "step": 1,
+      "file": "Queries.cs",
+      "find": "PARTITION BY test",
+      "replace": "PARTITION BY commit_sha",
+      "says": "newest status per test"
+    },
+    {
+      "step": 2,
+      "file": "Queries.cs",
+      "find": "HAVING SUM(CASE WHEN status = 'green' THEN 1 ELSE 0 END) > 0\n               AND SUM(CASE WHEN status = 'red' THEN 1 ELSE 0 END) > 0",
+      "replace": "HAVING COUNT(DISTINCT status) > 1",
+      "says": "ignore skip"
+    },
+    {
+      "step": 3,
+      "file": "Queries.cs",
+      "find": "LEFT JOIN run r ON r.test = p.test AND r.commit_sha = @commit\n            WHERE r.id IS NULL",
+      "replace": "LEFT JOIN run r ON r.test = p.test\n            WHERE r.commit_sha = @commit AND r.id IS NULL",
+      "says": "put the commit filter in ON"
+    },
+    {
+      "step": 4,
+      "file": "Queries.cs",
+      "find": "WHERE COALESCE(note, '') <> 'flagged'",
+      "replace": "WHERE note <> 'flagged'",
+      "says": "unflagged order ids including NULL notes"
+    },
+    {
+      "step": 5,
+      "file": "Queries.cs",
+      "find": "LEFT JOIN customer c ON c.id = o.customer_id",
+      "replace": "INNER JOIN customer c ON c.id = o.customer_id",
+      "says": "orphan order ids"
+    },
+    {
+      "step": 6,
+      "file": "Queries.cs",
+      "find": "cmd.CommandText = \"\"\"\n            SELECT o.id\n            FROM orders o\n            INNER JOIN customer c ON c.id = o.customer_id\n            WHERE c.name = @name\n            ORDER BY o.id;\n            \"\"\";\n        cmd.Parameters.AddWithValue(\"@name\", customerName);",
+      "replace": "cmd.CommandText = $\"SELECT o.id FROM orders o INNER JOIN customer c ON c.id = o.customer_id WHERE c.name = '{customerName}' ORDER BY o.id;\";",
+      "says": "bind @name parameter"
+    },
+    {
+      "step": 7,
+      "file": "Audit.cs",
+      "find": "WHERE email IS NULL",
+      "replace": "WHERE email = NULL",
+      "says": "integrity audit labels"
+    },
+    {
+      "step": 8,
+      "file": "Memory.cs",
+      "find": "LEFT JOIN run r ON r.test = p.test AND r.build = @build\n            WHERE r.id IS NULL",
+      "replace": "LEFT JOIN run r ON r.test = p.test\n            WHERE r.build = @build AND r.id IS NULL",
+      "says": "filter r.build = @build inside ON"
+    }
+  ]
+}

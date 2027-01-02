@@ -1,0 +1,143 @@
+{
+  "title": "Traffic capture and scrubbing",
+  "stop": "traffic-capture",
+  "minutes": 60,
+  "steps": [
+    {
+      "title": "Parse HAR JSON entries",
+      "file": "TrafficCapture.cs",
+      "instruction": "Implement HarParser.Parse to read log.entries into HarEntry records with uppercase Method, AbsolutePath, case-insensitive headers, query parameters, bodies, and non-negative timings (clamping -1 to 0).",
+      "hints": [
+        "Use new Uri(url).AbsolutePath so query parameters do not pollute Path.",
+        "Clamp timing values with Math.Max(0, v.GetDouble()) because HAR uses -1 for phases that did not occur."
+      ]
+    },
+    {
+      "title": "Detect N+1 duplicate bursts",
+      "file": "TrafficCapture.cs",
+      "instruction": "Implement TrafficAnalyzer.FindNPlusOne to group entries by (Method, Path), sort by StartedAt, split clusters whenever the gap from cluster start exceeds windowMs, and return bursts with Count >= minCount.",
+      "hints": [
+        "Group by both Method (uppercase) and Path so GET and POST to the same path stay distinct.",
+        "Compare (entry.StartedAt - cluster[0].StartedAt).TotalMilliseconds > windowMs before adding each entry."
+      ]
+    },
+    {
+      "title": "Find the slowest request and phase",
+      "file": "TrafficCapture.cs",
+      "instruction": "Implement TrafficAnalyzer.FindBottleneck to throw InvalidOperationException on empty input, pick the entry with highest TimeMs, and identify its dominant phase among blocked, connect, wait, and receive.",
+      "hints": [
+        "Use entries.MaxBy(e => e.TimeMs) after checking entries.Count == 0.",
+        "Evaluate blocked, connect, wait, and receive in order using strictly greater (>) for deterministic ties."
+      ]
+    },
+    {
+      "title": "Redact secrets in HTTP capture",
+      "file": "TrafficCapture.cs",
+      "instruction": "Implement JsonSanitizer.Scrub (recursing into JSON objects/arrays and scrubbing Bearer tokens and emails) and RedactingHandler.SendAsync to capture exchanges with sensitive headers and bodies redacted.",
+      "hints": [
+        "Redact Authorization, Proxy-Authorization, Cookie, Set-Cookie, and X-Api-Key on both request and response headers.",
+        "In JsonSanitizer.Scrub, recurse into nested JsonObject and JsonArray nodes so fields inside arrays are scrubbed too."
+      ],
+      "reason": {
+        "question": "Why must secret redaction happen before writing captured traffic to disk or CI artifacts?",
+        "model": "Once a trace or HAR is persisted or uploaded, anyone with artifact access gets live session cookies, bearer tokens, and passwords — scrubbing after upload is already too late."
+      }
+    },
+    {
+      "title": "Check status and latency budgets",
+      "file": "TrafficCapture.cs",
+      "instruction": "Implement BudgetChecker.Evaluate to flag MissingEndpoint when no entry matches a budget, StatusRegression when status differs, and LatencyRegression when TimeMs exceeds MaxTimeMs.",
+      "hints": [
+        "Check matches.Count == 0 first and emit MissingEndpoint.",
+        "Emit LatencyRegression when m.TimeMs > budget.MaxTimeMs (strictly over budget)."
+      ]
+    },
+    {
+      "title": "Export strict WireMock-style stubs",
+      "file": "StubExporter.cs",
+      "challenge": true,
+      "instruction": "Implement StubExporter.Convert to turn scrubbed HAR entries into strict StubDescriptor records, rejecting wildcard methods/paths and refusing any entry containing unredacted secrets in headers, query params, or bodies.",
+      "hints": [
+        "Reject empty/wildcard methods ('*', 'ANY') and paths that are blank, do not start with '/', or contain '*'.",
+        "Check SensitiveHeaders on both request and response headers: throw InvalidOperationException unless the value is '[REDACTED]', and omit redacted auth headers from RequiredHeaders.",
+        "Call JsonSanitizer.ContainsSecret on non-volatile header values, query values, RequestBody, and ResponseBody."
+      ],
+      "reason": {
+        "question": "Why reject wildcard paths and unredacted secrets when generating stubs from HAR?",
+        "model": "Wildcard stubs mask routing bugs by returning canned responses for wrong endpoints, and unredacted secrets leak credentials into version-controlled test fixtures."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "step": 1,
+      "file": "TrafficCapture.cs",
+      "find": "Math.Max(0, v.GetDouble())",
+      "replace": "v.GetDouble()",
+      "says": "negative blocked timing clamped to 0"
+    },
+    {
+      "step": 1,
+      "file": "TrafficCapture.cs",
+      "find": "var path = uri.AbsolutePath;",
+      "replace": "var path = uri.PathAndQuery;",
+      "says": "first absolute path without query"
+    },
+    {
+      "step": 2,
+      "file": "TrafficCapture.cs",
+      "find": "if (cluster.Count > 0 && (entry.StartedAt - cluster[0].StartedAt).TotalMilliseconds > windowMs)",
+      "replace": "if (false)",
+      "says": "burst count excludes POST and later window"
+    },
+    {
+      "step": 2,
+      "file": "TrafficCapture.cs",
+      "find": "entries.GroupBy(e => (Method: e.Method.ToUpperInvariant(), e.Path))",
+      "replace": "entries.GroupBy(e => (Method: \"GET\", e.Path))",
+      "says": "burst count excludes POST"
+    },
+    {
+      "step": 3,
+      "file": "TrafficCapture.cs",
+      "find": "entries.MaxBy(e => e.TimeMs)!",
+      "replace": "entries.MinBy(e => e.TimeMs)!",
+      "says": "slowest method"
+    },
+    {
+      "step": 4,
+      "file": "TrafficCapture.cs",
+      "find": "        \"Set-Cookie\",\n",
+      "replace": "",
+      "says": "Set-Cookie header redacted"
+    },
+    {
+      "step": 4,
+      "file": "TrafficCapture.cs",
+      "find": "                            ScrubNode(arr[i]);",
+      "replace": "                            _ = arr[i];",
+      "says": "nested request secrets redacted"
+    },
+    {
+      "step": 5,
+      "file": "TrafficCapture.cs",
+      "find": "if (m.TimeMs > budget.MaxTimeMs)",
+      "replace": "if (m.TimeMs < budget.MaxTimeMs)",
+      "says": "latency regression on /api/checkout"
+    },
+    {
+      "step": 6,
+      "file": "StubExporter.cs",
+      "find": "|| path.Contains('*')",
+      "replace": "",
+      "says": "wildcard path rejected"
+    },
+    {
+      "step": 6,
+      "file": "StubExporter.cs",
+      "find": "if (JsonSanitizer.ContainsSecret(entry.RequestBody))",
+      "replace": "if (false)",
+      "says": "unredacted password in body rejected"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Labs.Engine/Labs.Engine.csproj" />
+    <ProjectReference Include="../Labs.Page/Labs.Page.csproj" />
+  </ItemGroup>
+</Project>

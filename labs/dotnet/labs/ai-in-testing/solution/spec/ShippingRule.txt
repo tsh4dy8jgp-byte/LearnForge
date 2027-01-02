@@ -1,0 +1,16 @@
+Shipping Fee Specification (v2)
+=================================
+Inputs:
+  - orderTotalCents (int)
+  - express (bool)
+  - hazardous (bool)
+
+Rules:
+1. If orderTotalCents < 0, throw ArgumentOutOfRangeException.
+2. Base standard shipping fee:
+   - orderTotalCents < 5000     => 900 cents
+   - 5000 <= orderTotalCents < 15000 => 450 cents
+   - orderTotalCents >= 15000   => 0 cents (free standard shipping)
+3. Express shipping adds 600 cents, even when base shipping is free.
+4. Hazardous cargo adds 1200 cents, even when base shipping is free.
+5. Surcharges stack: express + hazardous adds 1800 cents.

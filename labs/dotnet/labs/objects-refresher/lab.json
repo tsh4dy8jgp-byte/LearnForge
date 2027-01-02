@@ -1,0 +1,41 @@
+{
+  "title": "Objects and collections", "stop": "objects-and-collections", "minutes": 35, "refresher": true,
+  "steps": [
+    { "title": "Fill in an abstract class", "file": "Probes.cs",
+      "instruction": "StatusProbe is a Probe that passes when its status code is from 200 to 299. Derive it from Probe.",
+      "hints": ["The primary constructor of Probe needs the name: class StatusProbe(string name, int status) : Probe(name)", "An abstract method is implemented with override."] },
+    { "title": "Override, do not hide", "file": "Probes.cs",
+      "instruction": "Every probe should print as \"database: ok\" or \"database: failed\", also when the variable has the type object.",
+      "hints": ["ToString is virtual in object.", "public override string ToString() in Probe can call Run, although Probe does not know what Run does."] },
+    { "title": "Implement an interface", "file": "Probes.cs",
+      "instruction": "MemoryReporter implements IReporter and keeps the lines. Its property Lines lets others read them, but has no Add.",
+      "hints": ["Keep a private List<string>.", "Give the property the type IReadOnlyList<string>."] },
+    { "title": "Overload a static method", "file": "Probes.cs",
+      "instruction": "Durations.Format gives \"450 ms\" below one second and \"2.5 s\" from there on. Write it for a TimeSpan, and add an overload for milliseconds as an int.",
+      "hints": ["Use TotalSeconds and TotalMilliseconds. Seconds is only the part from 0 to 59.", "The overload makes a TimeSpan with TimeSpan.FromMilliseconds and calls the first method."] },
+    { "title": "Choose the collection", "file": "Results.cs",
+      "instruction": "Return the test names that occur more than once. 60,000 names must not take noticeable time.",
+      "hints": ["A HashSet answers \"have I seen this?\" at once, whatever its size.", "HashSet.Add returns false when the item is already there."] },
+    { "title": "Filter and sort with LINQ", "file": "Results.cs", "final": true,
+      "instruction": "Return the names of the slowest failed results, slowest first. Equal times are sorted by name.",
+      "hints": ["Where, OrderByDescending, ThenBy, Take, Select, ToList.", "A second OrderBy would throw the first sorting away. ThenBy keeps it."] },
+    { "title": "Know when a query runs", "file": "Results.cs", "final": true,
+      "instruction": "FailedNow returns the failures at the time of the call. Results that are added later must not appear.",
+      "hints": ["Where and Select only describe the query. It runs again each time somebody reads it.", "ToArray or ToList runs it at once and keeps the result."] },
+    { "title": "Read JSON", "file": "Results.cs", "final": true,
+      "instruction": "Read a JSON array of results into a list. The names in the file start with small letters. A file that holds null gives an empty list.",
+      "hints": ["JsonSerializer compares names exactly unless you tell it otherwise.", "Pass new JsonSerializerOptions { PropertyNameCaseInsensitive = true }, and use ?? [] for null."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Probes.cs", "find": "<= 299", "replace": "< 299", "says": "Run for status 299" },
+    { "step": 2, "file": "Probes.cs", "find": "public override string ToString()", "replace": "public new string ToString()", "says": "new only hides it" },
+    { "step": 3, "file": "Probes.cs", "find": "public IReadOnlyList<string> Lines", "replace": "public List<string> Lines", "says": "a type for Lines that has no Add" },
+    { "step": 3, "file": "Probes.cs", "find": "private readonly List<string> lines", "replace": "private static readonly List<string> lines", "says": "shared by all objects" },
+    { "step": 4, "file": "Probes.cs", "find": "{time.TotalSeconds:0.0}", "replace": "{time.Seconds:0.0}", "says": "Seconds and TotalSeconds are different" },
+    { "step": 5, "file": "Results.cs", "find": " && !repeated.Contains(name)", "replace": "", "says": "each name once" },
+    { "step": 6, "file": "Results.cs", "find": ".ThenBy(", "replace": ".OrderBy(", "says": "then the tie" },
+    { "step": 7, "file": "Results.cs", "find": "Select(r => r.Name).ToArray()", "replace": "Select(r => r.Name)", "says": "when does the query run?" },
+    { "step": 8, "file": "Results.cs", "find": "PropertyNameCaseInsensitive = true", "replace": "PropertyNameCaseInsensitive = false", "says": "upper and lower case" },
+    { "step": 8, "file": "Results.cs", "find": " ?? []", "replace": "!", "says": "NullReferenceException" }
+  ]
+}

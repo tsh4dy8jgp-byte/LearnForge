@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Labs.Engine/Labs.Engine.csproj" />
+    <EmbeddedResource Include="assets/*" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

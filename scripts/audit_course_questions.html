@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LearnForge | Assessment review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#152c33;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header{background:#123741;color:white;padding:30px max(4vw,16px)}main{margin:24px max(4vw,16px) 60px}
+h1{font:normal clamp(30px,4.3vw,58px)/1.09 Georgia;margin:14px 0}p{max-width:86ch;margin:8px 0}
+header p{color:#cde2df}small{font-size:12px;text-transform:uppercase;letter-spacing:1.8px;font-weight:700;color:#a8ddd0}
+button,select,input{max-width:100%;font:inherit;background:white;border:1px solid #bccac8;padding:8px;border-radius:5px;color:inherit}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}select,input{font-weight:400}button{cursor:pointer;font-size:14px}
+button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled),button[aria-pressed=true]{background:#155a55;color:white;border-color:#155a55}
+nav,section,.line{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:16px 0}nav{justify-content:space-between}
+.line{align-items:center;justify-content:space-between}h2{font-size:21px;margin:0}#summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1px;background:#cedbd7;border:1px solid #cedbd7}
+.metric{background:white;padding:14px;color:#3c555b;font-size:13px}.metric b{display:block;font-size:27px;color:#153743;font-variant-numeric:tabular-nums}
+.meter{height:6px;position:relative;margin-top:9px;background:#eef0ec}.meter i{background:#12756a;display:block;height:100%}.meter u{position:absolute;top:-3px;height:12px;width:2px;background:#112c32}
+.raised b{color:#ac4529}.raised i{background:#c95c37}#hint,details{color:#40585d;font-size:14px}
+.wrap{overflow:auto;background:white;max-height:66vh;border:1px solid #d3ddda}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th{position:sticky;top:0;background:#e0ebe7;text-align:left}th,td{padding:10px 13px;border-bottom:1px solid #e4e9e6}tr:hover{background:#f6faf8}
+td:first-child{font-family:ui-monospace,monospace;font-size:13px;color:#195a58}td:last-child{white-space:normal;min-width:160px}
+summary{cursor:pointer;font-weight:bold;color:#145752}details{padding:12px 0;border-bottom:1px solid #d3ddda}
+#filters[hidden],#summary[hidden]{display:none}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c77c40}
+</style>
+<header><small>LearnForge &nbsp; / &nbsp; Author tools</small><h1>Can you guess the answer?</h1>
+<p>Compare a blind guess with simple rules that use the wording alone. Inspect each paper separately. The patterns below measure clues in the material, not learner performance.</p></header>
+<main>
+<nav><label>Course and version<select id="course"></select></label><div><button id="items">Questions</button> <button id="stops">Lesson coverage</button></div></nav>
+<section id="filters">
+<label>Pool or paper<select id="area"></select></label><label>Item type<select id="kind"></select></label>
+<label>Change from baseline<select id="change"></select></label><label>Review signal<select id="flag"></select></label>
+</section>
+<section><label>Find an item or topic<input type="search" id="query" placeholder="Search by ID"></label><button id="clear">Reset filters</button></section>
+<div id="summary"></div><p id="hint" aria-live="polite"></p>
+<details><summary>How to read this review</summary>
+<p>The percentages use only single-choice items in the selection. The black tick is random choice for that selection. Rust highlights a rule at least 10 percentage points above random, a review prompt without a significance test. Ties split credit equally. “Longest” uses trimmed characters, “Most words” counts whitespace-separated words, and “Stem echo” counts distinct shared terms. A flag filter uses the key, so its filtered percentages are descriptive only.</p>
+<p>Flags identify items to inspect, including a uniquely long or short key, shared words in an exhibit, absolute wording in a wrong option, or fewer than 15 words of feedback. For multiple selection, every key must beat every other choice for an extreme-length flag. Dropdown flags can come from any slot. A timer is a review prompt, even when cancellation is deterministic. A clean row still needs a subject expert.</p>
+<p>Pool means available by primary objective before any reserved paper is opened. Diagnostic items can also belong to this pool. Fixed papers without reservation can overlap with practice. The lesson view counts all linked lesson minutes including embedded checkpoints. Code blocks include launch commands. Exhibits are question code fields. A zero pool may indicate a diagnostic, a cross-check or a planned stop. The table carries no answer text.</p></details>
+<div class="line"><h2 id="count"></h2><div><button id="prev">Previous</button> <span id="page"></span> <button id="next">Next</button></div></div>
+<div class="wrap" tabindex="0" aria-label="Scroll review results"><table><thead></thead><tbody></tbody></table></div>
+<script>
+const data=__PACK_DATA__;
+const get=id=>document.getElementById(id), val=id=>get(id).value;
+let page=0, coverage=false;
+const setOptions=(id,values)=>get(id).replaceChildren(...values.map(v=>new Option(v,v)));
+const unique=xs=>[...new Set(xs.filter(Boolean))].sort();
+setOptions("course",Object.keys(data));
+function reset(){
+ const q=data[val("course")].questions;
+ setOptions("area",["All",...unique(q.map(r=>r.area)),...(q.some(r=>r.diagnostic)?["diagnostic"]:[]),...unique(q.flatMap(r=>r.papers))]);
+ setOptions("kind",["All",...unique(q.map(r=>r.kind))]);
+ setOptions("change",["All",...unique(q.map(r=>r.change))]);
+ get("change").disabled=get("change").length===1;
+ setOptions("flag",["All",...unique(q.flatMap(r=>r.flags))]);
+ get("query").value=""; render(0);
+}
+function element(tag,value){let node=document.createElement(tag);node.textContent=value;return node}
+function render(index){
+ const pack=data[val("course")], area=val("area"), search=val("query").toLowerCase().trim();
+ get("items").setAttribute("aria-pressed",String(!coverage));get("stops").setAttribute("aria-pressed",String(coverage));
+ get("summary").hidden=get("filters").hidden=coverage;
+ const rows=(coverage?pack.stops:pack.questions).filter(r=>
+ (r.id+" "+(r.topic||"")).toLowerCase().includes(search)&&(coverage||(
+ (area==="All"||area===r.area||r.papers.includes(area)||(area==="diagnostic"&&r.diagnostic))&&
+ (val("kind")==="All"||val("kind")===r.kind)&&(val("flag")==="All"||r.flags.includes(val("flag")))&&
+ (val("change")==="All"||val("change")===r.change))));
+ const singles=rows.filter(r=>r.kind==="single"), n=singles.length;
+ const rate=key=>n?100*singles.reduce((s,r)=>s+r[key],0)/n:0;
+ const random=rate("chance"), metrics=get("summary");metrics.replaceChildren();
+ for(const [label,key] of [["Random","chance"],["Longest","longest"],["Shortest","shortest"],["Most words","verbose"],["Stem echo","echo"],["Avoid absolutes","nonabsolute"],["Prefer qualifiers","qualified"]]){
+  const r=rate(key), box=element("div",label),bar=element("div",""),fill=element("i",""),tick=element("u","");
+  box.className="metric"+(r-random>=10?" raised":"");bar.className="meter";fill.style.width=r+"%";tick.style.left=random+"%";
+  bar.append(fill,tick);box.append(element("b",n?r.toFixed(1)+"%":"—"),bar);metrics.append(box);
+ }
+ get("hint").textContent=coverage?"Families, exhibits and types count the initial pool only. Use the topic ID in Questions to inspect individual items.":n+" single-choice items in this selection. "+(n<20?"Small samples are sensitive to individual items. ":"")+(val("flag")!=="All"?"Flag filters select by outcome. Reset before comparing.":"Ties share credit equally.");
+ const heads=coverage?["Topic","Lessons","Min","Code blocks","Inline","Recall","Families","Exhibits","Types"]:["Item ID","Topic","Use","Type","Exhibit","Level","Change","Review signals"];
+ const header=document.createElement("tr");header.append(...heads.map(h=>element("th",h)));document.querySelector("thead").replaceChildren(header);
+ const pages=Math.max(1,Math.ceil(rows.length/50));page=Math.min(Math.max(0,index),pages-1);
+ get("count").textContent=rows.length+(coverage?" topics":" questions");get("page").textContent=(page+1)+" / "+pages;
+ get("prev").disabled=!page;get("next").disabled=page===pages-1;
+ const body=document.querySelector("tbody");body.replaceChildren();
+ for(const r of rows.slice(50*page,50*page+50)){
+  const values=coverage?[r.id,r.lessons,r.minutes,r.examples,r.inline,r.recall,r.families,r.code,r.kinds]:
+  [r.id,r.topic,[r.area,...r.papers,...(r.diagnostic?["diagnostic"]:[])].join(", "),r.kind,r.code?"Yes":"—",r.level,r.change||"—",r.flags.join(", ")||"—"];
+  let tr=document.createElement("tr");tr.append(...values.map(x=>element("td",x)));body.append(tr);
+ }
+ document.querySelector(".wrap").scrollTop=0;
+}
+get("course").onchange=get("clear").onclick=reset;
+for(let id of ["kind","area","flag","change","query"])get(id).oninput=()=>render(0);
+get("items").onclick=()=>{coverage=false;render(0)};get("stops").onclick=()=>{coverage=true;render(0)};
+get("prev").onclick=()=>render(page-1);get("next").onclick=()=>render(page+1);reset()
+</script></main></html>

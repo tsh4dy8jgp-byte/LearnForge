@@ -1,0 +1,40 @@
+{
+  "title": "Class libraries and NuGet sources", "stop": "libraries-nuget", "minutes": 35,
+  "steps": [
+    { "title": "Give the package a name", "file": "TestKit/TestKit.csproj", "seconds": 60,
+      "instruction": "Three teams copy the same helpers. Make a package of them: PackageId Shop.TestKit, VersionPrefix 1.2.0, and a Description.",
+      "hints": ["These are properties in a PropertyGroup of the project file.", "<PackageId>Shop.TestKit</PackageId>. VersionPrefix is the version without a part such as -preview."] },
+    { "title": "One place for versions", "file": "Directory.Packages.props", "seconds": 60,
+      "instruction": "The project names two packages without versions. Switch on central package management, and give OpenAssertions 2.1.0 and OpenAnalyzers 1.0.0 in Directory.Packages.props.",
+      "hints": ["The property is ManagePackageVersionsCentrally.", "<PackageVersion Include=\"OpenAssertions\" Version=\"2.1.0\" /> in an ItemGroup. PackageReference stays in the project."] },
+    { "title": "Who may deliver what", "file": "nuget.config", "seconds": 90,
+      "instruction": "A stranger has put a package named Shop.TestKit 9.9.9 on the public feed. Make sure that packages that start with Shop. come from the company only, and all others from the public feed.",
+      "hints": ["The element packageSourceMapping stands beside packageSources. It has one packageSource for each feed.", "<package pattern=\"Shop.*\" /> wins over <package pattern=\"*\" />, because it is longer."],
+      "reason": {"question": "Why does the order of the sources not protect you?", "model": "NuGet asks all sources and may take the best version from any of them, so only a mapping limits who may deliver a name."} },
+    { "title": "Keep your tools to yourself", "file": "TestKit/TestKit.csproj", "seconds": 90,
+      "instruction": "Everybody who installs Shop.TestKit also gets OpenAnalyzers and its warnings. Keep this package out of the dependencies.",
+      "hints": ["A PackageReference can say which parts do not flow on.", "PrivateAssets=\"all\""],
+      "reason": {"question": "Why do your users get the analyzer at all?", "model": "Every package reference becomes a dependency of your package, unless PrivateAssets keeps it out."} },
+    { "title": "No surprises on the build server", "file": "TestKit/TestKit.csproj", "seconds": 120,
+      "instruction": "Write a lock file at each restore. When the variable CI is true, a restore must fail if it does not agree with the lock file.",
+      "hints": ["RestorePackagesWithLockFile writes packages.lock.json.", "RestoreLockedMode refuses changes. Give it the condition '$(CI)' == 'true'."] },
+    { "title": "The next number", "file": "Versions.cs",
+      "instruction": "Next compares the old and the new public members and returns the next version by the rules of semantic versioning.",
+      "hints": ["before.Except(now) gives what is gone. A changed signature is among it.", "Version.Parse reads the number. The third part is called Build."] },
+    { "title": "A package that explains itself", "file": "TestKit/TestKit.csproj", "challenge": true, "seconds": 180,
+      "instruction": "Finish the package: preview versions, readme, licence, comments and symbols. The contract is a comment in TestKit.csproj.",
+      "hints": ["The version is VersionPrefix, and with a VersionSuffix also \"-\" and the suffix.", "A property with Condition=\"'$(BuildNumber)' == ''\" gives a default.", "PackageReadmeFile names the file, and a None item with Pack=\"true\" puts it into the package."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "TestKit/TestKit.csproj", "find": "    <PackageId>Shop.TestKit</PackageId>\n", "replace": "", "says": "PackageId: \"Shop.TestKit\"; actual \"TestKit\"" },
+    { "step": 2, "file": "Directory.Packages.props", "find": "    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n", "replace": "", "says": "ManagePackageVersionsCentrally" },
+    { "step": 3, "file": "nuget.config", "find": "      <package pattern=\"Shop.*\" />", "replace": "      <package pattern=\"*\" />", "says": "\"1.2.0\"; actual \"9.9.9\"" },
+    { "step": 4, "file": "TestKit/TestKit.csproj", "find": " PrivateAssets=\"all\"", "replace": "", "says": "OpenAnalyzers" },
+    { "step": 5, "file": "TestKit/TestKit.csproj", "find": "    <RestoreLockedMode Condition=\"'$(CI)' == 'true'\">true</RestoreLockedMode>\n", "replace": "", "says": "the restore takes the other version" },
+    { "step": 5, "file": "TestKit/TestKit.csproj", "find": " Condition=\"'$(CI)' == 'true'\"", "replace": "", "says": "your own computer may still update" },
+    { "step": 6, "file": "Versions.cs", "find": "before.Except(now).Any()", "replace": "before.Length > now.Length", "says": "a changed member is a removed one" },
+    { "step": 7, "file": "TestKit/TestKit.csproj", "find": "    <BuildNumber Condition=\"'$(BuildNumber)' == ''\">0</BuildNumber>\n", "replace": "", "says": "1.2.0-preview.0" },
+    { "step": 7, "file": "TestKit/TestKit.csproj", "find": "    <GenerateDocumentationFile>true</GenerateDocumentationFile>\n", "replace": "", "says": "the comments of the code" },
+    { "step": 7, "file": "TestKit/TestKit.csproj", "find": "    <None Include=\"README.md\" Pack=\"true\" PackagePath=\"/\" />\n", "replace": "", "says": "README.md" }
+  ]
+}

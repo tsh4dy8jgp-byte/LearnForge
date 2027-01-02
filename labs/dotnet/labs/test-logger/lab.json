@@ -1,0 +1,42 @@
+{
+  "title": "Project: test logger", "stop": "project-test-logger", "minutes": 75,
+  "steps": [
+    { "title": "A runner that only raises events", "file": "Events.cs",
+      "instruction": "Run executes the tests in order and raises Logged for each line: \"started\" (Debug), then \"passed\" (Info) or \"failed: MESSAGE\" (Error). A failed test does not end the run.",
+      "hints": ["The private method Raise creates an entry and raises the event.", "Put a try block inside the loop, around the body of one test."] },
+    { "title": "A summary nobody can change", "file": "Events.cs",
+      "instruction": "Raise RunFinished after the last test. Its summary holds the number of tests, the names of the failed ones and the time of the clock. Its text is \"3 tests, 1 failed (pay), 1.5 s\".",
+      "hints": ["Collect the names in a list, and hand them out as an ImmutableArray: [.. failed]", "Without failures there are no parentheses. Use TotalSeconds with the format 0.0."] },
+    { "title": "Format one line", "file": "Logger.cs",
+      "instruction": "Format an entry as \"00:01.250 INFO    login: passed\". The level is in capitals and takes 7 columns, so that the names line up.",
+      "hints": ["In an interpolated string, {value,-7} aligns to the left in 7 columns.", "{entry.Time:mm\\:ss\\.fff} needs the backslashes, so use a string that starts with $@ or $\"\"\"."] },
+    { "title": "Connect runner and sinks", "file": "Logger.cs",
+      "instruction": "TestLogger subscribes to both events. Entries that pass the filter are formatted and written to every sink. The summary is always written.",
+      "hints": ["filter and format are fields that hold delegates. Call them like methods.", "Write two handlers with names, because you have to unsubscribe them in step 6."] },
+    { "title": "A full disk must not stop the log", "file": "Logger.cs",
+      "instruction": "When one sink throws, the others still get the line. Note the failure in Problems as \"IOException: disk full\".",
+      "hints": ["The try block belongs inside the loop over the sinks.", "error.GetType().Name gives the short name of the type."],
+      "reason": {"question": "Why must each sink have its own try block?", "model": "With one block around the loop, the first failure ends the loop and the other sinks get nothing."} },
+    { "title": "A file sink that cleans up", "file": "Logger.cs",
+      "instruction": "FileSink writes each line to the disk at once, and others can read the file during the run. Dispose of TestLogger unsubscribes from both events and disposes every sink that can be disposed. Calling it twice does no harm.",
+      "hints": ["new StreamWriter(stream) { AutoFlush = true } writes after every line.", "Open a FileStream with FileShare.Read, so that others can read.", "(sink as IDisposable)?.Dispose() skips the sinks that have nothing to clean up."],
+      "reason": {"question": "Why does the order of cleaning up matter?", "model": "First stop listening and then close the sinks, or a late event writes into a closed file."} },
+    { "title": "Keep parallel tests apart", "file": "GroupingSink.cs", "challenge": true,
+      "instruction": "With parallel tests, the lines of ten tests are mixed in the log. Write GroupingSink, which keeps the lines of one test together. The contract is at the top of the file.",
+      "hints": ["Keep a list of groups, because a dictionary does not promise an order.", "Protect the groups with a lock. Think about what happens when two tests complete at the same moment.", "If the lock ends before the target has written everything, two groups can mix in the target."] },
+    {"title": "Write a failure index from memory", "file": "Memory.cs", "memory": true, "instruction": "Write Memory.Failures(entries) for an IEnumerable<LogEntry>. Return a string array of distinct test names at Error level in first-seen order. Preserve case. Read the input once.", "hints": ["Which field separates warnings from failures?", "Filter before keeping a name. A HashSet can tell you whether you have already seen it."]}
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Events.cs", "find": "                Raise(LogLevel.Error, name, \"failed: \" + error.Message);", "replace": "                Raise(LogLevel.Error, name, \"failed: \" + error.Message);\n                break;", "says": "what happens after a failure?" },
+    { "step": 2, "file": "Events.cs", "find": "{Time.TotalSeconds:0.0}", "replace": "{Time.Seconds:0.0}", "says": "RunSummary.ToString" },
+    { "step": 2, "file": "Events.cs", "find": "Failed.IsEmpty ? \"\" : ", "replace": "", "says": "no empty parentheses" },
+    { "step": 3, "file": "Logger.cs", "find": ".ToUpperInvariant(),-7}", "replace": ".ToUpperInvariant()}", "says": "a level of 7 columns" },
+    { "step": 4, "file": "Logger.cs", "find": "if (filter(entry)) WriteAll", "replace": "WriteAll", "says": "three results from Info on" },
+    { "step": 5, "file": "Logger.cs", "find": "        foreach (var sink in sinks)\n        {\n            try { sink.Write(line); }\n            catch (Exception error) { problems.Add($\"{error.GetType().Name}: {error.Message}\"); }\n        }", "replace": "        try { foreach (var sink in sinks) sink.Write(line); }\n        catch (Exception error) { problems.Add($\"{error.GetType().Name}: {error.Message}\"); }", "says": "one try for each sink" },
+    { "step": 6, "file": "Logger.cs", "find": "AutoFlush = true, ", "replace": "", "says": "until it is flushed" },
+    { "step": 6, "file": "Logger.cs", "find": "        runner.RunFinished -= OnFinished;\n", "replace": "", "says": "Dispose: both events" },
+    { "step": 7, "file": "GroupingSink.cs", "find": "            groups.RemoveAt(index);\n", "replace": "", "says": "forget what was passed on" },
+    {"step": 8, "file": "Memory.cs", "find": "new HashSet<string>()", "replace": "new HashSet<string>(StringComparer.OrdinalIgnoreCase)", "says": "preserve order and case"},
+    {"step": 8, "file": "Memory.cs", "find": "e.Level == LogLevel.Error && ", "replace": "", "says": "first error per exact name"}
+  ]
+}

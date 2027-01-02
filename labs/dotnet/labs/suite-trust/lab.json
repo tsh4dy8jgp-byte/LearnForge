@@ -1,0 +1,35 @@
+{
+  "title": "A suite that people trust", "stop": "suite-trust", "minutes": 35,
+  "steps": [
+    { "title": "Flaky, or broken?", "file": "Trust.cs",
+      "instruction": "Flaky returns the names of the tests that were green and red on the same commit, in alphabetical order.",
+      "hints": ["Group by test and commit together.", "A test that is red on one commit and green on the next may simply have been repaired."],
+      "reason": {"question": "Why must it be the same commit?", "model": "With the same code only chance can change the result, but between two commits the product itself may have changed."} },
+    { "title": "A small rate, a large suite", "file": "Trust.cs",
+      "instruction": "Each test fails for no reason in a share of its runs. ChanceOfGreen gives the chance that a run of the whole suite is green although the product is fine.",
+      "hints": ["All tests must be green at the same time.", "Multiply the chances: (1 - rate) once for each test."] },
+    { "title": "How often is red a false alarm?", "file": "Trust.cs",
+      "instruction": "FalseAlarms gives the share of explained failures that did not come from the product. Failures that nobody has explained do not count. Without any explained failure the answer is null.",
+      "hints": ["Filter first, and divide afterwards.", "Two whole numbers divide to a whole number."] },
+    { "title": "Go or no-go", "file": "Release.cs",
+      "instruction": "Decide follows the rule in the file. The pass rate is not part of it.",
+      "hints": ["First no results, then failures without a cause, then faults of the product that nobody has accepted.", "A failure of the test or of its environment, with a cause that is known, does not stop the release."],
+      "reason": {"question": "Why does a pass rate of 95% not answer the question?", "model": "The rate does not say what the other 5% are, so the one broken payment may hide among them."} },
+    { "title": "Parking with a time limit", "file": "Release.cs",
+      "instruction": "A flaky test may be parked, but only with an owner and for 14 days at most. Overdue returns the names of the entries that break this rule today.",
+      "hints": ["An entry without an owner breaks the rule from the first day.", "today.DayNumber - entry.Since.DayNumber gives the days. The 14th day is still fine."] },
+    { "title": "Where do we start?", "file": "Weekly.cs", "challenge": true,
+      "instruction": "Write the weekly list of the tests that cost the most trust. The contract is in the file.",
+      "hints": ["Count commits, and not runs: ten runs on one commit are one event.", "Sort by the number of flaky commits, then by name.", "Divide each test by the commits on which it ran itself."] }
+  ],
+  "mistakes": [
+    { "step": 1, "file": "Trust.cs", "find": "GroupBy(r => (r.Test, r.Commit)).Where(g => g.Any(r => r.Passed) && g.Any(r => !r.Passed)).Select(g => g.Key.Test)", "replace": "GroupBy(r => r.Test).Where(g => g.Any(r => r.Passed) && g.Any(r => !r.Passed)).Select(g => g.Key)", "says": "the same commit" },
+    { "step": 2, "file": "Trust.cs", "find": "Math.Pow(1 - rate, tests)", "replace": "1 - rate * tests", "says": "300 tests" },
+    { "step": 3, "file": "Trust.cs", "find": "explained.Length == 0 ? null : ", "replace": "", "says": "without any explained failure" },
+    { "step": 4, "file": "Release.cs", "find": "if (failed.FirstOrDefault(r => r.Cause is null) is { } unknown) return $\"no-go: nobody knows why {unknown.Test} is red\";", "replace": "", "says": "without a cause" },
+    { "step": 4, "file": "Release.cs", "find": "r.Cause == Cause.Product && !r.Accepted", "replace": "r.Cause == Cause.Product", "says": "has been accepted" },
+    { "step": 5, "file": "Release.cs", "find": "> 14", "replace": ">= 14", "says": "the 14th day" },
+    { "step": 6, "file": "Weekly.cs", "find": "GroupBy(r => r.Commit).Count(", "replace": "Count(r => !r.Passed); _ = test.GroupBy(r => r.Commit).Count(", "says": "counted once" },
+    {"step": 4, "file": "Release.cs", "find": "r.Cause is null", "replace": "r.Cause is null && !r.Accepted", "says": "cannot be waived"}
+  ]
+}

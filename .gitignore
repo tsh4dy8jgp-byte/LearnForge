@@ -4,6 +4,14 @@
 **/dist/
 **/.angular/
 **/data/
+# Only these six synthetic fixtures belong to the offline course.
+!/labs/dotnet/labs/ai-in-testing/solution/data/
+!/labs/dotnet/labs/reporting/solution/data/
+/labs/dotnet/labs/ai-in-testing/solution/data/*
+/labs/dotnet/labs/reporting/solution/data/*
+!/labs/dotnet/labs/ai-in-testing/solution/data/ai-tests.json
+!/labs/dotnet/labs/reporting/solution/data/server.jsonl
+!/labs/dotnet/labs/reporting/solution/data/shard-[1-4].trx
 **/playwright-report/
 **/test-results/
 build/
