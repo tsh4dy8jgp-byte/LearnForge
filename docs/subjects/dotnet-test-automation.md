@@ -120,7 +120,7 @@ All were the latest stable versions on nuget.org on 2027-01-02. They are pinned 
 
 What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 
-- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 440 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
+- `lab verify`: all 36 labs and 6 exam tasks. Each model solution passes, each starter fails, and each of the 444 planted mistakes gives its message. The MongoDB lab ran against MongoDB 8.0 in Podman.
 - `lab verify-course`: all 346 code samples, "What does this print?" keys and results in questions.
 - The cross-check "A safe retry": a program runs all 27 combinations in four situations on a fake clock. `lab verify-course` compares its results with the table in the pack each time.
 - One lab from start to finish on the browser page, with the keyboard only, in Edge. The page had no findings in an automatic accessibility scan, in light and dark.
@@ -131,7 +131,7 @@ What was run on 2027-01-02, on Windows 11 with the .NET SDK 10.0.405:
 
 What was not:
 
-- CI is set up to run the labs on Linux, macOS and Windows, but it had not run on this date. Nothing was tried on Linux or macOS.
+- CI runs the labs on Linux, macOS and Windows, and the lesson samples on Linux. The MongoDB steps are skipped on macOS. The first runs found checks that depended on the system or on timing. These were corrected.
 - The life cycle of xUnit and NUnit, the faults of WireMock.Net and the errors of PactNet come from runs with the versions above. Other versions may differ.
 - A Pact broker and GraphQL servers of real products were not used. The labs have small servers of their own.
 - Selenium, Playwright and Stryker.NET are described from their documentation. The course has no code that uses them.

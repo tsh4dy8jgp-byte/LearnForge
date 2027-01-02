@@ -141,11 +141,14 @@ public static class Step7
     public static async Task Run()
     {
         var feed = new Feed();
+        // Publishes order 1 while order 2 is on its way, so that Next always gets both, however fast it stops listening.
+        void First(string message) { if (message == "order 2 paid") feed.Publish("order 1 paid"); }
+        feed.Received += First;
         var next = Faults.Next(feed, "paid", default);
         feed.Publish("order 1 created");
         Check.Equal(false, next.IsCompleted, "whether a message without the text ends the wait", "Next");
-        feed.Publish("order 1 paid");
         feed.Publish("order 2 paid");
+        feed.Received -= First;
         Check.Equal("order 1 paid", await next.WaitAsync(TimeSpan.FromSeconds(3)), "the message, although a second one fits as well", "Next: TrySetResult");
         Check.Equal(0, feed.Listeners, "the listeners after the message", "Next: unsubscribe");
         using var cancel = new CancellationTokenSource();
