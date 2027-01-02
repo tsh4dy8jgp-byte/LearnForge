@@ -21,7 +21,9 @@ public sealed class Workspace(Kit kit)
         if (again && Directory.Exists(target))
         {
             var old = target + ".old";
-            if (Directory.Exists(old)) old = $"{target}.old-{DateTime.Now:yyyyMMdd-HHmmss-fff}";
+            var stamped = $"{target}.old-{DateTime.Now:yyyyMMdd-HHmmss-fff}";
+            // Two starts can share a millisecond.
+            for (var i = 1; Directory.Exists(old); i++) old = i == 1 ? stamped : $"{stamped}-{i}";
             Directory.Move(target, old);
             foreach (var build in new[] { "bin", "obj" }.Select(name => Path.Combine(old, name)).Where(Directory.Exists)) Directory.Delete(build, recursive: true);
         }

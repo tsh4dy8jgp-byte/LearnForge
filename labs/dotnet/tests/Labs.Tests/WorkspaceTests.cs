@@ -66,14 +66,15 @@ public class WorkspaceTests
     {
         using var kit = new TestKit(Solution, Check);
         await kit.Command("start", "small");
-        foreach (var version in new[] { "one", "two", "three" })
+        string[] versions = [.. Enumerable.Range(1, 40).Select(i => "version " + i)];
+        foreach (var version in versions)
         {
             File.WriteAllText(kit.CodeFile, version);
             await kit.Command("start", "small", "--again");
             Assert.That(File.ReadAllText(kit.CodeFile), Does.Contain("TODO"));
         }
         var kept = Directory.GetDirectories(kit.Kit.WorkFolder, "small.old*").Select(d => File.ReadAllText(Path.Combine(d, "Code.cs")));
-        Assert.That(kept, Is.EquivalentTo(new[] { "one", "two", "three" }));
+        Assert.That(kept, Is.EquivalentTo(versions));
     }
 
     [Test]
