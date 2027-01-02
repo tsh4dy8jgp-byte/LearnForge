@@ -141,21 +141,18 @@ public static class Step7
     public static async Task Run()
     {
         var feed = new Feed();
+        // Publishes order 1 while order 2 is on its way, so that Next always gets both, however fast it stops listening.
+        void First(string message) { if (message == "order 2 paid") feed.Publish("order 1 paid"); }
+        feed.Received += First;
         var next = Faults.Next(feed, "paid", default);
         feed.Publish("order 1 created");
         Check.Equal(false, next.IsCompleted, "whether a message without the text ends the wait", "Next");
-        // Two publishers have already captured the same subscriber before either invokes it.
-        // Snapshot the supplied Feed fixture, including in workspaces created before this check.
-        var received = typeof(Feed).GetField(nameof(Feed.Received),
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var queued = (Action<string>?)received?.GetValue(feed);
-        Check.That(queued is not null, "a listener waiting for a matching event", "no subscriber", "Next: subscribe before waiting");
-        queued!("order 1 paid");
-        try { queued("order 2 paid"); }
+        try { feed.Publish("order 2 paid"); }
         catch (InvalidOperationException error)
         {
             Check.Fail("a second queued match is harmless", error.GetType().Name, "Next: the first message may have completed the wait already");
         }
+        finally { feed.Received -= First; }
         Check.Equal("order 1 paid", await next.WaitAsync(TimeSpan.FromSeconds(3)), "the message, although a second one fits as well", "Next: TrySetResult");
         Check.Equal(0, feed.Listeners, "the listeners after the message", "Next: unsubscribe");
         using var cancel = new CancellationTokenSource();
