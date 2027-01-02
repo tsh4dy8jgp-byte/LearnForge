@@ -17,13 +17,38 @@ public sealed class CourseVerifier(Kit kit)
     private const string Fails = "// Does not compile: ";
     private readonly RunnerLocation runner = new(kit);
 
-    public async Task<(int Checked, int Fragments, IReadOnlyList<string> Problems)> Verify(string packFile, string evidenceFile)
+    public async Task<(int Checked, int CompiledOnly, int Fragments, IReadOnlyList<string> Problems)> Verify(string packFile, string evidenceFile)
     {
         var pack = JsonNode.Parse(await File.ReadAllTextAsync(packFile))!;
         var evidence = JsonSerializer.Deserialize<Dictionary<string, CodeEvidence>>(await File.ReadAllTextAsync(evidenceFile), Kit.Json)!;
         var problems = new ConcurrentBag<string>();
         var jobs = new List<(string Name, string Code, CodeEvidence Claim)>();
         var fragments = 0;
+        var used = new HashSet<string>();
+        foreach (var lesson in pack["lessons"]!.AsArray())
+            foreach (var block in lesson!["blocks"]!.AsArray())
+            {
+                if (block!["walk"] is { } walk)
+                    foreach (var run in walk["cases"]!.AsArray())
+                    {
+                        var source = (string)(run!["source"] ?? walk["code"]!["source"])!;
+                        var expected = (string?)run["steps"]!.AsArray().Last()!["output"];
+                        var name = $"{lesson["id"]}: {run["title"]}";
+                        if (expected is null) problems.Add($"{name}: supply the cumulative output on the final step");
+                        else jobs.Add((name, Literal(source), new(Prints: expected)));
+                    }
+                if (block["beside"] is { } beside)
+                {
+                    var id = $"{lesson["id"]}/{block["title"]}";
+                    if (!evidence.TryGetValue(id, out var claim) || claim.Prints is null)
+                        problems.Add($"{id}: supply the expected output in course-evidence.json");
+                    else
+                    {
+                        used.Add(id);
+                        jobs.Add((id, Literal((string)beside["code"]!["source"]!), claim));
+                    }
+                }
+            }
 
         foreach (var lesson in pack["lessons"]!.AsArray())
             foreach (var block in lesson!["blocks"]!.AsArray().Where(b => (string)b!["kind"]! == "code"))
@@ -37,7 +62,6 @@ public sealed class CourseVerifier(Kit kit)
                 jobs.Add((name, parts[0], parts.Length == 2 ? new(Prints: parts[1]) : new(Compiles: true)));
             }
 
-        var used = new HashSet<string>();
         foreach (var question in pack["questions"]!.AsArray().Where(q => (string?)q!["code"]?["language"] == "csharp"))
         {
             var id = (string)question!["id"]!;
@@ -50,7 +74,7 @@ public sealed class CourseVerifier(Kit kit)
         }
         foreach (var question in pack["questions"]!.AsArray().Where(q => (string)q!["kind"]! == "crossCheck"))
             await foreach (var job in Combinations(question!)) jobs.Add(job);
-        foreach (var id in evidence.Keys.Except(used)) problems.Add($"{id}: has evidence but no such question with code");
+        foreach (var id in evidence.Keys.Except(used)) problems.Add($"{id}: has evidence but no matching code");
 
         var compiler = new LabCompiler(runner);
         using var scratch = new ScratchFolder();
@@ -59,7 +83,7 @@ public sealed class CourseVerifier(Kit kit)
             var ((name, code, claim), index) = item;
             if (await Check(compiler, scratch, index, code, claim) is { } problem) problems.Add($"{name}: {problem}");
         });
-        return (jobs.Count, fragments, problems.Order().ToArray());
+        return (jobs.Count, jobs.Count(j => j.Claim.Compiles), fragments, problems.Order().ToArray());
     }
 
     private async IAsyncEnumerable<(string Name, string Code, CodeEvidence Claim)> Combinations(JsonNode question)

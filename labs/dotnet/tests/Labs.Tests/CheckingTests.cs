@@ -188,6 +188,20 @@ public class CheckingTests
         Assert.That(strong.Status, Is.EqualTo(StepStatus.Passed), strong.Actual);
     }
 
+    [TestCase("missing", "CS0103")]
+    [TestCase("Stop()", "ended early")]
+    public async Task A_broken_build_or_crash_is_not_a_detected_fault(string change, string clue)
+    {
+        var tests = new TestsCheck(["Code.cs"], "Subject.cs", [new("=> 3", "=> " + change, "wrong sum")]);
+        using var kit = new TestKit("// tests", AnswerCheck, [TestKit.Step(tests: tests)]);
+        File.WriteAllText(Path.Combine(kit.Lab.SolutionFolder, "Subject.cs"),
+            "public static class Subject { public static int Add() => 3; static int Stop() { Environment.Exit(7); return 0; } }");
+        new Workspace(kit.Kit).Start(kit.Lab);
+        var result = await kit.Check("using NUnit.Framework; public class T { [Test] public void Adds() => Assert.That(Subject.Add() == 3); }");
+        Assert.That(result.Done, Is.False);
+        Assert.That(result.Steps[0].Actual, Does.Contain(clue));
+    }
+
     [Test]
     public async Task Tests_of_the_learner_may_be_written_for_xunit_too()
     {
