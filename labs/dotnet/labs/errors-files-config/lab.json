@@ -19,7 +19,7 @@
       "hints": ["The caller never gets the first resource when the method throws, so nobody else can close it.", "Put the second call in a try block. In catch, dispose the first and write throw;"],
       "reason": {"question": "Why is a using line not enough here?", "model": "A using would close the browser also after a success, but the caller needs it open; only the failure may close it."} },
     { "title": "Read a log that is in use", "file": "Resources.cs",
-      "instruction": "The application under test still writes to its log. File.ReadAllText fails with \"the file is being used by another process\". Read it anyway.",
+      "instruction": "The application under test still writes to its log. On Windows, File.ReadAllText fails with \"the file is being used by another process\". Read it in a way that works on every system.",
       "hints": ["The error comes from what your side refuses to share, not from the application.", "new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), then a StreamReader."] },
     { "title": "Layer the configuration", "file": "Settings.cs",
       "instruction": "Read testsettings.json, then testsettings.ENVIRONMENT.json if it exists, then environment variables that start with TEST_. Later sources win.",

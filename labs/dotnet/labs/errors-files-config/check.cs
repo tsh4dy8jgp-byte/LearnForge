@@ -83,10 +83,12 @@ public static class Step6
         application.Write("started\n"u8);
         application.Flush();
         string text;
-        // Linux and macOS enforce sharing only between .NET programs, in the same way.
         try { text = Resources.ReadLive("app.log"); }
         catch (IOException error) { Check.Fail("the text of a log that is still open for writing", $"IOException: {error.Message.Split('\'')[0].Trim()}", "ReadLive: FileShare says what you allow others to do"); return; }
         Check.Equal("started\n", text, "the text of a log that is still open for writing", "ReadLive");
+        // Linux and macOS let a second reader in, whatever it refuses to share. There, only the source shows the fault that Windows would report.
+        if (!OperatingSystem.IsWindows())
+            Check.That(Check.Source("Resources.cs").Contains("FileShare.ReadWrite"), "a file that is opened so that others may write, as Windows requires", "a file that refuses a writer. It works on this system and fails on Windows", "ReadLive: FileShare says what you allow others to do");
         application.Write("ready\n"u8);
     }
 }

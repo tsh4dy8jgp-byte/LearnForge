@@ -100,7 +100,7 @@ public static class Step4
             Check.Equal("old", File.Exists("c.txt") ? File.ReadAllText("c.txt") : "nothing", "the older file after a broken download", "Download");
             var slow = Files.Download(http, "/slow", "d.txt");
             var started = false;
-            for (var i = 0; i < 100 && !started; i++) { await Task.Delay(20); started = Directory.GetFiles(".", "d.txt*").Length > 0; }
+            for (var clock = System.Diagnostics.Stopwatch.StartNew(); clock.Elapsed < TimeSpan.FromSeconds(2) && !started;) { await Task.Delay(20); started = Directory.GetFiles(".", "d.txt*").Length > 0; }
             wait.SetResult();
             await slow;
             Check.That(started, "writing starts before the whole body has arrived", "everything is first held in memory", "Download: HttpCompletionOption");
