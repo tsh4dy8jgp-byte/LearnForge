@@ -453,5 +453,14 @@
  },
  "xunit-migration-result-and-reason": {
   "prints": "0"
+ },
+ "delegates-trace-after-fault": {
+  "prints": "start/save/stop"
+ },
+ "tuples-and-records-depth/Does assignment isolate the next test?": {
+  "prints": "True\nFalse\ntimeout"
+ },
+ "tuples-and-records-three-identities": {
+  "prints": "False True False"
  }
 }

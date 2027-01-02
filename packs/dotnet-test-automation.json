@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.4.0",
+ "version": "1.5.0",
  "title": ".NET test automation, senior level",
  "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
@@ -453,6 +453,43 @@
      "kind": "callout",
      "title": "Why this stop may stay open",
      "text": "The diagnostic questions count for their own stop and for this one. If you missed many, this stop stays open until you have answered the missed questions correctly in practice. This blocks nothing: every other stop is open to you from the start."
+    },
+    {
+     "kind": "table",
+     "title": "Where to slow down",
+     "text": "Treat a lucky answer as a reason to rehearse. Keep these notes locally. For each repair, predict a counterexample before running the check.",
+     "rows": [
+      [
+       "Signal during the diagnostic",
+       "Rehearse first",
+       "Evidence to produce"
+      ],
+      [
+       "Right output, uncertain reason",
+       "Types and memory, then Tuples and records",
+       "Draw the two variables and the object they share. Change one field and predict both reads."
+      ],
+      [
+       "Can read a lambda but cannot write its signature",
+       "C# language, then Delegates",
+       "Write the return type first. Show which callback can throw and which callbacks still run."
+      ],
+      [
+       "Missed disposal or exception flow",
+       "Errors, files and configuration, then Streams",
+       "Name the owner and mark the last safe point to inspect the buffer."
+      ],
+      [
+       "Runner answers depended on guessing the order",
+       "Test runner basics before NUnit in depth",
+       "Run one test alone, then with a neighbour. Explain which state survives."
+      ],
+      [
+       "HTTP status alone felt sufficient",
+       "API testing basics before REST and files over HTTP",
+       "Check the stored effect and decode the response using the real client."
+      ]
+     ]
     }
    ]
   },
@@ -1467,6 +1504,16 @@
      ]
     },
     {
+     "kind": "code",
+     "title": "The counter in a test result",
+     "text": "var live = new Attempt { Number = 1 };\nobject saved = live;\nAdvance(ref live);\nvar edit = (Attempt)saved;\nedit.Number++;\nConsole.WriteLine($\"{live.Number} {((Attempt)saved).Number} {edit.Number}\");\n\nstatic void Advance(ref Attempt a) => a.Number++;\nstruct Attempt { public int Number; }\n\n// Output\n2 1 2"
+    },
+    {
+     "kind": "example",
+     "title": "Draw three boxes",
+     "text": "The reporter receives an object and the runner keeps the struct. Boxing captures attempt 1. Passing the original by reference changes the runner’s slot. Unboxing into edit makes another copy. Both counters now read 2 for independent reasons. Replace Number with a list and the slots can still point at the same list. In the lab, distinguish copying a counter from copying a history."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "A struct saves allocations and can never be changed behind your back, if it is readonly. It costs copies, and it surprises readers when it can change. In test code, clarity is worth more than a few allocations. So start with a class or a record, and choose a readonly struct for small values that exist in large numbers. ref returns and in parameters are tools for a hot path that you have measured, not a style."
@@ -1699,6 +1746,16 @@
        "Two simple methods"
       ]
      ]
+    },
+    {
+     "kind": "code",
+     "title": "A rerun changes the dashboard",
+     "text": "var runs = new List<(string Id, bool Ok)> { (\"pay\", false), (\"tax\", true) };\nvar flaky = runs.GroupBy(r => r.Id)\n    .Where(g => g.Any(r => r.Ok) && g.Any(r => !r.Ok));\nvar original = flaky.ToArray();\nruns.Add((\"pay\", true));\nConsole.WriteLine($\"{original.Length} / {flaky.Single().Key}\");\n\n// Output\n0 / pay"
+    },
+    {
+     "kind": "example",
+     "title": "Choose the time boundary",
+     "text": "The query describes how to group a run. Enumeration decides which rows exist. Capture a snapshot at the end of the build if two panels must agree. For a live dashboard, take a fresh snapshot per refresh and display its cutoff. Group by revision and environment as well as test ID before you call a change flaky."
     },
     {
      "kind": "text",
@@ -1950,6 +2007,11 @@
      ]
     },
     {
+     "kind": "example",
+     "title": "An empty override",
+     "text": "An agent defines the timeout as an empty string. The JSON file says 30. Reading the key succeeds, yet parsing it fails. A null fallback handles a missing key and leaves an empty one untouched. Decide whether an explicit blank is legal, validate before opening a browser, and log the winning source and key without dumping the environment. Verify the precedence again with the override removed."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Strict settings and narrow catch blocks make a suite fail more often in the first week, and much faster to repair in every week after that. The price is code that somebody must write: a validation, a clear message, a wrapper that keeps the cause. Spend it at the borders, where the environment, files and other systems come in, and not around every call."
@@ -2088,6 +2150,93 @@
      "kind": "text",
      "title": "Method groups",
      "text": "You can pass the name of a method without calling it: Retry(OpenPage). With the parentheses you would call it once and pass its result, which is a common mistake with retries."
+    },
+    {
+     "kind": "walk",
+     "title": "Which release checks actually ran?",
+     "text": "",
+     "walk": {
+      "code": {
+       "language": "csharp",
+       "source": "var trace = \"\";\nFunc<int> gate = () => { trace += \"A\"; return 0; };\ngate += () => { trace += \"B\"; return 4; };\ngate += () => { trace += \"C\"; return 9; };\ntry { Console.WriteLine(gate()); }\ncatch (IOException) { Console.WriteLine(\"failed\"); }\nConsole.WriteLine(trace);"
+      },
+      "parts": [
+       "Build the list",
+       "Call it",
+       "Read the trace"
+      ],
+      "outputLabel": "Console",
+      "cases": [
+       {
+        "title": "A rejection gets lost",
+        "steps": [
+         {
+          "line": 2,
+          "part": 0,
+          "title": "Install the blocking check",
+          "text": "A returns zero to block a release. The body has yet to execute."
+         },
+         {
+          "line": 4,
+          "part": 0,
+          "title": "Subscribe two more checks",
+          "text": "B reports four warnings and C reports nine passing tests. Predict the number and the trace separately."
+         },
+         {
+          "line": 5,
+          "part": 1,
+          "title": "One return slot",
+          "text": "A runs, then B, then C. Each successful result replaces the previous one. A caller testing for a positive number would ship.",
+          "output": "9"
+         },
+         {
+          "line": 7,
+          "part": 2,
+          "title": "Inspect the side effect",
+          "text": "ABC proves that the veto ran. A trace of C alone would implicate subscription instead.",
+          "output": "9\nABC"
+         }
+        ]
+       },
+       {
+        "title": "The middle check throws",
+        "steps": [
+         {
+          "line": 4,
+          "part": 0,
+          "title": "Same three subscriptions",
+          "text": "Only B’s body changed. Is C guaranteed a turn?"
+         },
+         {
+          "line": 5,
+          "part": 1,
+          "title": "B aborts the invocation",
+          "text": "The call inside WriteLine fails before the outer write. No integer reaches the console."
+         },
+         {
+          "line": 6,
+          "part": 1,
+          "title": "Handle the exception",
+          "text": "The catch runs outside the delegate. It has no way to resume at C.",
+          "output": "failed"
+         },
+         {
+          "line": 7,
+          "part": 2,
+          "title": "Check what is missing",
+          "text": "AB means B began and C never ran. For independent diagnostics, handle failures inside the loop over targets.",
+          "output": "failed\nAB"
+         }
+        ],
+        "source": "var trace = \"\";\nFunc<int> gate = () => { trace += \"A\"; return 0; };\ngate += () => { trace += \"B\"; throw new IOException(); };\ngate += () => { trace += \"C\"; return 9; };\ntry { Console.WriteLine(gate()); }\ncatch (IOException) { Console.WriteLine(\"failed\"); }\nConsole.WriteLine(trace);"
+       }
+      ]
+     }
+    },
+    {
+     "kind": "key",
+     "title": "Defend it",
+     "text": "Choose the contract before combining callbacks. A veto can short-circuit. A cleanup must attempt every target and preserve each failure. A plain multicast Func implements neither rule."
     }
    ]
   },
@@ -2108,7 +2257,7 @@
     {
      "kind": "code",
      "title": "The step ends too early",
-     "text": "var done = false;\nRun(async () => { await Task.Delay(200); done = true; });\nConsole.WriteLine($\"Action: {done}\");\n\nawait RunAsync(async () => { await Task.Delay(200); done = true; });\nConsole.WriteLine($\"Func<Task>: {done}\");\n\nstatic void Run(Action step) => step();\nstatic async Task RunAsync(Func<Task> step) => await step();\n\n// Output\nAction: False\nFunc<Task>: True"
+     "text": "var release = new TaskCompletionSource();\nvar finished = new TaskCompletionSource();\nAction step = async () => { await release.Task; finished.SetResult(); };\nstep();\nConsole.WriteLine(finished.Task.IsCompleted);\nrelease.SetResult();\nawait finished.Task;\nFunc<Task> tracked = async () => await Task.Yield();\nawait tracked();\nConsole.WriteLine(finished.Task.IsCompleted);\n\n// Output\nFalse\nTrue"
     },
     {
      "kind": "question",
@@ -2119,7 +2268,7 @@
     {
      "kind": "text",
      "title": "What a closure keeps in memory",
-     "text": "All lambdas of one scope share one hidden object with all captured variables. A small callback that lives for the whole run can therefore keep a large screenshot alive that another lambda of the same scope uses. Mark a lambda static when it should capture nothing: the compiler then refuses a capture."
+     "text": "The compiler can place variables captured in the same scope into a shared object. A small callback that lives for the whole run can therefore keep a large screenshot alive that another lambda of the same scope uses. Mark a lambda static when it should capture nothing: the compiler then refuses a capture."
     },
     {
      "kind": "code",
@@ -2203,6 +2352,11 @@
      "kind": "text",
      "title": "The challenge",
      "text": "A pipeline that puts logging, timing and screenshots around every step, without the step knowing about it."
+    },
+    {
+     "kind": "example",
+     "title": "Try to fool step 7",
+     "text": "Register the same callback twice. Let it increment a counter and return that count. If you see two identical answers, did you remove a registration, cache a result or invoke the entire list twice? Use the call count to distinguish them."
     },
     {
      "kind": "callout",
@@ -2348,6 +2502,16 @@
        "An event bus, with its cost: nobody sees who reacts to what"
       ]
      ]
+    },
+    {
+     "kind": "example",
+     "title": "Unsubscribing during dispatch",
+     "text": "One reporter removes the expensive screenshot handler as soon as the failure budget runs out. A delegate captured for the current dispatch still includes that handler. If the requirement is an immediate stop, give the handler a budget check of its own."
+    },
+    {
+     "kind": "code",
+     "title": "Two notifications, one screenshot",
+     "text": "Action? notify = null;\nAction capture = () => Console.Write(\"shot \");\nnotify += () => { Console.Write(\"tick \"); notify -= capture; };\nnotify += capture;\nnotify();\nnotify();\n\n// Output\ntick shot tick"
     },
     {
      "kind": "text",
@@ -2595,6 +2759,44 @@
      ]
     },
     {
+     "kind": "beside",
+     "title": "Does assignment isolate the next test?",
+     "text": "",
+     "beside": {
+      "code": {
+       "language": "csharp",
+       "source": "var run = new Run(\"cart\", []);\nvar alias = run;\nvar retry = run with { Id = \"retry\" };\nretry.Errors.Add(\"timeout\");\nConsole.WriteLine(ReferenceEquals(alias, run));\nConsole.WriteLine(ReferenceEquals(retry, run));\nConsole.WriteLine(run.Errors.Single());\nrecord Run(string Id, List<string> Errors);"
+      },
+      "parts": [
+       {
+        "lines": 2,
+        "text": "An assignment copies a reference. There is one Run so far.",
+        "key": false
+       },
+       {
+        "lines": 2,
+        "text": "The with expression creates another Run. Its list still belongs to both runs.",
+        "key": true
+       },
+       {
+        "lines": 3,
+        "text": "The identity checks print True then False. The original still reports timeout. Which object needs a copy?",
+        "key": false
+       },
+       {
+        "lines": 1,
+        "text": "A record struct would copy its fields on assignment. Its list field would still hold a reference.",
+        "key": false
+       }
+      ]
+     }
+    },
+    {
+     "kind": "key",
+     "title": "Defend it",
+     "text": "Choose a class for a session with identity, a record for comparable expectations, and a small readonly record struct for a value like a shard number. Check nested mutability separately."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Records make expected data short and failures readable. Their equality is exact: a new property makes old comparisons fail, which may be just what you want, or noise in fifty tests. For large answers, compare the fields that matter, and say which ones you ignore."
@@ -2802,6 +3004,16 @@
        "Build a new one"
       ]
      ]
+    },
+    {
+     "kind": "code",
+     "title": "Why a snapshot test fails after teardown",
+     "text": "var source = new List<List<string>> { new() { \"red\" } };\nvar view = source.AsReadOnly();\nvar copy = source.ToArray();\nvar evidence = source.Select(row => row.ToArray()).ToArray();\nsource[0].Clear();\nsource.Clear();\nConsole.WriteLine($\"{view.Count} {copy[0].Count} {evidence[0].Single()}\");\n\n// Output\n0 0 red"
+    },
+    {
+     "kind": "example",
+     "title": "Locate the mutation",
+     "text": "A zero outer count identifies the live wrapper. A retained row with zero entries exposes a shallow copy. If the only evidence you need is the original failure name, projecting that string before teardown is enough. Copying the entire object graph costs more and can retain secrets."
     },
     {
      "kind": "text",
@@ -3037,6 +3249,11 @@
      "kind": "text",
      "title": "Write it again",
      "text": "In a few days, run lab start test-logger --again and write steps 4 to 6 without looking back. Your first version is kept next to it in the work folder."
+    },
+    {
+     "kind": "example",
+     "title": "From an empty file",
+     "text": "Write Memory.Failures(entries) for an IEnumerable<LogEntry>. Return a string array of distinct test names at Error level in first-seen order. Preserve case. Read the input once."
     },
     {
      "kind": "callout",
@@ -26295,6 +26512,134 @@
    },
    "explanation": "Five or more real numbers are better than the pilot. In week 2, people can still choose: fewer tests, more time, or more risk.",
    "knowledgeLevel": "k3"
+  },
+  {
+   "id": "delegates-trace-after-fault",
+   "familyId": "delegates-trace-after-fault",
+   "kind": "dropdown",
+   "prompt": "Predict the audit trace after the publisher handles an error.",
+   "objectiveIds": [
+    "delegates"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o47aa0fa9",
+       "text": "start/save/mail"
+      },
+      {
+       "id": "o8e11dd9f",
+       "text": "start/save/stop"
+      },
+      {
+       "id": "oce80ef8b",
+       "text": "start/save/mail/stop"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o02b0c5dc",
+       "text": "Each callback owns a separate catch"
+      },
+      {
+       "id": "o876fd2d0",
+       "text": "The publisher resumes at the next target"
+      },
+      {
+       "id": "o8c81859a",
+       "text": "A thrown error unwinds the call"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o8e11dd9f",
+     "reason": "o8c81859a"
+    }
+   },
+   "explanation": "The invocation stops inside the second target. The surrounding catch appends stop. A separate try per target would allow mail to run.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "string log = \"start\";\nFunc<bool> publish = () => { log += \"/save\"; throw new IOException(); };\npublish += () => { log += \"/mail\"; return true; };\ntry { publish(); } catch (IOException) { log += \"/stop\"; }\nConsole.WriteLine(log);"
+   }
+  },
+  {
+   "id": "tuples-and-records-three-identities",
+   "familyId": "tuples-and-records-three-identities",
+   "kind": "dropdown",
+   "prompt": "Predict the three identity and equality checks.",
+   "objectiveIds": [
+    "tuples-and-records"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o14058621",
+       "text": "True True False"
+      },
+      {
+       "id": "o87ec1811",
+       "text": "False True True"
+      },
+      {
+       "id": "oc0306d5d",
+       "text": "False True False"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o6e969108",
+       "text": "Matching constructor inputs imply identity"
+      },
+      {
+       "id": "od4f70e4a",
+       "text": "A record class supplies value equality"
+      },
+      {
+       "id": "oeeaf932a",
+       "text": "Every record is stored as a value type"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "oc0306d5d",
+     "reason": "od4f70e4a"
+    }
+   },
+   "explanation": "A plain class inherits identity comparison here. A record class compares the generated members and remains a reference type. A record struct would change the last observation.",
+   "knowledgeLevel": "k3",
+   "code": {
+    "language": "csharp",
+    "source": "Console.WriteLine($\"{new Session(7) == new Session(7)} {new Ticket(7) == new Ticket(7)} {typeof(Ticket).IsValueType}\");\nclass Session(int id) { public int Id => id; }\nrecord Ticket(int Id);"
+   }
   }
  ],
  "scenarios": [],

@@ -123,6 +123,11 @@ public static class Step7
         Func<string, string> checks = page => "title of " + page;
         checks += page => "3 links";
         Check.Sequence(["title of cart", "3 links"], Answers.Of(checks, "cart"), "the answers of two checks", "Answers.Of: one call returns the last answer only");
+        var calls = 0;
+        Func<string, string> audit = page => $"{page}-{++calls}";
+        Check.Sequence(["cart-1", "cart-2"], Answers.Of(audit + audit, "cart"),
+            "one result per registration, even for the same callback", "Answers.Of: preserve duplicate registrations");
+        Check.Equal(2, calls, "calls for two subscriptions", "Answers.Of: each registration runs once");
         checks += page => throw new TimeoutException("no footer");
         checks += page => "ok";
         Check.Sequence(["title of pay", "3 links", "TimeoutException: no footer", "ok"], Answers.Of(checks, "pay"), "the answers when the third of four checks throws", "Answers.Of: the checks after a failure");
