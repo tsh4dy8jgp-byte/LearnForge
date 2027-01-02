@@ -28,6 +28,7 @@
     { "step": 3, "file": "Estimate.cs", "find": "if (saved <= 0) return null;", "replace": "if (saved < 0) return null;", "says": "never pays" },
     { "step": 4, "file": "Strategy.cs", "find": "if (candidate.Hours > left) continue;", "replace": "if (candidate.Hours > left) break;", "says": "skipped" },
     { "step": 5, "file": "Strategy.cs", "find": "chosen.Any(c => c.Area == area)", "replace": "all.Any(c => c.Area == area)", "says": "an area without a chosen test" },
-    { "step": 6, "file": "Forecast.cs", "find": "actual.Length >= 5 ? actual : [.. pilot, .. actual]", "replace": "actual.Length > 0 ? actual : pilot", "says": "four real values" }
+    { "step": 6, "file": "Forecast.cs", "find": "actual.Length >= 5 ? actual : [.. pilot, .. actual]", "replace": "actual.Length > 0 ? actual : pilot", "says": "four real values" },
+    {"step": 2, "file": "Estimate.cs", "find": "fixedHours + count * Typical(pilot)", "replace": "Math.Min(fixedHours, 30) + count * Typical(pilot)", "says": "revised scope"}
   ]
 }

@@ -29,6 +29,7 @@
     { "step": 4, "file": "Release.cs", "find": "if (failed.FirstOrDefault(r => r.Cause is null) is { } unknown) return $\"no-go: nobody knows why {unknown.Test} is red\";", "replace": "", "says": "without a cause" },
     { "step": 4, "file": "Release.cs", "find": "r.Cause == Cause.Product && !r.Accepted", "replace": "r.Cause == Cause.Product", "says": "has been accepted" },
     { "step": 5, "file": "Release.cs", "find": "> 14", "replace": ">= 14", "says": "the 14th day" },
-    { "step": 6, "file": "Weekly.cs", "find": "GroupBy(r => r.Commit).Count(", "replace": "Count(r => !r.Passed); _ = test.GroupBy(r => r.Commit).Count(", "says": "counted once" }
+    { "step": 6, "file": "Weekly.cs", "find": "GroupBy(r => r.Commit).Count(", "replace": "Count(r => !r.Passed); _ = test.GroupBy(r => r.Commit).Count(", "says": "counted once" },
+    {"step": 4, "file": "Release.cs", "find": "r.Cause is null", "replace": "r.Cause is null && !r.Accepted", "says": "cannot be waived"}
   ]
 }

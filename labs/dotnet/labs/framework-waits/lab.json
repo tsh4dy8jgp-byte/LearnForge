@@ -19,7 +19,7 @@
       "instruction": "Rows returns too early: the first row appears after one second, and the last one after three. While the page loads, it shows the element #spinner. Wait for the right sign.",
       "hints": ["The number of rows says nothing about the end.", "Element has IsGone. Wait until #spinner is gone, and count then."] },
     { "title": "A failure that says what it has seen", "file": "Element.cs",
-      "instruction": "When Click gives up, its message should name the selector and the last state: \"missing\", \"hidden\" or \"disabled\". Example: \"#pay was disabled for 5 s\".",
+      "instruction": "When Click gives up after five seconds, name the selector and last state. Use \"missing\", \"hidden\", \"disabled\" or \"drawn again\" for repeated stale handles. Example: \"#pay was disabled for 5 s\".",
       "hints": ["Keep the last state in a variable outside of the question.", "Catch the WaitTimeoutException and throw a new one with the better text."] },
     { "title": "When is a page quiet?", "file": "Quiet.cs", "challenge": true,
       "instruction": "Some pages load in several waves and have no spinner. Write Quiet.Settled. The contract is in the file.",
@@ -34,6 +34,7 @@
     { "step": 5, "file": "Pages.cs", "find": "await spinner.IsGone();\n", "replace": "", "says": "all rows" },
     { "step": 6, "file": "Element.cs", "find": "{selector} was {state} for", "replace": "{selector} was not ready for", "says": "the last state" },
     { "step": 7, "file": "Quiet.cs", "find": "if (page.Open > 0 || page.Started != seen)", "replace": "if (page.Open > 0)", "says": "a short request" },
-    { "step": 7, "file": "Quiet.cs", "find": "if (time.GetElapsedTime(start) >= limit)", "replace": "if (time.GetElapsedTime(start) >= limit && page.Open == 0)", "says": "the limit" }
+    { "step": 7, "file": "Quiet.cs", "find": "if (time.GetElapsedTime(start) >= limit)", "replace": "if (time.GetElapsedTime(start) >= limit && page.Open == 0)", "says": "the limit" },
+    {"step": 6, "file": "Element.cs", "find": "state = \"drawn again\";", "replace": "state = \"ready\";", "says": "drawn again"}
   ]
 }

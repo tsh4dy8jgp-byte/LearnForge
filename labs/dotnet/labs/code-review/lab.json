@@ -22,9 +22,9 @@
       "instruction": "An assistant wrote AiTests for Discount. They are all green. Do they find anything? Name two changes of Discount.Percent that are clearly wrong and leave all these tests green.",
       "hints": ["Each change is a pair: the text to find in Discount.cs, and its replacement.", "Look at which values the tests never use: the limits, and a member with a small total."] },
     { "title": "Tests that earn their place", "file": "BetterTests.cs",
-      "instruction": "Write tests that pass for the correct Discount, and turn red for each of four broken versions.",
+      "instruction": "Write tests that pass for the correct Discount, and turn red for each of five broken versions.",
       "hints": ["One test just below each limit, and one exactly at it.", "A guest gets nothing, also with a large total."],
-      "tests": {"files": ["BetterTests.cs"], "subject": "Discount.cs", "broken": [{"find": "total >= 20_000", "replace": "total > 20_000", "clue": "Look at the total that is exactly 200.00."}, {"find": "total >= 10_000", "replace": "total > 10_000", "clue": "Look at the total that is exactly 100.00."}, {"find": "!member ? 0", "replace": "!member && total < 20_000 ? 0", "clue": "A guest with a large total."}, {"find": "? 5 : 0", "replace": "? 5 : 1", "clue": "A member with a small total."}]} },
+      "tests": {"files": ["BetterTests.cs"], "subject": "Discount.cs", "broken": [{"find": "total >= 20_000", "replace": "total > 20_000", "clue": "Look at the total that is exactly 200.00."}, {"find": "total >= 10_000", "replace": "total > 10_000", "clue": "Look at the total that is exactly 100.00."}, {"find": "!member ? 0", "replace": "!member && total < 20_000 ? 0", "clue": "A guest with a large total."}, {"find": "? 5 : 0", "replace": "? 5 : 1", "clue": "A member with a small total."}, {"find": "total >= 20_000 ? 10", "replace": "total >= 19_999 ? 10", "clue": "Check the last cent before the higher rate."}]} },
     { "title": "Who survives?", "file": "Mutants.cs", "challenge": true,
       "instruction": "Write Mutants.Run, which does by machine what you have just done by hand. The contract is in the file.",
       "hints": ["Run each test against the correct product first.", "A test kills a mutant when it throws. Keep the names of the mutants that no test kills.", "A test that kills nothing at all is suspicious, and may only repeat what another one does."] }
@@ -38,6 +38,7 @@
     { "step": 6, "file": "Breaks.cs", "find": "new(\"total >= 20_000\", \"total > 20_000\")", "replace": "new(\"total >= 20_000\", \"total >= 20_001 - 1\")", "says": "changes nothing" },
     { "step": 7, "file": "BetterTests.cs", "find": "[TestCase(20_000, true, 10)]\n", "replace": "\n", "says": "broken version" },
     { "step": 8, "file": "Mutants.cs", "find": "if (Fails(test.Value, product))", "replace": "if (false && Fails(test.Value, product))", "says": "red for the correct product" },
-    { "step": 8, "file": "Mutants.cs", "find": "idle = ", "replace": "idle = sound.Keys.Take(0).ToArray(); _ = ", "says": "kills nothing" }
+    { "step": 8, "file": "Mutants.cs", "find": "idle = ", "replace": "idle = sound.Keys.Take(0).ToArray(); _ = ", "says": "kills nothing" },
+    {"step": 7, "file": "BetterTests.cs", "find": "[TestCase(19_999, true, 5)]\n", "replace": "\n", "says": "last cent before the higher rate"}
   ]
 }

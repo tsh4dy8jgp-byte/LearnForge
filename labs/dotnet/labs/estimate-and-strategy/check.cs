@@ -20,6 +20,7 @@ public static class Step2
         var (low, high) = Estimate.Range(Data.Pilot, 40, 30);
         Check.Equal(170.0, low, "the lower end for 40 tests and 30 hours of fixed work", "Estimate.Range");
         Check.Equal(230.0, high, "the upper end for 40 tests and 30 hours of fixed work", "Estimate.Range");
+        Check.Equal((172.0, 226.0), Estimate.Range(Data.Pilot, 36, 30 + 8 * 2), "revised scope with eight setup surcharges", "Estimate.Range: recompute both endpoints");
         Check.Equal((10.0, 10.0), Estimate.Range(Data.Pilot, 0, 10), "the range without any test", "Estimate.Range");
     }
 }

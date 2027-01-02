@@ -84,6 +84,9 @@ public static class Step4
         var extra = scene.Repo.Git("log", "--format=%s", "v1.4.0..v1.4.1").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         Check.That(!extra.Any(s => s.Contains("unfinished")), "a release without unfinished work", string.Join(", ", extra), "Hotfix.Release: where does the branch start?");
         Check.Equal(1, extra.Length, "the number of commits between v1.4.0 and v1.4.1", "Hotfix.Release");
+        Check.Equal(tag, scene.Hash("v1.4.1^"), "the deployed commit as the parent", "Hotfix.Release: inspect ancestry");
+        Check.Equal(scene.Hash("hotfix/1.4.1"), scene.Hash("v1.4.1"), "the reviewed branch tip under the release tag", "Hotfix.Release: tag the reviewed fix");
+        Check.Equal("price.txt", scene.Repo.Git("diff", "--name-only", "v1.4.0", "v1.4.1"), "only the rounding file changed", "Hotfix.Release: inspect the whole release tree");
         Check.Equal("round=half-up", scene.Show("v1.4.1", "price.txt"), "price.txt in v1.4.1", "Hotfix.Release");
         Check.Equal("tag", scene.Repo.Git("cat-file", "-t", "v1.4.1"), "the type of an annotated tag", "Hotfix.Release: -a and -m");
         Check.That(scene.Hash("main") == main && scene.Hash("v1.4.0") == tag, "main and v1.4.0 as before", "one of them has moved", "Hotfix.Release");

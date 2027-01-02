@@ -93,7 +93,7 @@ public static class Step6
 {
     public static async Task Run()
     {
-        foreach (var (state, set) in new (string, Action<Browser>)[] { ("missing", _ => { }), ("hidden", b => b.Show("#pay", visibleAfter: 999)), ("disabled", b => b.Show("#pay", enabledAfter: 999)) })
+        foreach (var (state, set) in new (string, Action<Browser>)[] { ("missing", _ => { }), ("hidden", b => b.Show("#pay", visibleAfter: 999)), ("disabled", b => b.Show("#pay", enabledAfter: 999)), ("drawn again", b => b.Show("#pay", redraws: 1000)) })
         {
             var time = new FakeTimeProvider(); var browser = new Browser(time); set(browser);
             var error = await Check.ThrowsAsync<WaitTimeoutException>(() => Clock.Run(time, () => new Element(browser, "#pay", time).Click()), $"a button that stays {state}", "Click");

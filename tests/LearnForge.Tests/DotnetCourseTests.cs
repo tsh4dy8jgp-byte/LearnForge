@@ -41,7 +41,7 @@ public class DotnetCourseTests
         var paper = Course.Blueprints.Single(b => b.Id == id);
         var questions = paper.QuestionIds!.Select(q => Course.Questions.Single(c => c.Id == q)).ToArray();
 
-        Assert.Equal((30, 30, 50, 23), (paper.Count, questions.Length, paper.Minutes, paper.PassPoints));
+        Assert.Equal((30, 30, 50, 22.5m), (paper.Count, questions.Length, paper.Minutes, paper.PassPoints));
         Assert.Equal(6, questions.Count(q => Refreshers.Contains(q.ObjectiveIds[0])));
         Assert.InRange(questions.Count(q => q.Code is not null), 15, 30);
         Assert.InRange(questions.Select(q => q.Kind).Distinct().Count(), 5, 99);

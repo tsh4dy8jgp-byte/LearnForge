@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "dotnet-test-automation",
- "version": "1.7.0",
+ "version": "1.8.0",
  "title": ".NET test automation, senior level",
  "description": "The first half of a preparation for senior test automation in .NET: the C# that a framework needs, test data, test runners and APIs, each taught through a real testing problem. About 46 hours over six weeks, plus refreshers that you can skip, with two checkpoint exams. Five stops of the second half are open as well, about 8 hours. A lab kit in labs/dotnet checks your code on your own computer. LearnForge never runs it and does not see its result.",
  "license": "CC0-1.0",
@@ -490,6 +490,42 @@
        "Check the stored effect and decode the response using the real client."
       ]
      ]
+    },
+    {
+     "kind": "table",
+     "title": "Five questions to say aloud",
+     "text": "Use the last five minutes of setup and diagnostic review. A colleague can score each response independently. Skip decisions still come from the five written answers per refresher.",
+     "rows": [
+      [
+       "Ask",
+       "Listen for"
+      ],
+      [
+       "A cleanup throws after a test fails. Which error do you investigate?",
+       "Preserve the first failure and report cleanup separately. Explain how finally can mask the cause."
+      ],
+      [
+       "Why does a read-only result change after a rerun?",
+       "A live wrapper reflects changes. Copy at the reporting boundary and consider mutable elements."
+      ],
+      [
+       "Why does a test pass alone and fail after a neighbour?",
+       "Identify a shared field or resource, reverse order, then create one per case."
+      ],
+      [
+       "What would you check after a lost POST response?",
+       "Inspect stored effects, correlate the operation and establish safe replay before retrying."
+      ],
+      [
+       "Which assertion would you trust on a green build?",
+       "Name an input that distinguishes a real product fault, then demonstrate red and green runs."
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "title": "Oral scoring",
+     "text": "0 means no useful explanation. Give 1 for a correct prediction, 2 for a prediction with a mechanism, and 3 for a mechanism with a test that could disprove it. Keep this score separate."
     }
    ]
   },
@@ -619,7 +655,8 @@
      "title": "LearnForge does not see the lab",
      "text": "Your code runs on your own computer. The result stays there and does not change your mastery here. The practice questions do that."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "objects-and-collections-summary",
@@ -807,7 +844,8 @@
      "title": "LearnForge does not see the lab",
      "text": "The lab runs on your computer, and its result does not change your mastery here."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "test-runner-basics-summary",
@@ -1016,7 +1054,8 @@
      "title": "LearnForge does not see the lab",
      "text": "The lab runs on your computer, and its result does not change your mastery here."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "api-testing-basics-summary",
@@ -1294,7 +1333,8 @@
      "title": "LearnForge does not see the lab",
      "text": "The lab runs on your computer, and its result does not change your mastery here."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "types-and-memory-guide",
@@ -1307,7 +1347,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- what a class, a field and a method are\n- int division and casts between numbers\n- is, as and patterns\n\nIf one of these is unclear, look at the refresher C# language. Two minutes are enough."
     },
     {
@@ -1554,7 +1594,8 @@
      "title": "Then explain it",
      "text": "Close the editor and answer aloud: why does the indexer of the buffer return ref readonly, and when would that be a bad idea?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "generics-and-linq-guide",
@@ -1567,7 +1608,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- List, Dictionary and HashSet\n- lambdas, and Where, Select and OrderBy\n- that a query runs when it is read\n\nIf not, look at the refreshers Objects and collections and C# language."
     },
     {
@@ -1798,7 +1839,8 @@
      "title": "Then explain it",
      "text": "Say aloud why the greedy method is good enough here, and name an input for which it is not the best possible."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "errors-files-config-guide",
@@ -1811,7 +1853,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- try, catch and finally\n- string interpolation and ??\n- reading simple JSON\n\nIf not, look at the refreshers C# language and Objects and collections."
     },
     {
@@ -2052,7 +2094,8 @@
      "title": "Then explain it",
      "text": "Say aloud what your folder does when deleting fails because a browser still holds a file, and why you chose that."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "delegates-guide",
@@ -2065,7 +2108,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- writing a lambda\n- that lambdas share the variable of a for loop\n- generic methods with constraints\n\nThe first two are in the refresher C# language, the third in Generics and LINQ."
     },
     {
@@ -2363,7 +2406,8 @@
      "title": "Then explain it",
      "text": "Draw the order of calls for two wrappers, and say aloud where an exception passes through."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "events-guide",
@@ -2376,8 +2420,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- multicast delegates and +=\n- that two equal lambdas are two delegates\n- using and IDisposable\n\nThe first two are in Delegates, the third in Errors, files and configuration."
+     "title": "You should already know · 2 minutes",
+     "text": "- multicast delegates and +=\n- that two equal lambdas are two delegates\n- using and IDisposable\n\nThe first two are in Delegates, the third in Errors, files and configuration.\nIf a point feels uncertain, revisit C# language on the Refreshers line."
     },
     {
      "kind": "text",
@@ -2554,7 +2598,8 @@
      "title": "Then explain it",
      "text": "Say aloud why the bus does not hold its lock while the handlers run, and what you would see if it did."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "tuples-and-records-guide",
@@ -2567,8 +2612,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- the difference between a struct and a class\n- why equal objects need equal hash codes\n\nBoth are in Types and memory."
+     "title": "You should already know · 2 minutes",
+     "text": "- the difference between a struct and a class\n- why equal objects need equal hash codes\n\nBoth are in Types and memory.\nIf a point feels uncertain, revisit Objects and collections on the Refreshers line."
     },
     {
      "kind": "text",
@@ -2837,7 +2882,8 @@
      "title": "Then explain it",
      "text": "Say aloud when you would compare whole records and when single fields, and what each choice costs in a year."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "read-only-collections-guide",
@@ -2850,8 +2896,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- that a class variable holds a reference\n- interfaces, and a cast to a class\n- with and shallow copies\n\nSee Types and memory, and Tuples and records."
+     "title": "You should already know · 2 minutes",
+     "text": "- that a class variable holds a reference\n- interfaces, and a cast to a class\n- with and shallow copies\n\nSee Types and memory, and Tuples and records.\nIf a point feels uncertain, revisit Objects and collections on the Refreshers line."
     },
     {
      "kind": "text",
@@ -3056,7 +3102,8 @@
      "title": "Then explain it",
      "text": "Say aloud which of your return types you would show in a public library, and why not the others."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "project-test-logger-guide",
@@ -3069,8 +3116,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- raising events and unsubscribing (Events)\n- Func as a parameter (Delegates)\n- records, and immutable results (Tuples and records, Read-only collections)\n- Dispose, and files that others read (Errors, files and configuration)"
+     "title": "You should already know · 2 minutes",
+     "text": "- raising events and unsubscribing (Events)\n- Func as a parameter (Delegates)\n- records, and immutable results (Tuples and records, Read-only collections)\n- Dispose, and files that others read (Errors, files and configuration)\nIf a point feels uncertain, revisit Objects and collections on the Refreshers line."
     },
     {
      "kind": "text",
@@ -3260,7 +3307,8 @@
      "title": "Then defend it",
      "text": "Explain the design to somebody in five minutes, with the table \"Who knows what?\" from memory. Then answer: what breaks first when 50 tests run in parallel?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "reflection-guide",
@@ -3273,7 +3321,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- typeof and nameof (refresher C# language)\n- assemblies and project references (refresher Objects and collections)\n- delegates, and how to create one from a method (Delegates)"
     },
     {
@@ -3479,7 +3527,8 @@
      "title": "Then explain it",
      "text": "Say aloud why NUnit reports a private test as not runnable, although it could just ignore it. What would a silent runner do to a suite of 3000 tests?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "custom-attributes-guide",
@@ -3492,7 +3541,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- how to find types and methods (Reflection)\n- classes and constructors with parameters (refresher Objects and collections)\n- categories in a test runner (refresher Test runner basics)"
     },
     {
@@ -3731,7 +3780,8 @@
      "title": "Then explain it",
      "text": "Why does the selection ask for an interface, and not for your two attribute classes? Name the design principle, and then an example in which it would be too much."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "streams-guide",
@@ -3744,7 +3794,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- using, and how Dispose runs after a failure (Errors, files and configuration)\n- arrays and lists (refresher Objects and collections)"
     },
     {
@@ -4100,7 +4150,8 @@
      "title": "Then explain it",
      "text": "Your step 1 worked with a file and failed with the stream of the check. Explain to a colleague why both are right, and which test you would keep."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "async-await-guide",
@@ -4113,8 +4164,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- Func as a parameter (Delegates)\n- exceptions, and try with finally (Errors, files and configuration)\n- a closure captures a variable (Delegates)"
+     "title": "You should already know · 2 minutes",
+     "text": "- Func as a parameter (Delegates)\n- exceptions, and try with finally (Errors, files and configuration)\n- a closure captures a variable (Delegates)\nIf a point feels uncertain, revisit C# language on the Refreshers line."
     },
     {
      "kind": "text",
@@ -4321,7 +4372,8 @@
      "title": "Then explain it",
      "text": "Draw a time line for three parallel callers of SharedData. Where does each of them wait, and what happens when the second one gives up?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "async-faults-guide",
@@ -4334,8 +4386,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what await does, and when a task starts (Async and await)\n- exception filters (Errors, files and configuration)\n- unsubscribing from events (Events)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what await does, and when a task starts (Async and await)\n- exception filters (Errors, files and configuration)\n- unsubscribing from events (Events)\nIf a point feels uncertain, revisit C# language on the Refreshers line."
     },
     {
      "kind": "text",
@@ -4527,7 +4579,8 @@
      "title": "Then explain it",
      "text": "Tell the story of the deadlock in step 2 in four sentences: who waits for whom, on which thread, and why it works in a console program."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "ef-core-guide",
@@ -4540,8 +4593,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- LINQ with grouping, and when a query runs (Generics and LINQ)\n- await using (Async and await)\n- connection strings in a settings file (Errors, files and configuration)"
+     "title": "You should already know · 2 minutes",
+     "text": "- LINQ with grouping, and when a query runs (Generics and LINQ)\n- await using (Async and await)\n- connection strings in a settings file (Errors, files and configuration)\nIf a point feels uncertain, revisit Objects and collections on the Refreshers line."
     },
     {
      "kind": "text",
@@ -4792,7 +4845,8 @@
      "title": "Then explain it",
      "text": "Why does your DataScope not use a transaction? Name one project in which a rollback would still be the better choice."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "mongodb-guide",
@@ -4805,8 +4859,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- own data for each test, and cleanup by key (Test data with EF Core)\n- attributes on classes and properties (Custom attributes)\n- awaiting several tasks (Async and await)"
+     "title": "You should already know · 2 minutes",
+     "text": "- own data for each test, and cleanup by key (Test data with EF Core)\n- attributes on classes and properties (Custom attributes)\n- awaiting several tasks (Async and await)\nIf a point feels uncertain, revisit Objects and collections on the Refreshers line."
     },
     {
      "kind": "text",
@@ -4995,7 +5049,8 @@
      "title": "Then explain it",
      "text": "Name three differences between this lab and the one with EF Core that would change how you write tests. Which of the two needs more tests of its model, and why?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "libraries-nuget-guide",
@@ -5008,7 +5063,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- project and package references (refresher Objects and collections)\n- public and internal (refresher Objects and collections)"
     },
     {
@@ -5213,7 +5268,8 @@
      "title": "Then explain it",
      "text": "Why is it not enough to put the company feed first in nuget.config? Say what NuGet does with two sources, and what the mapping changes."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "cultures-guide",
@@ -5226,7 +5282,7 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
+     "title": "You should already know · 2 minutes",
      "text": "- parsing, and string interpolation (refresher C# language)\n- strings as keys in a dictionary (refresher Objects and collections)"
     },
     {
@@ -5438,7 +5494,8 @@
      "title": "Then explain it",
      "text": "Your reader refuses a text that decimal.Parse accepts. Explain to a product owner which fault in the shop it finds, and why a looser reader would hide it."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "cultures-checkpoint-1",
@@ -5457,7 +5514,7 @@
     {
      "kind": "text",
      "title": "Written: 50 minutes",
-     "text": "Choose the assessment Checkpoint 1 and take it as a mock exam. It has 30 questions, and 23 correct answers pass. About a fifth ask for junior and mid-level knowledge, most of them inside code. The questions never appear in practice, so you see them for the first time. A second attempt tells you less than the first, so finish the labs before you start."
+     "text": "Choose the assessment Checkpoint 1 and take it as a mock exam. Earn 22.5 of 30 points (75%) to pass. Partial credit counts. About a fifth ask for junior and mid-level knowledge, most of them inside code. The paper is reserved until you take it. Previously seen families can return in practice. A second attempt tells you less than the first, so finish the labs before you start."
     },
     {
      "kind": "code",
@@ -5555,8 +5612,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what [Test], [TestCase] and [SetUp] do, and how to filter by category (Test runner basics)\n- what an attribute can and cannot hold (Custom attributes)\n- what a CancellationToken does (Async faults)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what [Test], [TestCase] and [SetUp] do, and how to filter by category (Test runner basics)\n- what an attribute can and cannot hold (Custom attributes)\n- what a CancellationToken does (Async faults)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -5761,7 +5818,8 @@
      "title": "Then explain it",
      "text": "Explain in three sentences why a green test can turn red when somebody adds a test above it."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "extending-nunit-guide",
@@ -5774,8 +5832,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- how code finds an attribute, and that nothing is registered (Custom attributes)\n- wrapping a call with try and finally (Errors, files and configuration)\n- extension methods (C# language)"
+     "title": "You should already know · 2 minutes",
+     "text": "- how code finds an attribute, and that nothing is registered (Custom attributes)\n- wrapping a call with try and finally (Errors, files and configuration)\n- extension methods (C# language)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -5955,7 +6013,8 @@
      "title": "Then explain it",
      "text": "Say when NUnit calls each of the interfaces, and which of your attributes you would not use again in a new project."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "custom-assertions-guide",
@@ -5968,8 +6027,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what a constraint is (Extending NUnit)\n- exceptions and their messages (Errors, files and configuration)\n- reading properties by reflection (Reflection)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what a constraint is (Extending NUnit)\n- exceptions and their messages (Errors, files and configuration)\n- reading properties by reflection (Reflection)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -6122,7 +6181,8 @@
      "title": "Then explain it",
      "text": "Take one failure of your own project from last week. Say what its message should have told you."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "xunit-migration-guide",
@@ -6135,8 +6195,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- the life cycle of NUnit (NUnit in depth)\n- Dispose, and using (Errors, files and configuration)\n- await in setup code (Async and await)"
+     "title": "You should already know · 2 minutes",
+     "text": "- the life cycle of NUnit (NUnit in depth)\n- Dispose, and using (Errors, files and configuration)\n- await in setup code (Async and await)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -6351,7 +6411,8 @@
      "title": "Then explain it",
      "text": "Explain to a colleague why the migration did not break the 40 red tests, but found them."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "parallel-runs-guide",
@@ -6364,8 +6425,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- one object or several for each class (NUnit in depth, xUnit)\n- what an await can change (Async and await)\n- limits with SemaphoreSlim (Async and await)"
+     "title": "You should already know · 2 minutes",
+     "text": "- one object or several for each class (NUnit in depth, xUnit)\n- what an await can change (Async and await)\n- limits with SemaphoreSlim (Async and await)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -6530,7 +6591,8 @@
      "title": "Then explain it",
      "text": "For each [NonParallelizable] in your project: what is shared, and who will repair it?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "rest-files-guide",
@@ -6543,8 +6605,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- methods, status codes, and one shared HttpClient (API testing basics)\n- streams: position, copying, disposing (Streams)\n- what using does to a stream that is returned (Async faults)"
+     "title": "You should already know · 2 minutes",
+     "text": "- methods, status codes, and one shared HttpClient (API testing basics)\n- streams: position, copying, disposing (Streams)\n- what using does to a stream that is returned (Async faults)\nIf a point feels uncertain, revisit API testing basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -6712,7 +6774,8 @@
      "title": "Then explain it",
      "text": "Explain 206 and 200 as answers to a request with Range, and what goes wrong when a client mixes them up."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "graphql-guide",
@@ -6725,8 +6788,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what the classes of status codes mean (API testing basics)\n- reading JSON with JsonElement (C# language)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what the classes of status codes mean (API testing basics)\n- reading JSON with JsonElement (C# language)\nIf a point feels uncertain, revisit API testing basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -6879,7 +6942,8 @@
      "title": "Then explain it",
      "text": "Explain why String to String! is safe for a result and a break for an argument."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "resilience-guide",
@@ -6892,8 +6956,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- linked tokens and limits (Async faults)\n- which methods may be repeated safely (API testing basics)\n- exception filters (Errors, files and configuration)"
+     "title": "You should already know · 2 minutes",
+     "text": "- linked tokens and limits (Async faults)\n- which methods may be repeated safely (API testing basics)\n- exception filters (Errors, files and configuration)\nIf a point feels uncertain, revisit API testing basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -7165,7 +7229,8 @@
      "title": "Then explain it",
      "text": "Explain with one timed-out POST what the retry, the key and the circuit breaker each solve."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "wiremock-guide",
@@ -7178,8 +7243,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- the parts of an HTTP request (API testing basics)\n- retry and timeout (Resilience)"
+     "title": "You should already know · 2 minutes",
+     "text": "- the parts of an HTTP request (API testing basics)\n- retry and timeout (Resilience)\nIf a point feels uncertain, revisit API testing basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -7342,7 +7407,8 @@
      "title": "Then explain it",
      "text": "Say what your stubs of today would not notice if the real service changed tomorrow."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "pact-guide",
@@ -7355,8 +7421,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what a stub cannot prove (Stubs with WireMock.Net)\n- what breaks a client and what does not (GraphQL)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what a stub cannot prove (Stubs with WireMock.Net)\n- what breaks a client and what does not (GraphQL)\nIf a point feels uncertain, revisit API testing basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -7673,7 +7739,8 @@
      "title": "Then explain it",
      "text": "Explain to a developer of price-api, in one minute, why a red contract is their problem although all their tests are green."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "pact-checkpoint-2",
@@ -7692,7 +7759,7 @@
     {
      "kind": "text",
      "title": "Written: 50 minutes",
-     "text": "Choose the assessment Checkpoint 2 and take it as a mock exam. It has 30 questions, and 23 correct answers pass. More than a third ask for a cause or a trade-off. About a fifth ask for junior and mid-level knowledge. None of the questions appears in practice."
+     "text": "Choose the assessment Checkpoint 2 and take it as a mock exam. Earn 22.5 of 30 points (75%) to pass. Partial credit counts. More than a third ask for a cause or a trade-off. About a fifth ask for junior and mid-level knowledge. Practice excludes unseen paper families."
     },
     {
      "kind": "code",
@@ -7786,7 +7853,7 @@
    "objectiveIds": [
     "safe-retry"
    ],
-   "minutes": 30,
+   "minutes": 5,
    "blocks": [
     {
      "kind": "text",
@@ -7870,8 +7937,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- async, await and a limit for a task (Async and await)\n- a clock that a test can move (Delegates, Async faults)"
+     "title": "You should already know · 2 minutes",
+     "text": "- async, await and a limit for a task (Async and await)\n- a clock that a test can move (Delegates, Async faults)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -8010,6 +8077,11 @@
      "text": "A wrapper that clicks again until something happens also hides a button that works only on the second click. Repeat the search and not the effect. What a user would report as a fault must stay red."
     },
     {
+     "kind": "example",
+     "title": "A stale button and a lost receipt",
+     "text": "The pay button is redrawn twice. The wrapper can safely look it up again when the old handle was rejected before dispatch. After a successful click, a missing receipt is an ambiguous outcome. Poll the order status by operation ID before deciding to resubmit. Keep one deadline across lookups. Capture the last observed state and selector on expiry. Compare the two requests in A safe retry."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Waits in the core make tests short, fast and stable, and there is one place to repair. In return, the core becomes important: a fault there makes the whole suite red. So it needs tests of its own, on a clock that the test moves."
@@ -8050,7 +8122,8 @@
      "title": "Then explain it",
      "text": "Explain to a colleague why Thread.Sleep(2000) makes a suite slow and unstable at the same time."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "code-review-guide",
@@ -8063,8 +8136,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- async void and lost exceptions (Async faults)\n- messages of assertions (Custom assertions)\n- shared state (Parallel runs)"
+     "title": "You should already know · 2 minutes",
+     "text": "- async void and lost exceptions (Async faults)\n- messages of assertions (Custom assertions)\n- shared state (Parallel runs)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -8148,7 +8221,7 @@
    "objectiveIds": [
     "code-review"
    ],
-   "minutes": 25,
+   "minutes": 35,
    "blocks": [
     {
      "kind": "text",
@@ -8218,6 +8291,16 @@
      "text": "Read the assertions first, then everything that catches, then everything static or shared. Then break the product in one place. Say openly what you have not looked at. An honest \"I have read only the helpers\" is worth more than a quick approval."
     },
     {
+     "kind": "example",
+     "title": "Write a blocking review comment",
+     "text": "“The test can finish while the screenshot is still uploading. I can reproduce it by holding the upload behind a gate, finishing the test, then releasing the gate with an I/O error. Return Task all the way to the test and await it. I will rerun with the same fault and check that the test fails before teardown.” This gives the author an observation, consequence, repair and proof. Apply the same structure to the swallowed exception."
+    },
+    {
+     "kind": "example",
+     "title": "Coach the author of a generated test",
+     "text": "Ask which single product edit would make the new test red. Try moving the membership threshold up by one cent. A failure at exactly the boundary is useful. A broken build, a timeout or a failing setup gives no evidence about the discount. Restore the correct product and repeat the test before approving."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "A deep review of each test costs a lot of time, and a quick one lets faults through that hide for months. Spend the time by risk: helpers and base classes first, because each fault there is in every test. Leave style to tools."
@@ -8258,7 +8341,8 @@
      "title": "Then explain it",
      "text": "Take one test of your own project. Name a change of the product that would make it red. If you cannot, what is it for?"
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "delivery-git-guide",
@@ -8271,8 +8355,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- commit, branch and merge in Git\n- which tests need a deployed product (API testing basics)"
+     "title": "You should already know · 2 minutes",
+     "text": "- commit, branch and merge in Git\n- which tests need a deployed product (API testing basics)\nIf a point feels uncertain, revisit C# language on the Refreshers line."
     },
     {
      "kind": "text",
@@ -8346,7 +8430,7 @@
    "objectiveIds": [
     "delivery-git"
    ],
-   "minutes": 25,
+   "minutes": 35,
    "blocks": [
     {
      "kind": "text",
@@ -8416,6 +8500,63 @@
      "text": "Ten flags have 1,024 combinations, and nobody tests them all. Test what production has today, and what it will have after the next switch."
     },
     {
+     "kind": "flow",
+     "title": "Follow the same fix through two histories",
+     "text": "",
+     "flow": {
+      "actors": [
+       "Production tag",
+       "Hotfix branch",
+       "Release job",
+       "Main"
+      ],
+      "parts": [
+       "Isolate",
+       "Release",
+       "Reconcile"
+      ],
+      "cases": [
+       {
+        "title": "Price rounding",
+        "steps": [
+         {
+          "from": 0,
+          "to": 1,
+          "part": 0,
+          "message": "Branch from deployed v1.4.0",
+          "title": "Verify the deployed revision",
+          "text": "Check the deployment record. In this lab the newest release tag is deployed. A newer tag elsewhere could still be awaiting approval."
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "part": 1,
+          "message": "Send the reviewed rounding change",
+          "title": "Inspect the candidate tree",
+          "text": "The release tag must point at the reviewed fix. Diff it against the production tag. A correct price file alone cannot rule out an unfinished cart."
+         },
+         {
+          "from": 2,
+          "to": 2,
+          "part": 1,
+          "message": "Run boundary and smoke checks",
+          "title": "Separate eligibility from rollout",
+          "text": "One build passes the regression suite. A required human release decision means continuous delivery. Automatic production rollout after green gates means continuous deployment."
+         },
+         {
+          "from": 1,
+          "to": 3,
+          "part": 2,
+          "message": "Bring back the fix",
+          "title": "Keep the next release fixed",
+          "text": "Resolve the changed currency line on main. Run tests for both currency and rounding. The production tag must still resolve to its original tree."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "Continuous deployment gives the fastest feedback and the smallest changes. It needs tests that people trust, monitoring and a quick way back. Without them, a person who presses the button is the better choice, and it is no shame."
@@ -8456,7 +8597,8 @@
      "title": "Then explain it",
      "text": "Say what would have happened if you had started the hotfix from main, and what if you had not brought it back."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "suite-trust-guide",
@@ -8469,8 +8611,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- common causes of flaky tests (Parallel runs)\n- stages of a pipeline (Delivery, Git and hotfixes)"
+     "title": "You should already know · 2 minutes",
+     "text": "- common causes of flaky tests (Parallel runs)\n- stages of a pipeline (Delivery, Git and hotfixes)\nIf a point feels uncertain, revisit Test runner basics on the Refreshers line."
     },
     {
      "kind": "text",
@@ -8582,6 +8724,16 @@
      "text": "When a team is measured by its pass rate, the rate goes up: by repeats, by deleted tests and by weaker assertions. Measure how long a red run stays without an explanation."
     },
     {
+     "kind": "code",
+     "title": "A 95% run with two different denominators",
+     "text": "string[] failed = [\"product\", \"test\", \"test\", \"environment\", \"unknown\"];\nvar explained = failed.Where(c => c != \"unknown\").ToArray();\nvar falseAlarms = explained.Count(c => c != \"product\");\nConsole.WriteLine($\"{100 - failed.Length}/100 passed\");\nConsole.WriteLine($\"{falseAlarms}/{explained.Length} explained failures were false alarms\");\nConsole.WriteLine($\"{failed.Length - explained.Length} unresolved\");\n\n// Output\n95/100 passed\n3/4 explained failures were false alarms\n1 unresolved"
+    },
+    {
+     "kind": "example",
+     "title": "Make a release recommendation",
+     "text": "Keep the unknown failure visible. It blocks a decision even if the product defect has a signed exception. The three false alarms cost investigation time, and the affected behaviours still need evidence. Rerun them in a clean environment. To estimate flakiness, group repeated executions by test, revision and conditions. A single run cannot supply that rate."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "To explain each failure costs time each day, and it slows a release down. But once people ignore red, the suite costs its full price and protects nobody. A smaller suite that is always believed is worth more than a large one that is not."
@@ -8622,7 +8774,8 @@
      "title": "Then explain it",
      "text": "Somebody says: \"95% are green, we can release.\" Answer in three sentences."
     }
-   ]
+   ],
+   "role": "lab"
   },
   {
    "id": "test-strategy-guide",
@@ -8635,8 +8788,8 @@
    "blocks": [
     {
      "kind": "text",
-     "title": "You should already know",
-     "text": "- what a test costs after it is written (A suite people trust)\n- which test belongs to which stage (Delivery, Git and hotfixes)"
+     "title": "You should already know · 2 minutes",
+     "text": "- what a test costs after it is written (A suite people trust)\n- which test belongs to which stage (Delivery, Git and hotfixes)\nIf a point feels uncertain, revisit C# language on the Refreshers line."
     },
     {
      "kind": "text",
@@ -8683,7 +8836,7 @@
    "objectiveIds": [
     "test-strategy"
    ],
-   "minutes": 45,
+   "minutes": 30,
    "blocks": [
     {
      "kind": "text",
@@ -8800,6 +8953,48 @@
      "text": "The lab checks your arithmetic and your lists. Whether your strategy is good is a judgement. Read your text to a colleague, and let them use the table. With 8 points or more of 12, you can defend it."
     },
     {
+     "kind": "example",
+     "title": "Challenge the upper estimate",
+     "text": "The ten-test pilot gives 170–230 hours for 40 similar cases, including 30 fixed hours. Suppose eight cases need a second environment costing two hours each. Both endpoints rise by 16 hours, to 186–246. That exceeds a 240-hour budget at the high end. The sample percentile describes individual tests. It gives no 80% delivery guarantee for the project."
+    },
+    {
+     "kind": "example",
+     "title": "A model decision for a 240-hour budget",
+     "text": "“I would defer four low-risk layout checks and keep a manual visual pass before release. If those four are ordinary cases, the range becomes 172–226 hours. That leaves 14 hours at the high end for review and manual work. I would keep owner, stranger and anonymous access cases for order history. Cross-account exposure outweighs cosmetic drift. I will re-estimate after five completed cases and reopen the scope decision if that reserve disappears.”"
+    },
+    {
+     "kind": "table",
+     "title": "Score the defence with a colleague",
+     "text": "Award one overall level. Ask which assumption would change the recommendation.",
+     "rows": [
+      [
+       "Score",
+       "What you hear"
+      ],
+      [
+       "0",
+       "A date or tool choice without evidence."
+      ],
+      [
+       "1",
+       "A range with a stated basis but no response to the new constraint."
+      ],
+      [
+       "2",
+       "A recalculated range and a feasible cut, including who covers the omitted risk."
+      ],
+      [
+       "3",
+       "Also protects a high-impact access check, quantifies remaining capacity and sets a review trigger."
+      ]
+     ]
+    },
+    {
+     "kind": "key",
+     "title": "Defend it",
+     "text": "For a real project story, state the failure mechanism, your own decision, the alternative, and the measured change over comparable runs. If the baseline was never collected, name what you would measure next."
+    },
+    {
      "kind": "text",
      "title": "The trade-off in one minute",
      "text": "An honest range looks weaker than a sure number, and a list of gaps looks like an excuse. But both let others decide while it is still cheap. A sure number that turns out wrong in week 8 leaves nobody a choice."
@@ -8840,7 +9035,8 @@
      "title": "Then explain it",
      "text": "Defend your choice in two minutes: what you test first, what you leave out, and who has to agree."
     }
-   ]
+   ],
+   "role": "lab"
   }
  ],
  "questions": [
@@ -27538,6 +27734,186 @@
    },
    "explanation": "Matching integer shape cannot prove a discount calculation. Use a business assertion with known inputs to distinguish an incorrect integer from a missing property.",
    "knowledgeLevel": "k3"
+  },
+  {
+   "id": "suite-trust-denominator",
+   "familyId": "suite-trust-denominator",
+   "kind": "dropdown",
+   "prompt": "A build has five failures. Two are product faults, two are in the harness and one is unexplained. Give the false-alarm share among investigated failures and the decision.",
+   "objectiveIds": [
+    "suite-trust"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o07aecc01",
+       "text": "50%, hold"
+      },
+      {
+       "id": "o231ca2dc",
+       "text": "40%, hold"
+      },
+      {
+       "id": "oe9be0b65",
+       "text": "50%, ship"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o07bb9a5a",
+       "text": "Unclassified results count as acceptable risk"
+      },
+      {
+       "id": "o904a8220",
+       "text": "All five outcomes belong in the denominator"
+      },
+      {
+       "id": "oc54dea0a",
+       "text": "The unknown stays outside the ratio and blocks release"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o07aecc01",
+     "reason": "oc54dea0a"
+    }
+   },
+   "explanation": "Two harness faults out of four explained failures give 50%. Track the unknown separately. Even an accepted product defect cannot explain a different red test.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "code-review-boundary-proof",
+   "familyId": "code-review-boundary-proof",
+   "kind": "dropdown",
+   "prompt": "A generated check expects five percent at exactly 100 euros. A developer changes the inclusive minimum to a strict comparison. Which observation supports keeping the check?",
+   "objectiveIds": [
+    "code-review"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o4065a505",
+       "text": "It passes after the edit"
+      },
+      {
+       "id": "o53c2e75d",
+       "text": "Its fixture fails to load"
+      },
+      {
+       "id": "o7462f130",
+       "text": "It fails at the boundary"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o179869e1",
+       "text": "The build rejected the modified source"
+      },
+      {
+       "id": "ob4a93a5a",
+       "text": "The edit changes the expected discount"
+      },
+      {
+       "id": "oc92542a9",
+       "text": "The runner could discover the new test"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o7462f130",
+     "reason": "ob4a93a5a"
+    }
+   },
+   "explanation": "Run the unmodified product first. The same input should expose the changed inclusion rule through a failed business assertion. A discovery error proves nothing about the rule.",
+   "knowledgeLevel": "k3"
+  },
+  {
+   "id": "test-strategy-range-sensitivity",
+   "familyId": "test-strategy-range-sensitivity",
+   "kind": "dropdown",
+   "prompt": "A plan spans 170–230 hours. Eight complex scenarios each add two hours of environment work. The budget is 240. What follows?",
+   "objectiveIds": [
+    "test-strategy"
+   ],
+   "options": [],
+   "slots": [
+    {
+     "id": "effect",
+     "text": "Observed result",
+     "options": [
+      {
+       "id": "o4e12f842",
+       "text": "186–246 hours, at risk"
+      },
+      {
+       "id": "o9da5ffa5",
+       "text": "186–230 hours, on track"
+      },
+      {
+       "id": "of2c834e5",
+       "text": "170–246 hours, on track"
+      }
+     ]
+    },
+    {
+     "id": "reason",
+     "text": "Cause",
+     "options": [
+      {
+       "id": "o0d0d1ef3",
+       "text": "The median absorbs environmental work"
+      },
+      {
+       "id": "o47e2a6ea",
+       "text": "A known surcharge shifts both endpoints"
+      },
+      {
+       "id": "o96f61ed4",
+       "text": "Setup time affects the high estimate alone"
+      }
+     ]
+    }
+   ],
+   "selectCount": 0,
+   "reuse": false,
+   "grading": {
+    "policy": "partial",
+    "correct": [],
+    "matches": {
+     "effect": "o4e12f842",
+     "reason": "o47e2a6ea"
+    }
+   },
+   "explanation": "Eight times two adds sixteen hours in each scenario. The budget lies inside the revised range, so state what to cut and when to reassess.",
+   "knowledgeLevel": "k3"
   }
  ],
  "scenarios": [],
@@ -27695,7 +28071,7 @@
     "checkpoint-1-culture-parse",
     "checkpoint-1-price-cases"
    ],
-   "passPoints": 23
+   "passPoints": 22.5
   },
   {
    "id": "week-5-practice",
@@ -27803,7 +28179,7 @@
     "checkpoint-2-rename-field",
     "checkpoint-2-exact-value"
    ],
-   "passPoints": 23
+   "passPoints": 22.5
   },
   {
    "id": "delivery-practice",

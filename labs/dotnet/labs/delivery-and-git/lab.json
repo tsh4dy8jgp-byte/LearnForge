@@ -38,6 +38,7 @@
     { "step": 6, "file": "Hotfix.cs", "find": "\"round=half-up currency=EUR\\n\"", "replace": "\"round=half-up\\n\"", "says": "both changes" },
     { "step": 7, "file": "Hotfix.cs", "find": "repo.Git(\"revert\", \"--no-edit\", \"HEAD\");", "replace": "repo.Git(\"reset\", \"--hard\", \"HEAD~1\");", "says": "the commit that others have pulled" },
     { "step": 8, "file": "FirstBad.cs", "find": "var middle = (good + bad) / 2;", "replace": "var middle = good + 1;", "says": "test runs" },
-    { "step": 8, "file": "FirstBad.cs", "find": "finally { repo.Git(\"switch\", \"--quiet\", branch); }", "replace": "finally { }", "says": "the branch" }
+    { "step": 8, "file": "FirstBad.cs", "find": "finally { repo.Git(\"switch\", \"--quiet\", branch); }", "replace": "finally { }", "says": "the branch" },
+    {"step": 4, "file": "Hotfix.cs", "find": "repo.Git(\"commit\", \"-am\", \"Round prices half up\");", "replace": "repo.Write(\"cart.txt\", \"unfinished\"); repo.Git(\"add\", \"cart.txt\"); repo.Git(\"commit\", \"-am\", \"Round prices half up\");", "says": "whole release tree"}
   ]
 }
