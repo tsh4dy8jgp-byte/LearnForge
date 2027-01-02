@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "python",
- "version": "1.0.0",
+ "version": "1.0.1",
  "title": "Python: first line to production",
  "description": "About 500 hours from your first line of Python to a tested Flask app that runs on Kubernetes. An ordinary stop has a guide, a deeper lesson, a lab whose code is checked on your computer, a workout, practice questions and flashcards. Four projects tie it together.",
  "license": "CC0-1.0",
@@ -1714,7 +1714,7 @@
     },
     {
      "kind": "code",
-     "text": "seats = {(\"A\", 1): \"Ana\"}\nprint(seats[\"A\", 1])\nseats[[\"A\", 2]] = \"Ben\"\n\n# Result\nAna\nTypeError: unhashable type: 'list'",
+     "text": "seats = {(\"A\", 1): \"Ana\"}\nprint(seats[\"A\", 1])\ntry:\n    seats[[\"A\", 2]] = \"Ben\"\nexcept TypeError as problem:\n    print(type(problem).__name__)\n\n# Result\nAna\nTypeError",
      "title": "A list cannot be a key"
     },
     {
@@ -5233,7 +5233,7 @@
   {
    "id": "testing-lab",
    "title": "Testing: lab",
-   "summary": "Write tests that catch five broken versions of a function.",
+   "summary": "Write tests that detect twelve mutations in pricing and quote handling.",
    "objectiveIds": [
     "testing"
    ],
@@ -9228,7 +9228,7 @@
     },
     {
      "kind": "code",
-     "text": "from pathlib import Path\n\nroot = Path(\"/srv/site\")\nfor wish in (\"css/site.css\", \"../../etc/passwd\"):\n    target = (root / wish).resolve()\n    print(target, target.is_relative_to(root))\n\n# Result\n/srv/site/css/site.css True\n/etc/passwd False",
+     "text": "from pathlib import Path\n\nroot = Path(\"site\").resolve()\nfor wish in (\"css/site.css\", \"../outside.txt\"):\n    target = (root / wish).resolve()\n    print(target.is_relative_to(root))\n\n# Result\nTrue\nFalse",
      "title": "A path that leaves its folder"
     },
     {

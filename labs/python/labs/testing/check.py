@@ -31,7 +31,11 @@ class Testing(unittest.TestCase):
         missed = 0
         for old, new in BROKEN[group]:
             self.assertEqual(source.count(old), 1, f"the lab itself is broken: {old}")
-            missed += self.pytest(source.replace(old, new)).returncode == 0
+            result = self.pytest(source.replace(old, new))
+            self.assertIn(result.returncode, (0, 1), f"Invalid test run for {group}: {result.stdout[-400:]}")
+            if result.returncode == 1:
+                self.assertRegex(result.stdout, r"(?m)^FAILED test_pricing\.py::", "A setup error is not a detected pricing defect")
+            missed += result.returncode == 0
         self.assertEqual(missed, 0, f"{missed} of {len(BROKEN[group])} broken versions escaped")
 
     def test_correct(self):
